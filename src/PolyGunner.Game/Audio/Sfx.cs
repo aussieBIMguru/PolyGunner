@@ -1,0 +1,65 @@
+namespace PolyGunner.Game.Audio;
+
+/// <summary>Every sound effect the game can request. Presets live in <see cref="GameSounds"/>.</summary>
+public enum Sfx
+{
+    LaserSingle,
+    LaserTwin,
+    LaserHyper,
+    ChargeUp,
+    ChargeReady,
+    ChargeShot,
+    EnemyShot,
+    EnemyHit,
+    ExplosionSmall,
+    ExplosionLarge,
+    PlayerHit,
+    Bump,
+    Crash,
+    Deflect,
+    BarrelRoll,
+    Boost,
+    Brake,
+    BoostReady,
+    ShieldPickup,
+    LaserUpgrade,
+
+    // ---- Crew ----------------------------------------------------------------------------
+    AllyLaser,
+    AllyHit,
+    CommsOpen,
+    CommsClose,
+
+    /// <summary>Garble-voice syllables, one per character. Played at varying pitch while a line types out.</summary>
+    VoiceWolf,
+    VoiceLizzie,
+    VoicePedro,
+    VoiceMaive,
+}
+
+/// <summary>A queued request to play a sound.</summary>
+/// <param name="Sound">Which sound.</param>
+/// <param name="Volume">Gain 0..1.</param>
+/// <param name="Pitch">Playback rate (1 = normal).</param>
+public readonly record struct SoundRequest(Sfx Sound, float Volume = 1f, float Pitch = 1f);
+
+/// <summary>
+/// Sounds requested by the simulation this step. Keeps gameplay code free of audio devices
+/// (and lets tests check that the right sounds were asked for); the scene drains it into a <see cref="SoundBoard"/>.
+/// </summary>
+public sealed class SoundQueue
+{
+    private readonly List<SoundRequest> _requests = [];
+
+    /// <summary>Requests waiting to be played.</summary>
+    public IReadOnlyList<SoundRequest> Requests => _requests;
+
+    /// <summary>Queues a sound.</summary>
+    public void Play(Sfx sound, float volume = 1f, float pitch = 1f) => _requests.Add(new SoundRequest(sound, volume, pitch));
+
+    /// <summary>True if <paramref name="sound"/> is queued.</summary>
+    public bool Contains(Sfx sound) => _requests.Any(r => r.Sound == sound);
+
+    /// <summary>Empties the queue.</summary>
+    public void Clear() => _requests.Clear();
+}

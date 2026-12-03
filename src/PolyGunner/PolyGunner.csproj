@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Exe (with console) during development for log output. Switch to WinExe for release builds later. -->
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PolyGunner</RootNamespace>
+    <AssemblyName>PolyGunner</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PolyGunner.Engine\PolyGunner.Engine.csproj" />
+    <ProjectReference Include="..\PolyGunner.Game\PolyGunner.Game.csproj" />
+  </ItemGroup>
+
+</Project>

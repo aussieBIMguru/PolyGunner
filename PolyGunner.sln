@@ -1,0 +1,53 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{348507D1-653C-4E8F-B6E3-60E705409812}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{E5952955-7001-433F-ACF7-07575117119F}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PolyGunner", "src\PolyGunner\PolyGunner.csproj", "{DFE400DB-5A37-432A-967F-8ECD6D69FDAB}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PolyGunner.Engine", "src\PolyGunner.Engine\PolyGunner.Engine.csproj", "{8EC79CD5-C14B-4177-B4C8-BD4F910FD75C}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PolyGunner.Game", "src\PolyGunner.Game\PolyGunner.Game.csproj", "{06442360-50B2-48A8-858E-FD484471E6C9}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PolyGunner.Tests", "tests\PolyGunner.Tests\PolyGunner.Tests.csproj", "{D55598FB-A207-41D1-90D8-C85CFF9F2745}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DFE400DB-5A37-432A-967F-8ECD6D69FDAB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DFE400DB-5A37-432A-967F-8ECD6D69FDAB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DFE400DB-5A37-432A-967F-8ECD6D69FDAB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DFE400DB-5A37-432A-967F-8ECD6D69FDAB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8EC79CD5-C14B-4177-B4C8-BD4F910FD75C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8EC79CD5-C14B-4177-B4C8-BD4F910FD75C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8EC79CD5-C14B-4177-B4C8-BD4F910FD75C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8EC79CD5-C14B-4177-B4C8-BD4F910FD75C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{06442360-50B2-48A8-858E-FD484471E6C9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{06442360-50B2-48A8-858E-FD484471E6C9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{06442360-50B2-48A8-858E-FD484471E6C9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{06442360-50B2-48A8-858E-FD484471E6C9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D55598FB-A207-41D1-90D8-C85CFF9F2745}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D55598FB-A207-41D1-90D8-C85CFF9F2745}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D55598FB-A207-41D1-90D8-C85CFF9F2745}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D55598FB-A207-41D1-90D8-C85CFF9F2745}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{DFE400DB-5A37-432A-967F-8ECD6D69FDAB} = {348507D1-653C-4E8F-B6E3-60E705409812}
+		{8EC79CD5-C14B-4177-B4C8-BD4F910FD75C} = {348507D1-653C-4E8F-B6E3-60E705409812}
+		{06442360-50B2-48A8-858E-FD484471E6C9} = {348507D1-653C-4E8F-B6E3-60E705409812}
+		{D55598FB-A207-41D1-90D8-C85CFF9F2745} = {E5952955-7001-433F-ACF7-07575117119F}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {2CE42E9D-3D42-41FF-9A85-E2CFBCAF09B3}
+	EndGlobalSection
+EndGlobal
