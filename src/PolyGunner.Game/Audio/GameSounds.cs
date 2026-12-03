@@ -16,21 +16,21 @@ public static class GameSounds
         [
             new SynthVoice { Wave = Waveform.Square, Frequency = 1500f, Sweep = 0.3f, Duty = 0.25f, Decay = 0.05f, Sustain = 0.35f, Hold = 0.02f, Release = 0.05f, Volume = 0.55f, Lowpass = 5000f },
             new SynthVoice { Wave = Waveform.Noise, Frequency = 7000f, Decay = 0.02f, Sustain = 0f, Hold = 0f, Release = 0.01f, Volume = 0.25f },
-        ]) { Volume = 0.45f },
+        ]) { Volume = 0.75f },
 
         [Sfx.LaserTwin] = new("laser-twin",
         [
             new SynthVoice { Wave = Waveform.Square, Frequency = 1300f, Sweep = 0.3f, Duty = 0.25f, Decay = 0.06f, Sustain = 0.35f, Hold = 0.02f, Release = 0.06f, Volume = 0.45f, Lowpass = 5000f },
             new SynthVoice { Wave = Waveform.Square, Frequency = 1950f, Sweep = 0.3f, Duty = 0.125f, Decay = 0.06f, Sustain = 0.3f, Hold = 0.02f, Release = 0.06f, Volume = 0.3f, Lowpass = 5000f },
             new SynthVoice { Wave = Waveform.Noise, Frequency = 7000f, Decay = 0.025f, Sustain = 0f, Hold = 0f, Release = 0.01f, Volume = 0.25f },
-        ]) { Volume = 0.45f },
+        ]) { Volume = 0.72f },
 
         [Sfx.LaserHyper] = new("laser-hyper",
         [
             new SynthVoice { Wave = Waveform.Saw, Frequency = 950f, Sweep = 0.22f, Decay = 0.08f, Sustain = 0.4f, Hold = 0.04f, Release = 0.08f, Volume = 0.45f, Lowpass = 4000f },
             new SynthVoice { Wave = Waveform.Square, Frequency = 1900f, Sweep = 0.25f, Duty = 0.125f, Decay = 0.07f, Sustain = 0.3f, Hold = 0.03f, Release = 0.07f, Volume = 0.3f, Lowpass = 5000f },
             new SynthVoice { Wave = Waveform.Sine, Frequency = 200f, Sweep = 0.4f, Decay = 0.08f, Sustain = 0f, Hold = 0f, Release = 0.02f, Volume = 0.7f },
-        ]) { Volume = 0.5f },
+        ]) { Volume = 0.78f },
 
         [Sfx.ChargeUp] = new("charge-up",
         [
@@ -83,17 +83,59 @@ public static class GameSounds
             new SynthVoice { Wave = Waveform.Noise, Frequency = 1800f, Decay = 0.12f, Sustain = 0.3f, Hold = 0.03f, Release = 0.1f, Volume = 0.6f, Lowpass = 2400f },
         ]) { Volume = 0.6f, BitDepth = 8 },
 
+        // Scraping the ground or bouncing a wreck: a gritty thud.
         [Sfx.Bump] = new("bump",
         [
-            new SynthVoice { Wave = Waveform.Noise, Frequency = 900f, Decay = 0.08f, Sustain = 0.2f, Hold = 0.02f, Release = 0.06f, Volume = 0.8f, Lowpass = 900f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1100f, Decay = 0.1f, Sustain = 0.3f, Hold = 0.03f, Release = 0.08f, Volume = 0.9f, Lowpass = 1600f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 260f, Decay = 0.12f, Sustain = 0.2f, Hold = 0.02f, Release = 0.06f, Volume = 0.6f },
             new SynthVoice { Wave = Waveform.Sine, Frequency = 95f, Sweep = 0.6f, Decay = 0.12f, Sustain = 0f, Hold = 0f, Release = 0.03f, Volume = 0.9f },
-        ]) { Volume = 0.6f },
+        ]) { Volume = 0.75f, BitDepth = 6 },
+
+        // Smacking into a building: a heavy crunch with a metal shriek and grinding debris.
+        [Sfx.Impact] = new("impact",
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1800f, Sweep = 0.4f, Decay = 0.18f, Sustain = 0.45f, Hold = 0.06f, Release = 0.2f, Volume = 1f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 320f, Decay = 0.15f, Sustain = 0.5f, Hold = 0.08f, Release = 0.18f, Volume = 0.8f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 150f, Sweep = 0.45f, Duty = 0.3f, Decay = 0.12f, Sustain = 0.4f, Hold = 0.05f, Release = 0.12f, Volume = 0.55f },
+            new SynthVoice { Wave = Waveform.Saw, Frequency = 1250f, Sweep = 0.55f, Decay = 0.1f, Sustain = 0.25f, Hold = 0.04f, Release = 0.1f, Volume = 0.3f, VibratoRate = 40f, VibratoDepth = 0.08f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 70f, Sweep = 0.5f, Decay = 0.2f, Sustain = 0f, Hold = 0f, Release = 0.05f, Volume = 1f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 4500f, Delay = 0.08f, Decay = 0.05f, Sustain = 0.3f, Hold = 0.04f, Release = 0.08f, Volume = 0.35f },
+        ]) { Volume = 0.95f, BitDepth = 5 },
 
         [Sfx.Crash] = new("crash",
         [
             new SynthVoice { Wave = Waveform.Noise, Frequency = 1600f, Sweep = 0.2f, Decay = 0.4f, Sustain = 0.5f, Hold = 0.2f, Release = 0.5f, Volume = 1f, Lowpass = 1400f },
             new SynthVoice { Wave = Waveform.Saw, Frequency = 220f, Sweep = 0.1f, Decay = 0.5f, Sustain = 0.4f, Hold = 0.2f, Release = 0.4f, Volume = 0.5f, Lowpass = 1200f },
         ]) { Volume = 0.7f, BitDepth = 8 },
+
+        // ---- Warnings ----------------------------------------------------------------------
+        // Two bars of shield left: a falling two-tone "dee-dah".
+        [Sfx.AlarmLow] = new("alarm-low",
+        [
+            new SynthVoice { Wave = Waveform.Square, Frequency = 988f, Duty = 0.5f, Decay = 0.02f, Sustain = 0.7f, Hold = 0.13f, Release = 0.02f, Volume = 0.6f, Lowpass = 3000f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 740f, Duty = 0.5f, Delay = 0.17f, Decay = 0.02f, Sustain = 0.7f, Hold = 0.15f, Release = 0.05f, Volume = 0.6f, Lowpass = 3000f },
+        ]) { Volume = 0.3f },
+
+        // Last bar: a rising siren whoop, played twice as often.
+        [Sfx.AlarmCritical] = new("alarm-critical",
+        [
+            new SynthVoice { Wave = Waveform.Square, Frequency = 700f, Sweep = 2.2f, Duty = 0.5f, Attack = 0.01f, Decay = 0.02f, Sustain = 0.8f, Hold = 0.2f, Release = 0.03f, Volume = 0.6f, Lowpass = 3500f },
+            new SynthVoice { Wave = Waveform.Saw, Frequency = 1400f, Sweep = 2.2f, Attack = 0.01f, Decay = 0.02f, Sustain = 0.6f, Hold = 0.2f, Release = 0.03f, Volume = 0.25f, Lowpass = 4000f },
+        ]) { Volume = 0.38f },
+
+        // Someone on your tail: three quick high pips.
+        [Sfx.TailAlert] = new("tail-alert",
+        [
+            new SynthVoice { Wave = Waveform.Square, Frequency = 1480f, Duty = 0.25f, Decay = 0.01f, Sustain = 0.8f, Hold = 0.05f, Release = 0.01f, Volume = 0.6f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 1480f, Duty = 0.25f, Delay = 0.1f, Decay = 0.01f, Sustain = 0.8f, Hold = 0.05f, Release = 0.01f, Volume = 0.6f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 1975f, Duty = 0.25f, Delay = 0.2f, Decay = 0.01f, Sustain = 0.8f, Hold = 0.1f, Release = 0.04f, Volume = 0.6f },
+        ]) { Volume = 0.35f },
+
+        // The chaser behind is about to fire: a short rising blip.
+        [Sfx.TailLock] = new("tail-lock",
+        [
+            new SynthVoice { Wave = Waveform.Square, Frequency = 1200f, Sweep = 1.6f, Duty = 0.125f, Decay = 0.02f, Sustain = 0.7f, Hold = 0.08f, Release = 0.03f, Volume = 0.6f },
+        ]) { Volume = 0.25f },
 
         // ---- Manoeuvres ---------------------------------------------------------------------
         [Sfx.Deflect] = new("deflect",

@@ -112,6 +112,21 @@ public sealed class PlayerShip
     /// <summary>Shield as 0..1.</summary>
     public float ShieldFraction => Shield / Tuning.MaxShield;
 
+    /// <summary>Bars of shield left, counting a part-full bar (0 only when the shield is gone).</summary>
+    public int ShieldBarsLeft
+    {
+        get
+        {
+            if (Shield <= 0f)
+            {
+                return 0;
+            }
+
+            float perBar = Tuning.MaxShield / Tuning.ShieldBars;
+            return Math.Clamp((int)MathF.Ceiling((Shield / perBar) - 1e-3f), 1, Tuning.ShieldBars);
+        }
+    }
+
     /// <summary>Remaining post-hit invulnerability time.</summary>
     public float InvulnerableTime { get; private set; }
 

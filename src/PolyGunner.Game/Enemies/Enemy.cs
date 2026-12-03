@@ -26,6 +26,9 @@ public enum EnemyKind
     /// <summary>Enemy fighter in crew events: flees a wingmate, or chases one. Steered by the squadron.</summary>
     Bandit,
 
+    /// <summary>Fighter that sits on the player's tail and shoots from behind. Brake to make it overshoot.</summary>
+    Chaser,
+
     /// <summary>Plain target for tests and debugging.</summary>
     Dummy,
 }
@@ -54,26 +57,71 @@ public sealed class EnemyContext
     /// <summary>Player's speed along the rail.</summary>
     public float PlayerSpeed { get; internal set; }
 
+    /// <summary>Player's movement in the screen box (x right, y up).</summary>
+    public Vector2 PlayerBoxVelocity { get; internal set; }
+
+    /// <summary>Unit rail-space direction the player's shots travel (relative to the ship).</summary>
+    public Vector3 PlayerAim { get; internal set; } = Vector3.UnitZ;
+
+    /// <summary>True if the player has fired in the last moment (enemies in the line of fire dodge).</summary>
+    public bool PlayerFiring { get; internal set; }
+
     private ProjectilePool Shots { get; }
 
     private SoundQueue Sounds { get; }
 
     /// <summary>
-    /// Fires a shot from <paramref name="from"/> straight at where the player is now, at the standard
-    /// relative speed. No lead: shots are meant to be dodged.
+    /// Fires a shot from <paramref name="from"/> at the player, at the standard relative speed.
+    /// <paramref name="lead"/> aims that fraction of the way toward where the player's sideways drift
+    /// will carry them: 0 shoots at where they are (dodge by staying still), 1 at where they're heading
+    /// (dodge by changing direction).
     /// </summary>
     /// <param name="from">Rail-space muzzle position.</param>
     /// <param name="speedScale">Multiplier on the relative shot speed.</param>
     /// <param name="spreadX">Sideways aim offset at the player, in units (for fanned bursts).</param>
-    public void FireAtPlayer(Vector3 from, float speedScale = 1f, float spreadX = 0f)
+    /// <param name="lead">0..1 share of the player's movement to aim ahead of.</param>
+    public void FireAtPlayer(Vector3 from, float speedScale = 1f, float spreadX = 0f, float lead = 0f)
     {
-        Vector3 toPlayer = PlayerPosition + new Vector3(spreadX, 0f, 0f) - from;
+        float speed = Tuning.EnemyShotSpeed * speedScale;
+        Vector3 target = PlayerPosition + new Vector3(spreadX, 0f, 0f);
+
+        if (lead > 0f && speed > 0f)
+        {
+            float time = Vector3.Distance(target, from) / speed;
+            target += new Vector3(PlayerBoxVelocity.X, PlayerBoxVelocity.Y, 0f) * (time * lead);
+        }
+
+        Vector3 toPlayer = target - from;
         if (toPlayer.LengthSquared() < 1e-4f)
         {
             return;
         }
 
-        FireRelative(from, Vector3.Normalize(toPlayer) * Tuning.EnemyShotSpeed * speedScale);
+        FireRelative(from, Vector3.Normalize(toPlayer) * speed);
+    }
+
+    /// <summary>
+    /// How far <paramref name="position"/> sits off the player's line of fire, in units (box distance from
+    /// the aim line at that depth). Infinite for anything behind the player.
+    /// </summary>
+    public float DistanceFromAimLine(Vector3 position)
+    {
+        float depth = position.Z - PlayerPosition.Z;
+        if (depth <= 0f || PlayerAim.Z <= 1e-3f)
+        {
+            return float.PositiveInfinity;
+        }
+
+        Vector3 onLine = PlayerPosition + (PlayerAim * (depth / PlayerAim.Z));
+        return new Vector2(position.X - onLine.X, position.Y - onLine.Y).Length();
+    }
+
+    /// <summary>Box offset (x, y) of <paramref name="position"/> from the player's aim line at its depth.</summary>
+    public Vector2 OffsetFromAimLine(Vector3 position)
+    {
+        float depth = MathF.Max(position.Z - PlayerPosition.Z, 0f);
+        Vector3 onLine = PlayerPosition + (PlayerAim * (depth / MathF.Max(PlayerAim.Z, 1e-3f)));
+        return new Vector2(position.X - onLine.X, position.Y - onLine.Y);
     }
 
     /// <summary>
@@ -185,6 +233,14 @@ public abstract class Enemy
     /// <summary>True if the last damage came from the player (rather than a wingmate). Decides who gets the kill.</summary>
     public bool LastHitByPlayer { get; private set; } = true;
 
+    /// <summary>How far behind the player it can fall before it is removed.</summary>
+    public virtual float DespawnDistance => DespawnBehind;
+
+    /// <summary>Current sideways dodge velocity from <see cref="UpdateEvasion"/>, decaying to zero.</summary>
+    protected Vector2 EvadeVelocity { get; private set; }
+
+    private float _evadeCooldown;
+
     /// <summary>Advances one step.</summary>
     public void Update(float deltaSeconds, EnemyContext context)
     {
@@ -199,10 +255,48 @@ public abstract class Enemy
         Think(deltaSeconds, context);
         Position += Velocity * deltaSeconds;
 
-        if (context.AheadOfPlayer(Position) < -DespawnBehind)
+        if (context.AheadOfPlayer(Position) < -DespawnDistance)
         {
             Leave();
         }
+    }
+
+    /// <summary>
+    /// Dodging: when the player is shooting and this enemy sits in the line of fire, it jinks sideways
+    /// (away from the aim line), then can't jink again for <paramref name="cooldown"/> seconds. Call from
+    /// <see cref="Think"/> and add <see cref="EvadeVelocity"/> to the steering. Sustained, tracked fire
+    /// still lands; it just stops a held trigger being a free kill.
+    /// </summary>
+    /// <param name="deltaSeconds">Step length.</param>
+    /// <param name="context">Player state.</param>
+    /// <param name="strength">Jink speed in units per second.</param>
+    /// <param name="cooldown">Seconds between jinks.</param>
+    /// <param name="minAhead">Closer than this it commits and stops dodging.</param>
+    protected void UpdateEvasion(float deltaSeconds, EnemyContext context, float strength, float cooldown, float minAhead = 18f)
+    {
+        _evadeCooldown -= deltaSeconds;
+        EvadeVelocity *= MathF.Exp(-3.5f * deltaSeconds);
+
+        if (_evadeCooldown > 0f || !context.PlayerFiring || context.AheadOfPlayer(Position) < minAhead)
+        {
+            return;
+        }
+
+        if (context.DistanceFromAimLine(Position) > Radius + 2.5f)
+        {
+            return;
+        }
+
+        // Away from the line of fire; dead centre picks a side from the enemy's own clock.
+        Vector2 away = context.OffsetFromAimLine(Position);
+        if (away.LengthSquared() < 0.25f)
+        {
+            float angle = Age * 7.3f;
+            away = new Vector2(MathF.Cos(angle), MathF.Sin(angle) * 0.6f);
+        }
+
+        EvadeVelocity = Vector2.Normalize(away) * strength;
+        _evadeCooldown = cooldown;
     }
 
     /// <summary>Applies damage. Returns true if this hit destroyed it.</summary>

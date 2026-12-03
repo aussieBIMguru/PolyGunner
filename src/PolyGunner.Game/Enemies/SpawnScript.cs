@@ -20,7 +20,7 @@ public sealed record Wave(float At, EnemyKind Kind)
     /// <summary>Offset added for each following member (formation shape).</summary>
     public Vector2 Step { get; init; }
 
-    /// <summary>How far ahead of the player the first member appears.</summary>
+    /// <summary>How far ahead of the player the first member appears (negative for chasers, which come from behind).</summary>
     public float Ahead { get; init; } = 130f;
 
     /// <summary>Extra distance ahead added per member (a trailing line).</summary>
@@ -125,7 +125,8 @@ public sealed class SpawnScript
 
             yield return wave.Kind switch
             {
-                EnemyKind.Dart => new Dart(position, wave.Direction),
+                EnemyKind.Dart => new Dart(position, wave.Direction, gunner: i % 2 == 1),
+                EnemyKind.Chaser => new Chaser(position, slot: offset),
                 EnemyKind.Weaver => new Weaver(position, phase: i * 0.9f),
                 EnemyKind.Turret => new Turret(position with { Y = RailSpace.GroundY(rail, z) + Turret.CentreHeight }, firstShotDelay: 0.8f + (i * 0.6f)),
                 EnemyKind.Spinner => new Spinner(position),
@@ -136,7 +137,7 @@ public sealed class SpawnScript
     }
 }
 
-/// <summary>The M2 spawn table for the test course: every enemy type, ramping up along the ~12 km rail.</summary>
+/// <summary>The spawn table for the test course: every enemy type, ramping up along the ~12 km rail.</summary>
 public static class TestCourseWaves
 {
     public static IReadOnlyList<Wave> Create() =>
@@ -145,13 +146,17 @@ public static class TestCourseWaves
         new(400f, EnemyKind.Dart) { Count = 5, Offset = new(-30f, 2f), Step = new(-4f, 0.6f), AheadStep = 3f, Direction = 1f, Bonus = PickupKind.SmallShield },
         new(900f, EnemyKind.Dart) { Count = 5, Offset = new(30f, -1f), Step = new(4f, 0.6f), AheadStep = 3f, Direction = -1f },
         new(1400f, EnemyKind.Weaver) { Count = 3, Offset = new(-8f, 2f), Step = new(8f, 0f), AheadStep = 15f },
+
+        // ---- First tail-chaser: the crew talk you through braking to shake it -------------------
+        new(1700f, EnemyKind.Chaser) { Ahead = -45f },
         new(2000f, EnemyKind.Turret) { Count = 2, Offset = new(-7f, 0f), Step = new(14f, 0f), Ahead = 150f, AheadStep = 40f },
         new(2500f, EnemyKind.Spinner) { Count = 3, Offset = new(-6f, 0f), Step = new(6f, 1.5f), Ahead = 150f, AheadStep = 25f },
         new(3100f, EnemyKind.Dart) { Count = 6, Offset = new(-30f, 5f), Step = new(-3f, -1.2f), AheadStep = 2f, Direction = 1f, Bonus = PickupKind.LargeShield },
 
         // ---- First gunship: shoot it down for twin lasers ------------------------------------
         new(3600f, EnemyKind.Gunship) { Offset = new(0f, 4f), Ahead = 160f },
-        new(4400f, EnemyKind.Weaver) { Count = 4, Offset = new(-9f, 0f), Step = new(6f, 1.5f), AheadStep = 12f },
+        new(4300f, EnemyKind.Chaser) { Ahead = -45f, Offset = new(-2f, 0f) },
+        new(4600f, EnemyKind.Weaver) { Count = 4, Offset = new(-9f, 0f), Step = new(6f, 1.5f), AheadStep = 12f },
         new(4900f, EnemyKind.Turret) { Count = 3, Offset = new(8f, 0f), Step = new(-8f, 0f), Ahead = 150f, AheadStep = 35f },
         new(5400f, EnemyKind.Dart) { Count = 5, Offset = new(30f, 3f), Step = new(4f, -0.8f), AheadStep = 3f, Direction = -1f },
         new(5500f, EnemyKind.Dart) { Count = 5, Offset = new(-30f, -2f), Step = new(-4f, 0.8f), AheadStep = 3f, Direction = 1f, Bonus = PickupKind.SmallShield },
@@ -161,6 +166,7 @@ public static class TestCourseWaves
         new(6600f, EnemyKind.Gunship) { Offset = new(-4f, 3f), Ahead = 160f },
         new(6700f, EnemyKind.Weaver) { Count = 3, Offset = new(-10f, -2f), Step = new(10f, 2f), AheadStep = 10f },
         new(7300f, EnemyKind.Turret) { Count = 4, Offset = new(-9f, 0f), Step = new(6f, 0f), Ahead = 150f, AheadStep = 30f },
+        new(7500f, EnemyKind.Chaser) { Count = 2, Ahead = -45f, AheadStep = -6f, Offset = new(-3f, 0f), Step = new(6f, 0f) },
         new(7800f, EnemyKind.Dart) { Count = 8, Offset = new(-30f, 6f), Step = new(-3f, -1.5f), AheadStep = 2f, Direction = 1f, Bonus = PickupKind.LargeShield },
         new(8400f, EnemyKind.Spinner) { Count = 5, Offset = new(-10f, 0f), Step = new(5f, 1f), Ahead = 160f, AheadStep = 18f },
         new(9000f, EnemyKind.Weaver) { Count = 5, Offset = new(-10f, 3f), Step = new(5f, -1.5f), AheadStep = 10f },
@@ -169,6 +175,7 @@ public static class TestCourseWaves
         new(9600f, EnemyKind.Gunship) { Offset = new(4f, 4f), Ahead = 160f },
         new(10200f, EnemyKind.Dart) { Count = 6, Offset = new(30f, 0f), Step = new(3.5f, 1f), AheadStep = 2f, Direction = -1f, Bonus = PickupKind.SmallShield },
         new(10250f, EnemyKind.Turret) { Count = 3, Offset = new(-6f, 0f), Step = new(6f, 0f), Ahead = 160f, AheadStep = 25f },
+        new(10500f, EnemyKind.Chaser) { Count = 2, Ahead = -45f, AheadStep = -6f, Offset = new(3f, 0f), Step = new(-6f, 1f) },
         new(10800f, EnemyKind.Spinner) { Count = 3, Offset = new(-6f, 2f), Step = new(6f, 0f), Ahead = 150f, AheadStep = 15f },
         new(10850f, EnemyKind.Weaver) { Count = 3, Offset = new(-8f, -2f), Step = new(8f, 2f), AheadStep = 12f },
         new(11300f, EnemyKind.Gunship) { Count = 2, Offset = new(-8f, 3f), Step = new(16f, 0f), Ahead = 160f, AheadStep = 20f },

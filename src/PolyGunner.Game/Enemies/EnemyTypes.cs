@@ -4,23 +4,31 @@ using PolyGunner.Game.Combat;
 namespace PolyGunner.Game.Enemies;
 
 /// <summary>
-/// Dart: fodder that sweeps across the screen in formation while slowly closing. Doesn't shoot.
+/// Dart: fodder that sweeps across the screen in formation while closing, drifting toward the player's
+/// height. Gunner Darts take one leading shot as they cross the player's lane. Jinks out of a stream of fire.
 /// </summary>
 public sealed class Dart : Enemy
 {
     private const float CrossSpeed = 11f;
     private const float ClosingSpeed = 14f;
     private const float ExitX = 34f;
+    private const float LaneTracking = 0.6f;
+    private const float FireRangeMin = 35f;
+    private const float FireRangeMax = 110f;
+    private const float FireLaneWidth = 6f;
 
     private readonly float _direction;
+    private bool _canFire;
 
     /// <summary>Creates a Dart.</summary>
     /// <param name="position">Rail-space start.</param>
     /// <param name="direction">+1 flies left-to-right, -1 right-to-left.</param>
-    public Dart(Vector3 position, float direction)
+    /// <param name="gunner">True if it takes a shot as it crosses the player's lane.</param>
+    public Dart(Vector3 position, float direction, bool gunner = false)
         : base(EnemyKind.Dart, position, health: 1, radius: 1.3f)
     {
         _direction = direction >= 0f ? 1f : -1f;
+        _canFire = gunner;
     }
 
     /// <inheritdoc />
@@ -29,19 +37,33 @@ public sealed class Dart : Enemy
     /// <inheritdoc />
     protected override void Think(float deltaSeconds, EnemyContext context)
     {
+        UpdateEvasion(deltaSeconds, context, strength: 9f, cooldown: 1.4f);
+
+        // Sweep across, bobbing, and sink or climb toward the player's height.
         float bob = MathF.Cos(Age * 3f) * 1.5f;
-        Velocity = new Vector3(_direction * CrossSpeed, bob, context.PlayerSpeed - ClosingSpeed);
+        float track = (context.PlayerPosition.Y - Position.Y) * LaneTracking;
+        Velocity = new Vector3(
+            (_direction * CrossSpeed) + EvadeVelocity.X,
+            bob + Math.Clamp(track, -4f, 4f) + EvadeVelocity.Y,
+            context.PlayerSpeed - ClosingSpeed);
 
         // Bank into the sweep with a little wobble.
-        Roll = (_direction * 0.5f) + (MathF.Sin(Age * 3f) * 0.15f);
+        Roll = (_direction * 0.5f) + (MathF.Sin(Age * 3f) * 0.15f) - (EvadeVelocity.X * 0.05f);
         Yaw = -_direction * 0.5f;
+
+        float ahead = context.AheadOfPlayer(Position);
+        if (_canFire && ahead is > FireRangeMin and < FireRangeMax && MathF.Abs(Position.X - context.PlayerPosition.X) < FireLaneWidth)
+        {
+            _canFire = false;
+            context.FireAtPlayer(Position, lead: 0.7f);
+        }
 
         // Gone once off the far side; if it gets too close, it pulls up over the player.
         if (Position.X * _direction > ExitX)
         {
             Leave();
         }
-        else if (context.AheadOfPlayer(Position) < 8f)
+        else if (ahead < 8f)
         {
             Velocity = Velocity with { Y = 18f };
         }
@@ -49,20 +71,26 @@ public sealed class Dart : Enemy
 }
 
 /// <summary>
-/// Weaver: strafes in a sine wave while closing, fires one aimed shot, then peels away upward.
+/// Weaver: strafes in a sine wave while closing, sliding its weave over to the player's lane. Fires two
+/// leading shots, then peels away upward. Dodges out of a stream of fire.
 /// </summary>
 public sealed class Weaver : Enemy
 {
+    /// <summary>Aimed shots per pass.</summary>
+    public const int ShotsPerPass = 2;
+
     private const float ClosingSpeed = 14f;
     private const float Amplitude = 7f;
     private const float Frequency = 2.2f;
-    private const float FireRange = 70f;
+    private const float LaneDrift = 2.5f;
+    private const float FirstShotRange = 80f;
+    private const float SecondShotRange = 48f;
     private const float PeelRange = 18f;
 
-    private readonly float _centreX;
-    private readonly float _centreY;
     private readonly float _phase;
-    private bool _fired;
+    private float _centreX;
+    private float _centreY;
+    private int _shotsFired;
     private bool _peeling;
 
     /// <summary>Creates a Weaver weaving around its start position.</summary>
@@ -94,6 +122,13 @@ public sealed class Weaver : Enemy
             return;
         }
 
+        UpdateEvasion(deltaSeconds, context, strength: 11f, cooldown: 1.2f);
+
+        // The weave's centre slides toward the player, so it can't be outflown by sitting in a corner,
+        // and jumps aside when it dodges (so the dodge sticks rather than being steered straight back).
+        _centreX += (Math.Clamp(context.PlayerPosition.X - _centreX, -LaneDrift, LaneDrift) + EvadeVelocity.X) * deltaSeconds;
+        _centreY += ((Math.Clamp(context.PlayerPosition.Y + 2f - _centreY, -LaneDrift, LaneDrift) * 0.5f) + EvadeVelocity.Y) * deltaSeconds;
+
         // Steer toward the sine-wave target so the path stays smooth.
         float t = (Age * Frequency) + _phase;
         float targetX = _centreX + (Amplitude * MathF.Sin(t));
@@ -101,10 +136,10 @@ public sealed class Weaver : Enemy
         Velocity = new Vector3((targetX - Position.X) * 6f, (targetY - Position.Y) * 6f, context.PlayerSpeed - ClosingSpeed);
         Roll = -Math.Clamp(Velocity.X / 20f, -1f, 1f) * 0.9f;
 
-        if (!_fired && ahead < FireRange)
+        if ((_shotsFired == 0 && ahead < FirstShotRange) || (_shotsFired == 1 && ahead < SecondShotRange))
         {
-            _fired = true;
-            context.FireAtPlayer(Position);
+            _shotsFired++;
+            context.FireAtPlayer(Position, lead: 0.6f);
         }
 
         if (ahead < PeelRange)
@@ -115,19 +150,21 @@ public sealed class Weaver : Enemy
 }
 
 /// <summary>
-/// Turret: fixed to the ground, swings to track the player, and fires slow bright bolts while the
-/// player is in range ahead of it.
+/// Turret: fixed to the ground, swings to track the player, and fires pairs of bright bolts while the
+/// player is in range ahead of it. The second bolt of each pair leads the player's movement.
 /// </summary>
 public sealed class Turret : Enemy
 {
     /// <summary>Height of the gun's centre above its base.</summary>
     public const float CentreHeight = 1.2f;
 
-    private const float FireInterval = 2.2f;
+    private const float FireInterval = 2f;
+    private const float PairGap = 0.3f;
     private const float MinRange = 25f;
     private const float MaxRange = 130f;
 
     private float _cooldown;
+    private float _secondShot = -1f;
 
     /// <summary>Creates a turret; <paramref name="position"/> is the gun centre (base + <see cref="CentreHeight"/>).</summary>
     public Turret(Vector3 position, float firstShotDelay = 0.8f)
@@ -146,17 +183,30 @@ public sealed class Turret : Enemy
         Pitch = MathF.Atan2(toPlayer.Y, MathF.Max(-toPlayer.Z, 1f)) * 0.7f;
 
         float ahead = context.AheadOfPlayer(Position);
+        bool inRange = ahead is > MinRange and < MaxRange;
+        Vector3 muzzle = Position + new Vector3(0f, 0.6f, 0f);
+
         _cooldown -= deltaSeconds;
-        if (_cooldown <= 0f && ahead is > MinRange and < MaxRange)
+        if (_cooldown <= 0f && inRange)
         {
             _cooldown = FireInterval;
-            context.FireAtPlayer(Position + new Vector3(0f, 0.6f, 0f));
+            _secondShot = PairGap;
+            context.FireAtPlayer(muzzle);
+        }
+
+        if (_secondShot >= 0f)
+        {
+            _secondShot -= deltaSeconds;
+            if (_secondShot < 0f && inRange)
+            {
+                context.FireAtPlayer(muzzle, lead: 0.9f);
+            }
         }
     }
 }
 
 /// <summary>
-/// Spinner: comes head-on, spinning, drifting toward the player. Bursts into a ring of shots when it gets
+/// Spinner: comes head-on, spinning, homing on the player. Bursts into a ring of shots when it gets
 /// close, or when shot. Kill it far away to give yourself room.
 /// </summary>
 public sealed class Spinner : Enemy
@@ -165,9 +215,11 @@ public sealed class Spinner : Enemy
     public const int BurstCount = 8;
 
     private const float ClosingSpeed = 24f;
-    private const float HomingSpeed = 3f;
+    private const float HomingSpeed = 5f;
     private const float BurstRange = 26f;
     private const float RadialSpeed = 7f;
+
+    private bool _selfDestructed;
 
     /// <summary>Creates a Spinner.</summary>
     public Spinner(Vector3 position)
@@ -176,9 +228,13 @@ public sealed class Spinner : Enemy
     }
 
     /// <inheritdoc />
+    public override bool ExplodesWhenLeaving => _selfDestructed;
+
+    /// <inheritdoc />
     protected override void Think(float deltaSeconds, EnemyContext context)
     {
-        Vector3 toPlayer = context.PlayerPosition - Position;
+        // Home on where the player is heading, not just where they are.
+        Vector3 toPlayer = context.PlayerPosition + (new Vector3(context.PlayerBoxVelocity.X, context.PlayerBoxVelocity.Y, 0f) * 0.5f) - Position;
         var lateral = new Vector2(toPlayer.X, toPlayer.Y);
         if (lateral.LengthSquared() > 1f)
         {
@@ -196,11 +252,6 @@ public sealed class Spinner : Enemy
         }
     }
 
-    private bool _selfDestructed;
-
-    /// <inheritdoc />
-    public override bool ExplodesWhenLeaving => _selfDestructed;
-
     /// <inheritdoc />
     public override void OnDestroyed(EnemyContext context) => Burst(context);
 
@@ -216,20 +267,25 @@ public sealed class Spinner : Enemy
 }
 
 /// <summary>
-/// Gunship: a tough mid-size ship that holds station ahead of the player, drifting to stay in line,
-/// fires aimed 3-shot bursts, and leaves after a while if not destroyed. Drops a laser upgrade.
+/// Gunship: a tough mid-size ship that holds station ahead of the player and strafes from side to side
+/// across their lane, firing fanned 3-shot bursts that lead the player. Sidesteps sustained fire, and gets
+/// angrier (faster bursts) when badly damaged. Leaves after a while if not destroyed. Drops a laser upgrade.
 /// </summary>
 public sealed class Gunship : Enemy
 {
     private const float StationDistance = 65f;
-    private const float StayTime = 14f;
-    private const float BurstInterval = 2.8f;
+    private const float StayTime = 16f;
+    private const float BurstInterval = 2.4f;
+    private const float AngryBurstInterval = 1.6f;
     private const float ShotGap = 0.18f;
     private const int ShotsPerBurst = 3;
+    private const float StrafeWidth = 8f;
+    private const float StrafePeriod = 3.2f;
 
     private float _burstCooldown = 1.5f;
     private float _shotTimer;
     private int _shotsLeft;
+    private Vector2 _dodge;
 
     /// <summary>Creates a Gunship.</summary>
     public Gunship(Vector3 position)
@@ -242,6 +298,9 @@ public sealed class Gunship : Enemy
 
     /// <inheritdoc />
     public override float ExplosionSize => 4.5f;
+
+    /// <summary>True once below half health: it fires faster.</summary>
+    public bool IsAngry => Health * 2 < MaxHealth;
 
     /// <inheritdoc />
     protected override void Think(float deltaSeconds, EnemyContext context)
@@ -261,24 +320,29 @@ public sealed class Gunship : Enemy
             return;
         }
 
-        // Ease to station ahead, and drift toward the player's lane with a lazy sway.
-        float closing = Math.Clamp((ahead - StationDistance) * 1.2f, -20f, 30f);
-        float sway = MathF.Sin(Age * 0.9f) * 4f;
-        float targetX = context.PlayerPosition.X + sway;
-        float targetY = context.PlayerPosition.Y + 3f;
-        Velocity = new Vector3(
-            Math.Clamp((targetX - Position.X) * 0.8f, -6f, 6f),
-            Math.Clamp((targetY - Position.Y) * 0.8f, -4f, 4f),
-            context.PlayerSpeed - closing);
-        Roll = -Math.Clamp(Velocity.X / 6f, -1f, 1f) * 0.35f;
+        UpdateEvasion(deltaSeconds, context, strength: 9f, cooldown: IsAngry ? 1.4f : 2.2f, minAhead: 25f);
 
-        // 3-shot bursts, fanned slightly.
+        // Dodges shift where it's heading for a few seconds, so they aren't steered straight back.
+        _dodge = (_dodge + (EvadeVelocity * deltaSeconds)) * MathF.Exp(-0.4f * deltaSeconds);
+
+        // Ease to station ahead, and strafe back and forth across the player's lane.
+        float closing = Math.Clamp((ahead - StationDistance) * 1.2f, -20f, 30f);
+        float strafe = StrafeWidth * MathF.Sin(Age * MathF.Tau / StrafePeriod);
+        float targetX = context.PlayerPosition.X + strafe + _dodge.X;
+        float targetY = context.PlayerPosition.Y + 3f + _dodge.Y;
+        Velocity = new Vector3(
+            Math.Clamp((targetX - Position.X) * 1.5f, -12f, 12f),
+            Math.Clamp((targetY - Position.Y) * 0.8f, -5f, 5f),
+            context.PlayerSpeed - closing);
+        Roll = -Math.Clamp(Velocity.X / 10f, -1f, 1f) * 0.45f;
+
+        // 3-shot bursts, fanned, leading the player.
         _burstCooldown -= deltaSeconds;
         if (_shotsLeft == 0 && _burstCooldown <= 0f && ahead > 20f)
         {
             _shotsLeft = ShotsPerBurst;
             _shotTimer = 0f;
-            _burstCooldown = BurstInterval;
+            _burstCooldown = IsAngry ? AngryBurstInterval : BurstInterval;
         }
 
         if (_shotsLeft > 0)
@@ -287,7 +351,7 @@ public sealed class Gunship : Enemy
             if (_shotTimer <= 0f)
             {
                 float spread = (_shotsLeft - 2) * 2.5f;
-                context.FireAtPlayer(Position + new Vector3(0f, -0.8f, -2f), spreadX: spread);
+                context.FireAtPlayer(Position + new Vector3(0f, -0.8f, -2f), spreadX: spread, lead: 0.5f);
                 _shotsLeft--;
                 _shotTimer = ShotGap;
             }

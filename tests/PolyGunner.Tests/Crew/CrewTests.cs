@@ -220,6 +220,72 @@ public class SquadronTests
     }
 
     [Fact]
+    public void RollCall_EveryWingmateChecksIn_ThenWolfFormsUp()
+    {
+        var arena = new CrewArena([new CrewEventCue(10f, CrewEventKind.Intro, CrewMember.Wolf)]);
+
+        arena.Run(30f);
+
+        List<CommsLine> lines = arena.Squad.Comms.History.ToList();
+        Assert.Equal(CrewCue.Intro, lines[0].Cue);
+        Assert.Equal(
+            Roster.Wingmates.OrderBy(m => m),
+            lines.Where(l => l.Cue == CrewCue.CheckIn).Select(l => l.Speaker).OrderBy(m => m));
+        Assert.Equal(CrewCue.FormUp, lines.Last(l => l.Speaker == CrewMember.Wolf).Cue);
+        Assert.True(lines.FindIndex(l => l.Cue == CrewCue.FormUp) > lines.FindLastIndex(l => l.Cue == CrewCue.CheckIn));
+        Assert.False(arena.Squad.IsRollCallActive);
+    }
+
+    [Fact]
+    public void RollCall_SkipsWingmatesWhoAreOut()
+    {
+        var arena = new CrewArena([new CrewEventCue(10f, CrewEventKind.Intro, CrewMember.Wolf)]);
+        Wingmate pedro = arena.Squad.Get(CrewMember.Pedro);
+        while (!pedro.IsOut)
+        {
+            pedro.TakeHit();
+        }
+
+        arena.Run(30f);
+
+        Assert.False(arena.Said(CrewMember.Pedro, CrewCue.CheckIn));
+        Assert.True(arena.Said(CrewMember.Lizzie, CrewCue.CheckIn));
+        Assert.True(arena.Said(CrewMember.Wolf, CrewCue.FormUp));
+    }
+
+    [Fact]
+    public void ChaserOnTheTail_AWingmateShoutsToBrake_ThenCheersTheOvershoot()
+    {
+        var arena = new CrewArena();
+        arena.World.Add(new Chaser(new Vector3(0f, 0f, -40f)));
+
+        arena.Run(6f);
+        Assert.Contains(arena.Squad.Comms.History, l => l.Cue == CrewCue.BogeyOnSix && l.Speaker != CrewMember.Wolf);
+
+        var brake = new FlightControls(Vector2.Zero, false, true, false, false, false, false);
+        for (int i = 0; i < 96; i++)
+        {
+            arena.Ship.Update(Arena.Step, brake);
+            arena.World.Update(Arena.Step, arena.Ship, false);
+            arena.Squad.Update(Arena.Step, arena.Ship, arena.World);
+        }
+
+        arena.Run(1f);
+        Assert.Contains(arena.Squad.Comms.History, l => l.Cue == CrewCue.Overshot);
+    }
+
+    [Fact]
+    public void ChaserLeftOnTheTail_GetsANagToBrake()
+    {
+        var arena = new CrewArena();
+        arena.World.Add(new Chaser(new Vector3(0f, 0f, -40f)));
+
+        arena.Run(14f);
+
+        Assert.Contains(arena.Squad.Comms.History, l => l.Cue == CrewCue.TailReminder);
+    }
+
+    [Fact]
     public void PlayerCrash_AWingmateCriesOut_AndWolfAnswersOnRespawn()
     {
         var arena = new CrewArena();

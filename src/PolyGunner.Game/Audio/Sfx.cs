@@ -15,7 +15,23 @@ public enum Sfx
     ExplosionLarge,
     PlayerHit,
     Bump,
+
+    /// <summary>Flying into a building or other prop: a harsh metal crunch.</summary>
+    Impact,
     Crash,
+
+    // ---- Warnings ----------------------------------------------------------------------
+    /// <summary>Low-shield siren, two bars left.</summary>
+    AlarmLow,
+
+    /// <summary>Low-shield siren, last bar: faster and higher.</summary>
+    AlarmCritical,
+
+    /// <summary>A chaser has got on the player's tail.</summary>
+    TailAlert,
+
+    /// <summary>A chaser is about to fire.</summary>
+    TailLock,
     Deflect,
     BarrelRoll,
     Boost,

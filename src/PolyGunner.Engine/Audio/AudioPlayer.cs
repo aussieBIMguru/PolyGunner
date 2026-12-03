@@ -158,6 +158,19 @@ public sealed unsafe class AudioPlayer : IDisposable
         _al.SetSourceProperty(source, SourceFloat.Pitch, Math.Clamp(pitch, 0.25f, 4f));
     }
 
+    /// <summary>Plays a loop again from its start (music on a level restart).</summary>
+    public void RestartLoop(int loop)
+    {
+        if (_al is null || (uint)loop >= (uint)_loops.Count)
+        {
+            return;
+        }
+
+        uint source = _loops[loop];
+        _al.SourceStop(source);
+        _al.SourcePlay(source);
+    }
+
     /// <summary>Finds an idle one-shot voice, or steals the next in rotation (roughly the oldest).</summary>
     private uint TakeVoice()
     {

@@ -19,20 +19,22 @@ public static class EnemyMeshes
         EnemyKind.Spinner => Spinner(),
         EnemyKind.Gunship => Gunship(),
         EnemyKind.Bandit => Bandit(),
+        EnemyKind.Chaser => Bandit(Palette.Hex(0xE0C020), Palette.Glow(1f, 0.9f, 0.2f)),
         _ => EffectMeshes.Octahedron(Palette.Hex(0xB0B0B0), Palette.Hex(0x707070)),
     };
 
     /// <summary>
     /// Enemy fighter for crew events: dark gunmetal with red forward-swept wings, so it reads as hostile
     /// next to the squad's fighters. Usually seen from behind, so the engine glow is generous.
+    /// Tail-chasers use the same airframe with yellow trim (<paramref name="trimColour"/>, <paramref name="canopyColour"/>).
     /// </summary>
-    public static MeshData Bandit()
+    public static MeshData Bandit(Vector4? trimColour = null, Vector4? canopyColour = null)
     {
         var b = new MeshBuilder();
         Vector4 hull = Palette.Hex(0x4A4A58);
         Vector4 under = Palette.Hex(0x26262E);
-        Vector4 trim = Palette.Hex(0xD03030);
-        Vector4 canopy = Palette.Glow(1f, 0.35f, 0.3f);
+        Vector4 trim = trimColour ?? Palette.Hex(0xD03030);
+        Vector4 canopy = canopyColour ?? Palette.Glow(1f, 0.35f, 0.3f);
         Vector4 engine = Palette.Glow(1f, 0.55f, 0.1f);
 
         // ---- Fuselage: a closed spindle ------------------------------------------------

@@ -7,11 +7,12 @@ using PolyGunner.Game.World;
 
 namespace PolyGunner.Game.Combat;
 
-/// <summary>What happened in one combat step, for the scene's screen flash, shake and so on.</summary>
+/// <summary>What happened in one combat step, for the scene's screen flash, shake, crew callouts and so on.</summary>
 /// <param name="PlayerHit">The player took damage from a shot or a ram.</param>
 /// <param name="Kills">Enemies destroyed this step.</param>
 /// <param name="BigExplosion">A large enemy blew up (worth a camera kick).</param>
-public readonly record struct CombatStepResult(bool PlayerHit, int Kills, bool BigExplosion);
+/// <param name="Chasers">Chaser events this step (one got on the player's tail, overshot, or is about to fire).</param>
+public readonly record struct CombatStepResult(bool PlayerHit, int Kills, bool BigExplosion, ChaserEvents Chasers = ChaserEvents.None);
 
 /// <summary>
 /// All combat in a level: spawning from the script, the player's gun, enemies, projectiles,
@@ -26,12 +27,16 @@ public sealed class CombatWorld
     private const float ChargeSplashRadius = 7f;
     private const float DeflectedLife = 1.5f;
 
+    /// <summary>Enemies treat the player as "firing" for this long after a shot.</summary>
+    private const float FiringMemory = 0.35f;
+
     private readonly RailPath _rail;
     private readonly PropField _props;
     private readonly EnemyContext _context;
     private readonly List<Enemy> _enemies = [];
     private readonly List<Pickup> _pickups = [];
     private readonly Random _random;
+    private float _sinceLastShot = float.PositiveInfinity;
 
     /// <summary>Creates a combat world for a level.</summary>
     /// <param name="rail">The level's rail.</param>
@@ -74,6 +79,12 @@ public sealed class CombatWorld
     /// <summary>When false, the spawn script is paused (debug).</summary>
     public bool SpawningEnabled { get; set; } = true;
 
+    /// <summary>What happened in the most recent <see cref="Update"/> (the crew react to it).</summary>
+    public CombatStepResult LastStep { get; private set; }
+
+    /// <summary>Chasers currently behind the player (for the HUD's tail warning).</summary>
+    public IEnumerable<Chaser> ChasersBehind => _enemies.OfType<Chaser>().Where(c => c.IsActive && c.IsBehind);
+
     /// <summary>Advances combat one step. Call after the ship has moved for this step.</summary>
     /// <param name="deltaSeconds">Step length.</param>
     /// <param name="ship">The player.</param>
@@ -83,6 +94,8 @@ public sealed class CombatWorld
         Vector3 player = RailSpace.Of(ship);
         _context.PlayerPosition = player;
         _context.PlayerSpeed = ship.Speed;
+        _context.PlayerBoxVelocity = ship.IsFlying ? ship.Velocity : Vector2.Zero;
+        _context.PlayerAim = AimDirection(ship);
 
         if (SpawningEnabled)
         {
@@ -91,6 +104,7 @@ public sealed class CombatWorld
 
         // A crashing or wrecked ship can't shoot, be shot, ram or collect anything.
         bool flying = ship.IsFlying;
+        _sinceLastShot += deltaSeconds;
         if (flying)
         {
             FireGun(deltaSeconds, ship, player, fireHeld);
@@ -100,9 +114,26 @@ public sealed class CombatWorld
             Gun.Reset();
         }
 
+        _context.PlayerFiring = _sinceLastShot < FiringMemory;
+
+        ChaserEvents chaserEvents = ChaserEvents.None;
         foreach (Enemy enemy in _enemies)
         {
             enemy.Update(deltaSeconds, _context);
+            if (enemy is Chaser chaser)
+            {
+                chaserEvents |= chaser.Events;
+            }
+        }
+
+        if (flying && chaserEvents.HasFlag(ChaserEvents.OnTail))
+        {
+            Sounds.Play(Sfx.TailAlert);
+        }
+
+        if (flying && chaserEvents.HasFlag(ChaserEvents.Warning))
+        {
+            Sounds.Play(Sfx.TailLock);
         }
 
         Projectiles.Update(deltaSeconds);
@@ -118,7 +149,8 @@ public sealed class CombatWorld
         UpdatePickups(deltaSeconds, ship, player, flying);
         Explosions.Update(deltaSeconds);
 
-        return new CombatStepResult(playerHit, kills, big);
+        LastStep = new CombatStepResult(playerHit, kills, big, chaserEvents);
+        return LastStep;
     }
 
     /// <summary>Adds an enemy directly (tests, debugging, scripted events).</summary>
@@ -154,6 +186,8 @@ public sealed class CombatWorld
         Gun.Reset();
         Script.Reset(playerDistance);
         Hits = 0;
+        LastStep = default;
+        _sinceLastShot = float.PositiveInfinity;
     }
 
     /// <summary>
@@ -195,6 +229,11 @@ public sealed class CombatWorld
     private void FireGun(float deltaSeconds, PlayerShip ship, Vector3 player, bool fireHeld)
     {
         GunActions actions = Gun.Update(deltaSeconds, fireHeld);
+
+        if (actions.HasFlag(GunActions.Laser) || actions.HasFlag(GunActions.ChargeShot))
+        {
+            _sinceLastShot = 0f;
+        }
 
         if (actions.HasFlag(GunActions.Laser))
         {

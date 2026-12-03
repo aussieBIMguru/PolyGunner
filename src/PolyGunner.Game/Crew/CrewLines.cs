@@ -3,8 +3,23 @@ namespace PolyGunner.Game.Crew;
 /// <summary>Moments the crew talk about.</summary>
 public enum CrewCue
 {
-    /// <summary>Level start (Wolf).</summary>
+    /// <summary>Level start: Wolf calls for the wings to check in.</summary>
     Intro,
+
+    /// <summary>A wingmate answers the roll call at the start of the level.</summary>
+    CheckIn,
+
+    /// <summary>Wolf wraps up the roll call (everyone has checked in).</summary>
+    FormUp,
+
+    /// <summary>A chaser has got on the player's tail: a wingmate warns them to brake.</summary>
+    BogeyOnSix,
+
+    /// <summary>The chaser is still on the player's tail: a wingmate nags them to brake.</summary>
+    TailReminder,
+
+    /// <summary>The player braked and the chaser flew past into their sights.</summary>
+    Overshot,
 
     /// <summary>A bandit breaks past the player with a wingmate on its tail.</summary>
     ChaseStart,
@@ -51,8 +66,16 @@ public static class CrewLines
         // ---- Wolf (the player) ---------------------------------------------------------------
         [(CrewMember.Wolf, CrewCue.Intro)] =
         [
+            "Wolf here. All wings, check in.",
+            "This is Wolf. Sound off, people.",
+            "Wolf to all wings. Check in.",
+        ],
+        [(CrewMember.Wolf, CrewCue.FormUp)] =
+        [
             "All wings, form up. Keep it tight and stay sharp.",
             "Here they come. Nobody gets left behind.",
+            "Good. Weapons hot. Let's go to work.",
+            "Copy all. Stay on my wing and watch your six.",
         ],
         [(CrewMember.Wolf, CrewCue.Respawned)] =
         [
@@ -62,6 +85,30 @@ public static class CrewLines
         ],
 
         // ---- Lizzie: cautious, motherly -------------------------------------------------------
+        [(CrewMember.Lizzie, CrewCue.CheckIn)] =
+        [
+            "Lizzie here. Right behind you, dear.",
+            "Lizzie checking in. Do be careful today, Wolf.",
+            "Here! All green. Fly safe, everyone. Please.",
+            "Lizzie, ready. I packed snacks for afterwards.",
+            "Checking in. Has everyone had a proper breakfast?",
+        ],
+        [(CrewMember.Lizzie, CrewCue.BogeyOnSix)] =
+        [
+            "Wolf, bogey on your six! Hit the brakes, let him fly past!",
+            "Behind you, dear! Slow down and he'll overshoot!",
+            "One's sneaking up behind you! Ease off the throttle!",
+        ],
+        [(CrewMember.Lizzie, CrewCue.TailReminder)] =
+        [
+            "He's still on you, Wolf! Brake! Please!",
+            "Slow down, dear! He can't stop in time!",
+        ],
+        [(CrewMember.Lizzie, CrewCue.Overshot)] =
+        [
+            "He overshot! He's right in front of you, Wolf!",
+            "There he goes! Now get him, dear!",
+        ],
         [(CrewMember.Lizzie, CrewCue.ChaseStart)] =
         [
             "One's making a run for it, Wolf. I'm on him.",
@@ -113,6 +160,30 @@ public static class CrewLines
         ],
 
         // ---- Pedro: the brains, snide ----------------------------------------------------------
+        [(CrewMember.Pedro, CrewCue.CheckIn)] =
+        [
+            "Pedro. Systems nominal. Odds of success: acceptable.",
+            "Pedro checking in. I've run the numbers. Don't ask.",
+            "Present. Sensors calibrated, unlike some people's aim.",
+            "Pedro online. Seventy-one percent chance of glory.",
+            "Here. Try to stick to the plan this time, Wolf.",
+        ],
+        [(CrewMember.Pedro, CrewCue.BogeyOnSix)] =
+        [
+            "Bandit on your tail. Brake and he'll overshoot. Basic physics.",
+            "Hostile on your six! Throttle back, make him pass!",
+            "Contact behind you, Wolf. Slow down. Now.",
+        ],
+        [(CrewMember.Pedro, CrewCue.TailReminder)] =
+        [
+            "Wolf, he is STILL behind you. The brake. Use it.",
+            "Throttle back! Why does nobody listen to me?",
+        ],
+        [(CrewMember.Pedro, CrewCue.Overshot)] =
+        [
+            "Textbook overshoot. Fire at will.",
+            "He's in front of you now. Shoot him. Obviously.",
+        ],
         [(CrewMember.Pedro, CrewCue.ChaseStart)] =
         [
             "Target fleeing past you. Plotting an intercept.",
@@ -164,6 +235,30 @@ public static class CrewLines
         ],
 
         // ---- Maive: arrogant, blunt ---------------------------------------------------------
+        [(CrewMember.Maive, CrewCue.CheckIn)] =
+        [
+            "Maive. Let's get this over with.",
+            "Yeah, yeah, I'm here. Try not to slow me down.",
+            "Maive here. Don't wait up, old man!",
+            "I'll take the big ones. You lot can pick up the scraps.",
+            "Ooh-ooh! Ready to show you how it's done!",
+        ],
+        [(CrewMember.Maive, CrewCue.BogeyOnSix)] =
+        [
+            "You've got one on your tail, old man! Brake, brake!",
+            "Bogey behind you! Pull back and let him by, then smoke him!",
+            "Wolf! Six o'clock! Slam the brakes!",
+        ],
+        [(CrewMember.Maive, CrewCue.TailReminder)] =
+        [
+            "Brake already! He's chewing your tail!",
+            "Hit the brakes, Wolf! Are you deaf?",
+        ],
+        [(CrewMember.Maive, CrewCue.Overshot)] =
+        [
+            "Ha! Sucker flew right past you! Smoke him!",
+            "He overshot! Light him up!",
+        ],
         [(CrewMember.Maive, CrewCue.ChaseStart)] =
         [
             "Out of my way, old man. This one's mine!",
@@ -223,6 +318,7 @@ public static class CrewLines
     [
         CrewCue.ChaseStart, CrewCue.ChaseGotIt, CrewCue.KillStolen, CrewCue.RescuePlea, CrewCue.RescueHit,
         CrewCue.Rescued, CrewCue.RescueEscaped, CrewCue.PullingOut, CrewCue.Assist, CrewCue.PlayerCrashed,
+        CrewCue.CheckIn, CrewCue.BogeyOnSix, CrewCue.TailReminder, CrewCue.Overshot,
     ];
 
     /// <summary>All the variants for a member and cue (empty if none).</summary>

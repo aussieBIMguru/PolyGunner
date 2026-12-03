@@ -3,7 +3,7 @@ namespace PolyGunner.Game.Crew;
 /// <summary>Scripted crew moments.</summary>
 public enum CrewEventKind
 {
-    /// <summary>Wolf's opening call. No ships, just comms.</summary>
+    /// <summary>Wolf's opening call and the wingmates' check-ins. No ships, just comms.</summary>
     Intro,
 
     /// <summary>A bandit breaks past over the player's shoulder with a wingmate chasing it. Shoot it first, or let them have it.</summary>
@@ -40,7 +40,8 @@ public static class TestCourseCrewEvents
             (CrewEventKind.Rescue, CrewMember.Lizzie),
         ];
 
-        var cues = new List<CrewEventCue> { new(40f, CrewEventKind.Intro, CrewMember.Wolf) };
+        // The roll call starts once the opening wipe has cleared (about two seconds in).
+        var cues = new List<CrewEventCue> { new(80f, CrewEventKind.Intro, CrewMember.Wolf) };
         for (int i = 0; i < plan.Length; i++)
         {
             float at = railLength * (i + 0.55f) / (plan.Length + 0.5f);

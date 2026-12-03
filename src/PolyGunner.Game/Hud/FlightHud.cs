@@ -1,5 +1,6 @@
 using System.Numerics;
 using PolyGunner.Engine.Rendering;
+using PolyGunner.Game.Audio;
 using PolyGunner.Game.Flight;
 
 namespace PolyGunner.Game.Hud;
@@ -26,6 +27,8 @@ public static class FlightHud
     private static readonly Vector4 _marker = new(1f, 0.85f, 0.2f, 1f);
     private static readonly Vector4 _crashPip = new(1f, 0.25f, 0.2f, 1f);
     private static readonly Vector4 _deflect = new(0.4f, 1f, 1f, 0.9f);
+    private static readonly Vector4 _divider = new(0f, 0f, 0f, 0.8f);
+    private static readonly Vector4 _shadow = new(0f, 0f, 0f, 0.6f);
 
     /// <summary>Queues the HUD for one frame.</summary>
     /// <param name="hud">Target renderer.</param>
@@ -33,7 +36,8 @@ public static class FlightHud
     /// <param name="progress">Level progress 0..1.</param>
     /// <param name="hitFlash">Damage flash strength 0..1.</param>
     /// <param name="time">Scene time in seconds (for blinking).</param>
-    public static void Draw(HudRenderer hud, PlayerShip ship, float progress, float hitFlash, float time)
+    /// <param name="alarm">Low-shield siren level (the gauge and screen edge pulse with it).</param>
+    public static void Draw(HudRenderer hud, PlayerShip ship, float progress, float hitFlash, float time, AlarmLevel alarm = AlarmLevel.None)
     {
         bool blinkOn = ((int)(time * 12f) & 1) == 0;
 
@@ -43,15 +47,29 @@ public static class FlightHud
             hud.Rect(0, 0, W, H, new Vector4(1f, 0.1f, 0.05f, 0.35f * hitFlash));
         }
 
-        // ---- Shield ----------------------------------------------------------------------
-        float shield = ship.ShieldFraction;
-        Vector4 shieldColour = shield > 0.5f ? _shieldHigh : shield > 0.25f ? _shieldMid : _shieldLow;
+        DrawShieldWarning(hud, alarm, time);
+
+        // ---- Shield: a gauge split into bars ---------------------------------------------------
+        int bars = ship.ShieldBarsLeft;
+        Vector4 shieldColour = bars >= 3 ? _shieldHigh : bars == 2 ? _shieldMid : _shieldLow;
         if (ship.IsInvulnerable && blinkOn)
         {
             shieldColour = _white;
         }
+        else if (alarm == AlarmLevel.Critical && ((int)(time * 8f) & 1) == 1)
+        {
+            shieldColour = _white;
+        }
 
-        hud.Gauge(10, H - 18, 84, 8, shield, shieldColour, _back, _border);
+        const float gaugeX = 10f, gaugeY = H - 18, gaugeWidth = 84f;
+        hud.Gauge(gaugeX, gaugeY, gaugeWidth, 8, ship.ShieldFraction, shieldColour, _back, _border);
+
+        int segments = ship.Tuning.ShieldBars;
+        for (int i = 1; i < segments; i++)
+        {
+            float x = gaugeX + 1f + ((gaugeWidth - 2f) * i / segments);
+            hud.Rect(x, gaugeY + 1, 1, 6, _divider);
+        }
 
         for (int i = 0; i < Math.Min(ship.Crashes, 12); i++)
         {
@@ -86,6 +104,39 @@ public static class FlightHud
         if (ship.GodMode)
         {
             hud.Rect(4, 4, 6, 6, _marker);
+        }
+    }
+
+    /// <summary>
+    /// Low shield: a blinking "SHIELD LOW" under the progress bar on two bars; on the last bar a faster
+    /// "SHIELD CRITICAL" and the screen edges pulse red in time with the siren.
+    /// </summary>
+    private static void DrawShieldWarning(HudRenderer hud, AlarmLevel alarm, float time)
+    {
+        if (alarm == AlarmLevel.None)
+        {
+            return;
+        }
+
+        bool critical = alarm == AlarmLevel.Critical;
+        float period = critical ? ShieldAlarm.CriticalInterval : ShieldAlarm.LowInterval;
+        float phase = (time % period) / period;
+
+        if (critical)
+        {
+            float pulse = 0.45f * (1f - phase);
+            var edge = new Vector4(1f, 0.05f, 0.05f, pulse);
+            hud.Rect(0, 0, W, 4, edge);
+            hud.Rect(0, H - 4, W, 4, edge);
+            hud.Rect(0, 4, 4, H - 8, edge);
+            hud.Rect(W - 4, 4, 4, H - 8, edge);
+        }
+
+        if (phase < 0.6f)
+        {
+            string text = critical ? "SHIELD CRITICAL" : "SHIELD LOW";
+            Vector4 colour = critical ? _shieldLow : _shieldMid;
+            PixelFont.Draw(hud, (W - PixelFont.Measure(text)) / 2f, 18, text, colour, 1, _shadow);
         }
     }
 }

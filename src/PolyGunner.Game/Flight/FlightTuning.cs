@@ -42,6 +42,9 @@ public sealed record FlightTuning
 
     // ---- Damage ------------------------------------------------------------------------
     public float MaxShield { get; init; } = 100f;
+
+    /// <summary>The shield gauge is split into this many bars (the low-shield sirens sound at two and one).</summary>
+    public int ShieldBars { get; init; } = 5;
     public float GroundDamage { get; init; } = 8f;
     public float ObstacleDamage { get; init; } = 12f;
     public float InvulnerableSeconds { get; init; } = 1.2f;

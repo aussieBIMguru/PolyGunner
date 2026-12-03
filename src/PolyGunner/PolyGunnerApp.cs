@@ -76,7 +76,7 @@ public sealed class PolyGunnerApp : IDisposable
         _scene.Load(_gl);
 
         Console.WriteLine($"OpenGL {_gl.GetStringS(StringName.Version)} on {_gl.GetStringS(StringName.Renderer)}");
-        Console.WriteLine("F1 res | F2 scene Hz | F3 snap | F4 light bands | F5 15-bit | F6 wireframe | F7 god mode | F8 laser tier | F9 spawns | F10 crew event | F11 crash | Backspace restart | Esc quit");
+        Console.WriteLine("F1 res | F2 scene Hz | F3 snap | F4 light bands | F5 15-bit | F6 wireframe | F7 god mode | F8 laser tier | F9 spawns | F10 crew event | F11 crash | F12 music | Backspace restart | Esc quit");
     }
 
     private void OnRender(double deltaSeconds)

@@ -64,6 +64,9 @@ public sealed class CommsChannel
     /// <summary>True while the current line is still typing (the portrait's mouth moves).</summary>
     public bool IsTalking => Current is not null && VisibleCharacters < Current.Text.Length && LineTime >= SlideSeconds;
 
+    /// <summary>True once the current line has finished typing and is holding before it closes.</summary>
+    public bool IsHolding => Current is not null && VisibleCharacters >= Current.Text.Length;
+
     /// <summary>Lines accepted onto the channel, oldest first (the last few dozen). Handy for tests and logs.</summary>
     public IReadOnlyList<CommsLine> History => _history;
 

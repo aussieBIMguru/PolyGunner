@@ -1,6 +1,7 @@
 using System.Numerics;
 using PolyGunner.Engine.Rendering;
 using PolyGunner.Game.Combat;
+using PolyGunner.Game.Enemies;
 using PolyGunner.Game.Flight;
 
 namespace PolyGunner.Game.Hud;
@@ -48,6 +49,12 @@ public static class CombatHud
     private static readonly Vector4 _single = new(0.45f, 1f, 0.45f, 1f);
     private static readonly Vector4 _twin = new(0.45f, 1f, 0.85f, 1f);
     private static readonly Vector4 _hyper = new(0.45f, 0.65f, 1f, 1f);
+    private static readonly Vector4 _tail = new(1f, 0.25f, 0.2f, 1f);
+    private static readonly Vector4 _tailClosing = new(1f, 0.25f, 0.2f, 0.5f);
+    private static readonly Vector4 _tailFire = new(1f, 0.9f, 0.2f, 1f);
+
+    private const float TailPixelsPerUnit = 5f;
+    private const float TailSpread = 55f;
 
     /// <summary>Queues the combat HUD for one frame.</summary>
     public static void Draw(HudRenderer hud, ReticleScreen reticles, CombatWorld combat, PlayerShip ship, float time)
@@ -84,6 +91,48 @@ public static class CombatHud
 
         PixelFont.Draw(hud, 10, H - 34, "LASER", _label, 1, _shadow);
         PixelFont.Draw(hud, 10 + PixelFont.Measure("LASER ") , H - 34, ship.LaserTier.Label(), tierColour, 1, _shadow);
+
+        DrawTailWarning(hud, combat, ship, time);
+    }
+
+    /// <summary>
+    /// Chasers behind the player, who can't see them: "BOGEY ON YOUR SIX" at the top, and a double chevron
+    /// along the bottom edge under each one, placed by where it sits left or right of the ship. A chevron
+    /// flashes yellow just before its chaser fires: move off that line.
+    /// </summary>
+    private static void DrawTailWarning(HudRenderer hud, CombatWorld combat, PlayerShip ship, float time)
+    {
+        bool any = false;
+        Vector3 player = RailSpace.Of(ship);
+        bool fastBlink = ((int)(time * 16f) & 1) == 0;
+
+        foreach (Chaser chaser in combat.ChasersBehind)
+        {
+            any = true;
+            float x = (W / 2f) + Math.Clamp((chaser.Position.X - player.X) * TailPixelsPerUnit, -TailSpread, TailSpread);
+            Vector4 colour = chaser.State == ChaserState.Closing
+                ? _tailClosing
+                : chaser.IsAboutToFire ? (fastBlink ? _tailFire : _number) : _tail;
+
+            Chevron(hud, x, H - 16, colour);
+            Chevron(hud, x, H - 10, colour);
+        }
+
+        if (any && ((int)(time * 4f) & 1) == 0)
+        {
+            const string text = "BOGEY ON YOUR SIX - BRAKE!";
+            PixelFont.Draw(hud, (W - PixelFont.Measure(text)) / 2f, 28, text, _tail, 1, _shadow);
+        }
+    }
+
+    /// <summary>A downward-pointing chevron, 11 pixels wide, centred on <paramref name="x"/>.</summary>
+    private static void Chevron(HudRenderer hud, float x, float y, Vector4 colour)
+    {
+        for (int row = 0; row < 5; row++)
+        {
+            hud.Rect(x - 6 + row, y + row, 2, 1, colour);
+            hud.Rect(x + 4 - row, y + row, 2, 1, colour);
+        }
     }
 
     /// <summary>Four corner brackets around <paramref name="centre"/>.</summary>

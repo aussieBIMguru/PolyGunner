@@ -36,6 +36,14 @@ public sealed class TestRangeScene : IScene
     private const float FaceOnPushStep = 0.75f;
     private const float TrailInterval = 0.06f;
 
+    // ---- Opening and respawn transitions -----------------------------------------------------
+    private const float OpeningBlackSeconds = 0.8f;
+    private const float OpeningRevealSeconds = 1.1f;
+    private const float OpeningLetterboxSeconds = 3.8f;
+    private const float TitleSeconds = 2.6f;
+    private const float RespawnCoverSeconds = 0.45f;
+    private const float RespawnRevealSeconds = 0.7f;
+
     private static readonly SceneLighting _lighting = new(new Vector3(-0.4f, -1f, -0.35f), 0.35f);
     private static readonly Vector4 _flashWhite = Palette.Glow(1f, 1f, 1f);
 
@@ -47,6 +55,9 @@ public sealed class TestRangeScene : IScene
     private readonly Dictionary<EnemyKind, (Mesh Normal, Mesh Flash)> _enemyMeshes = [];
     private readonly Dictionary<CrewMember, (Mesh Normal, Mesh Flash)> _wingmateMeshes = [];
     private readonly List<CrewMarker> _crewMarkers = [];
+    private readonly ScreenWipe _wipe = new();
+    private readonly ShieldAlarm _alarm = new();
+    private float _openingTime;
 
     private PropField _props = new([]);
     private CombatWorld? _combat;
@@ -151,6 +162,7 @@ public sealed class TestRangeScene : IScene
         _upgradeMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(0.3f, 0.5f, 1f), Palette.Glow(0.85f, 0.95f, 1f)));
 
         _chase.Snap(_rail, _ship);
+        BeginLevel();
         Console.WriteLine($"Test course: {_rail.Length:0} units, {_props.Props.Count} props, {_combat.Script.Waves.Count} enemy waves, {_squad.Cues.Count} crew cues");
         Console.WriteLine(_audio?.IsAvailable == true ? "Audio: OpenAL ready" : "Audio: silent");
     }
@@ -206,16 +218,19 @@ public sealed class TestRangeScene : IScene
 
         // Ship events now hold this step's crash, bounce, explosion or respawn, wherever they came from.
         ShowCrashEffects(deltaSeconds, _ship.Events, _combat);
+        UpdateTransitions(deltaSeconds, _ship.Events);
 
         _squad.Update(deltaSeconds, _ship, _combat);
         _chase.Update(deltaSeconds, _rail, _ship);
 
         PlayFlightSounds(_combat.Sounds, boostBefore, rollingBefore, rechargingBefore);
+        _alarm.Update(deltaSeconds, _ship, _combat.Sounds);
 
         if (_sounds is not null)
         {
             _sounds.Flush(_combat.Sounds);
             _sounds.UpdateEngine(_ship);
+            _sounds.UpdateMusic(deltaSeconds, _ship);
         }
         else
         {
@@ -287,7 +302,7 @@ public sealed class TestRangeScene : IScene
     /// <inheritdoc />
     public void RenderHud(HudRenderer hud)
     {
-        FlightHud.Draw(hud, _ship, _ship.RailDistance / _rail.Length, _hitFlash, _time);
+        FlightHud.Draw(hud, _ship, _ship.RailDistance / _rail.Length, _hitFlash, _time, _alarm.Level);
         if (_combat is not null && _ship.IsFlying)
         {
             CombatHud.Draw(hud, _reticles, _combat, _ship, _time);
@@ -297,6 +312,29 @@ public sealed class TestRangeScene : IScene
         {
             CommsHud.Draw(hud, _squad, _crewMarkers, _time);
         }
+
+        _wipe.Draw(hud);
+        DrawTitleCard(hud);
+    }
+
+    /// <summary>The level name over the black at the start, staying a moment as the shutters open.</summary>
+    private void DrawTitleCard(HudRenderer hud)
+    {
+        if (_openingTime >= TitleSeconds)
+        {
+            return;
+        }
+
+        float fade = Math.Clamp((TitleSeconds - _openingTime) / 0.5f, 0f, 1f);
+        var title = new Vector4(1f, 0.85f, 0.3f, fade);
+        var subtitle = new Vector4(0.85f, 0.9f, 1f, fade);
+        var shadow = new Vector4(0f, 0f, 0f, 0.6f * fade);
+
+        const string name = "TEST RANGE";
+        const string strap = "WOLF SQUADRON - ALL WINGS";
+        float y = (HudRenderer.CanvasHeight / 2f) - 14f;
+        PixelFont.Draw(hud, (HudRenderer.CanvasWidth - PixelFont.Measure(name, 3)) / 2f, y, name, title, 3, shadow);
+        PixelFont.Draw(hud, (HudRenderer.CanvasWidth - PixelFont.Measure(strap)) / 2f, y + 22f, strap, subtitle, 1, shadow);
     }
 
     // ---- Drawing combat -----------------------------------------------------------------------
@@ -508,10 +546,68 @@ public sealed class TestRangeScene : IScene
             Console.WriteLine($"Enemy spawns {(combat.SpawningEnabled ? "on" : "off")}");
         }
 
+        if (input.ConsumePress(Key.F12) && _sounds is not null)
+        {
+            _sounds.MusicMuted = !_sounds.MusicMuted;
+            Console.WriteLine($"Music {(_sounds.MusicMuted ? "off" : "on")}");
+        }
+
         if (input.ConsumePress(Key.Backspace))
         {
             Restart();
         }
+    }
+
+    /// <summary>
+    /// Cinematic transitions: the level opens from black behind letterbox bars; a crash brings the bars in,
+    /// and the shutters close just before the respawn and open on it.
+    /// </summary>
+    private void UpdateTransitions(float deltaSeconds, ShipEvents events)
+    {
+        float before = _openingTime;
+        _openingTime += deltaSeconds;
+
+        if (before < OpeningBlackSeconds && _openingTime >= OpeningBlackSeconds)
+        {
+            _wipe.Reveal(OpeningRevealSeconds);
+        }
+
+        if (before < OpeningLetterboxSeconds && _openingTime >= OpeningLetterboxSeconds && _ship.IsFlying)
+        {
+            _wipe.ShowLetterbox(false);
+        }
+
+        if (events.HasFlag(ShipEvents.Crashed))
+        {
+            _wipe.ShowLetterbox(true);
+        }
+
+        bool respawnDue = _ship.State == ShipState.Wrecked &&
+                          _ship.CrashTime >= _ship.Tuning.RespawnDelay - RespawnCoverSeconds - 0.1f;
+        if (respawnDue && !_wipe.IsClosing)
+        {
+            _wipe.Cover(RespawnCoverSeconds);
+        }
+
+        if (events.HasFlag(ShipEvents.Respawned))
+        {
+            _wipe.Reveal(RespawnRevealSeconds);
+            _wipe.ShowLetterbox(false);
+            _chase.Snap(_rail, _ship);
+        }
+
+        _wipe.Update(deltaSeconds);
+    }
+
+    /// <summary>Start of a run: black screen and title card, music from the top, alarms quiet.</summary>
+    private void BeginLevel()
+    {
+        _openingTime = 0f;
+        _wipe.SetCovered();
+        _wipe.SnapLetterbox(true);
+        _alarm.Reset();
+        _hitFlash = 0f;
+        _sounds?.StartMusic();
     }
 
     /// <summary>
@@ -603,6 +699,7 @@ public sealed class TestRangeScene : IScene
         _combat?.Reset();
         _squad?.Reset();
         _chase.Snap(_rail, _ship);
+        BeginLevel();
     }
 
     /// <summary>Ground and prop collisions: push the ship out, knock it back, take damage.</summary>
@@ -611,6 +708,7 @@ public sealed class TestRangeScene : IScene
         FlightTuning tuning = _ship.Tuning;
         float radius = tuning.CollisionRadius;
         bool damaged = false;
+        bool hitProp = false;
 
         RailFrame frame = _rail.Evaluate(_ship.RailDistance);
 
@@ -642,14 +740,26 @@ public sealed class TestRangeScene : IScene
                 distance = MathF.Max(distance, FaceOnPushStep);
             }
 
-            damaged |= _ship.ApplyHit(push, distance, tuning.ObstacleDamage);
+            bool hurt = _ship.ApplyHit(push, distance, tuning.ObstacleDamage);
+            damaged |= hurt;
+            hitProp |= hurt;
         }
 
         if (damaged)
         {
             _hitFlash = 1f;
-            _chase.Shake(0.8f);
-            sounds.Play(Sfx.Bump);
+            _chase.Shake(hitProp ? 1f : 0.8f);
+
+            // Buildings get a harsh crunch (with a little debris); the ground a gritty scrape.
+            if (hitProp)
+            {
+                sounds.Play(Sfx.Impact, 1f, 0.92f + (0.16f * (_time % 1f)));
+                _combat?.Explosions.Spark(RailSpace.Of(_ship), new Vector3(0f, 0f, _ship.Speed * 0.6f), 1.3f);
+            }
+            else
+            {
+                sounds.Play(Sfx.Bump);
+            }
         }
     }
 

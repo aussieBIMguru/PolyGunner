@@ -1,4 +1,5 @@
 using PolyGunner.Game.Combat;
+using PolyGunner.Game.Enemies;
 using PolyGunner.Game.Flight;
 
 namespace PolyGunner.Game.Crew;
@@ -18,11 +19,23 @@ public sealed class Squadron
     /// <summary>A cue that can't start this far past its distance (an event overran it) is skipped.</summary>
     private const float CueLateLimit = 1200f;
 
+    /// <summary>Gap before the crew warn about another chaser on the player's tail.</summary>
+    private const float TailCalloutCooldown = 10f;
+
+    /// <summary>How long a chaser can sit on the player's tail before someone nags them to brake.</summary>
+    private const float TailReminderAfter = 6f;
+
+    private const float OvershotCalloutCooldown = 6f;
+
     private readonly List<CrewEventCue> _cues;
     private readonly List<Wingmate> _wingmates;
     private readonly Random _random;
+    private readonly Queue<(CrewMember Member, CrewCue Cue)> _rollCall = new();
     private int _nextCue;
     private float _assistTimer = FirstAssistDelay;
+    private float _tailCalloutTimer;
+    private float _overshotCalloutTimer;
+    private float _tailedFor;
 
     /// <summary>Creates the squad with a cue list for the level.</summary>
     public Squadron(IEnumerable<CrewEventCue> cues, int seed = 7)
@@ -58,6 +71,8 @@ public sealed class Squadron
     public void Update(float deltaSeconds, PlayerShip ship, CombatWorld combat)
     {
         ReactToShip(ship);
+        ContinueRollCall();
+        CallOutChasers(deltaSeconds, ship, combat);
 
         if (EventsEnabled)
         {
@@ -113,6 +128,10 @@ public sealed class Squadron
         }
 
         Comms.Clear();
+        _rollCall.Clear();
+        _tailCalloutTimer = 0f;
+        _overshotCalloutTimer = 0f;
+        _tailedFor = 0f;
         _nextCue = _cues.FindIndex(c => c.At >= distance);
         if (_nextCue < 0)
         {
@@ -152,7 +171,7 @@ public sealed class Squadron
 
             if (cue.Kind == CrewEventKind.Intro)
             {
-                Say(CrewMember.Wolf, CrewCue.Intro, CommsPriority.Reaction);
+                StartRollCall();
                 _nextCue++;
                 continue;
             }
@@ -229,8 +248,86 @@ public sealed class Squadron
                 return true;
 
             default:
-                Say(CrewMember.Wolf, CrewCue.Intro, CommsPriority.Reaction);
+                StartRollCall();
                 return true;
+        }
+    }
+
+    // ---- Roll call ------------------------------------------------------------------------------
+
+    /// <summary>True while the start-of-level check-ins are still going.</summary>
+    public bool IsRollCallActive => _rollCall.Count > 0;
+
+    /// <summary>
+    /// Wolf asks the wings to check in; each wingmate still flying answers in a random order, in character,
+    /// then Wolf signs off. The lines are fed to the radio one at a time (see <see cref="ContinueRollCall"/>)
+    /// so they never go stale in the queue, and anything urgent still gets through in between.
+    /// </summary>
+    private void StartRollCall()
+    {
+        _rollCall.Clear();
+        Say(CrewMember.Wolf, CrewCue.Intro, CommsPriority.Reaction);
+
+        foreach (Wingmate wingmate in _wingmates.Where(w => !w.IsOut).OrderBy(_ => _random.Next()))
+        {
+            _rollCall.Enqueue((wingmate.Member, CrewCue.CheckIn));
+        }
+
+        _rollCall.Enqueue((CrewMember.Wolf, CrewCue.FormUp));
+    }
+
+    /// <summary>Queues the next check-in once the line on air has finished typing and nothing else is waiting.</summary>
+    private void ContinueRollCall()
+    {
+        if (_rollCall.Count == 0 || Comms.QueuedCount > 0 || (Comms.Current is not null && !Comms.IsHolding))
+        {
+            return;
+        }
+
+        (CrewMember member, CrewCue cue) = _rollCall.Dequeue();
+        if (member == CrewMember.Wolf || !Get(member).IsOut)
+        {
+            Say(member, cue, CommsPriority.Reaction);
+        }
+    }
+
+    // ---- Chasers on the player's tail -------------------------------------------------------------
+
+    /// <summary>
+    /// A wingmate shouts when a chaser gets on the player's tail and tells them to brake, nags if it stays
+    /// there, and cheers when the player makes it overshoot.
+    /// </summary>
+    private void CallOutChasers(float deltaSeconds, PlayerShip ship, CombatWorld combat)
+    {
+        _tailCalloutTimer -= deltaSeconds;
+        _overshotCalloutTimer -= deltaSeconds;
+
+        if (!ship.IsFlying)
+        {
+            _tailedFor = 0f;
+            return;
+        }
+
+        ChaserEvents events = combat.LastStep.Chasers;
+        if (events.HasFlag(ChaserEvents.OnTail) && _tailCalloutTimer <= 0f && RandomAlive() is { } warner)
+        {
+            Say(warner.Member, CrewCue.BogeyOnSix, CommsPriority.Urgent);
+            _tailCalloutTimer = TailCalloutCooldown;
+            _tailedFor = 0f;
+        }
+
+        if (events.HasFlag(ChaserEvents.Overshot) && _overshotCalloutTimer <= 0f && RandomAlive() is { } cheerer)
+        {
+            Say(cheerer.Member, CrewCue.Overshot, CommsPriority.Reaction);
+            _overshotCalloutTimer = OvershotCalloutCooldown;
+        }
+
+        bool tailed = combat.ChasersBehind.Any(c => c.State == ChaserState.Tailing);
+        _tailedFor = tailed ? _tailedFor + deltaSeconds : 0f;
+        if (_tailedFor > TailReminderAfter && RandomAlive() is { } nagger)
+        {
+            Say(nagger.Member, CrewCue.TailReminder, CommsPriority.Urgent);
+            _tailedFor = -4f; // and again ten seconds later if they still haven't braked
         }
     }
 

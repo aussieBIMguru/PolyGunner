@@ -425,21 +425,19 @@ public class EnemyTests
     }
 
     [Fact]
-    public void Weaver_FiresOneAimedShot()
+    public void Weaver_FiresTwoAimedShotsPerPass()
     {
         CombatWorld world = Arena.World();
         var ship = new PlayerShip { GodMode = true };
         world.Add(new Weaver(new Vector3(0f, 3f, 110f)));
 
-        int maxEnemyShots = 0;
         for (int i = 0; i < 400; i++)
         {
             ship.Update(Arena.Step, FlightControls.None);
             world.Update(Arena.Step, ship, false);
-            maxEnemyShots = Math.Max(maxEnemyShots, world.Projectiles.Active.ToArray().Count(p => p.Owner == ProjectileOwner.Enemy));
         }
 
-        Assert.Equal(1, maxEnemyShots);
+        Assert.Equal(Weaver.ShotsPerPass, world.Sounds.Requests.Count(r => r.Sound == Sfx.EnemyShot));
     }
 
     [Fact]
