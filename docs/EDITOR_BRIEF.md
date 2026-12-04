@@ -159,6 +159,25 @@ Pull this slice forward from M3.
 - **Goal:** fly through the goal gate and the level-clear screen shows HITS, wingmate status and kills, and a bonus, then returns to the map, which marks the node as cleared.
 - **RunState** (pure, tested): lives, bombs, laser tier, wingmates alive, cleared nodes, current node, and total hits.
 
+## 5a. Tail chasers, reworked for later dogfights (P2)
+
+**Braking them off must work clearly.** Today a full brake only guarantees the chaser ends up more than 5 units ahead, which can leave it hard to see or still awkwardly close. Rework it as follows:
+- A brake while a chaser is tailing **pulls it well forward**: it overshoots to about 30–45 units ahead, sits in the middle of the reticle lane, and stays there long enough to shoot (at least 3 s), drifting slightly so it isn't a static target.
+- Then it decelerates and drifts back to get behind you again, as now.
+- Expose the numbers in a `TailTuning` record: overshoot distance, time in front, re-acquire delay, and give-up time.
+- Update the test so a full brake leaves the chaser at least 25 units ahead and inside the reticle lane for at least 3 s.
+
+**Veer off when hit, then come back.** When you land a hit on a chaser that doesn't kill it, it **veers off**: a hard break up or out to one side, a short spark trail, and evasive jinking until it leaves the lane. After a delay it **re-acquires**: it swings back round and settles behind you again, firing its warning blip and showing the chevrons. This repeats until it dies or gives up. Pursuers in crew rescue events get the same veer-off reaction.
+
+**Build it as a reusable behaviour.**
+- Put the logic in a pure `TailBehaviour` state machine: `Approach → Tailing → Overshot → VeerOff → Reacquire → (Tailing | Disengage)`.
+- Inputs: player rail speed, brake and boost state, the hit event, and time. Output: the desired rail-space position and velocity, plus a "may fire" flag.
+- Have `Chaser` (and the rescue Bandits) use it.
+- Give each state transition a hook for a comms bark (null for now), so named rival pilots can taunt later.
+- **Tests:** every state transition, and veer-off followed by re-acquire after a hit.
+
+**Groundwork for the dogfight levels (design only, nothing more this round).** Later levels will be space dogfights against a rival squadron. They will use the same pseudo-3D rail and box with the space environment, and rival aces with more HP and their own comms lines who tail, get braked off, take hits, veer away and come back, all using `TailBehaviour`. This round, just add a `LevelFile.mode` field (`Rail` now; `Dogfight` reserved and refused by the validator with "not yet supported"), and add a short "Dogfight levels" section to `BRIEF.md` describing this intent.
+
 ## 6. Pilots and ships (P4)
 
 **Make the roster data-driven.** Replace the `CrewMember` enum with a `PilotId` (string) and a `PilotProfile` record: name, species, personality summary, voice preset, typing speed, pitch range, livery, and portrait. Built-in pilots live in code in `Roster`. The campaign settings choose the lead and the three wingmates.
@@ -215,7 +234,7 @@ Give each new pilot a distinct garble voice preset in `GameSounds` (spread acros
 - Nodes: add a node to the selected body or at a free position, assign its level (or "New level…"), and offset its icon. Link tool: click A, then B. Right-click a link to delete it. Mark the start node.
 - The Validation panel shows reachability.
 
-**Default galaxy:** 4 levels on 2 branches. Test Range (start) leads to either Cinder Reach (a lava planet) or the Veil Nebula, and both lead to Ironhold Belt (asteroid belt with an armada). The other three levels can be short variations of the test range made with the editor's data API, which also exercises it.
+**Default galaxy:** 4 levels on 2 branches. Test Range (start) leads to either Cinder Reach (a lava planet) or the Veil Nebula, and both lead to Ironhold Belt (asteroid belt with an armada). The other three levels can be short variations of the test range made with the editor's data API, which also exercises it. Give each a different environment so the system is shown off: Cinder Reach uses Lava World with two suns, the Veil Nebula uses Deep Space Nebula (no ground, stars streaming past, a distant nebula backdrop), and Ironhold Belt uses Asteroid Field with a moon backdrop.
 
 ## 8. Briefings (P6)
 
@@ -249,7 +268,7 @@ At startup the exe reads `game.json` if it's there: with the editor disabled it 
 
 ## 10. Out of scope (this round)
 
-Boss design and fights beyond the boss-zone stub, all-range mode, save slots and persistent progress between sessions, custom portrait or mesh authoring in the editor (portraits and meshes stay in code), music authoring, and online sharing.
+Boss design and fights beyond the boss-zone stub, dogfight levels themselves (only the hooks in §5a), all-range mode, save slots and persistent progress between sessions, custom portrait or mesh authoring in the editor (portraits and meshes stay in code), music authoring, and online sharing.
 
 ## 11. Handover checklist (P8)
 
