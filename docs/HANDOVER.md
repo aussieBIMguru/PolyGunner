@@ -1,19 +1,150 @@
 # PolyGunner: Handover
 
-*Updated 3 Dec 2026, after M2 and an early slice of M5 (crew). Read this together with `docs/BRIEF.md`, which has the full design.*
+*Updated 4 Dec 2026, after Round 4 ("the Game Maker", `docs/EDITOR_BRIEF.md`). Read it with `docs/BRIEF.md` (the game's
+design), `docs/EDITOR_BRIEF.md` (the editor's) and `docs/DECISIONS.md` (every judgement call made while you were away).
+`docs/R4_PROGRESS.md` is the phase-by-phase log.*
 
-## Where things stand
+## Round 4: where things stand
 
-| Milestone | Status |
+Every phase ends green: `dotnet build` with 0 warnings, **316/316 tests**, and a smoke run of anything visual. Each phase is
+a local commit on `develop`; nothing has been pushed.
+
+| Phase | Status | Smoke-tested on screen |
+|---|---|---|
+| **P0 Baseline** | ✅ Commit `Baseline before R4` (157 tests). | – |
+| **P1 Data model** | ✅ Campaign / level / galaxy JSON (`campaigns/Default`), loader with migrations, validator, level builder. | Test Range plays from JSON. |
+| **P2 Level flow, tail chasers** | ✅ Title → map → briefing → level → clear → map; lives, checkpoints, goal, game over; `TailBehaviour` chasers. | Title, rings, boss warning, goal, clear, game over. |
+| **P3 Editor, environments** | ✅ ImGui editor (level view, inspector, palette, validation, undo, play-test) and sky / ground / backdrop environments. | Placement, F5 play-test, undo/redo, environments. |
+| **P4 Pilots and ships** | ✅ 8 pilots (lead + 3 wingmates chosen per campaign), Corsair ship class, lines for every pilot. | Squad page, Sable leading in a Corsair. |
+| **P5 Galaxy map** | ✅ 3D map (planets, belts, armadas, nebulae), route choice, ship flight; galaxy editor page. | Map, route switch, flight, galaxy editing. |
+| **P6 Briefings** | ✅ Commanders Hale and Kragg, planet zoom, typed lines; editor Briefing tab with preview. | Runtime briefing, editor preview. |
+| **P7 Export** | ✅ File → Export Game, `game.json` play-only startup, `--export`. | Exported exe: title → map → briefing → level. |
+| **P8 Docs** | ✅ This file, README, DECISIONS. | – |
+| Dogfight levels | Design intent only (`Mode: Dogfight` is in the data; the level plays as a rail level). See below. | – |
+
+**None of it has been played by hand.** Feel, balance and the new pilots' lines all want a real session.
+
+Repo: `C:\Users\Gavin\Documents\GitHub\PolyGunner`, branch `develop`. `git` isn't on PATH in the Claude Code shell; use
+GitHub Desktop's (`%LOCALAPPDATA%\GitHubDesktop\app-3.7.1\resources\app\git\cmd\git.exe`).
+
+## Launch modes
+
+| Command | What it does |
 |---|---|
-| **M0 Skeleton** | ✅ Builds and runs. The look was tuned by eye and is now the default: 320×240, 20 Hz scene redraw, vertex snap on, 3 light bands, 15-bit colour. |
-| **M1 Flight** | ✅ Builds, and 50 tests pass. |
-| **M2 Combat** | ✅ Written; it builds with 0 warnings and **95/95 tests pass**. A smoke run confirmed that OpenAL opens, enemies, explosions, reticles and HUD text render, and nothing throws. **Not yet play-tested by hand**, so feel and balance are untuned. |
-| Audio (early slice of M6) | ✅ The synth, OpenAL player and SFX presets for everything in M1–M2, plus an engine hum that follows speed. Music and the remaining SFX are still M6. |
-| Crew (early slice of M5) | ✅ Wingmates Lizzie, Pedro and Maive: chase, rescue and assist events, comms window with pixel-art portraits, typewriter text and garble voices, hidden health and permanent loss, and the crash sequence (tumble, bounce, explode, respawn in place). **124/124 tests pass.** Smoke-tested on screen (chase, rescue, crash), but not played by hand. |
-| M3–M7 | See the brief, section 12 |
+| `PolyGunner` (no arguments) | Opens the editor on the last campaign saved or opened, or `campaigns/Default`. |
+| `PolyGunner --play [folder]` | Plays a campaign from the title screen. |
+| `PolyGunner --level <folder> <levelId> [--at d]` | Plays one level on a loop, optionally from rail distance `d`. |
+| `PolyGunner --export <campaign> <output> [title]` | Exports a play-only game (as File → Export Game does). |
+| `PolyGunner --write-default-campaign <folder>` | Regenerates the shipped campaign from `DefaultCampaign`. **Run this after changing the builders**: a test checks the JSON matches. |
+| An exported game | `game.json` beside the exe with `editorEnabled: false`: plays `campaign/` from its own title, no debug keys, window titled with the game's name. |
 
-Repo: `C:\Users\Gavin\Documents\GitHub\PolyGunner` (git, `main`). Nothing has been committed since the initial clone. `git` is not on PATH in the Claude Code shell.
+`Properties/launchSettings.json` has Editor, Play Default and Test Range profiles.
+
+## Keys and shortcuts
+
+**Flying:** see the README. **App debug keys** (dev builds, game scenes): F1 resolution, F2 scene Hz, F3 vertex snap,
+F4 light bands, F5 15-bit, F6 wireframe. **Level debug keys:** F7 god mode, F8 laser tier, F9 spawns, F10 crew event,
+F11 crash, F12 music, **End clears the level** (goes straight to the clear screen and the map), Backspace restarts. Esc
+quits, or returns to the editor from a play-test or preview. None of these exist in an exported game except Esc.
+
+**Galaxy map:** Left / Right choose a route, Fire or Start flies it.
+**Briefing:** Fire types out the line, then moves on; Start (P / Enter) skips the briefing.
+
+**Editor:**
+
+| Where | Input | Does |
+|---|---|---|
+| Anywhere | Ctrl+S / Ctrl+Z / Ctrl+Shift+Z or Ctrl+Y / Ctrl+D / Del | Save / undo / redo / duplicate / delete selection (or the selected rail point, node or body) |
+| Anywhere | F5 / Shift+F5 | Play-test from the cursor / from the start. Esc comes back. |
+| Level view | Wheel / Shift+wheel / Ctrl+wheel | Pan along the rail / pan up and down / zoom |
+| Level view | Middle-drag | Pan |
+| Level view | Click or drag on the ruler | Move the cursor |
+| Level view | Click / Shift+click / drag in space | Select / toggle / box select |
+| Level view | Drag an item | Move it, snapped to 10 units; hold Alt for free |
+| Level view | Palette item, then click | Place it (Alt: unsnapped); right-click drops the tool |
+| Plan inset | Drag a point / double-click the line / Del | Move / add / remove a rail control point |
+| Front inset | Drag | Move the selection in X/Y |
+| Galaxy page | Left-click / drag / Alt-drag | Select (nodes before bodies) / move on the plane / move up and down |
+| Galaxy page | Right-drag / middle-drag / wheel | Orbit / pan / zoom |
+| Galaxy page | Link tool, click two nodes / right-click a route | Add a route / delete it. Esc cancels the tool. |
+
+## Round 4 code map (new and changed)
+
+```
+src/PolyGunner/
+  Program.cs              launch modes, game.json, --export, crash.log
+  PolyGunnerApp.cs        hosts ImGui for IGuiScene; GameTitle (exported game: plain title, no debug keys)
+  Editor/                 EditorScene (+ .Export.cs), LevelViewport, InspectorPanel, SquadPanel, GalaxyView,
+                          BriefingPanel, Widgets, EditorMeshes, EditorPreferencesStore
+src/PolyGunner.Engine/    RenderTexture (FBO), IGuiScene
+src/PolyGunner.Game/
+  Data/       DataTypes, LevelFile, EnvironmentData (+ presets), CampaignFile (galaxy, bodies, Campaign), CampaignJson
+              (source-generated; GameManifest, EditorPreferences), CampaignStore (+ Migrations), CampaignValidator,
+              LevelBuilder (file → runtime), DefaultCampaign (code builders), CampaignLocator, GameExporter
+  Editing/    Placements, EditorDocument (snapshot undo, gestures, selection), LevelEditing, GalaxyEditing, StraightView
+  Flow/       RunState (lives, bombs, laser, wingmate health, position, routes travelled), LevelProgress, GameFlow
+  Galaxy/     GalaxyLayout (anchors, states, route arc), RouteChooser, GalaxyRenderer (stars, bodies)
+  Briefing/   BriefingPlayer (pure)
+  Crew/       Pilots (PilotId, PilotProfile, Roster, SquadSetup), Commanders (BriefingSpeaker, Hale, Kragg), CrewLines
+              (every cue for every pilot), CommsChannel, Squadron, CrewEvents
+  Enemies/    TailBehaviour (chaser state machine), Chaser, Bandit (VeersWhenHit)
+  Flight/     ShipClasses (per-class tuning)
+  Meshes/     ShipMeshes (Interceptor + Corsair), GroundMeshes, SkyMeshes, PlanetMeshes, GalaxyMeshes
+  World/      EnvironmentRenderer
+  Scenes/     LevelScene (was TestRangeScene; LevelSessionOptions), MenuScreen, GalaxyMapScene, BriefingScene
+tests/PolyGunner.Tests/   + Data (campaign, store, validator, builder, export), Editing, Flow, Galaxy, Briefing, Pilots
+```
+
+## Things to tune by feel
+
+- Tail chasers: overshoot distance and how long they sit behind (`TailBehaviour`); whether veer-off on a hit is too forgiving.
+- Corsair vs Interceptor (`ShipClasses`): fly both and push the difference if it doesn't read.
+- Lives and bombs per campaign (Squad page); the shield top-up at checkpoint rings.
+- Galaxy map: camera sway, ship scale (2.4), route flight time (`RouteChooser.FlightSeconds = 1.8`).
+- Briefing: zoom time (per level, default in the Briefing tab), typing speeds and pitch ranges for Hale and Kragg
+  (`Commanders`), the 32×32 portraits.
+- Environment presets: fog bands, cloud density, star counts.
+- The new pilots' garble voices (`GameSounds` Voice* presets) and their lines (`CrewLines`).
+
+## Known issues and gaps
+
+- HUD life icons are still the Interceptor silhouette when flying a Corsair.
+- Dogfight levels are data only: `Mode: Dogfight` plays on the rail. The intent (Gavin, mid-round): free flight in a bounded
+  3D space, a short turn-around cutscene at the edge, the squad of four against an enemy squad with their own AI that
+  tail you and can be tailed, and that can hit each other. Not started.
+- The export is framework-dependent: the player needs the .NET 10 runtime. A self-contained publish is a later step.
+- Export uses a text field for the folder (ImGui.NET has no file dialog).
+- No in-game options screen; the music on/off is still F12 (debug).
+- Map and briefing scenes don't have their own music yet (queued below).
+- Commanders only speak in briefings; they have no in-level comms lines.
+
+## Screenshots (`docs/screenshots/r4/`, from the smoke runs; 768×576 previews of the 1280×960 window)
+
+| File | Shows |
+|---|---|
+| `p2-title.png` | The title screen (P2 menu page). |
+| `p2-ring.png`, `p2-boss.png` | A checkpoint ring ahead; the boss-zone warning banner. |
+| `p2-clear.png`, `p2-gameover.png` | Level clear tally; game over. |
+| `p3-env-*.png` | The four default levels' environments: Test Range (grass, sky), Cinder Reach (lava, sunset), Ironhold Belt and Veil Nebula (space). |
+| `editor-level.png` | The editor on Cinder Reach: straight rail view, plan inset, pilot's eye, front inset, overview strip, Level tab. |
+| `editor-placing.png` | Placing a Dart from the palette, with its inspector. |
+| `editor-squad.png` | Squad and ship page: ship class dropdown, lead and wingmates, portraits, turning ship preview. |
+| `editor-galaxy.png` | Galaxy map page: bodies, nodes, routes, START marker, planet inspector with a moon. |
+| `editor-briefing.png` | Briefing tab: zoom time, three lines with speaker, text, count and hold. |
+| `editor-export.png` | File → Export Game dialog with its default title and folder. |
+| `map-start.png` | The galaxy map at the start of a run. |
+| `map-routes.png` | After clearing Test Range: the two routes out (highlighted gold, available green). |
+| `briefing.png` | A briefing: Admiral Hale, the planet growing, typed text. |
+| `exported-title.png`, `exported-briefing.png` | An exported game ("Star Run") at its title and first briefing. |
+
+## Queued next (Gavin, mid-round)
+
+About four more chip-synth music tracks, a music selector on the galaxy map screen, and a dropdown of the tracks for the
+level's `environment.music` (it's free text in the Environment tab today).
+
+## Earlier rounds
+
+The sections below are the handover as it stood before Round 4. The code map in them predates the data-driven levels.
 
 ## How we work
 

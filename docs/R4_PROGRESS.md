@@ -108,4 +108,8 @@ Git: `C:\Users\Gavin\AppData\Local\GitHubDesktop\app-3.7.1\resources\app\git\cmd
 - 316 tests. Smoke: exported the default campaign to the scratchpad, launched the exported exe: "STAR RUN" title → map →
   briefing → level; End ignored. Editor modal opens with defaults.
 
-## P8 Docs: next
+## P8 Docs: done
+- HANDOVER: R4 status table, launch modes, keys and editor shortcuts, code map, things to tune, known issues, screenshot
+  list (`docs/screenshots/r4/`), queue. README: launch modes, editor quick start, controls, debug keys, layout.
+
+## Music (queued after P8): next
