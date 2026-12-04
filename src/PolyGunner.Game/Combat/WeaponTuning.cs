@@ -66,6 +66,25 @@ public sealed record WeaponTuning
 
     public float EnemyShotLife { get; init; } = 6f;
 
+    /// <summary>Plasma balls: big, slow and heavy.</summary>
+    public float PlasmaRadius { get; init; } = 1.25f;
+
+    public float PlasmaDamage { get; init; } = 15f;
+
+    public float PlasmaLife { get; init; } = 7f;
+
+    // ---- Homing torpedoes ------------------------------------------------------------------
+    /// <summary>Closing speed of a torpedo relative to the player: slower than a bolt, but it keeps coming.</summary>
+    public float MissileSpeed { get; init; } = 26f;
+
+    /// <summary>How hard a torpedo turns toward the player (radians per second).</summary>
+    public float MissileTurnRate { get; init; } = 1.6f;
+
+    public float MissileDamage { get; init; } = 20f;
+
+    /// <summary>Seconds before a torpedo runs out of fuel and blows up.</summary>
+    public float MissileLife { get; init; } = 7f;
+
     // ---- Barrel-roll deflection -------------------------------------------------------------
     /// <summary>Extra reach around the ship that catches shots during a roll.</summary>
     public float DeflectReach { get; init; } = 2.2f;

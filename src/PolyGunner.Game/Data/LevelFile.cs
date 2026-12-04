@@ -30,6 +30,40 @@ public enum PropPlacementKind
 
     /// <summary>A free-standing frame sized to the screen box, to fly through.</summary>
     Gate,
+
+    /// <summary>A tower that shoots up out of the ground and sinks back, over and over (scale = width, height, depth).</summary>
+    RiseTower,
+
+    /// <summary>A bar across the screen at box offset (X, Y) that slides up and down (scale = length, thickness, depth).</summary>
+    CrossBar,
+
+    /// <summary>A tumbling rock hanging in the flight path (uniform scale).</summary>
+    Asteroid,
+}
+
+/// <summary>What a procedural zone may put down.</summary>
+public enum ScatterKind
+{
+    /// <summary>Towers off to the sides, and now and then one on the flight line.</summary>
+    Pillar,
+
+    /// <summary>Low blocks on the flight line, to fly over.</summary>
+    Block,
+
+    /// <summary>Arches to thread.</summary>
+    Arch,
+
+    /// <summary>Towers that shoot up and sink back, to time your way past.</summary>
+    RiseTower,
+
+    /// <summary>Sets of bars sliding across the screen, to weave between.</summary>
+    CrossBars,
+
+    /// <summary>Clusters of tumbling rocks to pick a way through.</summary>
+    Asteroids,
+
+    /// <summary>Capital ships lining the route, with guns, launchers and windows to shoot out.</summary>
+    Armada,
 }
 
 /// <summary>Kinds of scripted crew moment that can be placed.</summary>
@@ -66,8 +100,11 @@ public sealed record LevelFile
     /// <summary>The path the level scrolls along.</summary>
     public RailData Rail { get; set; } = new();
 
-    /// <summary>Procedural prop scatter along the rail, or null for none.</summary>
-    public ScatterData? Scatter { get; set; }
+    /// <summary>
+    /// The boss fought at the end of the level (see <see cref="BossCatalog"/>), or <see cref="BossCatalog.None"/>
+    /// for a level that's over as soon as the player reaches the goal.
+    /// </summary>
+    public string Boss { get; set; } = BossCatalog.None;
 
     /// <summary>When true, wingmates also drop in to help at random moments.</summary>
     public bool RandomAssists { get; set; } = true;
@@ -89,16 +126,32 @@ public sealed record RailData
     public float BaseSpeed { get; set; } = 40f;
 }
 
-/// <summary>Procedural scenery: towers either side, obstacles on the line, and arches.</summary>
-public sealed record ScatterData
+/// <summary>
+/// A stretch of the level (or the whole of it) filled procedurally: scenery, moving obstacles, asteroid belts or an
+/// armada of capital ships. Zones can overlap; each is laid out from its own seed.
+/// </summary>
+public sealed record ScatterZone
 {
+    /// <summary>When true the zone covers the whole level and <see cref="At"/> and <see cref="Length"/> are ignored.</summary>
+    public bool WholeLevel { get; set; }
+
+    /// <summary>Where the zone starts.</summary>
+    public float At { get; set; }
+
+    /// <summary>How far it runs.</summary>
+    public float Length { get; set; } = 600f;
+
     public int Seed { get; set; } = 1;
 
     /// <summary>1 = the test course's spacing (a row every 14 units); 2 = twice as dense.</summary>
     public float Density { get; set; } = 1f;
 
-    /// <summary>Which prop kinds the scatter may use (Pillar, Block, Arch).</summary>
-    public List<PropPlacementKind> Kinds { get; set; } = [PropPlacementKind.Pillar, PropPlacementKind.Block, PropPlacementKind.Arch];
+    /// <summary>What the zone may put down.</summary>
+    public List<ScatterKind> Kinds { get; set; } = [ScatterKind.Pillar, ScatterKind.Block, ScatterKind.Arch];
+
+    /// <summary>The stretch it covers on a rail of <paramref name="railLength"/>.</summary>
+    public (float From, float To) Span(float railLength) =>
+        WholeLevel ? (0f, railLength) : (Math.Max(0f, At), Math.Min(railLength, At + Math.Max(0f, Length)));
 }
 
 /// <summary>Everything placed along a level, all in rail space.</summary>
@@ -116,7 +169,8 @@ public sealed record PlacementsData
 
     public CheckpointsData Checkpoints { get; set; } = new();
 
-    public List<BossZonePlacement> BossZones { get; set; } = [];
+    /// <summary>Procedurally filled stretches.</summary>
+    public List<ScatterZone> ScatterZones { get; set; } = [];
 }
 
 /// <summary>A hand-placed prop.</summary>
@@ -211,18 +265,31 @@ public sealed record CheckpointsData
 
     public float? PreBoss { get; set; }
 
-    /// <summary>Where the level ends (required).</summary>
+    /// <summary>Where the level ends, or where the boss fight starts if the level has one (required).</summary>
     public float Goal { get; set; } = 900f;
 }
 
-/// <summary>Placeholder boss stretch: a banner and a siren for now.</summary>
-public sealed record BossZonePlacement
+/// <summary>The bosses a level can end with.</summary>
+public static class BossCatalog
 {
-    public float At { get; set; }
+    /// <summary>No boss: the level ends at the goal.</summary>
+    public const string None = "none";
 
-    public float Length { get; set; } = 400f;
+    /// <summary>Every boss id with its display name, "none" first.</summary>
+    public static IReadOnlyList<(string Id, string Name)> All { get; } =
+    [
+        (None, "None"),
+        (PirateStation.Id, "Pirate Station"),
+    ];
 
-    public string BossId { get; set; } = "placeholder";
+    /// <summary>True for "none" and every boss that exists.</summary>
+    public static bool IsKnown(string? id) => All.Any(b => b.Id == (id ?? None));
+
+    /// <summary>True when <paramref name="id"/> names a real boss.</summary>
+    public static bool HasBoss(string? id) => id is { Length: > 0 } && id != None && IsKnown(id);
+
+    /// <summary>The display name for an id (the id itself if unknown).</summary>
+    public static string NameOf(string? id) => All.FirstOrDefault(b => b.Id == (id ?? None)).Name ?? id ?? None;
 }
 
 /// <summary>The pre-level briefing.</summary>

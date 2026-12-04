@@ -354,14 +354,22 @@ public sealed class GameFlow : IScene
             new(result.LevelName.ToUpperInvariant(), MenuLine.Blue),
             MenuLine.Gap,
             new($"HITS {result.Hits:000}", MenuLine.White, 2),
+            new($"HIT RATE {MathF.Round(result.HitRate * 100f):0}%  ({result.ShotsHit}/{result.ShotsFired})", MenuLine.White),
             MenuLine.Gap,
         ];
 
+        // Crew notes: who's fine, who's hurt, who's sitting the next one out, who's back.
         foreach (WingmateResult wingmate in result.Wingmates)
         {
-            string status = wingmate.IsAlive ? "OK" : "DOWN";
-            lines.Add(new($"{wingmate.PilotId.ToUpperInvariant(),-8} {status,-5} KILLS {wingmate.Kills}",
-                wingmate.IsAlive ? MenuLine.Green : MenuLine.Red));
+            string name = wingmate.PilotId.ToUpperInvariant();
+            (string note, Vector4 colour) = wingmate.Status switch
+            {
+                WingmateStatus.Downed => ($"{name} DOWN - OUT NEXT MISSION", MenuLine.Red),
+                WingmateStatus.Resting => ($"{name} RESTED - BACK NEXT MISSION", MenuLine.Grey),
+                WingmateStatus.Damaged => ($"{name} DAMAGED  KILLS {wingmate.Kills}", MenuLine.Gold),
+                _ => ($"{name} OK  KILLS {wingmate.Kills}", MenuLine.Green),
+            };
+            lines.Add(new(note, colour));
         }
 
         lines.Add(MenuLine.Gap);

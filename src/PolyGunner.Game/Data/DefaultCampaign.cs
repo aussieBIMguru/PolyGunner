@@ -59,9 +59,14 @@ public static class DefaultCampaign
             Name = "Test Range",
             Environment = EnvironmentPresets.Create(EnvironmentPreset.GrasslandDay),
             Rail = new RailData { ControlPoints = [.. points.Select(Vec3.From)], BaseSpeed = new FlightTuning().CruiseSpeed },
-            Scatter = new ScatterData { Seed = 1, Density = 1f },
+            Boss = PirateStation.Id,
             RandomAssists = true,
         };
+
+        // The original scatter over the whole course, plus stretches of moving obstacles.
+        level.Placements.ScatterZones.Add(new ScatterZone { WholeLevel = true, Seed = 1, Density = 1f });
+        level.Placements.ScatterZones.Add(new ScatterZone { At = 4950f, Length = 400f, Seed = 11, Kinds = [ScatterKind.RiseTower] });
+        level.Placements.ScatterZones.Add(new ScatterZone { At = 8050f, Length = 300f, Seed = 12, Kinds = [ScatterKind.CrossBars] });
 
         foreach (Wave wave in TestCourseWaves.Create())
         {
@@ -80,6 +85,23 @@ public static class DefaultCampaign
                 level.Placements.Waves.Add(FromWave(wave));
             }
         }
+
+        // The newer enemies, one stretch each, in the gaps between the original waves.
+        level.Placements.Waves.AddRange(
+        [
+            new WavePlacement { Kind = EnemyKind.PlasmaBaller, At = 1100f, Count = 2, Offset = new Vec2(-6f, 1f), Step = new Vec2(12f, 2f), Ahead = 150f, AheadStep = 30f },
+            new WavePlacement { Kind = EnemyKind.Kamikaze, At = 1850f, Count = 2, Offset = new Vec2(-5f, 2f), Step = new Vec2(10f, 0f), Ahead = 130f, AheadStep = 20f },
+            new WavePlacement { Kind = EnemyKind.MissileLauncher, At = 2250f, Count = 2, Offset = new Vec2(-8f, 0f), Step = new Vec2(16f, 0f), Ahead = 160f, AheadStep = 40f },
+            new WavePlacement { Kind = EnemyKind.Splitter, At = 2800f, Offset = new Vec2(0f, 2f), Ahead = 140f },
+            new WavePlacement { Kind = EnemyKind.PlasmaBomb, At = 3350f, Count = 3, Offset = new Vec2(-6f, -1f), Step = new Vec2(6f, 2.5f), Ahead = 150f, AheadStep = 35f },
+            new WavePlacement { Kind = EnemyKind.Robot, At = 3850f, Ahead = 140f, Direction = 1f },
+            new WavePlacement { Kind = EnemyKind.Phoenix, At = 5150f, Count = 2, Offset = new Vec2(-6f, 3f), Step = new Vec2(12f, 0f), Ahead = 140f, AheadStep = 10f },
+            new WavePlacement { Kind = EnemyKind.Splitter, At = 6300f, Count = 2, Offset = new Vec2(-6f, 2f), Step = new Vec2(12f, 0f), Ahead = 140f, AheadStep = 20f },
+            new WavePlacement { Kind = EnemyKind.Robot, At = 7000f, Ahead = 150f, Direction = -1f },
+            new WavePlacement { Kind = EnemyKind.Kamikaze, At = 8700f, Count = 3, Offset = new Vec2(-7f, 0f), Step = new Vec2(7f, 2f), Ahead = 130f, AheadStep = 15f },
+            new WavePlacement { Kind = EnemyKind.PlasmaBaller, At = 9300f, Offset = new Vec2(0f, 3f), Ahead = 150f },
+            new WavePlacement { Kind = EnemyKind.Phoenix, At = 9900f, Offset = new Vec2(0f, 2f), Ahead = 140f },
+        ]);
 
         foreach (CrewEventCue cue in TestCourseCrewEvents.Create(length))
         {
@@ -102,7 +124,6 @@ public static class DefaultCampaign
             PreBoss = MathF.Round(goal * 0.88f / 10f) * 10f,
             Goal = goal,
         };
-        level.Placements.BossZones.Add(new BossZonePlacement { At = MathF.Round(goal * 0.9f / 10f) * 10f, Length = 600f });
 
         level.Briefing = new BriefingData
         {
@@ -195,6 +216,16 @@ public static class DefaultCampaign
         // ---- Ironhold Belt: asteroid field with a moon backdrop -------------------------------------------
         LevelFile ironhold = LevelEditing.CreateVariation(CreateTestRange(), IronholdBeltId, "Ironhold Belt", seed: 4, pointCount: 38, EnvironmentPreset.AsteroidField);
         ironhold.Environment.Music = "siege";
+        ironhold.Boss = PirateStation.Id;
+        float ironholdGoal = ironhold.Placements.Checkpoints.Goal;
+        ironhold.Placements.ScatterZones.Add(new ScatterZone { WholeLevel = true, Seed = 41, Density = 0.8f, Kinds = [ScatterKind.Asteroids] });
+        ironhold.Placements.ScatterZones.Add(new ScatterZone
+        {
+            At = MathF.Round(ironholdGoal * 0.3f / 10f) * 10f,
+            Length = MathF.Round(ironholdGoal * 0.35f / 10f) * 10f,
+            Seed = 42,
+            Kinds = [ScatterKind.Armada],
+        });
         ironhold.Briefing.Lines =
         [
             new BriefingLine { Speaker = "Hale", Text = "Kragg's armada is massing at Ironhold. Punch through the belt and break them up.", Hold = 2.5f },

@@ -120,14 +120,14 @@ public static class CampaignValidator
                 Add(IssueSeverity.Error, $"placements.waves[{i}]", "A wave needs at least one enemy.");
             }
 
-            if (wave.Kind is EnemyKind.Bandit or EnemyKind.Dummy)
+            if (!EnemyKinds.IsPlaceable(wave.Kind))
             {
                 Add(IssueSeverity.Error, $"placements.waves[{i}]", $"{wave.Kind} can't be placed as a wave.");
             }
 
-            if (wave.Kind == EnemyKind.Turret && level.Environment.Ground.Mode == GroundMode.None)
+            if (EnemyKinds.NeedsGround(wave.Kind) && level.Environment.Ground.Mode == GroundMode.None)
             {
-                Add(IssueSeverity.Warning, $"placements.waves[{i}]", "Turrets need ground, but this level has none.");
+                Add(IssueSeverity.Warning, $"placements.waves[{i}]", $"{wave.Kind} needs ground, but this level has none.");
             }
 
             CheckAt(wave.At, $"placements.waves[{i}]");
@@ -168,9 +168,38 @@ public static class CampaignValidator
             CheckAt(p.Props[i].At, $"placements.props[{i}]");
         }
 
-        for (int i = 0; i < p.BossZones.Count; i++)
+        for (int i = 0; i < p.ScatterZones.Count; i++)
         {
-            CheckAt(p.BossZones[i].At, $"placements.bossZones[{i}]");
+            ScatterZone zone = p.ScatterZones[i];
+            string path = $"placements.scatterZones[{i}]";
+            if (!zone.WholeLevel)
+            {
+                CheckAt(zone.At, path);
+                if (zone.Length <= 0f)
+                {
+                    Add(IssueSeverity.Error, path, "A zone needs a length above zero.");
+                }
+            }
+
+            if (zone.Kinds.Count == 0)
+            {
+                Add(IssueSeverity.Warning, path, "This zone has nothing to put down.");
+            }
+
+            if (zone.Density <= 0f)
+            {
+                Add(IssueSeverity.Error, path, "Density must be above zero.");
+            }
+        }
+
+        // ---- Boss ------------------------------------------------------------------------------------------
+        if (!BossCatalog.IsKnown(level.Boss))
+        {
+            Add(IssueSeverity.Error, "boss", $"Unknown boss '{level.Boss}'.");
+        }
+        else if (BossCatalog.HasBoss(level.Boss) && checkpoints.PreBoss is null)
+        {
+            Add(IssueSeverity.Warning, "placements.checkpoints.preBoss", "A boss level should have a pre-boss ring to respawn at.");
         }
 
         // ---- Environment ----------------------------------------------------------------------------------

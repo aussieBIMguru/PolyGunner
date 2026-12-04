@@ -251,7 +251,7 @@
     ],
     "baseSpeed": 40
   },
-  "scatter": null,
+  "boss": "pirate-station",
   "randomAssists": true,
   "placements": {
     "props": [
@@ -556,6 +556,108 @@
         "aheadStep": 10,
         "direction": 1,
         "bonus": null
+      },
+      {
+        "kind": "PlasmaBaller",
+        "at": 1100,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 1
+        },
+        "step": {
+          "x": 12,
+          "y": 2
+        },
+        "ahead": 150,
+        "aheadStep": 30,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Kamikaze",
+        "at": 1850,
+        "count": 2,
+        "offset": {
+          "x": -5,
+          "y": 2
+        },
+        "step": {
+          "x": 10,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Splitter",
+        "at": 2800,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 2
+        },
+        "step": {
+          "x": 0,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "PlasmaBomb",
+        "at": 3350,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": -1
+        },
+        "step": {
+          "x": 6,
+          "y": 2.5
+        },
+        "ahead": 150,
+        "aheadStep": 35,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Phoenix",
+        "at": 5150,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 3
+        },
+        "step": {
+          "x": 12,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 10,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Splitter",
+        "at": 6300,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 2
+        },
+        "step": {
+          "x": 12,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
       }
     ],
     "tails": [
@@ -617,11 +719,36 @@
       "preBoss": 6260,
       "goal": 7360
     },
-    "bossZones": [
+    "scatterZones": [
       {
-        "at": 6400,
+        "wholeLevel": false,
+        "at": 4950,
         "length": 400,
-        "bossId": "placeholder"
+        "seed": 15,
+        "density": 1,
+        "kinds": [
+          "RiseTower"
+        ]
+      },
+      {
+        "wholeLevel": true,
+        "at": 0,
+        "length": 600,
+        "seed": 41,
+        "density": 0.8,
+        "kinds": [
+          "Asteroids"
+        ]
+      },
+      {
+        "wholeLevel": false,
+        "at": 2210,
+        "length": 2580,
+        "seed": 42,
+        "density": 1,
+        "kinds": [
+          "Armada"
+        ]
       }
     ]
   },

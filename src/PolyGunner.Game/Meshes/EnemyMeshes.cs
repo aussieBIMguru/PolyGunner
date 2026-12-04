@@ -8,19 +8,41 @@ namespace PolyGunner.Game.Meshes;
 /// Code-defined enemy meshes. Like the player's ship they point down -Z; the scene turns them to face
 /// the player. Each is sized to roughly match its collision radius, with a distinct colour so you can tell types apart at a glance.
 /// </summary>
-public static class EnemyMeshes
+public static partial class EnemyMeshes
 {
-    /// <summary>Mesh for an enemy kind.</summary>
-    public static MeshData For(EnemyKind kind) => kind switch
+    /// <summary>The first (resting) mesh for an enemy kind: what the editor shows.</summary>
+    public static MeshData For(EnemyKind kind) => Frames(kind)[0];
+
+    /// <summary>
+    /// Every mesh an enemy kind can be drawn with, indexed by <see cref="Enemy.Frame"/>: animation frames, open and
+    /// closed hatches, lit and dark windows, hull variants. Most kinds have one.
+    /// </summary>
+    public static MeshData[] Frames(EnemyKind kind) => kind switch
     {
-        EnemyKind.Dart => Dart(),
-        EnemyKind.Weaver => Weaver(),
-        EnemyKind.Turret => Turret(),
-        EnemyKind.Spinner => Spinner(),
-        EnemyKind.Gunship => Gunship(),
-        EnemyKind.Bandit => Bandit(),
-        EnemyKind.Chaser => Bandit(Palette.Hex(0xE0C020), Palette.Glow(1f, 0.9f, 0.2f)),
-        _ => EffectMeshes.Octahedron(Palette.Hex(0xB0B0B0), Palette.Hex(0x707070)),
+        EnemyKind.Dart => [Dart()],
+        EnemyKind.Weaver => [Weaver()],
+        EnemyKind.Turret or EnemyKind.MountedTurret => [Turret()],
+        EnemyKind.Spinner => [Spinner()],
+        EnemyKind.Gunship => [Gunship()],
+        EnemyKind.Bandit => [Bandit()],
+        EnemyKind.Chaser => [Bandit(Palette.Hex(0xE0C020), Palette.Glow(1f, 0.9f, 0.2f))],
+        EnemyKind.PlasmaBaller => [PlasmaBaller(false), PlasmaBaller(true)],
+        EnemyKind.MissileLauncher or EnemyKind.MountedLauncher => [MissileLauncher(false), MissileLauncher(true)],
+        EnemyKind.Missile => [Missile()],
+        EnemyKind.Splitter => [Splitter()],
+        EnemyKind.SplitterShard => [SplitterPod(Vector3.Zero, 1f)],
+        EnemyKind.Robot => RobotFrames(),
+        EnemyKind.Crate => [Crate()],
+        EnemyKind.Kamikaze => [Kamikaze(false)],
+        EnemyKind.KamikazeWreck => [Kamikaze(true)],
+        EnemyKind.PlasmaBomb => [PlasmaBomb(false), PlasmaBomb(true)],
+        EnemyKind.Phoenix => [.. Enumerable.Range(0, Enemies.Phoenix.FlapFrames).Select(Phoenix)],
+        EnemyKind.CapitalShip => CapitalShipFrames(),
+        EnemyKind.Window => [Window(1f), Window(0.75f), Window(0f)],
+        EnemyKind.BossCore => [StationCore(0), StationCore(1), StationCore(2)],
+        EnemyKind.BossGenerator => [Generator(0), Generator(1), Generator(2)],
+        EnemyKind.BossHangar => [Hangar(0), Hangar(1), Hangar(2)],
+        _ => [EffectMeshes.Octahedron(Palette.Hex(0xB0B0B0), Palette.Hex(0x707070))],
     };
 
     /// <summary>
@@ -155,10 +177,11 @@ public static class EnemyMeshes
         Vector4 barrel = Palette.Hex(0x30323A);
         Vector4 muzzle = Palette.Glow(1f, 0.25f, 0.5f);
 
-        b.AddBox(new Vector3(-1.3f, -1.2f, -1.3f), new Vector3(1.3f, -0.45f, 1.3f), baseColour, baseTop);
-        b.AddBox(new Vector3(-0.85f, -0.45f, -0.85f), new Vector3(0.85f, 0.5f, 0.85f), head, headTop);
-        b.AddBox(new Vector3(-0.2f, -0.05f, -2.3f), new Vector3(0.2f, 0.3f, -0.85f), barrel);
-        b.AddBox(new Vector3(-0.25f, -0.1f, -2.5f), new Vector3(0.25f, 0.35f, -2.3f), muzzle);
+        // Squat: about half the height of the old gun, so it hugs the ground.
+        b.AddBox(new Vector3(-1.4f, -0.8f, -1.4f), new Vector3(1.4f, -0.35f, 1.4f), baseColour, baseTop);
+        b.AddBox(new Vector3(-0.95f, -0.35f, -0.95f), new Vector3(0.95f, 0.3f, 0.95f), head, headTop);
+        b.AddBox(new Vector3(-0.2f, -0.05f, -2.3f), new Vector3(0.2f, 0.22f, -0.95f), barrel);
+        b.AddBox(new Vector3(-0.26f, -0.1f, -2.5f), new Vector3(0.26f, 0.28f, -2.3f), muzzle);
 
         return b.Build();
     }

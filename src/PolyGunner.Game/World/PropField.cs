@@ -22,22 +22,107 @@ public enum PropKind
 
     /// <summary>Free-standing frame sized to the screen box - fly through it.</summary>
     Gate,
+
+    /// <summary>A tower that shoots up out of the ground and sinks back on a cycle - time your way past.</summary>
+    RiseTower,
+
+    /// <summary>A bar centred on its position, sliding back and forth along <see cref="Prop.Travel"/> - weave round it.</summary>
+    CrossBar,
+
+    /// <summary>A tumbling rock centred on its position.</summary>
+    Asteroid,
 }
 
-/// <summary>A placed prop. Scale is applied before yaw rotation, then translation.</summary>
+/// <summary>
+/// A placed prop. Scale is applied before yaw rotation, then translation. Some props move on a fixed cycle
+/// (<see cref="Period"/> &gt; 0): <see cref="At"/> gives the prop as it stands at a moment, for drawing and collision.
+/// </summary>
 public readonly record struct Prop(PropKind Kind, float RailDistance, Vector3 Position, float Yaw, Vector3 Scale)
 {
+    /// <summary>Rise towers: share of the cycle spent fully up, rising, sunk and falling.</summary>
+    private const float RiseStart = 0.35f, RiseEnd = 0.45f, FallStart = 0.8f, FallEnd = 0.9f;
+
+    /// <summary>How tall a sunk rise tower still stands, as a share of its full height.</summary>
+    public const float SunkHeight = 0.04f;
+
+    /// <summary>Cross bars: world-space offset at the far end of the slide (it swings ± this).</summary>
+    public Vector3 Travel { get; init; }
+
+    /// <summary>Seconds per cycle (rise and fall, slide, or one turn of an asteroid); 0 for a still prop.</summary>
+    public float Period { get; init; }
+
+    /// <summary>Where in its cycle it starts, 0..1.</summary>
+    public float Phase { get; init; }
+
+    /// <summary>True for a prop that moves.</summary>
+    public bool IsAnimated => Period > 0f;
+
     /// <summary>Collision boxes in unscaled local space.</summary>
     public IReadOnlyList<Box3> Boxes => Kind switch
     {
         PropKind.Arch => TerrainMeshes.ArchBoxes,
         PropKind.Gate => TerrainMeshes.GateBoxes,
+        PropKind.CrossBar => TerrainMeshes.CentredBoxes,
+        PropKind.Asteroid => TerrainMeshes.AsteroidBoxes,
         _ => TerrainMeshes.PillarBoxes,
     };
 
-    /// <summary>Model matrix for rendering.</summary>
+    /// <summary>Model matrix for rendering (still props, or a moving one at time 0).</summary>
     public Matrix4x4 Model =>
         Matrix4x4.CreateScale(Scale) * Matrix4x4.CreateRotationY(Yaw) * Matrix4x4.CreateTranslation(Position);
+
+    /// <summary>The prop as it stands at <paramref name="time"/> seconds into the level (itself if it doesn't move).</summary>
+    public Prop At(float time)
+    {
+        if (!IsAnimated)
+        {
+            return this;
+        }
+
+        float cycle = Cycle(time);
+        return Kind switch
+        {
+            PropKind.RiseTower => this with { Scale = Scale with { Y = Scale.Y * RiseHeight(cycle) } },
+            PropKind.CrossBar => this with { Position = Position + (Travel * MathF.Sin(cycle * MathF.Tau)) },
+            _ => this,
+        };
+    }
+
+    /// <summary>Model matrix at <paramref name="time"/>: moved, risen, and (asteroids) tumbled.</summary>
+    public Matrix4x4 ModelAt(float time)
+    {
+        Prop posed = At(time);
+        if (Kind != PropKind.Asteroid || !IsAnimated)
+        {
+            return posed.Model;
+        }
+
+        float turn = Cycle(time) * MathF.Tau;
+        Matrix4x4 tumble = Matrix4x4.CreateFromYawPitchRoll(turn, turn * (0.5f + Phase), turn * (1f - Phase));
+        return Matrix4x4.CreateScale(Scale) * tumble * Matrix4x4.CreateTranslation(Position);
+    }
+
+    /// <summary>A rise tower's height as a share of its full height at a point in its cycle (0..1).</summary>
+    public static float RiseHeight(float cycle)
+    {
+        float up = cycle switch
+        {
+            < RiseStart => 0f,
+            < RiseEnd => Smooth((cycle - RiseStart) / (RiseEnd - RiseStart)),
+            < FallStart => 1f,
+            < FallEnd => 1f - Smooth((cycle - FallStart) / (FallEnd - FallStart)),
+            _ => 0f,
+        };
+        return SunkHeight + ((1f - SunkHeight) * up);
+    }
+
+    private float Cycle(float time)
+    {
+        float cycle = (time / Period) + Phase;
+        return cycle - MathF.Floor(cycle);
+    }
+
+    private static float Smooth(float t) => t * t * (3f - (2f * t));
 }
 
 /// <summary>
@@ -74,9 +159,10 @@ public sealed class PropField
     }
 
     /// <summary>
-    /// Finds the deepest overlap between a sphere and props near <paramref name="railDistance"/>.
+    /// Finds the deepest overlap between a sphere and props near <paramref name="railDistance"/>, with moving props
+    /// where they are at <paramref name="time"/>. <paramref name="prop"/> is the prop as posed at that moment.
     /// </summary>
-    public bool TryCollide(Vector3 centre, float radius, float railDistance, out CollisionHit deepest, out Prop prop)
+    public bool TryCollide(Vector3 centre, float radius, float railDistance, out CollisionHit deepest, out Prop prop, float time = 0f)
     {
         // Props can be wide (arches are ~25 units across) but are only a few units deep along the rail.
         const float BroadPhase = 20f;
@@ -85,8 +171,9 @@ public sealed class PropField
         prop = default;
         bool found = false;
 
-        foreach (Prop candidate in Range(railDistance - BroadPhase, railDistance + BroadPhase))
+        foreach (Prop unposed in Range(railDistance - BroadPhase, railDistance + BroadPhase))
         {
+            Prop candidate = unposed.At(time);
             foreach (Box3 box in candidate.Boxes)
             {
                 if (Collision.SphereVsYawedBox(centre, radius, box, candidate.Scale, candidate.Yaw, candidate.Position, out CollisionHit hit) &&
@@ -116,7 +203,8 @@ public sealed class PropField
     /// seventeenth row an arch to thread. <paramref name="kinds"/> limits which of Pillar, Block and Arch are used;
     /// the rhythm stays the same when a kind is left out. With the defaults this is exactly the M1 test course.
     /// </summary>
-    public static List<Prop> Scatter(RailPath rail, int seed = 1, float density = 1f, IReadOnlyCollection<PropKind>? kinds = null)
+    public static List<Prop> Scatter(RailPath rail, int seed = 1, float density = 1f, IReadOnlyCollection<PropKind>? kinds = null,
+        float from = 0f, float to = float.MaxValue)
     {
         const float startDistance = 160f;
         const float baseSpacing = 14f;
@@ -127,11 +215,12 @@ public sealed class PropField
         bool blocks = kinds?.Contains(PropKind.Block) ?? true;
         bool arches = kinds?.Contains(PropKind.Arch) ?? true;
         float spacing = baseSpacing / Math.Clamp(density, 0.1f, 10f);
+        float end = MathF.Min(to, rail.Length - 100f);
 
         var props = new List<Prop>();
         int step = 0;
 
-        for (float d = startDistance; d < rail.Length - 100f; d += spacing, step++)
+        for (float d = MathF.Max(startDistance, from); d < end; d += spacing, step++)
         {
             RailFrame frame = rail.Evaluate(d);
             float yaw = YawFacing(frame);

@@ -121,6 +121,42 @@ public sealed class Squadron
         return StartEvent(kind, who ?? Squad.Wingmates[_random.Next(Squad.Wingmates.Count)], ship, combat);
     }
 
+    /// <summary>
+    /// The fighting's over: ends any event in progress and stops scripted events and assists, so the squad is free
+    /// to form up.
+    /// </summary>
+    public void StandDown()
+    {
+        ActiveEvent?.Abort();
+        ActiveEvent = null;
+        EventsEnabled = false;
+        _rollCall.Clear();
+    }
+
+    /// <summary>
+    /// Queues lines to go out one after another, each once the one before has been read (like the roll call).
+    /// Lines from wingmates who are out are skipped.
+    /// </summary>
+    public void QueueLines(IEnumerable<(PilotId Member, CrewCue Cue)> lines)
+    {
+        _rollCall.Clear();
+        foreach ((PilotId member, CrewCue cue) in lines)
+        {
+            _rollCall.Enqueue((member, cue));
+        }
+    }
+
+    /// <summary>Sends a wingmate to help if nobody is busy and there's something to shoot. Returns true if one went.</summary>
+    public bool TryAssist(PlayerShip ship, CombatWorld combat)
+    {
+        if (ActiveEvent is not null || !ship.IsFlying || RandomAlive() is not { } wingmate)
+        {
+            return false;
+        }
+
+        return StartEvent(CrewEventKind.Assist, wingmate.Member, ship, combat);
+    }
+
     /// <summary>Puts a line from <paramref name="member"/> on the radio, if they have one for <paramref name="cue"/>.</summary>
     public void Say(PilotId member, CrewCue cue, CommsPriority priority)
     {

@@ -3,14 +3,38 @@ using PolyGunner.Game.Data;
 
 namespace PolyGunner.Game.Flow;
 
+/// <summary>How a wingmate came out of a level.</summary>
+public enum WingmateStatus
+{
+    /// <summary>Flew it and came home unhurt.</summary>
+    Ok,
+
+    /// <summary>Came home with damage (it carries into the next level).</summary>
+    Damaged,
+
+    /// <summary>Shot down this level: sits out the next mission, then comes back repaired.</summary>
+    Downed,
+
+    /// <summary>Sat this one out after being shot down last time: back, repaired, for the next.</summary>
+    Resting,
+}
+
 /// <summary>How a level ended for one wingmate.</summary>
 /// <param name="PilotId">Who.</param>
-/// <param name="Health">Hidden health left (0 = out for the rest of the run).</param>
+/// <param name="Health">Hidden health left (0 = shot down, or sitting this one out).</param>
 /// <param name="Kills">Kills this level.</param>
-public readonly record struct WingmateResult(string PilotId, int Health, int Kills)
+/// <param name="Status">How they came out of it.</param>
+public readonly record struct WingmateResult(string PilotId, int Health, int Kills, WingmateStatus Status = WingmateStatus.Ok)
 {
     /// <summary>True if they're still flying.</summary>
     public bool IsAlive => Health > 0;
+
+    /// <summary>The status for a wingmate who came in with <paramref name="startHealth"/> and left with <paramref name="endHealth"/>.</summary>
+    public static WingmateStatus StatusFor(int startHealth, int endHealth) =>
+        startHealth <= 0 ? WingmateStatus.Resting
+        : endHealth <= 0 ? WingmateStatus.Downed
+        : endHealth < Crew.Wingmate.MaxHealth ? WingmateStatus.Damaged
+        : WingmateStatus.Ok;
 }
 
 /// <summary>The outcome of a cleared level, for the level-clear screen and the run.</summary>
@@ -29,6 +53,15 @@ public sealed record LevelResult
 
     /// <summary>Lives left at the goal.</summary>
     public int Lives { get; init; }
+
+    /// <summary>Shots the player fired over the level.</summary>
+    public int ShotsFired { get; init; }
+
+    /// <summary>Shots that struck something.</summary>
+    public int ShotsHit { get; init; }
+
+    /// <summary>Share of shots that struck something, 0..1.</summary>
+    public float HitRate => ShotsFired == 0 ? 0f : Math.Clamp(ShotsHit / (float)ShotsFired, 0f, 1f);
 
     /// <summary>Bonus hits for the clear: wingmates brought home and lives in hand.</summary>
     public int Bonus => (Wingmates.Count(w => w.IsAlive) * 10) + (Lives * 5);
@@ -78,7 +111,7 @@ public sealed class RunState
     /// <summary>True once the player has run out of lives.</summary>
     public bool IsGameOver => Lives <= 0;
 
-    /// <summary>Hidden health per wingmate (0 = lost for the rest of the run).</summary>
+    /// <summary>Hidden health per wingmate (0 = shot down: sitting out the next mission).</summary>
     public IReadOnlyDictionary<string, int> WingmateHealth => _wingmateHealth;
 
     /// <summary>Wingmates still flying.</summary>
@@ -97,7 +130,10 @@ public sealed class RunState
     /// <summary>Adds lives (a 1-up, or a debug key).</summary>
     public void AddLife() => Lives++;
 
-    /// <summary>Records a cleared level at the current node and carries its state forward.</summary>
+    /// <summary>
+    /// Records a cleared level at the current node and carries its state forward. Damage carries over; a wingmate
+    /// shot down sits out the next mission (health 0), and one who sat this mission out comes back fully repaired.
+    /// </summary>
     public void ClearLevel(LevelResult result)
     {
         _cleared.Add(CurrentNodeId);
@@ -106,7 +142,9 @@ public sealed class RunState
         Lives = result.Lives;
         foreach (WingmateResult wingmate in result.Wingmates)
         {
-            _wingmateHealth[wingmate.PilotId] = wingmate.Health;
+            _wingmateHealth[wingmate.PilotId] = wingmate.Status == WingmateStatus.Resting
+                ? Crew.Wingmate.MaxHealth
+                : Math.Max(0, wingmate.Health);
         }
     }
 

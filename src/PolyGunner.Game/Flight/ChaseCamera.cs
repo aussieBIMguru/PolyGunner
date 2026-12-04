@@ -41,10 +41,23 @@ public sealed class ChaseCamera
     /// <summary>Kicks the camera (0..1-ish strength). Stacks up to 1.</summary>
     public void Shake(float strength) => _shake = MathF.Min(1f, _shake + strength);
 
+    /// <summary>
+    /// When true the camera stops where it is and just turns to watch the ship, so it can fly off into the distance
+    /// (the end-of-level blast-off).
+    /// </summary>
+    public bool IsFrozen { get; set; }
+
     /// <summary>Moves the camera for this simulation step.</summary>
     public void Update(float deltaSeconds, RailPath rail, PlayerShip ship)
     {
         _time += deltaSeconds;
+
+        if (IsFrozen)
+        {
+            Vector3 shipPosition = rail.Evaluate(ship.RailDistance).ToWorld(ship.Offset);
+            Camera.Target += (shipPosition - Camera.Target) * (1f - MathF.Exp(-6f * deltaSeconds));
+            return;
+        }
 
         // While the ship is going down the camera holds its height (follows sideways only) and turns
         // to watch it hit the ground, rather than diving after it.
@@ -89,6 +102,7 @@ public sealed class ChaseCamera
     /// <summary>Snaps to the ship with no smoothing (level start / respawn).</summary>
     public void Snap(RailPath rail, PlayerShip ship)
     {
+        IsFrozen = false;
         _smoothedOffset = ship.Offset;
         _shake = 0f;
         _crashLook = 0f;

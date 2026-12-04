@@ -633,7 +633,7 @@ internal sealed partial class EditorScene : IGuiScene
             "tails" => PlacementKind.Tail,
             "crewEvents" => PlacementKind.CrewEvent,
             "assists" => PlacementKind.Assist,
-            "bossZones" => PlacementKind.BossZone,
+            "scatterZones" => PlacementKind.ScatterZone,
             _ => null,
         };
 
@@ -649,7 +649,7 @@ internal sealed partial class EditorScene : IGuiScene
         }
     }
 
-    [GeneratedRegex(@"(props|waves|tails|crewEvents|assists|bossZones)\[(\d+)\]")]
+    [GeneratedRegex(@"(props|waves|tails|crewEvents|assists|scatterZones)\[(\d+)\]")]
     private static partial Regex PathPattern();
 
     private void DrawStatusBar(Vector2 position, Vector2 size)

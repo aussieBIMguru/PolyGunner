@@ -31,6 +31,9 @@ public sealed record Wave(float At, EnemyKind Kind)
 
     /// <summary>Dropped by the last member if the player shoots down the whole wave.</summary>
     public PickupKind? Bonus { get; init; }
+
+    /// <summary>Build seed for procedurally built enemies (capital ships).</summary>
+    public int Seed { get; init; } = 1;
 }
 
 /// <summary>Tracks a spawned wave so a full shoot-down can pay out its <see cref="Wave.Bonus"/>.</summary>
@@ -131,6 +134,14 @@ public sealed class SpawnScript
                 EnemyKind.Turret => new Turret(position with { Y = RailSpace.GroundY(rail, z) + Turret.CentreHeight }, firstShotDelay: 0.8f + (i * 0.6f)),
                 EnemyKind.Spinner => new Spinner(position),
                 EnemyKind.Gunship => new Gunship(position),
+                EnemyKind.PlasmaBaller => new PlasmaBaller(position),
+                EnemyKind.MissileLauncher => new MissileLauncher(position with { Y = RailSpace.GroundY(rail, z) + MissileLauncher.CentreHeight }, firstLaunchDelay: 1.2f + (i * 0.9f)),
+                EnemyKind.Splitter => new Splitter(position),
+                EnemyKind.Robot => new Robot(position with { Y = RailSpace.GroundY(rail, z) + Robot.BodyHeight, X = wave.Direction >= 0f ? -28f + offset.X : 28f + offset.X }, wave.Direction),
+                EnemyKind.Kamikaze => new Kamikaze(position),
+                EnemyKind.PlasmaBomb => new PlasmaBomb(position),
+                EnemyKind.Phoenix => new Phoenix(position),
+                EnemyKind.CapitalShip => new CapitalShip(position, wave.Seed + (i * 7919)),
                 _ => new DummyEnemy(position),
             };
         }

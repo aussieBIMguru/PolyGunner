@@ -345,15 +345,7 @@
     ],
     "baseSpeed": 40
   },
-  "scatter": {
-    "seed": 1,
-    "density": 1,
-    "kinds": [
-      "Pillar",
-      "Block",
-      "Arch"
-    ]
-  },
+  "boss": "pirate-station",
   "randomAssists": true,
   "placements": {
     "props": [],
@@ -765,6 +757,210 @@
         "aheadStep": 20,
         "direction": 1,
         "bonus": null
+      },
+      {
+        "kind": "PlasmaBaller",
+        "at": 1100,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 1
+        },
+        "step": {
+          "x": 12,
+          "y": 2
+        },
+        "ahead": 150,
+        "aheadStep": 30,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Kamikaze",
+        "at": 1850,
+        "count": 2,
+        "offset": {
+          "x": -5,
+          "y": 2
+        },
+        "step": {
+          "x": 10,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "MissileLauncher",
+        "at": 2250,
+        "count": 2,
+        "offset": {
+          "x": -8,
+          "y": 0
+        },
+        "step": {
+          "x": 16,
+          "y": 0
+        },
+        "ahead": 160,
+        "aheadStep": 40,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Splitter",
+        "at": 2800,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 2
+        },
+        "step": {
+          "x": 0,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "PlasmaBomb",
+        "at": 3350,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": -1
+        },
+        "step": {
+          "x": 6,
+          "y": 2.5
+        },
+        "ahead": 150,
+        "aheadStep": 35,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Robot",
+        "at": 3850,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 0,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Phoenix",
+        "at": 5150,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 3
+        },
+        "step": {
+          "x": 12,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 10,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Splitter",
+        "at": 6300,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 2
+        },
+        "step": {
+          "x": 12,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Robot",
+        "at": 7000,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 0,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 0,
+        "direction": -1,
+        "bonus": null
+      },
+      {
+        "kind": "Kamikaze",
+        "at": 8700,
+        "count": 3,
+        "offset": {
+          "x": -7,
+          "y": 0
+        },
+        "step": {
+          "x": 7,
+          "y": 2
+        },
+        "ahead": 130,
+        "aheadStep": 15,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "PlasmaBaller",
+        "at": 9300,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 3
+        },
+        "step": {
+          "x": 0,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Phoenix",
+        "at": 9900,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 2
+        },
+        "step": {
+          "x": 0,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
       }
     ],
     "tails": [
@@ -870,11 +1066,38 @@
       "preBoss": 10730,
       "goal": 12190
     },
-    "bossZones": [
+    "scatterZones": [
       {
-        "at": 10970,
+        "wholeLevel": true,
+        "at": 0,
         "length": 600,
-        "bossId": "placeholder"
+        "seed": 1,
+        "density": 1,
+        "kinds": [
+          "Pillar",
+          "Block",
+          "Arch"
+        ]
+      },
+      {
+        "wholeLevel": false,
+        "at": 4950,
+        "length": 400,
+        "seed": 11,
+        "density": 1,
+        "kinds": [
+          "RiseTower"
+        ]
+      },
+      {
+        "wholeLevel": false,
+        "at": 8050,
+        "length": 300,
+        "seed": 12,
+        "density": 1,
+        "kinds": [
+          "CrossBars"
+        ]
       }
     ]
   },

@@ -118,14 +118,14 @@ public class CampaignStoreTests
     }
 
     [Fact]
-    public void Load_SchemaV1_LoadsUnchanged()
+    public void Load_CurrentSchema_LoadsUnchanged()
     {
         string folder = DataTestHelpers.TempFolder();
         Campaign original = DefaultCampaign.Create();
         CampaignStore.Save(original, folder);
 
         JsonObject campaignJson = JsonNode.Parse(File.ReadAllText(Path.Combine(folder, "campaign.json")))!.AsObject();
-        Assert.Equal(1, (int)campaignJson["schemaVersion"]!);
+        Assert.Equal(CampaignFile.CurrentSchemaVersion, (int)campaignJson["schemaVersion"]!);
 
         Result<Campaign, LoadError> loaded = CampaignStore.Load(folder);
         Assert.True(loaded.IsOk);
@@ -185,9 +185,50 @@ public class CampaignStoreTests
         Campaign campaign = DefaultCampaign.Create();
         CampaignStore.Save(campaign, folder);
         string path = Path.Combine(folder, "campaign.json");
-        File.WriteAllText(path, File.ReadAllText(path).Replace("\"schemaVersion\": 1", "\"schemaVersion\": 99"));
+        File.WriteAllText(path, File.ReadAllText(path).Replace($"\"schemaVersion\": {CampaignFile.CurrentSchemaVersion}", "\"schemaVersion\": 99"));
 
         Assert.False(CampaignStore.Load(folder).IsOk);
+    }
+
+    [Fact]
+    public void Load_SchemaV1_TurnsScatterIntoAZone_AndBossZonesIntoABoss()
+    {
+        string folder = DataTestHelpers.TempFolder();
+        CampaignStore.Save(DefaultCampaign.Create(), folder);
+
+        // Rewrite the files as version 1 wrote them: a level-wide scatter, boss zones, no boss or zones.
+        string campaignPath = Path.Combine(folder, "campaign.json");
+        JsonObject campaignJson = JsonNode.Parse(File.ReadAllText(campaignPath))!.AsObject();
+        campaignJson["schemaVersion"] = 1;
+        File.WriteAllText(campaignPath, campaignJson.ToJsonString());
+
+        string rangePath = Path.Combine(folder, "levels", "test-range.json");
+        JsonObject range = JsonNode.Parse(File.ReadAllText(rangePath))!.AsObject();
+        range.Remove("boss");
+        range["scatter"] = new JsonObject { ["seed"] = 7, ["density"] = 1.5, ["kinds"] = new JsonArray("Pillar", "Arch") };
+        JsonObject placements = range["placements"]!.AsObject();
+        placements.Remove("scatterZones");
+        placements["bossZones"] = new JsonArray(new JsonObject { ["at"] = 9000, ["length"] = 400, ["bossId"] = "placeholder" });
+        File.WriteAllText(rangePath, range.ToJsonString());
+
+        string cinderPath = Path.Combine(folder, "levels", "cinder-reach.json");
+        JsonObject cinder = JsonNode.Parse(File.ReadAllText(cinderPath))!.AsObject();
+        cinder.Remove("boss");
+        cinder["placements"]!.AsObject().Remove("scatterZones");
+        File.WriteAllText(cinderPath, cinder.ToJsonString());
+
+        Result<Campaign, LoadError> loaded = CampaignStore.Load(folder);
+
+        Assert.True(loaded.IsOk, string.Join("\n", loaded.Errors));
+        LevelFile migrated = loaded.Value!.Levels[DefaultCampaign.TestRangeId];
+        ScatterZone zone = Assert.Single(migrated.Placements.ScatterZones);
+        Assert.True(zone.WholeLevel);
+        Assert.Equal(7, zone.Seed);
+        Assert.Equal(1.5f, zone.Density);
+        Assert.Equal([ScatterKind.Pillar, ScatterKind.Arch], zone.Kinds);
+        Assert.Equal(PirateStation.Id, migrated.Boss);
+        Assert.Equal(BossCatalog.None, loaded.Value.Levels[DefaultCampaign.CinderReachId].Boss);
+        Assert.Empty(loaded.Value.Levels[DefaultCampaign.CinderReachId].Placements.ScatterZones);
     }
 }
 
@@ -215,22 +256,33 @@ public class DefaultCampaignTests
     [Fact]
     public void TestRange_BuildsTheSameRailPropsWavesAndCues()
     {
-        LevelRuntime runtime = LevelBuilder.Build(DefaultCampaign.CreateTestRange());
+        LevelFile level = DefaultCampaign.CreateTestRange();
+        LevelRuntime runtime = LevelBuilder.Build(level);
         RailPath oldRail = RailPath.CreateTestCourse();
 
-        Assert.Equal(oldRail.Length, runtime.Rail.Length, 3);
+        // The authored rail is the old one; the runtime rail runs on past it for the boss.
+        Assert.Equal(oldRail.Length, LevelBuilder.BuildRail(level).Length, 3);
+        Assert.True(runtime.HasBoss);
+        Assert.InRange(runtime.Rail.Length, oldRail.Length + LevelBuilder.BossArenaLength - 5f, oldRail.Length + LevelBuilder.BossArenaLength + 5f);
 
-        // Props: identical to the old generator.
-        IReadOnlyList<Prop> oldProps = PropField.GenerateTestCourse(oldRail).Props;
-        Assert.Equal(oldProps.Count, runtime.Props.Props.Count);
+        // Props: the whole-level zone lays out exactly the old generator's props (the last stretch of rail bends a
+        // little differently once the arena is added, so compare up to there; the moving obstacles are extra).
+        float compareTo = oldRail.Length - 250f;
+        List<Prop> oldProps = [.. PropField.GenerateTestCourse(oldRail).Props.Where(p => p.RailDistance < compareTo)];
+        List<Prop> newProps = [.. runtime.Props.Props.Where(p => p.RailDistance < compareTo && p.Kind is PropKind.Pillar or PropKind.Block or PropKind.Arch)];
+        Assert.Equal(oldProps.Count, newProps.Count);
         for (int i = 0; i < oldProps.Count; i++)
         {
-            Assert.Equal(oldProps[i], runtime.Props.Props[i]);
+            Assert.Equal(oldProps[i], newProps[i]);
         }
 
-        // Waves: the same set, chasers included (compare sorted, since tails are listed separately).
+        Assert.Contains(runtime.Props.Props, p => p.Kind == PropKind.RiseTower);
+        Assert.Contains(runtime.Props.Props, p => p.Kind == PropKind.CrossBar);
+
+        // Waves: the old set, chasers included (compare sorted, since tails are listed separately), plus the newer enemies.
         static string Key(Wave w) => $"{w.At}|{w.Kind}|{w.Count}|{w.Offset}|{w.Step}|{w.Ahead}|{w.AheadStep}|{w.Direction}|{w.Bonus}";
-        Assert.Equal(TestCourseWaves.Create().Select(Key).Order(), runtime.Waves.Select(Key).Order());
+        HashSet<EnemyKind> oldKinds = [.. TestCourseWaves.Create().Select(w => w.Kind)];
+        Assert.Equal(TestCourseWaves.Create().Select(Key).Order(), runtime.Waves.Where(w => oldKinds.Contains(w.Kind)).Select(Key).Order());
 
         // Crew cues.
         Assert.Equal(TestCourseCrewEvents.Create(oldRail.Length), runtime.CrewCues);
@@ -394,7 +446,42 @@ public class CampaignValidatorTests
     {
         Campaign campaign = DefaultCampaign.Create();
         campaign.Levels[DefaultCampaign.VeilNebulaId].Placements.Waves.Add(new WavePlacement { Kind = EnemyKind.Turret, At = 500f });
-        Assert.Contains(Warnings(campaign), w => w.Message.Contains("Turrets need ground"));
+        Assert.Contains(Warnings(campaign), w => w.Message.Contains("Turret needs ground"));
+    }
+
+    [Fact]
+    public void WalkersAndLaunchersInSpace_AreWarnings()
+    {
+        Campaign campaign = DefaultCampaign.Create();
+        LevelFile veil = campaign.Levels[DefaultCampaign.VeilNebulaId];
+        veil.Placements.Waves.Add(new WavePlacement { Kind = EnemyKind.Robot, At = 500f });
+        veil.Placements.Waves.Add(new WavePlacement { Kind = EnemyKind.MissileLauncher, At = 600f });
+        Assert.Contains(Warnings(campaign), w => w.Message.Contains("Robot needs ground"));
+        Assert.Contains(Warnings(campaign), w => w.Message.Contains("MissileLauncher needs ground"));
+    }
+
+    [Fact]
+    public void PartsAndBossPieces_CantBePlacedAsWaves()
+    {
+        Campaign campaign = DefaultCampaign.Create();
+        campaign.Levels[DefaultCampaign.TestRangeId].Placements.Waves.Add(new WavePlacement { Kind = EnemyKind.Window, At = 500f });
+        Assert.Contains(Errors(campaign), e => e.Message.Contains("Window can't be placed"));
+    }
+
+    [Fact]
+    public void UnknownBoss_IsAnError()
+    {
+        Campaign campaign = DefaultCampaign.Create();
+        campaign.Levels[DefaultCampaign.CinderReachId].Boss = "giant-space-crab";
+        Assert.Contains(Errors(campaign), e => e.Message.Contains("Unknown boss"));
+    }
+
+    [Fact]
+    public void ZoneWithNoLength_IsAnError()
+    {
+        Campaign campaign = DefaultCampaign.Create();
+        campaign.Levels[DefaultCampaign.CinderReachId].Placements.ScatterZones.Add(new ScatterZone { At = 500f, Length = 0f });
+        Assert.Contains(Errors(campaign), e => e.Message.Contains("length above zero"));
     }
 
     [Fact]

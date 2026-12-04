@@ -31,6 +31,78 @@ public enum EnemyKind
 
     /// <summary>Plain target for tests and debugging.</summary>
     Dummy,
+
+    /// <summary>Stationary octagonal pod that lobs plasma balls as the player closes. Takes a few hits.</summary>
+    PlasmaBaller,
+
+    /// <summary>Ground launcher that fires slow homing torpedoes (ahead of the player, and once from behind).</summary>
+    MissileLauncher,
+
+    /// <summary>Three-part ship that holds station ahead and splits into three shards when destroyed.</summary>
+    Splitter,
+
+    /// <summary>Large walker that crosses the screen dropping crates that become obstacles.</summary>
+    Robot,
+
+    /// <summary>Follows the player's lane ahead; its wreck lunges at the player when it's shot down.</summary>
+    Kamikaze,
+
+    /// <summary>Floating mine that blasts a ring of plasma when the player gets close.</summary>
+    PlasmaBomb,
+
+    /// <summary>Bird-like ship that flaps about the screen and brakes in front of the player to be rammed.</summary>
+    Phoenix,
+
+    /// <summary>A procedurally built capital ship with turrets, launchers and windows (armadas).</summary>
+    CapitalShip,
+
+    // ---- Spawned by other enemies, never placed -------------------------------------------------------
+
+    /// <summary>A homing torpedo (shoot it down or dodge it).</summary>
+    Missile,
+
+    /// <summary>One of a splitter's three pieces.</summary>
+    SplitterShard,
+
+    /// <summary>A crate dropped by a robot: an obstacle once it lands.</summary>
+    Crate,
+
+    /// <summary>A shot-down kamikaze's burning wreck, lunging at the player.</summary>
+    KamikazeWreck,
+
+    /// <summary>A capital ship's lit window: shoot them all out to sink the ship.</summary>
+    Window,
+
+    /// <summary>A gun turret mounted on a capital ship or a boss.</summary>
+    MountedTurret,
+
+    /// <summary>A missile launcher mounted on a capital ship.</summary>
+    MountedLauncher,
+
+    /// <summary>The Pirate Station's central hull.</summary>
+    BossCore,
+
+    /// <summary>One of the Pirate Station's generator boxes (opens to show its weak point).</summary>
+    BossGenerator,
+
+    /// <summary>The Pirate Station's hangar dock (opens to launch fighters).</summary>
+    BossHangar,
+
+    /// <summary>A broken-off chunk of a big ship, falling away.</summary>
+    Wreckage,
+}
+
+/// <summary>Facts about enemy kinds the editor and validator need.</summary>
+public static class EnemyKinds
+{
+    /// <summary>True if the kind can be placed as a wave (not a puppet, a test target or a piece of something else).</summary>
+    public static bool IsPlaceable(EnemyKind kind) =>
+        kind is not (EnemyKind.Bandit or EnemyKind.Dummy or EnemyKind.Missile or EnemyKind.SplitterShard or EnemyKind.Crate
+            or EnemyKind.KamikazeWreck or EnemyKind.Window or EnemyKind.MountedTurret or EnemyKind.MountedLauncher
+            or EnemyKind.BossCore or EnemyKind.BossGenerator or EnemyKind.BossHangar or EnemyKind.Wreckage);
+
+    /// <summary>True if the kind sits on the ground (warned about in levels with none).</summary>
+    public static bool NeedsGround(EnemyKind kind) => kind is EnemyKind.Turret or EnemyKind.MissileLauncher or EnemyKind.Robot;
 }
 
 /// <summary>
@@ -39,15 +111,94 @@ public enum EnemyKind
 /// </summary>
 public sealed class EnemyContext
 {
-    internal EnemyContext(RailPath rail, ProjectilePool shots, WeaponTuning tuning, SoundQueue sounds)
+    internal EnemyContext(RailPath rail, ProjectilePool shots, WeaponTuning tuning, SoundQueue sounds, ExplosionField? effects = null)
     {
         Rail = rail;
         Shots = shots;
         Tuning = tuning;
         Sounds = sounds;
+        Effects = effects ?? new ExplosionField();
     }
 
     public RailPath Rail { get; }
+
+    /// <summary>Explosions and sparks (smoke trails, breakaway debris).</summary>
+    public ExplosionField Effects { get; }
+
+    /// <summary>False in space levels: there's no ground to stand on or land on.</summary>
+    public bool HasGround { get; internal set; } = true;
+
+    /// <summary>Time since the combat world started (for shared rhythms).</summary>
+    public float Time { get; internal set; }
+
+    /// <summary>Enemies spawned by other enemies this step; the combat world adds them once everyone has moved.</summary>
+    internal List<Enemy> Spawned { get; } = [];
+
+    /// <summary>Adds an enemy at the end of this step (a split, a launch, a dropped crate).</summary>
+    public void Spawn(Enemy enemy) => Spawned.Add(enemy);
+
+    /// <summary>Requests a sound.</summary>
+    public void Play(Sfx sfx, float volume = 1f, float pitch = 1f) => Sounds.Play(sfx, volume, pitch);
+
+    /// <summary>
+    /// Rail-space height of the ground at <paramref name="distance"/>, or <paramref name="spaceFloor"/> in a level
+    /// with no ground.
+    /// </summary>
+    public float GroundY(float distance, float spaceFloor = -10f) => HasGround ? RailSpace.GroundY(Rail, distance) : spaceFloor;
+
+    /// <summary>
+    /// Fires a plasma ball at the player: bigger, slower and harder-hitting than a bolt.
+    /// </summary>
+    public void FirePlasmaAtPlayer(Vector3 from, float speedScale = 0.7f, float spreadX = 0f, float spreadY = 0f, bool playSound = true)
+    {
+        Vector3 toPlayer = PlayerPosition + new Vector3(spreadX, spreadY, 0f) - from;
+        if (toPlayer.LengthSquared() < 1e-4f)
+        {
+            return;
+        }
+
+        FirePlasma(from, Vector3.Normalize(toPlayer) * Tuning.EnemyShotSpeed * speedScale, playSound);
+    }
+
+    /// <summary>Fires a plasma ball with a velocity relative to the player.</summary>
+    public void FirePlasma(Vector3 from, Vector3 relativeVelocity, bool playSound = true)
+    {
+        Shots.Spawn(new Projectile
+        {
+            Kind = ProjectileKind.EnemyPlasma,
+            Owner = ProjectileOwner.Enemy,
+            Position = from,
+            Velocity = relativeVelocity + new Vector3(0f, 0f, PlayerSpeed),
+            Radius = Tuning.PlasmaRadius,
+            ShieldDamage = Tuning.PlasmaDamage,
+            Life = Tuning.PlasmaLife,
+        });
+
+        if (playSound)
+        {
+            Sounds.Play(Sfx.PlasmaShot);
+        }
+    }
+
+    /// <summary>Fires a plasma ball with a rail-space velocity (a ring that hangs in the air as the player flies at it).</summary>
+    public void FirePlasmaAbsolute(Vector3 from, Vector3 velocity, bool playSound = true)
+    {
+        Shots.Spawn(new Projectile
+        {
+            Kind = ProjectileKind.EnemyPlasma,
+            Owner = ProjectileOwner.Enemy,
+            Position = from,
+            Velocity = velocity,
+            Radius = Tuning.PlasmaRadius,
+            ShieldDamage = Tuning.PlasmaDamage,
+            Life = Tuning.PlasmaLife,
+        });
+
+        if (playSound)
+        {
+            Sounds.Play(Sfx.PlasmaShot);
+        }
+    }
 
     public WeaponTuning Tuning { get; }
 
@@ -233,11 +384,88 @@ public abstract class Enemy
     /// </summary>
     public virtual bool FacesTravel => false;
 
+    /// <summary>The direction it's drawn pointing when <see cref="FacesTravel"/> (its flight path as the player sees it).</summary>
+    public virtual Vector3 Heading => Velocity;
+
     /// <summary>True if the last damage came from the player (rather than a wingmate). Decides who gets the kill.</summary>
     public bool LastHitByPlayer { get; private set; } = true;
 
     /// <summary>How far behind the player it can fall before it is removed.</summary>
     public virtual float DespawnDistance => DespawnBehind;
+
+    // ---- Looks ---------------------------------------------------------------------------------------
+
+    /// <summary>Whose meshes to draw it with (wreckage borrows the mesh of what it broke off).</summary>
+    public virtual EnemyKind MeshKind => Kind;
+
+    /// <summary>Which of the kind's meshes to draw (animation frames, open/closed, lit/dark, hull variants).</summary>
+    public int Frame { get; protected set; }
+
+    /// <summary>Per-axis scale on the kind's mesh (procedurally sized ships).</summary>
+    public Vector3 VisualScale { get; protected set; } = Vector3.One;
+
+    /// <summary>True to draw it lined up with the rail (big ships) rather than turned to face the player.</summary>
+    public virtual bool AlignsWithRail => false;
+
+    // ---- Combat rules ---------------------------------------------------------------------------------
+
+    /// <summary>True while shots bounce off it (a closed hatch, an armoured hull): it sparks but takes no damage.</summary>
+    public virtual bool IsShielded => false;
+
+    /// <summary>Shield damage from flying into it; negative uses the standard ram damage.</summary>
+    public virtual float ContactDamage => -1f;
+
+    /// <summary>True if it blows up when it touches the player (missiles, wrecks).</summary>
+    public virtual bool DiesOnContact => false;
+
+    /// <summary>False for things that shouldn't count toward the player's hits (missiles, crates).</summary>
+    public virtual bool CountsAsHit => true;
+
+    /// <summary>
+    /// Rail-space boxes the player can fly into (hulls, landed crates). Null for ordinary enemies, which use their
+    /// <see cref="Radius"/>. Things with solids aren't rammed; the player bumps off them like scenery.
+    /// </summary>
+    public virtual IReadOnlyList<Engine.Physics.Box3>? Solids => null;
+
+    /// <summary>True for big boss pieces: wingmates help, but can't finish them off on their own.</summary>
+    public virtual bool IsTough => MaxHealth > 6;
+
+    // ---- Parts ---------------------------------------------------------------------------------------
+
+    /// <summary>The enemy this one is bolted to (a turret on a capital ship), if any. It rides along at <see cref="Mount"/>.</summary>
+    public Enemy? Parent { get; private set; }
+
+    /// <summary>Offset from the parent's position.</summary>
+    public Vector3 Mount { get; set; }
+
+    /// <summary>True once switched off (its ship is sinking): still drawn, but no longer thinks or can be hit.</summary>
+    public bool IsDisabled { get; private set; }
+
+    /// <summary>True while it can be shot or rammed.</summary>
+    public bool IsHittable => IsActive && !IsDisabled;
+
+    /// <summary>Bolts this enemy onto <paramref name="parent"/> at <paramref name="mount"/>.</summary>
+    public void AttachTo(Enemy parent, Vector3 mount)
+    {
+        Parent = parent;
+        Mount = mount;
+        Position = parent.Position + mount;
+    }
+
+    /// <summary>Lets go of its parent (a part breaking off), keeping its current motion.</summary>
+    public void Detach() => Parent = null;
+
+    /// <summary>Switches it off for good.</summary>
+    public void Disable()
+    {
+        IsDisabled = true;
+        OnDisabled();
+    }
+
+    /// <summary>Called once when disabled (a window goes dark).</summary>
+    protected virtual void OnDisabled()
+    {
+    }
 
     /// <summary>Current sideways dodge velocity from <see cref="UpdateEvasion"/>, decaying to zero.</summary>
     protected Vector2 EvadeVelocity { get; private set; }
@@ -261,7 +489,30 @@ public abstract class Enemy
         WasHit = _hitPending;
         _hitPending = false;
 
-        Think(deltaSeconds, context);
+        if (Parent is { } parent)
+        {
+            // A part rides with its parent and goes when it goes.
+            if (!parent.IsActive)
+            {
+                Leave();
+                return;
+            }
+
+            if (!IsDisabled)
+            {
+                Think(deltaSeconds, context);
+            }
+
+            Position = parent.Position + Mount;
+            Velocity = parent.Velocity;
+            return;
+        }
+
+        if (!IsDisabled)
+        {
+            Think(deltaSeconds, context);
+        }
+
         Position += Velocity * deltaSeconds;
 
         if (context.AheadOfPlayer(Position) < -DespawnDistance)
@@ -313,7 +564,7 @@ public abstract class Enemy
     /// <param name="byPlayer">False for wingmate fire, so the kill isn't credited to the player.</param>
     public bool TakeDamage(int damage, bool byPlayer = true)
     {
-        if (!IsActive || damage <= 0)
+        if (!IsHittable || damage <= 0 || IsShielded)
         {
             return false;
         }
@@ -325,6 +576,18 @@ public abstract class Enemy
         return IsDestroyed;
     }
 
+    /// <summary>Destroys it outright, ignoring any shield (a ship breaking up takes its parts with it).</summary>
+    public void Destroy(bool byPlayer = true)
+    {
+        if (!IsActive)
+        {
+            return;
+        }
+
+        LastHitByPlayer = byPlayer;
+        Health = 0;
+    }
+
     /// <summary>Called once when the player destroys it (Spinners burst, for example).</summary>
     public virtual void OnDestroyed(EnemyContext context)
     {
@@ -332,6 +595,16 @@ public abstract class Enemy
 
     /// <summary>Removes it from play without counting as a kill.</summary>
     public void Leave() => HasLeft = true;
+
+    /// <summary>True if it blew itself up (a torpedo on impact) rather than being shot down or flying off.</summary>
+    public bool Detonated { get; private set; }
+
+    /// <summary>Blows it up without counting as a kill (a torpedo or wreck striking the player).</summary>
+    public void Detonate()
+    {
+        Detonated = true;
+        Leave();
+    }
 
     /// <summary>Steering and firing for this step. Set <see cref="Velocity"/>; the base applies it.</summary>
     protected abstract void Think(float deltaSeconds, EnemyContext context);

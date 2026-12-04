@@ -12,7 +12,7 @@ public enum PlacementKind
     Tail,
     CrewEvent,
     Assist,
-    BossZone,
+    ScatterZone,
     Midway,
     PreBoss,
     Goal,
@@ -46,7 +46,7 @@ public static class Placements
     /// <summary>Everything that can be placed, in palette order.</summary>
     public static IReadOnlyList<PaletteItem> Palette { get; } =
     [
-        .. Enum.GetValues<EnemyKind>().Where(k => k != EnemyKind.Chaser).Select(k => new PaletteItem(PlacementKind.Wave, k.ToString(), Enemy: k)),
+        .. Enum.GetValues<EnemyKind>().Where(EnemyKinds.IsPlaceable).Select(k => new PaletteItem(PlacementKind.Wave, k.ToString(), Enemy: k)),
         new(PlacementKind.Tail, "Tail chasers"),
         new(PlacementKind.CrewEvent, "Crew chase", CrewEvent: CrewEventPlacementKind.Chase),
         new(PlacementKind.CrewEvent, "Crew rescue", CrewEvent: CrewEventPlacementKind.Rescue),
@@ -56,7 +56,7 @@ public static class Placements
         new(PlacementKind.Midway, "Midway ring"),
         new(PlacementKind.PreBoss, "Pre-boss ring"),
         new(PlacementKind.Goal, "Goal"),
-        new(PlacementKind.BossZone, "Boss zone"),
+        new(PlacementKind.ScatterZone, "Scatter zone"),
     ];
 
     /// <summary>Every item in the level.</summary>
@@ -68,7 +68,7 @@ public static class Placements
         for (int i = 0; i < p.Tails.Count; i++) yield return new(PlacementKind.Tail, i);
         for (int i = 0; i < p.CrewEvents.Count; i++) yield return new(PlacementKind.CrewEvent, i);
         for (int i = 0; i < p.Assists.Count; i++) yield return new(PlacementKind.Assist, i);
-        for (int i = 0; i < p.BossZones.Count; i++) yield return new(PlacementKind.BossZone, i);
+        for (int i = 0; i < p.ScatterZones.Count; i++) yield return new(PlacementKind.ScatterZone, i);
         if (p.Checkpoints.Midway is not null) yield return new(PlacementKind.Midway);
         if (p.Checkpoints.PreBoss is not null) yield return new(PlacementKind.PreBoss);
         yield return new(PlacementKind.Goal);
@@ -85,7 +85,7 @@ public static class Placements
             PlacementKind.Tail => item.Index < p.Tails.Count,
             PlacementKind.CrewEvent => item.Index < p.CrewEvents.Count,
             PlacementKind.Assist => item.Index < p.Assists.Count,
-            PlacementKind.BossZone => item.Index < p.BossZones.Count,
+            PlacementKind.ScatterZone => item.Index < p.ScatterZones.Count,
             PlacementKind.Midway => p.Checkpoints.Midway is not null,
             PlacementKind.PreBoss => p.Checkpoints.PreBoss is not null,
             _ => true,
@@ -103,7 +103,7 @@ public static class Placements
             PlacementKind.Tail => p.Tails[item.Index].At,
             PlacementKind.CrewEvent => p.CrewEvents[item.Index].At,
             PlacementKind.Assist => p.Assists[item.Index].At,
-            PlacementKind.BossZone => p.BossZones[item.Index].At,
+            PlacementKind.ScatterZone => p.ScatterZones[item.Index].At,
             PlacementKind.Midway => p.Checkpoints.Midway ?? 0f,
             PlacementKind.PreBoss => p.Checkpoints.PreBoss ?? 0f,
             _ => p.Checkpoints.Goal,
@@ -122,7 +122,7 @@ public static class Placements
             case PlacementKind.Tail: p.Tails[item.Index].At = at; break;
             case PlacementKind.CrewEvent: p.CrewEvents[item.Index].At = at; break;
             case PlacementKind.Assist: p.Assists[item.Index].At = at; break;
-            case PlacementKind.BossZone: p.BossZones[item.Index].At = at; break;
+            case PlacementKind.ScatterZone: p.ScatterZones[item.Index].At = at; break;
             case PlacementKind.Midway: p.Checkpoints.Midway = at; break;
             case PlacementKind.PreBoss: p.Checkpoints.PreBoss = at; break;
             case PlacementKind.Goal: p.Checkpoints.Goal = MathF.Max(1f, at); break;
@@ -172,7 +172,7 @@ public static class Placements
             PlacementKind.Tail => $"Tail x{p.Tails[item.Index].Count}",
             PlacementKind.CrewEvent => $"{p.CrewEvents[item.Index].Kind} ({p.CrewEvents[item.Index].Who})",
             PlacementKind.Assist => $"Assist ({p.Assists[item.Index].Who ?? "any"})",
-            PlacementKind.BossZone => $"Boss zone {p.BossZones[item.Index].Length:0}",
+            PlacementKind.ScatterZone => ZoneLabel(p.ScatterZones[item.Index]),
             PlacementKind.Midway => "Midway ring",
             PlacementKind.PreBoss => "Pre-boss ring",
             _ => "Goal",
@@ -190,7 +190,7 @@ public static class Placements
         switch (item.Kind)
         {
             case PlacementKind.Prop:
-                p.Props.Add(new PropPlacement { Kind = item.Prop, At = at, Y = item.Prop == PropPlacementKind.Gate ? MidBoxY : 0f });
+                p.Props.Add(new PropPlacement { Kind = item.Prop, At = at, Y = item.Prop is PropPlacementKind.Gate or PropPlacementKind.CrossBar or PropPlacementKind.Asteroid ? MidBoxY : 0f });
                 return new(PlacementKind.Prop, p.Props.Count - 1);
 
             case PlacementKind.Wave:
@@ -209,9 +209,9 @@ public static class Placements
                 p.Assists.Add(new AssistPlacement { At = at });
                 return new(PlacementKind.Assist, p.Assists.Count - 1);
 
-            case PlacementKind.BossZone:
-                p.BossZones.Add(new BossZonePlacement { At = at });
-                return new(PlacementKind.BossZone, p.BossZones.Count - 1);
+            case PlacementKind.ScatterZone:
+                p.ScatterZones.Add(new ScatterZone { At = at, Seed = 1 + p.ScatterZones.Count });
+                return new(PlacementKind.ScatterZone, p.ScatterZones.Count - 1);
 
             default:
                 var checkpoint = new PlacementRef(item.Kind);
@@ -239,7 +239,7 @@ public static class Placements
                 case PlacementKind.Tail: p.Tails.RemoveAt(item.Index); break;
                 case PlacementKind.CrewEvent: p.CrewEvents.RemoveAt(item.Index); break;
                 case PlacementKind.Assist: p.Assists.RemoveAt(item.Index); break;
-                case PlacementKind.BossZone: p.BossZones.RemoveAt(item.Index); break;
+                case PlacementKind.ScatterZone: p.ScatterZones.RemoveAt(item.Index); break;
                 case PlacementKind.Midway: p.Checkpoints.Midway = null; break;
                 case PlacementKind.PreBoss: p.Checkpoints.PreBoss = null; break;
                 default: continue;
@@ -280,14 +280,22 @@ public static class Placements
                     p.Assists.Add(p.Assists[item.Index] with { At = p.Assists[item.Index].At + offset });
                     copies.Add(new(item.Kind, p.Assists.Count - 1));
                     break;
-                case PlacementKind.BossZone:
-                    p.BossZones.Add(p.BossZones[item.Index] with { At = p.BossZones[item.Index].At + offset });
-                    copies.Add(new(item.Kind, p.BossZones.Count - 1));
+                case PlacementKind.ScatterZone:
+                    p.ScatterZones.Add(p.ScatterZones[item.Index] with { At = p.ScatterZones[item.Index].At + offset, Kinds = [.. p.ScatterZones[item.Index].Kinds] });
+                    copies.Add(new(item.Kind, p.ScatterZones.Count - 1));
                     break;
             }
         }
 
         return copies;
+    }
+
+    /// <summary>A scatter zone's list label: its span and what it puts down.</summary>
+    public static string ZoneLabel(ScatterZone zone)
+    {
+        string span = zone.WholeLevel ? "whole level" : $"{zone.Length:0}";
+        string kinds = zone.Kinds.Count == 0 ? "empty" : string.Join(", ", zone.Kinds);
+        return $"Zone ({span}): {kinds}";
     }
 
     /// <summary>Rounds <paramref name="at"/> to the placement grid.</summary>

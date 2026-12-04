@@ -28,6 +28,9 @@ public enum ProjectileKind
 
     /// <summary>A wingmate's laser.</summary>
     AllyLaser,
+
+    /// <summary>A slow, heavy plasma ball (plasma ballers, plasma bombs, the Pirate Station).</summary>
+    EnemyPlasma,
 }
 
 /// <summary>A shot in flight, in rail space (see <see cref="RailSpace"/>).</summary>

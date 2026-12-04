@@ -333,10 +333,11 @@ internal sealed class LevelViewport : IDisposable
             flat.Draw(_meshes.PreBossRing, ringSpin * Matrix4x4.CreateTranslation(preBoss, RingY, 0f));
         }
 
+        // The goal has no gate (the overlay marks it); with a boss, the station waits just past it.
         float goal = p.Checkpoints.Goal;
-        if (goal >= from && goal <= to)
+        if (BossCatalog.HasBoss(level.Boss) && goal + 80f >= from && goal <= to)
         {
-            flat.Draw(_meshes.GoalGate, Matrix4x4.CreateScale(11.5f, 8.5f, 1f) * StraightView.FacingAlongRail * Matrix4x4.CreateTranslation(goal, RingY, 0f));
+            flat.Draw(_meshes.Enemy(EnemyKind.BossCore), StraightView.FacingThePlayer * Matrix4x4.CreateTranslation(goal + 80f, 4f, 0f));
         }
 
         // The player at the cursor, so the scale of everything reads at a glance.
@@ -355,7 +356,8 @@ internal sealed class LevelViewport : IDisposable
     /// <summary>Where a prop's origin sits in straight space (matches <see cref="LevelBuilder.ToProp"/>).</summary>
     private Vector3 PropBase(PropPlacement prop, bool hasGround)
     {
-        float y = prop.Kind != PropPlacementKind.Gate && hasGround && _rail is not null
+        bool centred = prop.Kind is PropPlacementKind.Gate or PropPlacementKind.CrossBar or PropPlacementKind.Asteroid;
+        float y = !centred && hasGround && _rail is not null
             ? RailSpace.GroundY(_rail, prop.At) + prop.Y
             : prop.Y;
         return new Vector3(prop.At, y, prop.X);
@@ -379,7 +381,9 @@ internal sealed class LevelViewport : IDisposable
             {
                 PropPlacement prop = p.Props[item.Index];
                 Vector3 basePosition = PropBase(prop, hasGround);
-                float half = prop.Kind == PropPlacementKind.Gate ? 0f : LevelBuilder.DefaultSize(prop.Kind).Y * prop.Scale.Y * 0.5f;
+                float half = prop.Kind is PropPlacementKind.Gate or PropPlacementKind.CrossBar or PropPlacementKind.Asteroid
+                    ? 0f
+                    : LevelBuilder.DefaultSize(prop.Kind).Y * prop.Scale.Y * 0.5f;
                 return basePosition + new Vector3(0f, half, 0f);
             }
 
@@ -391,8 +395,8 @@ internal sealed class LevelViewport : IDisposable
                 return new Vector3(p.CrewEvents[item.Index].At, CrewY, 0f);
             case PlacementKind.Assist:
                 return new Vector3(p.Assists[item.Index].At, AssistY, 0f);
-            case PlacementKind.BossZone:
-                return new Vector3(p.BossZones[item.Index].At, BossY, 0f);
+            case PlacementKind.ScatterZone:
+                return new Vector3(p.ScatterZones[item.Index].WholeLevel ? 0f : p.ScatterZones[item.Index].At, BossY, 0f);
             case PlacementKind.Midway:
             case PlacementKind.PreBoss:
                 return new Vector3(Placements.GetAt(level, item), RingY - RingRadius, 0f);
@@ -408,24 +412,32 @@ internal sealed class LevelViewport : IDisposable
         PlacementsData p = level.Placements;
         float speed = MathF.Max(1f, level.Rail.BaseSpeed);
 
-        // ---- Boss zones: red hatched bands across the full height --------------------------------------
-        foreach (BossZonePlacement zone in p.BossZones)
+        // ---- Scatter zones: tinted bands across the full height, labelled with what they put down ------------
+        float railLength = _rail?.Length ?? p.Checkpoints.Goal;
+        for (int z = 0; z < p.ScatterZones.Count; z++)
         {
-            float x0 = origin.X + View.ToScreen(zone.At, 0f).X, x1 = origin.X + View.ToScreen(zone.At + zone.Length, 0f).X;
+            ScatterZone zone = p.ScatterZones[z];
+            (float start, float end) = zone.Span(railLength);
+            float x0 = origin.X + View.ToScreen(start, 0f).X, x1 = origin.X + View.ToScreen(end, 0f).X;
             if (x1 < origin.X || x0 > origin.X + size.X)
             {
                 continue;
             }
 
-            draw.AddRectFilled(new Vector2(x0, origin.Y), new Vector2(x1, origin.Y + size.Y), Col(0.9f, 0.1f, 0.1f, 0.10f));
-            for (float x = x0 - size.Y; x < x1; x += 16f)
-            {
-                var a = new Vector2(MathF.Max(x, x0), origin.Y + size.Y - MathF.Max(0f, x0 - x));
-                var b = new Vector2(MathF.Min(x + size.Y, x1), origin.Y + size.Y - MathF.Min(size.Y, x1 - x));
-                draw.AddLine(a, b, Col(0.9f, 0.2f, 0.2f, 0.25f), 1f);
-            }
+            bool armada = zone.Kinds.Contains(ScatterKind.Armada);
+            uint fill = zone.WholeLevel ? Col(0.4f, 0.7f, 0.4f, 0.03f) : armada ? Col(0.5f, 0.5f, 0.9f, 0.10f) : Col(0.3f, 0.8f, 0.6f, 0.08f);
+            draw.AddRectFilled(new Vector2(x0, origin.Y), new Vector2(x1, origin.Y + size.Y), fill);
+            float labelX = MathF.Max(x0, origin.X) + 4f;
+            draw.AddText(new Vector2(labelX, origin.Y + RulerHeight + 4f + (z % 3 * 14f)), Col(0.6f, 1f, 0.8f), Placements.ZoneLabel(zone).ToUpperInvariant());
+        }
 
-            draw.AddText(new Vector2(x0 + 4f, origin.Y + RulerHeight + 4f), Col(1f, 0.4f, 0.4f), "BOSS ZONE");
+        // ---- The goal: a flag line, and the boss fought past it --------------------------------------------
+        float goalX = origin.X + View.ToScreen(p.Checkpoints.Goal, 0f).X;
+        if (goalX >= origin.X && goalX <= origin.X + size.X)
+        {
+            draw.AddLine(new Vector2(goalX, origin.Y), new Vector2(goalX, origin.Y + size.Y), Col(1f, 1f, 1f, 0.6f), 2f);
+            string goalLabel = BossCatalog.HasBoss(level.Boss) ? $"GOAL - BOSS: {BossCatalog.NameOf(level.Boss).ToUpperInvariant()}" : "GOAL - LEVEL ENDS";
+            draw.AddText(new Vector2(goalX + 4f, origin.Y + size.Y - 34f), Col(1f, 0.5f, 0.4f), goalLabel);
         }
 
         // ---- Screen-box tunnel ----------------------------------------------------------------------------
@@ -749,9 +761,9 @@ internal sealed class LevelViewport : IDisposable
         foreach (TailPlacement tail in p.Tails) Tick(tail.At, Col(1f, 0.85f, 0.1f), 2);
         foreach (CrewEventPlacement crew in p.CrewEvents) Tick(crew.At, crew.Kind == CrewEventPlacementKind.Rescue ? Col(1f, 0.3f, 0.3f) : Col(0.3f, 0.9f, 1f), 3);
         foreach (AssistPlacement assist in p.Assists) Tick(assist.At, Col(0.3f, 0.9f, 0.3f), 3);
-        foreach (BossZonePlacement zone in p.BossZones)
+        foreach (ScatterZone zone in p.ScatterZones.Where(z => !z.WholeLevel))
         {
-            draw.AddRectFilled(new Vector2(min.X + (zone.At * scale), min.Y), new Vector2(min.X + ((zone.At + zone.Length) * scale), min.Y + size.Y), Col(0.9f, 0.1f, 0.1f, 0.25f));
+            draw.AddRectFilled(new Vector2(min.X + (zone.At * scale), min.Y), new Vector2(min.X + ((zone.At + zone.Length) * scale), min.Y + size.Y), Col(0.3f, 0.8f, 0.6f, 0.2f));
         }
 
         void Marker(float? at, uint colour)
@@ -1060,9 +1072,12 @@ internal sealed class LevelViewport : IDisposable
                     PropKind.Block => _meshes.Prop(PropPlacementKind.Block),
                     PropKind.Post => _meshes.Prop(PropPlacementKind.Post),
                     PropKind.Gate => _meshes.Prop(PropPlacementKind.Gate),
+                    PropKind.RiseTower => _meshes.Prop(PropPlacementKind.RiseTower),
+                    PropKind.CrossBar => _meshes.Prop(PropPlacementKind.CrossBar),
+                    PropKind.Asteroid => _meshes.Prop(PropPlacementKind.Asteroid),
                     _ => _meshes.Prop(PropPlacementKind.Pillar),
                 };
-                flat.Draw(mesh, prop.Model);
+                flat.Draw(mesh, prop.ModelAt(_time));
             }
         }
 

@@ -23,6 +23,7 @@ public sealed class CombatWorld
 {
     private const float BigExplosionSize = 3f;
     private const float EnemyShotBehind = 20f;
+    private const float EnemyShotFarBehind = 90f;
     private const float PickupBehind = 15f;
     private const float ChargeSplashRadius = 7f;
     private const float DeflectedLife = 1.5f;
@@ -53,8 +54,20 @@ public sealed class CombatWorld
         Gun = new PlayerGun(Tuning);
         Script = new SpawnScript(waves);
         Explosions = new ExplosionField(seed);
-        _context = new EnemyContext(rail, Projectiles, Tuning, Sounds);
+        _context = new EnemyContext(rail, Projectiles, Tuning, Sounds, Explosions);
     }
+
+    /// <summary>Player bolts fired this level (each bolt of a twin pair counts).</summary>
+    public int ShotsFired { get; private set; }
+
+    /// <summary>Player bolts that struck an enemy (armour included).</summary>
+    public int ShotsHit { get; private set; }
+
+    /// <summary>Share of the player's shots that struck something, 0..1 (0 before the first shot).</summary>
+    public float HitRate => ShotsFired == 0 ? 0f : ShotsHit / (float)ShotsFired;
+
+    /// <summary>The enemies' view of the world (the boss fight uses it to spawn and to read the player).</summary>
+    public EnemyContext Context => _context;
 
     public WeaponTuning Tuning { get; }
 
@@ -80,7 +93,11 @@ public sealed class CombatWorld
     public bool SpawningEnabled { get; set; } = true;
 
     /// <summary>False in space levels: shots don't stop at world y = 0.</summary>
-    public bool HasGround { get; set; } = true;
+    public bool HasGround
+    {
+        get => _context.HasGround;
+        set => _context.HasGround = value;
+    }
 
     /// <summary>What happened in the most recent <see cref="Update"/> (the crew react to it).</summary>
     public CombatStepResult LastStep { get; private set; }
@@ -100,6 +117,7 @@ public sealed class CombatWorld
         _context.PlayerBoxVelocity = ship.IsFlying ? ship.Velocity : Vector2.Zero;
         _context.PlayerAim = AimDirection(ship);
         _context.PlayerBoost = ship.IsFlying ? ship.BoostMode : BoostMode.Cruise;
+        _context.Time += deltaSeconds;
 
         if (SpawningEnabled)
         {
@@ -134,6 +152,8 @@ public sealed class CombatWorld
             }
         }
 
+        AddSpawned();
+
         if (flying && chaserEvents.HasFlag(ChaserEvents.OnTail))
         {
             Sounds.Play(Sfx.TailAlert);
@@ -161,8 +181,68 @@ public sealed class CombatWorld
         return LastStep;
     }
 
-    /// <summary>Adds an enemy directly (tests, debugging, scripted events).</summary>
+    /// <summary>Adds an enemy directly (tests, debugging, scripted events, bosses).</summary>
     public void Add(Enemy enemy) => _enemies.Add(enemy);
+
+    /// <summary>
+    /// Finds the deepest overlap between a sphere (the player) and anything solid in the fight: capital ship hulls,
+    /// landed crates. Everything is in rail space; the normal points from the obstacle toward the sphere.
+    /// </summary>
+    public bool TryCollideSolids(Vector3 centre, float radius, out CollisionHit deepest)
+    {
+        deepest = default;
+        bool found = false;
+        foreach (Enemy enemy in _enemies)
+        {
+            if (!enemy.IsActive || enemy.Solids is not { } solids)
+            {
+                continue;
+            }
+
+            foreach (Box3 box in solids)
+            {
+                if (Collision.SphereVsAabb(centre, radius, box, out CollisionHit hit) && (!found || hit.Penetration > deepest.Penetration))
+                {
+                    deepest = hit;
+                    found = true;
+                }
+            }
+        }
+
+        return found;
+    }
+
+    /// <summary>
+    /// The fight's over: every enemy still about blows up (no kill credit) and enemy shots in flight fizzle out.
+    /// </summary>
+    public void ClearHostiles()
+    {
+        foreach (Enemy enemy in _enemies.Where(e => e.IsActive))
+        {
+            enemy.Detonate();
+        }
+
+        for (int i = Projectiles.Count - 1; i >= 0; i--)
+        {
+            if (Projectiles[i].Owner == ProjectileOwner.Enemy)
+            {
+                Explosions.Spark(Projectiles[i].Position, Projectiles[i].Velocity * 0.3f, 0.6f);
+                Projectiles.RemoveAt(i);
+            }
+        }
+    }
+
+    /// <summary>Adds the enemies other enemies spawned this step (splits, launches, crates, parts).</summary>
+    private void AddSpawned()
+    {
+        if (_context.Spawned.Count == 0)
+        {
+            return;
+        }
+
+        _enemies.AddRange(_context.Spawned);
+        _context.Spawned.Clear();
+    }
 
     /// <summary>Drops a pickup at a rail-space position (a wingmate's thank-you, for example).</summary>
     public void AddPickup(PickupKind kind, Vector3 position) => _pickups.Add(new Pickup(kind, position));
@@ -188,6 +268,7 @@ public sealed class CombatWorld
     {
         int hits = Hits;
         _enemies.Clear();
+        _context.Spawned.Clear();
         _pickups.Clear();
         Projectiles.Clear();
         Explosions.Clear();
@@ -195,6 +276,11 @@ public sealed class CombatWorld
         Gun.Reset();
         Script.Reset(playerDistance);
         Hits = keepHits ? hits : 0;
+        if (!keepHits)
+        {
+            ShotsFired = 0;
+            ShotsHit = 0;
+        }
         LastStep = default;
         _sinceLastShot = float.PositiveInfinity;
     }
@@ -272,6 +358,7 @@ public sealed class CombatWorld
                 Damage = Tuning.ChargeShotDamage,
                 Life = Tuning.ChargeShotLife,
             });
+            ShotsFired++;
             Sounds.Play(Sfx.ChargeShot);
         }
     }
@@ -296,9 +383,12 @@ public sealed class CombatWorld
         if (tier == LaserTier.Single)
         {
             Projectiles.Spawn(bolt with { Position = muzzle });
+            ShotsFired++;
             Sounds.Play(Sfx.LaserSingle);
             return;
         }
+
+        ShotsFired += 2;
 
         // Wingtip guns follow the bank, so a banked ship fires a tilted pair.
         float roll = ship.BankRoll;
@@ -326,7 +416,7 @@ public sealed class CombatWorld
             Enemy? struck = null;
             foreach (Enemy enemy in _enemies)
             {
-                if (enemy.IsActive &&
+                if (enemy.IsHittable && enemy.Radius > 0f &&
                     Collision.SegmentVsSphere(shot.Previous, shot.Position, enemy.Position, shot.Radius + enemy.Radius))
                 {
                     struck = enemy;
@@ -337,12 +427,28 @@ public sealed class CombatWorld
             bool consumed = false;
             if (struck is not null)
             {
-                if (!struck.TakeDamage(shot.Damage, byPlayer))
+                if (struck.IsShielded)
+                {
+                    // Armour or a closed hatch: the shot glances off.
+                    Sounds.Play(Sfx.ShieldPing, 1f, 0.9f + (_random.NextSingle() * 0.2f));
+                }
+                else if (!struck.TakeDamage(shot.Damage, byPlayer))
                 {
                     Sounds.Play(Sfx.EnemyHit);
                 }
 
+                if (shot.Owner == ProjectileOwner.Player && shot.Kind != ProjectileKind.Deflected)
+                {
+                    ShotsHit++;
+                }
+
                 Explosions.Spark(shot.Position, struck.Velocity);
+                consumed = true;
+            }
+            else if (HitsSolid(shot.Position, shot.Radius) is { } hull)
+            {
+                Sounds.Play(Sfx.ShieldPing, 0.6f, 0.8f);
+                Explosions.Spark(shot.Position, hull.Velocity, 0.7f);
                 consumed = true;
             }
             else if (HitsScenery(shot.Position, shot.Radius))
@@ -382,10 +488,32 @@ public sealed class CombatWorld
         Sounds.Play(Sfx.ExplosionSmall, 1f, 0.8f);
     }
 
+    /// <summary>The armoured hull (or crate) a shot ran into, if any.</summary>
+    private Enemy? HitsSolid(Vector3 railPosition, float radius)
+    {
+        foreach (Enemy enemy in _enemies)
+        {
+            if (!enemy.IsActive || enemy.Solids is not { } solids)
+            {
+                continue;
+            }
+
+            foreach (Box3 box in solids)
+            {
+                if (Collision.SphereVsAabb(railPosition, radius, box, out _))
+                {
+                    return enemy;
+                }
+            }
+        }
+
+        return null;
+    }
+
     private bool HitsScenery(Vector3 railPosition, float radius)
     {
         Vector3 world = RailSpace.ToWorld(_rail, railPosition);
-        return (HasGround && world.Y < 0f) || _props.TryCollide(world, radius, railPosition.Z, out _, out _);
+        return (HasGround && world.Y < 0f) || _props.TryCollide(world, radius, railPosition.Z, out _, out _, _context.Time);
     }
 
     /// <summary>
@@ -405,7 +533,10 @@ public sealed class CombatWorld
                 continue;
             }
 
-            if (shot.Position.Z < player.Z - EnemyShotBehind || (HasGround && RailSpace.ToWorld(_rail, shot.Position).Y < -1f))
+            // Gone once it's well behind and not catching up (shots fired from behind are still on their way).
+            bool behind = shot.Position.Z < player.Z - EnemyShotBehind;
+            bool catchingUp = shot.Velocity.Z > ship.Speed + 1f && shot.Position.Z > player.Z - EnemyShotFarBehind;
+            if ((behind && !catchingUp) || (HasGround && RailSpace.ToWorld(_rail, shot.Position).Y < -1f))
             {
                 Projectiles.RemoveAt(i);
                 continue;
@@ -467,12 +598,21 @@ public sealed class CombatWorld
 
         foreach (Enemy enemy in _enemies)
         {
-            if (!enemy.IsActive || Vector3.Distance(enemy.Position, player) > enemy.Radius + shipRadius)
+            if (!enemy.IsHittable || enemy.Solids is not null || enemy.Radius <= 0f ||
+                Vector3.Distance(enemy.Position, player) > enemy.Radius + shipRadius)
             {
                 continue;
             }
 
-            enemy.TakeDamage(Tuning.RamDamageToEnemy);
+            float damage = enemy.ContactDamage >= 0f ? enemy.ContactDamage : Tuning.RamDamage;
+            if (enemy.DiesOnContact)
+            {
+                enemy.Detonate();
+            }
+            else
+            {
+                enemy.TakeDamage(Tuning.RamDamageToEnemy);
+            }
 
             var push = new Vector2(player.X - enemy.Position.X, player.Y - enemy.Position.Y);
             if (push.LengthSquared() < 1e-4f)
@@ -480,7 +620,7 @@ public sealed class CombatWorld
                 push = Vector2.UnitY;
             }
 
-            if (ship.ApplyHit(push, 0.5f, Tuning.RamDamage))
+            if (ship.ApplyHit(push, 0.5f, damage))
             {
                 damaged = true;
                 Sounds.Play(Sfx.PlayerHit);
@@ -513,7 +653,7 @@ public sealed class CombatWorld
 
             if (destroyed)
             {
-                if (byPlayer)
+                if (byPlayer && enemy.CountsAsHit)
                 {
                     kills++;
                     Hits++;
@@ -538,10 +678,13 @@ public sealed class CombatWorld
                     _pickups.Add(new Pickup(kind, enemy.Position));
                 }
             }
-            else if (enemy.ExplodesWhenLeaving)
+            else if (enemy.ExplodesWhenLeaving || enemy.Detonated)
             {
-                Explosions.Explode(enemy.Position, enemy.Velocity, enemy.ExplosionSize);
-                Sounds.Play(Sfx.ExplosionSmall);
+                float size = MathF.Max(1f, enemy.ExplosionSize);
+                Explosions.Explode(enemy.Position, enemy.Velocity, size);
+                bool large = size >= BigExplosionSize;
+                big |= large;
+                Sounds.Play(large ? Sfx.ExplosionLarge : Sfx.ExplosionSmall);
             }
 
             _enemies.RemoveAt(i);

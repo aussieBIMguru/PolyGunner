@@ -44,10 +44,12 @@ internal sealed class EditorMeshes : IDisposable
         _props[PropPlacementKind.Arch] = Upload(TerrainMeshes.Arch(Palette.Hex(0xB5874F), Palette.Hex(0xD9D9D9)));
         _props[PropPlacementKind.Post] = Upload(TerrainMeshes.Pillar(Palette.Hex(0xC8CCD4), Palette.Hex(0xE04030)));
         _props[PropPlacementKind.Gate] = Upload(TerrainMeshes.Gate(Palette.Hex(0x7A8494), Palette.Glow(1f, 0.8f, 0.2f)));
+        _props[PropPlacementKind.RiseTower] = Upload(TerrainMeshes.RiseTower(Palette.Hex(0x7A6A8A), Palette.Hex(0xE0B020), Palette.Hex(0x202020)));
+        _props[PropPlacementKind.CrossBar] = Upload(TerrainMeshes.CrossBar(Palette.Hex(0x8A8E99), Palette.Hex(0xB0B4C0), Palette.Glow(1f, 0.35f, 0.2f)));
+        _props[PropPlacementKind.Asteroid] = Upload(TerrainMeshes.Asteroid(1, Palette.Hex(0x8A7E70), Palette.Hex(0x5A5048)));
 
         MidwayRing = Upload(EffectMeshes.Ring(9.5f, 0.6f, 16, Palette.Hex(0xC0C8D8), Palette.Glow(0.4f, 0.8f, 1f)));
         PreBossRing = Upload(EffectMeshes.Ring(9.5f, 0.6f, 16, Palette.Hex(0xD8B060), Palette.Glow(1f, 0.45f, 0.3f)));
-        GoalGate = Upload(TerrainMeshes.CheckeredGate(Palette.Hex(0x101010), Palette.Glow(1f, 1f, 1f)));
     }
 
     public Mesh Player { get; }
@@ -55,8 +57,6 @@ internal sealed class EditorMeshes : IDisposable
     public Mesh MidwayRing { get; }
 
     public Mesh PreBossRing { get; }
-
-    public Mesh GoalGate { get; }
 
     public Mesh Enemy(EnemyKind kind) => _enemies[kind];
 

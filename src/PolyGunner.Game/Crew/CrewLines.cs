@@ -53,6 +53,18 @@ public enum CrewCue
 
     /// <summary>The player is back after a crash (the lead speaks).</summary>
     Respawned,
+
+    /// <summary>The level is won: the lead calls the wings to form up and report.</summary>
+    Victory,
+
+    /// <summary>Everyone's reported: the lead takes the squad home at full boost.</summary>
+    HeadHome,
+
+    /// <summary>A wingmate reports in at the end of the level, unhurt.</summary>
+    StatusGood,
+
+    /// <summary>A wingmate reports in at the end of the level, damaged.</summary>
+    StatusDamaged,
 }
 
 /// <summary>
@@ -284,6 +296,49 @@ public static class CrewLines
         [(PilotId.Rivet, CrewCue.PullingOut)] = ["Damage critical! I'm pulling out! Sorry!", "Too many warning lights! Heading back to fix it!"],
         [(PilotId.Rivet, CrewCue.Assist)] = ["Got one! The targeting upgrade works!", "I'll cover you, {lead}! Hold still! Not that still!"],
         [(PilotId.Rivet, CrewCue.PlayerCrashed)] = ["{lead}! No no no! Pull up!", "{lead}'s going down! I just fixed that ship!"],
+
+        // ================================================================================================
+        // End of a level: the lead calls the wings in, each reports, and the lead takes them home
+        // ================================================================================================
+        [(PilotId.Wolf, CrewCue.Victory)] = ["That's it. All wings, form on me and report.", "Target's down. Form up and sound off."],
+        [(PilotId.Wolf, CrewCue.HeadHome)] = ["Good hunting. Hit the burners, we're going home.", "Done here. Full boost, follow me."],
+        [(PilotId.Wolf, CrewCue.StatusGood)] = ["Wolf. Not a scratch. Too easy.", "Wolf here. Fine. Hungry for more."],
+        [(PilotId.Wolf, CrewCue.StatusDamaged)] = ["Wolf. Took some hits. Still flying.", "Wolf. Bit chewed up. Doesn't matter."],
+
+        [(PilotId.Lizzie, CrewCue.Victory)] = ["We did it! Everyone form up and tell me you're all right.", "It's over! Form up, dears, and report in."],
+        [(PilotId.Lizzie, CrewCue.HeadHome)] = ["Lovely work, everyone. Let's go home and put the kettle on.", "Boost together now. Home we go!"],
+        [(PilotId.Lizzie, CrewCue.StatusGood)] = ["Lizzie here, all in one piece. Is everyone else?", "Lizzie. Right as rain, dear."],
+        [(PilotId.Lizzie, CrewCue.StatusDamaged)] = ["Lizzie. A bit singed, but I'll be fine. Don't fuss.", "Lizzie here. Scuffed, but flying."],
+
+        [(PilotId.Pedro, CrewCue.Victory)] = ["Target eliminated, as predicted. Form up and report.", "Objective complete. Form up. Status reports, please."],
+        [(PilotId.Pedro, CrewCue.HeadHome)] = ["Efficient. Mostly. Boost on my mark. Mark.", "Mission complete. Full burn for home."],
+        [(PilotId.Pedro, CrewCue.StatusGood)] = ["Pedro. Undamaged, naturally.", "Pedro. Systems nominal. Unlike some of you."],
+        [(PilotId.Pedro, CrewCue.StatusDamaged)] = ["Pedro. Damage within tolerances. Barely.", "Pedro. Hull compromised. I blame the plan."],
+
+        [(PilotId.Maive, CrewCue.Victory)] = ["Ha! Flattened it! Form up and tell me how great I was!", "Done! Get over here, you lot, and report!"],
+        [(PilotId.Maive, CrewCue.HeadHome)] = ["Right, home! Last one back buys the drinks!", "Full boost! Try to keep up!"],
+        [(PilotId.Maive, CrewCue.StatusGood)] = ["Maive. Perfect, obviously.", "Maive here. Not a mark on me. Ha!"],
+        [(PilotId.Maive, CrewCue.StatusDamaged)] = ["Maive. Got scratched. Somebody's paying for that.", "Maive. Dented. It's fine! Don't look at it!"],
+
+        [(PilotId.Sable, CrewCue.Victory)] = ["That's done. All wings, form up and report.", "Nicely flown. Form up, status reports."],
+        [(PilotId.Sable, CrewCue.HeadHome)] = ["Everyone home. Boost, and stay together.", "That's the job. Let's go home."],
+        [(PilotId.Sable, CrewCue.StatusGood)] = ["Sable. All green.", "Sable here. Fine. Good work, {lead}."],
+        [(PilotId.Sable, CrewCue.StatusDamaged)] = ["Sable. Took a few. My fault. Still flying.", "Sable. Damaged, but I'll make it home."],
+
+        [(PilotId.Rook, CrewCue.Victory)] = ["And that's how it's done! Form up, scores in!", "Down it goes! Form up and report, team!"],
+        [(PilotId.Rook, CrewCue.HeadHome)] = ["Victory lap! Full boost!", "Scoreboard's closed. Burners on, let's go!"],
+        [(PilotId.Rook, CrewCue.StatusGood)] = ["Rook. Flawless. Again.", "Rook here. Clean sheet. Write it down."],
+        [(PilotId.Rook, CrewCue.StatusDamaged)] = ["Rook. Took a couple. Still counts as a win.", "Rook. Bit banged up. Don't tell anyone."],
+
+        [(PilotId.Brock, CrewCue.Victory)] = ["Good. It's down. Form up and report in.", "That'll do. Wings, form on me, status."],
+        [(PilotId.Brock, CrewCue.HeadHome)] = ["Well flown, all of you. Boost for home.", "Job's done. Let's go home before anything else turns up."],
+        [(PilotId.Brock, CrewCue.StatusGood)] = ["Brock. Fine. Old ship's still got it.", "Brock here. All good."],
+        [(PilotId.Brock, CrewCue.StatusDamaged)] = ["Brock. Took some hits. Been worse.", "Brock. Damaged but steady."],
+
+        [(PilotId.Rivet, CrewCue.Victory)] = ["It's down! It's really down! Form up, everyone report!", "We won! Okay! Form up, tell me what's broken!"],
+        [(PilotId.Rivet, CrewCue.HeadHome)] = ["Boost for home! Gently! Please!", "Okay, full burn! I'll check the engines after!"],
+        [(PilotId.Rivet, CrewCue.StatusGood)] = ["Rivet. All systems green! I checked twice.", "Rivet here. Nothing's on fire!"],
+        [(PilotId.Rivet, CrewCue.StatusDamaged)] = ["Rivet. Hull at forty percent. I can fix it. Probably.", "Rivet. Something's rattling. Lots of things."],
     };
 
     /// <summary>Every (pilot, cue) pair that has lines.</summary>
@@ -295,10 +350,11 @@ public static class CrewLines
         CrewCue.ChaseStart, CrewCue.ChaseGotIt, CrewCue.KillStolen, CrewCue.RescuePlea, CrewCue.RescueHit,
         CrewCue.Rescued, CrewCue.RescueEscaped, CrewCue.PullingOut, CrewCue.Assist, CrewCue.PlayerCrashed,
         CrewCue.CheckIn, CrewCue.BogeyOnSix, CrewCue.TailReminder, CrewCue.Overshot,
+        CrewCue.StatusGood, CrewCue.StatusDamaged,
     ];
 
     /// <summary>Cues every pilot needs lines for when leading.</summary>
-    public static IReadOnlyList<CrewCue> LeadCues { get; } = [CrewCue.Intro, CrewCue.FormUp, CrewCue.Respawned];
+    public static IReadOnlyList<CrewCue> LeadCues { get; } = [CrewCue.Intro, CrewCue.FormUp, CrewCue.Respawned, CrewCue.Victory, CrewCue.HeadHome];
 
     /// <summary>All the variants for a pilot and cue, with <see cref="LeadToken"/> unfilled (empty if none).</summary>
     public static IReadOnlyList<string> Variants(PilotId member, CrewCue cue) =>

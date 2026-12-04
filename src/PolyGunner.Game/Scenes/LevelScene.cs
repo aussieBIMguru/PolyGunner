@@ -93,7 +93,8 @@ public sealed class LevelScene : IScene
     private readonly ChaseCamera _chase = new();
     private readonly AudioPlayer? _audio;
     private readonly List<Mesh> _meshes = [];
-    private readonly Dictionary<EnemyKind, (Mesh Normal, Mesh Flash)> _enemyMeshes = [];
+    private readonly Dictionary<EnemyKind, (Mesh[] Normal, Mesh[] Flash)> _enemyMeshes = [];
+    private readonly List<Mesh> _asteroidMeshes = [];
     private readonly Dictionary<PilotId, (Mesh Normal, Mesh Flash)> _wingmateMeshes = [];
     private readonly List<CrewMarker> _crewMarkers = [];
     private readonly ScreenWipe _wipe = new();
@@ -117,6 +118,9 @@ public sealed class LevelScene : IScene
     private Mesh? _archMesh;
     private Mesh? _postMesh;
     private Mesh? _gateMesh;
+    private Mesh? _riseTowerMesh;
+    private Mesh? _crossBarMesh;
+    private Mesh? _plasmaMesh;
     private Mesh? _laserMesh;
     private Mesh? _hyperMesh;
     private Mesh? _deflectedMesh;
@@ -131,7 +135,6 @@ public sealed class LevelScene : IScene
 
     private Mesh? _midwayRingMesh;
     private Mesh? _preBossRingMesh;
-    private Mesh? _goalGateMesh;
 
     private float _time;
     private float _hitFlash;
@@ -150,6 +153,10 @@ public sealed class LevelScene : IScene
     private float _outcomeTimer;
     private int _crashesCounted;
 
+    // ---- The end: a boss fight (if the level has one), then the squad forms up and blasts off ------
+    private readonly BossFight? _boss;
+    private VictoryOutro? _outro;
+
     /// <summary>Creates the scene for a level. With no audio player it runs silently.</summary>
     public LevelScene(LevelFile level, AudioPlayer? audio = null, LevelSessionOptions? options = null)
     {
@@ -159,7 +166,8 @@ public sealed class LevelScene : IScene
         _level = LevelBuilder.Build(level);
         _rail = _level.Rail;
         float start = Math.Clamp(_options.StartDistance, 0f, MathF.Max(0f, _level.Goal - 1f));
-        _progress = new LevelProgress(level.Placements.Checkpoints, level.Placements.BossZones, start);
+        _progress = new LevelProgress(level.Placements.Checkpoints, start);
+        _boss = _level.HasBoss ? new BossFight(level.Boss) : null;
 
         // The squad and ship class come from the run's campaign settings.
         _squadSetup = SquadSetup.From(_run.Settings);
@@ -234,12 +242,18 @@ public sealed class LevelScene : IScene
         _archMesh = Upload(TerrainMeshes.Arch(Palette.Hex(0xB5874F), Palette.Hex(0xD9D9D9)));
         _postMesh = Upload(TerrainMeshes.Pillar(Palette.Hex(0xC8CCD4), Palette.Hex(0xE04030)));
         _gateMesh = Upload(TerrainMeshes.Gate(Palette.Hex(0x7A8494), Palette.Glow(1f, 0.8f, 0.2f)));
+        _riseTowerMesh = Upload(TerrainMeshes.RiseTower(Palette.Hex(0x7A6A8A), Palette.Hex(0xE0B020), Palette.Hex(0x202020)));
+        _crossBarMesh = Upload(TerrainMeshes.CrossBar(Palette.Hex(0x8A8E99), Palette.Hex(0xB0B4C0), Palette.Glow(1f, 0.35f, 0.2f)));
+        for (int i = 0; i < 3; i++)
+        {
+            _asteroidMeshes.Add(Upload(TerrainMeshes.Asteroid(i + 1, Palette.Hex(0x8A7E70), Palette.Hex(0x5A5048))));
+        }
 
-        // ---- Enemies, each with a white hit-flash twin -------------------------------------
+        // ---- Enemies, every frame of each with a white hit-flash twin ------------------------
         foreach (EnemyKind kind in Enum.GetValues<EnemyKind>())
         {
-            MeshData data = EnemyMeshes.For(kind);
-            _enemyMeshes[kind] = (Upload(data), Upload(data.Recoloured(_flashWhite)));
+            MeshData[] frames = EnemyMeshes.Frames(kind);
+            _enemyMeshes[kind] = ([.. frames.Select(Upload)], [.. frames.Select(f => Upload(f.Recoloured(_flashWhite)))]);
         }
 
         // ---- Wingmates: the squad's ship class in each pilot's colours ----------------------------
@@ -256,6 +270,7 @@ public sealed class LevelScene : IScene
         _chargeMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(1f, 0.95f, 0.4f), Palette.Glow(1f, 0.6f, 0.15f)));
         _allyLaserMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(1f, 0.65f, 0.2f), Palette.Glow(1f, 0.9f, 0.6f)));
         _enemyBoltMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(1f, 0.25f, 0.55f), Palette.Glow(1f, 0.85f, 0.9f)));
+        _plasmaMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(0.35f, 1f, 0.55f), Palette.Glow(0.9f, 1f, 0.9f)));
         _hotShardMesh = Upload(EffectMeshes.Shard(Palette.Glow(1f, 0.6f, 0.1f), Palette.Glow(1f, 0.9f, 0.3f)));
         _debrisShardMesh = Upload(EffectMeshes.Shard(Palette.Hex(0x50545C), Palette.Hex(0x2A2C30)));
         _fireballMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(1f, 0.85f, 0.3f), Palette.Glow(1f, 0.5f, 0.1f)));
@@ -263,10 +278,9 @@ public sealed class LevelScene : IScene
         _largeRingMesh = Upload(EffectMeshes.Ring(1.8f, 0.25f, 12, Palette.Hex(0xF0C040), Palette.Glow(1f, 0.85f, 0.3f)));
         _upgradeMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(0.3f, 0.5f, 1f), Palette.Glow(0.85f, 0.95f, 1f)));
 
-        // ---- Level flow: checkpoint rings and the goal gate ----------------------------------------
+        // ---- Level flow: checkpoint rings ------------------------------------------------------------
         _midwayRingMesh = Upload(EffectMeshes.Ring(RingRadius, 0.6f, 16, Palette.Hex(0xC0C8D8), Palette.Glow(0.4f, 0.8f, 1f)));
         _preBossRingMesh = Upload(EffectMeshes.Ring(RingRadius, 0.6f, 16, Palette.Hex(0xD8B060), Palette.Glow(1f, 0.45f, 0.3f)));
-        _goalGateMesh = Upload(TerrainMeshes.CheckeredGate(Palette.Hex(0x101010), Palette.Glow(1f, 1f, 1f)));
 
         // ---- Carry the run in: lives and laser from the run, wingmates as they were ---------------------
         _ship.LaserTier = _run.LaserTier;
@@ -298,15 +312,17 @@ public sealed class LevelScene : IScene
         bool rollingBefore = _ship.IsDeflecting;
         bool rechargingBefore = _ship.Boost.IsRecharging;
 
+        // In the outro the autopilot flies and the guns fall silent.
         float groundY = _level.HasGround ? RailSpace.GroundY(_rail, _ship.RailDistance) : float.NegativeInfinity;
-        _ship.Update(deltaSeconds, FlightControls.From(input), groundY);
+        FlightControls controls = _outro?.Controls(_ship) ?? FlightControls.From(input);
+        _ship.Update(deltaSeconds, controls, groundY);
         if (_crashRequested)
         {
             _crashRequested = false;
             _ship.ForceCrash();
         }
 
-        CombatStepResult combat = _combat.Update(deltaSeconds, _ship, input.IsHeld(GameAction.Fire));
+        CombatStepResult combat = _combat.Update(deltaSeconds, _ship, _outro is null && input.IsHeld(GameAction.Fire));
         if (combat.PlayerHit)
         {
             _hitFlash = 1f;
@@ -338,8 +354,21 @@ public sealed class LevelScene : IScene
 
         UpdateTransitions(deltaSeconds, _ship.Events);
         UpdateProgress(deltaSeconds, _combat);
+        UpdateBoss(deltaSeconds, _combat);
 
+        _outro?.Update(deltaSeconds, _ship, _squad);
         _squad.Update(deltaSeconds, _ship, _combat);
+        if (_outro is { IsBlastingOff: true } && !_chase.IsFrozen)
+        {
+            _chase.IsFrozen = true;
+            _combat.Sounds.Play(Sfx.Boost, 1f, 0.85f);
+        }
+
+        if (_outro is { IsFinished: true } && Outcome == LevelOutcome.Playing)
+        {
+            Outcome = LevelOutcome.Cleared;
+        }
+
         _chase.Update(deltaSeconds, _rail, _ship);
         _environment.Update(deltaSeconds, _ship.RailDistance, _ship.BoostMode);
 
@@ -378,6 +407,7 @@ public sealed class LevelScene : IScene
 
         // Props from just behind the camera out to the pop-in distance.
         float drawLimit = distance + _level.Level.Environment.CullDistance;
+        float propTime = _combat.Context.Time;
         foreach (Prop prop in _props.Range(distance - PropsBehind, drawLimit))
         {
             Mesh mesh = prop.Kind switch
@@ -386,9 +416,12 @@ public sealed class LevelScene : IScene
                 PropKind.Block => _blockMesh,
                 PropKind.Post => _postMesh!,
                 PropKind.Gate => _gateMesh!,
+                PropKind.RiseTower => _riseTowerMesh!,
+                PropKind.CrossBar => _crossBarMesh!,
+                PropKind.Asteroid => _asteroidMeshes[(int)(prop.Phase * 997f) % _asteroidMeshes.Count],
                 _ => _pillarMesh,
             };
-            flat.Draw(mesh, prop.Model);
+            flat.Draw(mesh, prop.ModelAt(propTime));
         }
 
         DrawCheckpoints(flat, distance - PropsBehind, drawLimit + 60f);
@@ -426,8 +459,9 @@ public sealed class LevelScene : IScene
     {
         float goal = MathF.Max(1f, _level.Goal);
         (float?, float?) rings = (_progress.Midway / goal, _progress.PreBoss / goal);
-        FlightHud.Draw(hud, _ship, _ship.RailDistance / goal, _hitFlash, _time, _alarm.Level, rings, _run.Lives);
+        FlightHud.Draw(hud, _ship, MathF.Min(1f, _ship.RailDistance / goal), _hitFlash, _time, _alarm.Level, rings, _run.Lives);
         DrawBanner(hud);
+        DrawBossBar(hud);
         if (_combat is not null && _ship.IsFlying)
         {
             CombatHud.Draw(hud, _reticles, _combat, _ship, _time);
@@ -440,6 +474,27 @@ public sealed class LevelScene : IScene
 
         _wipe.Draw(hud);
         DrawTitleCard(hud);
+    }
+
+    /// <summary>The boss's name over a health bar across the top of the screen, while the fight is on.</summary>
+    private void DrawBossBar(HudRenderer hud)
+    {
+        if (_boss is not { ShowsHealthBar: true } boss)
+        {
+            return;
+        }
+
+        const float width = 260f, height = 7f, top = 26f;
+        float x = (HudRenderer.CanvasWidth - width) / 2f;
+        float fill = boss.HealthFraction;
+        bool exposed = boss.Boss is { IsExposed: true };
+        var shadow = new Vector4(0f, 0f, 0f, 0.7f);
+        var bar = exposed && ((int)(_time * 6f) & 1) == 0 ? new Vector4(1f, 0.65f, 0.2f, 1f) : new Vector4(0.95f, 0.2f, 0.2f, 1f);
+
+        PixelFont.Draw(hud, (HudRenderer.CanvasWidth - PixelFont.Measure(boss.Name)) / 2f, top - 11f, boss.Name, new Vector4(1f, 0.85f, 0.4f, 1f), 1, shadow);
+        hud.Rect(x - 1f, top - 1f, width + 2f, height + 2f, new Vector4(0f, 0f, 0f, 0.6f));
+        hud.Rect(x, top, width * fill, height, bar);
+        hud.Frame(x - 2f, top - 2f, width + 4f, height + 4f, 1f, new Vector4(1f, 0.85f, 0.4f, 0.9f));
     }
 
     /// <summary>The level name over the black at the start, staying a moment as the shutters open.</summary>
@@ -473,18 +528,22 @@ public sealed class LevelScene : IScene
                 continue;
             }
 
-            (Mesh normal, Mesh flash) = _enemyMeshes[enemy.Kind];
+            (Mesh[] normal, Mesh[] flash) = _enemyMeshes[enemy.MeshKind];
+            int meshFrame = Math.Clamp(enemy.Frame, 0, normal.Length - 1);
             bool flashing = enemy.HitFlash > 0f && ((int)(_time * 30f) & 1) == 0;
 
             // Turn to face back down the rail toward the player (or along the flight path, for fighters
-            // seen from behind), then apply the enemy's own attitude.
+            // seen from behind; big ships fly with the rail), then apply the enemy's own attitude.
             RailFrame frame = _rail.Evaluate(enemy.Position.Z);
             Vector3 world = frame.ToWorld(new Vector2(enemy.Position.X, enemy.Position.Y));
-            Vector3 forward = enemy.FacesTravel ? RailSpace.DirectionToWorld(frame, enemy.Velocity) : -frame.Forward;
+            Vector3 forward = enemy.AlignsWithRail ? frame.Forward
+                : enemy.FacesTravel && enemy.Heading.LengthSquared() > 1e-4f ? RailSpace.DirectionToWorld(frame, enemy.Heading)
+                : -frame.Forward;
             Matrix4x4 facing = RailSpace.Orient(world, forward, frame.Up);
-            Matrix4x4 model = Matrix4x4.CreateFromYawPitchRoll(enemy.Yaw, enemy.Pitch, enemy.Roll) * facing;
+            Matrix4x4 model = Matrix4x4.CreateScale(enemy.VisualScale) *
+                              Matrix4x4.CreateFromYawPitchRoll(enemy.Yaw, enemy.Pitch, enemy.Roll) * facing;
 
-            flat.Draw(flashing ? flash : normal, model);
+            flat.Draw(flashing ? flash[meshFrame] : normal[meshFrame], model);
         }
     }
 
@@ -552,6 +611,14 @@ public sealed class LevelScene : IScene
                 {
                     float size = 1.2f + (0.2f * MathF.Sin(shot.Age * 40f));
                     flat.Draw(_chargeMesh!, Matrix4x4.CreateScale(size) * Spin(shot.Age * 8f) * Matrix4x4.CreateTranslation(world));
+                    break;
+                }
+
+                case ProjectileKind.EnemyPlasma:
+                {
+                    // Plasma: a fat green ball, throbbing as it comes.
+                    float size = (shot.Radius * 1.1f) + (0.3f * MathF.Sin(shot.Age * 18f));
+                    flat.Draw(_plasmaMesh!, Matrix4x4.CreateScale(size) * Spin(shot.Age * 4f) * Matrix4x4.CreateTranslation(world));
                     break;
                 }
 
@@ -832,6 +899,18 @@ public sealed class LevelScene : IScene
         _checkpointHealth = RunWingmateHealth();
         _progress.ResetTo(_options.StartDistance);
         Outcome = LevelOutcome.Playing;
+        _outro = null;
+        _boss?.Reset();
+        if (_squad is not null)
+        {
+            _squad.EventsEnabled = true;
+        }
+
+        if (_combat is not null)
+        {
+            _combat.SpawningEnabled = true;
+        }
+
         StartAt(_options.StartDistance);
         BeginLevel();
     }
@@ -874,11 +953,12 @@ public sealed class LevelScene : IScene
     {
         float checkpoint = _progress.CheckpointDistance;
         _progress.ResetTo(checkpoint);
+        _boss?.Reset(); // the fight starts afresh when they reach the goal again
         StartAt(checkpoint);
         _banner = null;
     }
 
-    /// <summary>Rings, boss zones, the goal, and the delay before a game over.</summary>
+    /// <summary>Rings, the goal, and the delay before a game over.</summary>
     private void UpdateProgress(float deltaSeconds, CombatWorld combat)
     {
         _bannerTime += deltaSeconds;
@@ -896,7 +976,7 @@ public sealed class LevelScene : IScene
             return;
         }
 
-        if (!_ship.IsFlying)
+        if (!_ship.IsFlying || _outro is not null)
         {
             return;
         }
@@ -912,23 +992,82 @@ public sealed class LevelScene : IScene
             ShowBanner("CHECKPOINT");
         }
 
-        if (events.HasFlag(ProgressEvents.BossZoneEntered))
+        if (_debugClear)
         {
-            ShowBanner("WARNING  BOSS ZONE");
+            // Debug: skip straight to the victory, boss or no boss.
+            _debugClear = false;
+            combat.ClearHostiles();
+            StartOutro(combat, "MISSION COMPLETE");
+            return;
+        }
+
+        if (!events.HasFlag(ProgressEvents.GoalReached))
+        {
+            return;
+        }
+
+        if (_boss is { Phase: BossPhase.Waiting } boss)
+        {
+            // The end of the level is where the boss comes in; the rail runs on for as long as the fight takes.
+            boss.Start(combat, _ship);
+            ShowBanner("WARNING  " + boss.Name);
             _sirensLeft = 3;
             _sirenTimer = 0f;
         }
-
-        if (events.HasFlag(ProgressEvents.GoalReached) || _debugClear)
+        else if (_boss is null)
         {
-            _debugClear = false;
-            combat.Sounds.Play(Sfx.RingPass, 1f, 0.75f);
-            _wipe.ShowLetterbox(true);
-            ShowBanner("GOAL");
-            Result = BuildResult(combat);
-            Outcome = LevelOutcome.Cleared;
-            _ship.GodMode = true; // nothing can spoil the victory lap while the screen wipes
+            StartOutro(combat, "MISSION COMPLETE");
         }
+    }
+
+    /// <summary>The boss fight, once it's on: banners as it goes, and the outro once the boss is gone.</summary>
+    private void UpdateBoss(float deltaSeconds, CombatWorld combat)
+    {
+        if (_boss is null || _outro is not null || Outcome != LevelOutcome.Playing)
+        {
+            return;
+        }
+
+        BossEvents events = _boss.Update(deltaSeconds, combat, _ship, _squad);
+        if (events.HasFlag(BossEvents.Exposed))
+        {
+            ShowBanner("WARNING  CORE EXPOSED");
+            _sirensLeft = 2;
+            _sirenTimer = 0f;
+        }
+
+        if (events.HasFlag(BossEvents.Defeated))
+        {
+            ShowBanner(_boss.Name + " DESTROYED");
+            _chase.Shake(1f);
+            _ship.GodMode = true; // nothing left that should hurt, but don't let a stray wreck spoil it
+        }
+
+        if (events.HasFlag(BossEvents.Finished))
+        {
+            _chase.Shake(1f);
+            StartOutro(combat, "MISSION COMPLETE");
+        }
+    }
+
+    /// <summary>
+    /// The level is won: record the result, then the squad forms up, reports and blasts off (the scene finishes when
+    /// they're gone).
+    /// </summary>
+    private void StartOutro(CombatWorld combat, string banner)
+    {
+        if (_outro is not null || _squad is null)
+        {
+            return;
+        }
+
+        combat.Sounds.Play(Sfx.RingPass, 1f, 0.75f);
+        combat.SpawningEnabled = false;
+        _wipe.ShowLetterbox(true);
+        ShowBanner(banner);
+        Result = BuildResult(combat);
+        _ship.GodMode = true; // nothing can spoil the victory lap
+        _outro = new VictoryOutro(_squad, _ship);
     }
 
     private void UpdateSiren(float deltaSeconds, SoundQueue sounds)
@@ -960,7 +1099,13 @@ public sealed class LevelScene : IScene
         Hits = combat.Hits,
         LaserTier = _ship.LaserTier,
         Lives = _run.Lives,
-        Wingmates = [.. _squad!.Wingmates.Select(w => new WingmateResult(w.Member.ToString(), w.Health, w.Kills))],
+        ShotsFired = combat.ShotsFired,
+        ShotsHit = combat.ShotsHit,
+        Wingmates =
+        [
+            .. _squad!.Wingmates.Select(w => new WingmateResult(w.Member.ToString(), w.Health, w.Kills,
+                WingmateResult.StatusFor(_run.WingmateHealth.GetValueOrDefault(w.Member.ToString(), Wingmate.MaxHealth), w.Health))),
+        ],
     };
 
     /// <summary>Big centred banner text (checkpoint, boss zone, goal), blinking for a few seconds.</summary>
@@ -1003,15 +1148,6 @@ public sealed class LevelScene : IScene
         {
             DrawRingAt(_preBossRingMesh!, preBoss);
         }
-
-        float goal = _level.Goal;
-        if (goal >= from && goal <= to)
-        {
-            RailFrame frame = _rail.Evaluate(goal);
-            Vector3 centre = frame.ToWorld(new Vector2(0f, RingCentreY));
-            Matrix4x4 scale = Matrix4x4.CreateScale(11.5f, 8.5f, 1f);
-            flat.Draw(_goalGateMesh!, scale * RailSpace.Orient(centre, frame.Forward, frame.Up));
-        }
     }
 
     /// <summary>Ground and prop collisions: push the ship out, knock it back, take damage.</summary>
@@ -1032,11 +1168,12 @@ public sealed class LevelScene : IScene
             damaged |= _ship.ApplyHit(frame.ToBox(Vector3.UnitY), penetration, tuning.GroundDamage);
         }
 
-        // ---- Props ------------------------------------------------------------------------
+        // ---- Props (moving ones where they are right now) ----------------------------------
+        float propTime = _combat?.Context.Time ?? 0f;
         for (int i = 0; i < MaxCollisionIterations; i++)
         {
             position = frame.ToWorld(_ship.Offset);
-            if (!_props.TryCollide(position, radius, _ship.RailDistance, out CollisionHit hit, out Prop prop))
+            if (!_props.TryCollide(position, radius, _ship.RailDistance, out CollisionHit hit, out Prop prop, propTime))
             {
                 break;
             }
@@ -1053,6 +1190,28 @@ public sealed class LevelScene : IScene
             }
 
             bool hurt = _ship.ApplyHit(push, distance, tuning.ObstacleDamage);
+            damaged |= hurt;
+            hitProp |= hurt;
+        }
+
+        // ---- Hulls and crates (in rail space, so the push comes straight out in box terms) ------
+        for (int i = 0; i < MaxCollisionIterations && _combat is not null; i++)
+        {
+            if (!_combat.TryCollideSolids(RailSpace.Of(_ship), radius, out CollisionHit hit))
+            {
+                break;
+            }
+
+            var push = new Vector2(hit.Normal.X, hit.Normal.Y);
+            float distance = hit.Penetration;
+            if (push.Length() < FaceOnThreshold)
+            {
+                // Flew into the end of it: slide off sideways, away from the middle of the screen.
+                push = new Vector2(_ship.Offset.X >= 0f ? 1f : -1f, 0f);
+                distance = MathF.Max(distance, FaceOnPushStep);
+            }
+
+            bool hurt = _ship.ApplyHit(Vector2.Normalize(push), distance, tuning.ObstacleDamage);
             damaged |= hurt;
             hitProp |= hurt;
         }
@@ -1106,6 +1265,22 @@ public sealed class LevelScene : IScene
                 return MathF.Abs(lateral) / MathF.Max(prop.Scale.X, 0.1f) >= MathF.Abs(vertical) / MathF.Max(prop.Scale.Y, 0.1f)
                     ? new Vector2(lateral >= 0f ? -1f : 1f, 0f)
                     : new Vector2(0f, vertical >= 0f ? -1f : 1f);
+            }
+
+            case PropKind.CrossBar:
+            {
+                // A level bar: over or under it, whichever is nearer. An upright one: round the side.
+                float vertical = Vector3.Dot(shipPosition - prop.Position, frame.Up);
+                return prop.Scale.X >= prop.Scale.Y
+                    ? new Vector2(0f, vertical >= 0f ? 1f : -1f)
+                    : new Vector2(lateral >= 0f ? 1f : -1f, 0f);
+            }
+
+            case PropKind.Asteroid:
+            {
+                // Glance off, away from the rock's middle.
+                var away = new Vector2(lateral, Vector3.Dot(shipPosition - prop.Position, frame.Up));
+                return away.LengthSquared() > 1e-4f ? Vector2.Normalize(away) : Vector2.UnitY;
             }
 
             default:

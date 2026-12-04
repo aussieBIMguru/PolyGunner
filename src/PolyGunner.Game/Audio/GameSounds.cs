@@ -308,6 +308,44 @@ public static class GameSounds
             new SynthVoice { Wave = Waveform.Saw, Frequency = 70f, Sweep = 1.15f, Attack = 0.004f, Decay = 0.04f, Sustain = 0.7f, Hold = 0.05f, Release = 0.02f, Volume = 0.8f, Lowpass = 800f },
             new SynthVoice { Wave = Waveform.Noise, Frequency = 1200f, Attack = 0.004f, Decay = 0.04f, Sustain = 0.6f, Hold = 0.05f, Release = 0.02f, Volume = 0.35f, Lowpass = 1800f },
         ]) { Volume = 0.55f, BitDepth = 8 },
+
+        // ---- Heavy enemies and bosses --------------------------------------------------------------
+        [Sfx.PlasmaShot] = new("plasma-shot",
+        [
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 220f, Sweep = 0.5f, Decay = 0.15f, Sustain = 0.5f, Hold = 0.08f, Release = 0.12f, VibratoRate = 24f, VibratoDepth = 0.12f, Volume = 0.9f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 440f, Sweep = 0.4f, Duty = 0.5f, Decay = 0.1f, Sustain = 0.3f, Hold = 0.05f, Release = 0.1f, VibratoRate = 24f, VibratoDepth = 0.1f, Volume = 0.3f, Lowpass = 1500f },
+        ]) { Volume = 0.45f },
+
+        [Sfx.MissileLaunch] = new("missile-launch",
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1400f, Sweep = 2.2f, Attack = 0.02f, Decay = 0.15f, Sustain = 0.5f, Hold = 0.2f, Release = 0.25f, Volume = 0.8f, Lowpass = 2400f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 500f, Sweep = 2.5f, Duty = 0.125f, Attack = 0.05f, Decay = 0.1f, Sustain = 0.6f, Hold = 0.3f, Release = 0.2f, Volume = 0.25f, Lowpass = 3000f },
+        ]) { Volume = 0.5f },
+
+        [Sfx.ShieldPing] = new("shield-ping",
+        [
+            new SynthVoice { Wave = Waveform.Triangle, Frequency = 1900f, Sweep = 0.8f, Decay = 0.08f, Sustain = 0f, Hold = 0f, Release = 0.01f, Volume = 0.7f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 3100f, Duty = 0.25f, Decay = 0.03f, Sustain = 0f, Hold = 0f, Release = 0.01f, Volume = 0.2f },
+        ]) { Volume = 0.3f },
+
+        [Sfx.HatchOpen] = new("hatch-open",
+        [
+            new SynthVoice { Wave = Waveform.Saw, Frequency = 90f, Sweep = 1.6f, Attack = 0.05f, Decay = 0.2f, Sustain = 0.6f, Hold = 0.35f, Release = 0.15f, VibratoRate = 14f, VibratoDepth = 0.06f, Volume = 0.6f, Lowpass = 900f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 800f, Attack = 0.05f, Decay = 0.2f, Sustain = 0.4f, Hold = 0.3f, Release = 0.15f, Volume = 0.4f, Lowpass = 1200f },
+        ]) { Volume = 0.5f, BitDepth = 8 },
+
+        [Sfx.Stomp] = new("stomp",
+        [
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 60f, Sweep = 0.5f, Decay = 0.18f, Sustain = 0f, Hold = 0f, Release = 0.05f, Volume = 1f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 500f, Decay = 0.1f, Sustain = 0.2f, Hold = 0.02f, Release = 0.06f, Volume = 0.6f, Lowpass = 900f },
+        ]) { Volume = 0.6f, BitDepth = 6 },
+
+        [Sfx.BossExplosion] = new("boss-explosion",
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1800f, Sweep = 0.08f, Decay = 0.5f, Sustain = 0.6f, Hold = 0.5f, Release = 0.8f, Volume = 1f, Lowpass = 1500f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 55f, Sweep = 0.4f, Decay = 0.8f, Sustain = 0.3f, Hold = 0.3f, Release = 0.6f, Volume = 1f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 6000f, Delay = 0.25f, Decay = 0.4f, Sustain = 0.2f, Hold = 0.2f, Release = 0.3f, Volume = 0.35f },
+        ]) { Volume = 0.8f, BitDepth = 6 },
     };
 
     /// <summary>

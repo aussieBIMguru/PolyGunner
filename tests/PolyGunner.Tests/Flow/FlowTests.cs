@@ -94,7 +94,6 @@ public class LevelProgressTests
 {
     private static LevelProgress Create(float start = 0f) => new(
         new CheckpointsData { Midway = 1000f, PreBoss = 1800f, Goal = 2400f },
-        [new BossZonePlacement { At = 1900f, Length = 300f, BossId = "boss" }],
         start);
 
     [Fact]
@@ -125,18 +124,6 @@ public class LevelProgressTests
         Assert.True(progress.Update(2401f).HasFlag(ProgressEvents.GoalReached));
         Assert.True(progress.IsComplete);
         Assert.Equal(ProgressEvents.None, progress.Update(2450f) & ProgressEvents.GoalReached);
-    }
-
-    [Fact]
-    public void BossZone_ReportsEnteringAndLeaving()
-    {
-        LevelProgress progress = Create();
-        progress.Update(1850f);
-
-        Assert.True(progress.Update(1905f).HasFlag(ProgressEvents.BossZoneEntered));
-        Assert.Equal("boss", progress.CurrentBossZone?.BossId);
-        Assert.True(progress.Update(2205f).HasFlag(ProgressEvents.BossZoneLeft));
-        Assert.Null(progress.CurrentBossZone);
     }
 
     [Fact]

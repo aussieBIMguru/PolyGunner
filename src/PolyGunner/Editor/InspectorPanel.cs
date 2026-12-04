@@ -130,12 +130,34 @@ internal static class InspectorPanel
                 break;
             }
 
-            case PlacementKind.BossZone:
+            case PlacementKind.ScatterZone:
             {
-                BossZonePlacement zone = p.BossZones[item.Index];
-                Widgets.Float(doc, "Length##boss", zone.Length, v => zone.Length = v, 5f, 50f, 5000f, "%.0f");
-                Widgets.Text(doc, "Boss id##boss", zone.BossId, v => zone.BossId = v);
-                ImGui.TextWrapped("A stub for now: a BOSS ZONE banner and a siren, then the level carries on.");
+                ScatterZone zone = p.ScatterZones[item.Index];
+                Widgets.Check(doc, "Whole level##zone", zone.WholeLevel, v => zone.WholeLevel = v);
+                if (!zone.WholeLevel)
+                {
+                    Widgets.Float(doc, "Length##zone", zone.Length, v => zone.Length = MathF.Max(10f, v), 5f, 10f, 20000f, "%.0f");
+                }
+
+                Widgets.Int(doc, "Seed##zone", zone.Seed, v => zone.Seed = v);
+                Widgets.Float(doc, "Density##zone", zone.Density, v => zone.Density = MathF.Max(0.05f, v), 0.02f, 0.05f, 4f, "%.2f");
+                ImGui.Text("Puts down:");
+                foreach (ScatterKind kind in Enum.GetValues<ScatterKind>())
+                {
+                    Widgets.Check(doc, $"{kind}##zoneKind", zone.Kinds.Contains(kind), on =>
+                    {
+                        if (on && !zone.Kinds.Contains(kind))
+                        {
+                            zone.Kinds.Add(kind);
+                        }
+                        else if (!on)
+                        {
+                            zone.Kinds.Remove(kind);
+                        }
+                    });
+                }
+
+                ImGui.TextWrapped("Pillar, Block and Arch need ground. Armada lines the route with capital ships: shoot out their windows to sink them.");
                 break;
             }
         }
@@ -209,35 +231,23 @@ internal static class InspectorPanel
         OptionalDistance(doc, "Midway##cp", level.Placements.Checkpoints.Midway, level.Placements.Checkpoints.Goal * 0.5f, v => level.Placements.Checkpoints.Midway = v);
         OptionalDistance(doc, "Pre-boss##cp", level.Placements.Checkpoints.PreBoss, level.Placements.Checkpoints.Goal * 0.88f, v => level.Placements.Checkpoints.PreBoss = v);
 
-        ImGui.SeparatorText("Scatter (procedural props)");
-        bool scatterOn = level.Scatter is not null;
-        if (ImGui.Checkbox("Enabled##scatter", ref scatterOn))
+        ImGui.SeparatorText("Boss");
+        string[] bossNames = [.. BossCatalog.All.Select(b => b.Name)];
+        int bossIndex = Math.Max(0, BossCatalog.All.ToList().FindIndex(b => b.Id == level.Boss));
+        if (ImGui.Combo("Boss##level", ref bossIndex, bossNames, bossNames.Length))
         {
-            bool on = scatterOn;
-            doc.Edit("scatter.on", false, _ => level.Scatter = on ? new ScatterData() : null);
+            string chosen = BossCatalog.All[bossIndex].Id;
+            doc.Edit("level.boss", false, _ => level.Boss = chosen);
         }
 
-        if (level.Scatter is { } scatter)
-        {
-            Widgets.Int(doc, "Seed##scatter", scatter.Seed, v => scatter.Seed = v);
-            Widgets.Float(doc, "Density##scatter", scatter.Density, v => scatter.Density = v, 0.02f, 0f, 3f, "%.2f");
-            foreach (PropPlacementKind kind in new[] { PropPlacementKind.Pillar, PropPlacementKind.Block, PropPlacementKind.Arch })
-            {
-                Widgets.Check(doc, $"{kind}##scatterKind", scatter.Kinds.Contains(kind), on =>
-                {
-                    if (on && !scatter.Kinds.Contains(kind))
-                    {
-                        scatter.Kinds.Add(kind);
-                    }
-                    else if (!on)
-                    {
-                        scatter.Kinds.Remove(kind);
-                    }
-                });
-                ImGui.SameLine();
-            }
+        Widgets.Help("Fought when the player reaches the goal; the level ends when it's beaten. None: the level ends at the goal.");
 
-            ImGui.NewLine();
+        ImGui.SeparatorText("Scatter zones (procedural)");
+        int wholeZones = level.Placements.ScatterZones.Count(z => z.WholeLevel);
+        ImGui.TextWrapped($"{level.Placements.ScatterZones.Count} zones ({wholeZones} whole-level). Place one from the palette, then pick what it puts down in its inspector.");
+        if (ImGui.Button("Add whole-level zone##zones"))
+        {
+            doc.Edit("zones.add", false, _ => level.Placements.ScatterZones.Add(new ScatterZone { WholeLevel = true, Seed = 1 + level.Placements.ScatterZones.Count }));
         }
 
         ImGui.SeparatorText("Rail");

@@ -62,7 +62,7 @@ public static class LevelEditing
         bool space = level.Environment.Ground.Mode == GroundMode.None;
 
         PlacementsData p = level.Placements;
-        p.Waves.RemoveAll(w => w.At > goal - 250f || (space && w.Kind == EnemyKind.Turret));
+        p.Waves.RemoveAll(w => w.At > goal - 250f || (space && EnemyKinds.NeedsGround(w.Kind)));
         p.Tails.RemoveAll(t => t.At > goal - 250f);
         p.Assists.RemoveAll(a => a.At > goal - 250f);
         p.Props.RemoveAll(prop => prop.At > goal - 50f);
@@ -77,17 +77,24 @@ public static class LevelEditing
             p.CrewEvents.Add(e with { At = MathF.Round(goal * (i + 0.55f) / (keep + 0.5f)) });
         }
 
+        // Zones keep their mix with a fresh seed; space has no ground for towers, blocks and arches to stand on.
+        p.ScatterZones.RemoveAll(z => !z.WholeLevel && z.At > goal - 100f);
+        foreach (ScatterZone zone in p.ScatterZones)
+        {
+            zone.Seed = seed + zone.Seed;
+            if (space)
+            {
+                zone.Kinds.RemoveAll(k => k is ScatterKind.Pillar or ScatterKind.Block or ScatterKind.Arch);
+            }
+        }
+
+        p.ScatterZones.RemoveAll(z => z.Kinds.Count == 0);
         if (space)
         {
-            level.Scatter = null;
             for (float at = 600f; at < goal - 200f; at += 900f)
             {
                 p.Props.Add(new PropPlacement { Kind = PropPlacementKind.Gate, At = at, X = 0f, Y = 0.75f });
             }
-        }
-        else if (level.Scatter is not null)
-        {
-            level.Scatter.Seed = seed;
         }
 
         p.Checkpoints = new CheckpointsData
@@ -96,7 +103,7 @@ public static class LevelEditing
             PreBoss = MathF.Round(goal * 0.85f / 10f) * 10f,
             Goal = goal,
         };
-        p.BossZones = [new BossZonePlacement { At = MathF.Round(goal * 0.87f / 10f) * 10f, Length = 400f }];
+        level.Boss = BossCatalog.None;
         return level;
     }
 

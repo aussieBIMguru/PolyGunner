@@ -17,6 +17,9 @@ public struct Shard
     /// <summary>Glowing fire shard rather than dark hull debris.</summary>
     public bool Hot;
 
+    /// <summary>Smoke: drifts without falling.</summary>
+    public bool Floats;
+
     /// <summary>Scale multiplier: shards shrink away as they die.</summary>
     public readonly float Scale => Size * MathF.Max(0f, Life / MaxLife);
 }
@@ -98,6 +101,27 @@ public sealed class ExplosionField
     public void Spark(Vector3 position, Vector3 velocity, float size = 0.8f) =>
         _flashes.Add(new Flash { Position = position, Velocity = velocity, Size = size, Duration = 0.12f });
 
+    /// <summary>A dark puff of smoke that drifts up and away (sinking ships, torpedo trails).</summary>
+    /// <param name="position">Rail-space centre.</param>
+    /// <param name="velocity">Drift velocity.</param>
+    /// <param name="size">Puff size.</param>
+    public void Smoke(Vector3 position, Vector3 velocity, float size = 1f)
+    {
+        float life = 0.8f + (_random.NextSingle() * 0.6f);
+        _shards.Add(new Shard
+        {
+            Position = position + (RandomDirection() * size * 0.3f),
+            Velocity = velocity + new Vector3(0f, 1.5f, 0f),
+            Axis = RandomDirection(),
+            Angle = _random.NextSingle() * MathF.Tau,
+            Spin = 1f + (_random.NextSingle() * 2f),
+            Size = size * (0.8f + (_random.NextSingle() * 0.5f)),
+            Life = life,
+            MaxLife = life,
+            Floats = true,
+        });
+    }
+
     /// <summary>Advances all debris and removes the finished pieces.</summary>
     public void Update(float deltaSeconds)
     {
@@ -114,7 +138,7 @@ public sealed class ExplosionField
             }
 
             // Drag acts on the sideways motion; the forward drift keeps pace with what exploded.
-            s.Velocity = new Vector3(s.Velocity.X * drag, (s.Velocity.Y * drag) - (Gravity * deltaSeconds), s.Velocity.Z);
+            s.Velocity = new Vector3(s.Velocity.X * drag, (s.Velocity.Y * drag) - (s.Floats ? 0f : Gravity * deltaSeconds), s.Velocity.Z);
             s.Position += s.Velocity * deltaSeconds;
             s.Angle += s.Spin * deltaSeconds;
             _shards[i] = s;

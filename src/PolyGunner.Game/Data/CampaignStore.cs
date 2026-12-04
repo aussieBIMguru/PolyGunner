@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using PolyGunner.Game.Enemies;
 
 namespace PolyGunner.Game.Data;
 
@@ -39,6 +40,43 @@ public static class Migrations
             foreach (JsonObject level in docs.Levels.Values)
             {
                 level["mode"] ??= "Rail";
+            }
+        },
+
+        // Version 1 → 2: the level-wide scatter became a whole-level scatter zone, and the placeholder boss zones
+        // gave way to a boss chosen per level (a level that had one gets the Pirate Station).
+        [1] = docs =>
+        {
+            foreach (JsonObject level in docs.Levels.Values)
+            {
+                JsonObject placements = level["placements"] as JsonObject ?? [];
+                level["placements"] = placements;
+                var zones = placements["scatterZones"] as JsonArray ?? [];
+                placements["scatterZones"] = zones;
+
+                if (level["scatter"] is JsonObject scatter)
+                {
+                    var zone = new JsonObject
+                    {
+                        ["wholeLevel"] = true,
+                        ["at"] = 0,
+                        ["length"] = 600,
+                        ["seed"] = scatter["seed"]?.DeepClone() ?? 1,
+                        ["density"] = scatter["density"]?.DeepClone() ?? 1,
+                    };
+                    if (scatter["kinds"] is JsonArray kinds)
+                    {
+                        // Only Pillar, Block and Arch could be scattered, and they keep their names.
+                        zone["kinds"] = kinds.DeepClone();
+                    }
+
+                    zones.Add(zone);
+                }
+
+                level.Remove("scatter");
+                bool hadBoss = placements["bossZones"] is JsonArray { Count: > 0 };
+                placements.Remove("bossZones");
+                level["boss"] ??= hadBoss ? PirateStation.Id : BossCatalog.None;
             }
         },
     };

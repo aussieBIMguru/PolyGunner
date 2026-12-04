@@ -211,7 +211,7 @@
     ],
     "baseSpeed": 40
   },
-  "scatter": null,
+  "boss": "none",
   "randomAssists": true,
   "placements": {
     "props": [
@@ -441,6 +441,91 @@
         "aheadStep": 3,
         "direction": 1,
         "bonus": "SmallShield"
+      },
+      {
+        "kind": "PlasmaBaller",
+        "at": 1100,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 1
+        },
+        "step": {
+          "x": 12,
+          "y": 2
+        },
+        "ahead": 150,
+        "aheadStep": 30,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Kamikaze",
+        "at": 1850,
+        "count": 2,
+        "offset": {
+          "x": -5,
+          "y": 2
+        },
+        "step": {
+          "x": 10,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Splitter",
+        "at": 2800,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 2
+        },
+        "step": {
+          "x": 0,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "PlasmaBomb",
+        "at": 3350,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": -1
+        },
+        "step": {
+          "x": 6,
+          "y": 2.5
+        },
+        "ahead": 150,
+        "aheadStep": 35,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Phoenix",
+        "at": 5150,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 3
+        },
+        "step": {
+          "x": 12,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 10,
+        "direction": 1,
+        "bonus": null
       }
     ],
     "tails": [
@@ -497,11 +582,16 @@
       "preBoss": 4900,
       "goal": 5760
     },
-    "bossZones": [
+    "scatterZones": [
       {
-        "at": 5010,
+        "wholeLevel": false,
+        "at": 4950,
         "length": 400,
-        "bossId": "placeholder"
+        "seed": 14,
+        "density": 1,
+        "kinds": [
+          "RiseTower"
+        ]
       }
     ]
   },

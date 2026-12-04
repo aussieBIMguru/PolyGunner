@@ -16,7 +16,7 @@ public enum ShipClass
 public sealed record CampaignFile
 {
     /// <summary>The schema this build writes.</summary>
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = 2;
 
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
 

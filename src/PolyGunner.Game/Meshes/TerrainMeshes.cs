@@ -139,6 +139,77 @@ public static class TerrainMeshes
         return b.Build();
     }
 
+    /// <summary>A unit box centred on the origin (cross bars). Scale to length, thickness and depth.</summary>
+    public static IReadOnlyList<Box3> CentredBoxes { get; } =
+    [
+        new(new Vector3(-0.5f), new Vector3(0.5f)),
+    ];
+
+    /// <summary>
+    /// An asteroid's collision: a cube a little inside the rock (radius about 0.5), so grazing a bump forgives you.
+    /// </summary>
+    public static IReadOnlyList<Box3> AsteroidBoxes { get; } =
+    [
+        new(new Vector3(-0.36f), new Vector3(0.36f)),
+    ];
+
+    /// <summary>Rise tower: a unit pillar with a hazard-striped crown.</summary>
+    public static MeshData RiseTower(Vector4 body, Vector4 stripeA, Vector4 stripeB)
+    {
+        var b = new MeshBuilder();
+        b.AddBox(new Vector3(-0.5f, 0f, -0.5f), new Vector3(0.5f, 0.82f, 0.5f), body, body);
+        for (int i = 0; i < 4; i++)
+        {
+            float y = 0.82f + (i * 0.045f);
+            b.AddBox(new Vector3(-0.52f, y, -0.52f), new Vector3(0.52f, y + 0.045f, 0.52f), (i & 1) == 0 ? stripeA : stripeB);
+        }
+
+        return b.Build();
+    }
+
+    /// <summary>Cross bar: a centred beam with glowing end caps so its reach reads at a glance.</summary>
+    public static MeshData CrossBar(Vector4 body, Vector4 top, Vector4 ends)
+    {
+        var b = new MeshBuilder();
+        b.AddBox(new Vector3(-0.47f, -0.5f, -0.5f), new Vector3(0.47f, 0.5f, 0.5f), body, top);
+        b.AddBox(new Vector3(-0.5f, -0.55f, -0.55f), new Vector3(-0.47f, 0.55f, 0.55f), ends);
+        b.AddBox(new Vector3(0.47f, -0.55f, -0.55f), new Vector3(0.5f, 0.55f, 0.55f), ends);
+        return b.Build();
+    }
+
+    /// <summary>A lumpy rock about 1 across (radius 0.5), faceted and shaded in two tones.</summary>
+    public static MeshData Asteroid(int seed, Vector4 light, Vector4 dark)
+    {
+        float t = (1f + MathF.Sqrt(5f)) * 0.5f;
+        Vector3[] v =
+        [
+            new(-1, t, 0), new(1, t, 0), new(-1, -t, 0), new(1, -t, 0),
+            new(0, -1, t), new(0, 1, t), new(0, -1, -t), new(0, 1, -t),
+            new(t, 0, -1), new(t, 0, 1), new(-t, 0, -1), new(-t, 0, 1),
+        ];
+        for (int i = 0; i < v.Length; i++)
+        {
+            uint h = unchecked((uint)((i + 1) * 0x9E3779B1u) ^ (uint)(seed * 0x85EBCA77u));
+            h ^= h >> 13;
+            float bump = 0.75f + ((h % 1000) / 1000f * 0.4f);
+            v[i] = Vector3.Normalize(v[i]) * 0.5f * bump;
+        }
+
+        int[] faces =
+        [
+            0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8,
+            3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1,
+        ];
+        var b = new MeshBuilder();
+        for (int f = 0; f < faces.Length; f += 3)
+        {
+            Vector3 a = v[faces[f]], c = v[faces[f + 1]], d = v[faces[f + 2]];
+            b.AddTriangleFacing(a, c, d, ((f / 3) % 3) == 0 ? dark : light, (a + c + d) / 3f);
+        }
+
+        return b.Build();
+    }
+
     private static MeshData FromBoxes(IReadOnlyList<Box3> boxes, Vector4 body, Vector4 cap)
     {
         var b = new MeshBuilder();

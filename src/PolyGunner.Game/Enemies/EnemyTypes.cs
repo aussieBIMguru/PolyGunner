@@ -1,4 +1,5 @@
 using System.Numerics;
+using PolyGunner.Game.Audio;
 using PolyGunner.Game.Combat;
 
 namespace PolyGunner.Game.Enemies;
@@ -150,56 +151,98 @@ public sealed class Weaver : Enemy
 }
 
 /// <summary>
-/// Turret: fixed to the ground, swings to track the player, and fires pairs of bright bolts while the
-/// player is in range ahead of it. The second bolt of each pair leads the player's movement.
+/// Turret: a squat, half-height gun fixed to the ground. It swings to track the player and fires pairs of bright
+/// bolts while the player is in range ahead of it (the second bolt of each pair leads their movement). Leave it
+/// standing and it turns round once you've passed and fires up to <see cref="RearVolleys"/> pairs at your back.
+/// Mounted turrets (on capital ships and bosses) use the same gun without the rear volleys.
 /// </summary>
 public sealed class Turret : Enemy
 {
     /// <summary>Height of the gun's centre above its base.</summary>
-    public const float CentreHeight = 1.2f;
+    public const float CentreHeight = 0.8f;
+
+    /// <summary>Pairs fired at the player's back once they've flown past.</summary>
+    public const int RearVolleys = 2;
 
     private const float FireInterval = 2f;
+    private const float RearInterval = 1.5f;
     private const float PairGap = 0.3f;
     private const float MinRange = 25f;
     private const float MaxRange = 130f;
+    private const float RearMin = 8f;
+    private const float RearMax = 55f;
 
+    private readonly bool _firesBehind;
     private float _cooldown;
     private float _secondShot = -1f;
+    private bool _secondBehind;
+    private int _rearVolleysLeft = RearVolleys;
 
-    /// <summary>Creates a turret; <paramref name="position"/> is the gun centre (base + <see cref="CentreHeight"/>).</summary>
+    /// <summary>Creates a ground turret; <paramref name="position"/> is the gun centre (base + <see cref="CentreHeight"/>).</summary>
     public Turret(Vector3 position, float firstShotDelay = 0.8f)
-        : base(EnemyKind.Turret, position, health: 3, radius: 1.8f)
+        : this(EnemyKind.Turret, position, firstShotDelay, health: 3, firesBehind: true)
+    {
+    }
+
+    private Turret(EnemyKind kind, Vector3 position, float firstShotDelay, int health, bool firesBehind)
+        : base(kind, position, health, radius: 1.8f)
     {
         _cooldown = firstShotDelay;
+        _firesBehind = firesBehind;
     }
+
+    /// <summary>A turret bolted to a capital ship or a boss (attach it after creating it).</summary>
+    public static Turret Mounted(Vector3 position, float firstShotDelay, int health = 4) =>
+        new(EnemyKind.MountedTurret, position, firstShotDelay, health, firesBehind: false);
+
+    /// <inheritdoc />
+    public override float DespawnDistance => _firesBehind ? RearMax + 10f : DespawnBehind;
+
+    /// <summary>Volleys it still has for the player's back.</summary>
+    public int RearVolleysLeft => _rearVolleysLeft;
 
     /// <inheritdoc />
     protected override void Think(float deltaSeconds, EnemyContext context)
     {
-        Velocity = Vector3.Zero;
+        if (Parent is null)
+        {
+            Velocity = Vector3.Zero;
+        }
 
         Vector3 toPlayer = context.PlayerPosition - Position;
-        Yaw = MathF.Atan2(toPlayer.X, MathF.Max(-toPlayer.Z, 0.01f));
-        Pitch = MathF.Atan2(toPlayer.Y, MathF.Max(-toPlayer.Z, 1f)) * 0.7f;
+        Yaw = MathF.Atan2(toPlayer.X, -toPlayer.Z); // swings right round once the player is past
+        Pitch = MathF.Atan2(toPlayer.Y, MathF.Max(MathF.Abs(toPlayer.Z), 1f)) * 0.7f;
 
         float ahead = context.AheadOfPlayer(Position);
         bool inRange = ahead is > MinRange and < MaxRange;
-        Vector3 muzzle = Position + new Vector3(0f, 0.6f, 0f);
+        bool behind = _firesBehind && -ahead is > RearMin and < RearMax;
+        Vector3 muzzle = Position + new Vector3(0f, 0.5f, 0f);
 
         _cooldown -= deltaSeconds;
         if (_cooldown <= 0f && inRange)
         {
             _cooldown = FireInterval;
             _secondShot = PairGap;
+            _secondBehind = false;
             context.FireAtPlayer(muzzle);
+        }
+        else if (_cooldown <= 0f && behind && _rearVolleysLeft > 0)
+        {
+            // Turned round: a warning blip, then a pair up the player's tail.
+            _rearVolleysLeft--;
+            _cooldown = RearInterval;
+            _secondShot = PairGap;
+            _secondBehind = true;
+            context.Play(Sfx.TailLock, 0.8f);
+            context.FireAtPlayer(muzzle, speedScale: 0.9f);
         }
 
         if (_secondShot >= 0f)
         {
             _secondShot -= deltaSeconds;
-            if (_secondShot < 0f && inRange)
+            if (_secondShot < 0f && (inRange || (_secondBehind && behind)))
             {
-                context.FireAtPlayer(muzzle, lead: 0.9f);
+                context.FireAtPlayer(muzzle, speedScale: _secondBehind ? 0.9f : 1f, lead: 0.9f);
             }
         }
     }

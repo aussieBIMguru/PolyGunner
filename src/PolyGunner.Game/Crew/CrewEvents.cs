@@ -448,18 +448,26 @@ public sealed class AssistEvent : CrewEvent
     public Enemy Target { get; }
 
     /// <summary>
-    /// Picks something worth helping with: an ordinary enemy in front of the player and not too far,
-    /// nearest the middle of the screen. Gunships, bandits and spinners (which burst when shot) are left alone.
+    /// Picks something worth helping with: an enemy in front of the player and not too far, that can be hurt right
+    /// now, nearest the middle of the screen. Gunships, bandits and spinners (which burst when shot) are left alone;
+    /// a boss's open weak points are fair game.
     /// </summary>
     public static Enemy? ChooseTarget(IEnumerable<Enemy> enemies, PlayerShip ship)
     {
         Vector3 player = RailSpace.Of(ship);
         return enemies
-            .Where(e => e.IsActive && e.Kind is EnemyKind.Dart or EnemyKind.Weaver or EnemyKind.Turret or EnemyKind.Dummy)
+            .Where(e => e.IsHittable && !e.IsShielded && IsAssistable(e.Kind))
             .Where(e => e.Position.Z - player.Z is > 35f and < 110f)
             .OrderBy(e => MathF.Abs(e.Position.X - player.X) + MathF.Abs(e.Position.Y - player.Y))
             .FirstOrDefault();
     }
+
+    /// <summary>Kinds a wingmate will swoop in on.</summary>
+    public static bool IsAssistable(EnemyKind kind) => kind is
+        EnemyKind.Dart or EnemyKind.Weaver or EnemyKind.Turret or EnemyKind.Dummy or
+        EnemyKind.PlasmaBaller or EnemyKind.MissileLauncher or EnemyKind.Splitter or EnemyKind.Kamikaze or
+        EnemyKind.Phoenix or EnemyKind.Missile or EnemyKind.MountedTurret or EnemyKind.MountedLauncher or
+        EnemyKind.Window or EnemyKind.BossGenerator or EnemyKind.BossHangar or EnemyKind.BossCore;
 
     /// <inheritdoc />
     protected override void Play(float deltaSeconds, PlayerShip ship, CombatWorld combat)
@@ -495,7 +503,8 @@ public sealed class AssistEvent : CrewEvent
             }
         }
 
-        if (Time >= ForceKillTime && distance < FireRange)
+        // The shot that "connects" if the real ones keep missing - but a boss part has to be worn down properly.
+        if (Time >= ForceKillTime && distance < FireRange && !Target.IsTough)
         {
             Target.TakeDamage(99, byPlayer: false);
         }

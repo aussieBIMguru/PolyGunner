@@ -69,6 +69,25 @@ public enum Sfx
     VoiceRivet,
     VoiceHale,
     VoiceKragg,
+
+    // ---- Heavy enemies and bosses ------------------------------------------------------------
+    /// <summary>A plasma ball launched: a wet, warbling throb.</summary>
+    PlasmaShot,
+
+    /// <summary>A homing torpedo leaving its tube: a whoosh with a rising whine.</summary>
+    MissileLaunch,
+
+    /// <summary>A shot glancing off armour or a closed hatch.</summary>
+    ShieldPing,
+
+    /// <summary>A hatch or generator housing grinding open.</summary>
+    HatchOpen,
+
+    /// <summary>A heavy footstep or crate landing.</summary>
+    Stomp,
+
+    /// <summary>A big ship breaking up: a long rolling boom.</summary>
+    BossExplosion,
 }
 
 /// <summary>A queued request to play a sound.</summary>
