@@ -100,11 +100,21 @@ public static class Roster
     public static IReadOnlyList<PilotId> All { get; } =
         [PilotId.Wolf, PilotId.Lizzie, PilotId.Pedro, PilotId.Maive, PilotId.Sable, PilotId.Rook, PilotId.Brock, PilotId.Rivet];
 
-    /// <summary>Profile for a pilot; an unknown id gets the lead's profile under its own name rather than throwing.</summary>
-    public static PilotProfile Profile(PilotId pilot) =>
-        _profiles.TryGetValue(pilot, out PilotProfile? profile)
-            ? profile
+    /// <summary>
+    /// Profile for a pilot, including the rival aces (<see cref="EnemyAces"/>); an unknown id gets the lead's profile
+    /// under its own name rather than throwing.
+    /// </summary>
+    public static PilotProfile Profile(PilotId pilot)
+    {
+        if (_profiles.TryGetValue(pilot, out PilotProfile? profile))
+        {
+            return profile;
+        }
+
+        return EnemyAces.TryProfile(pilot, out PilotProfile? ace)
+            ? ace
             : _profiles[PilotId.Wolf] with { Id = pilot, Name = pilot.ToString().ToUpperInvariant() };
+    }
 
     /// <summary>True if <paramref name="pilotId"/> names a built-in pilot.</summary>
     public static bool IsKnown(string? pilotId) => TryParse(pilotId, out _);

@@ -31,6 +31,7 @@ public static class CommsHud
     public const int CharactersPerRow = (int)((WindowWidth - TextX - 4f + 1f) / PixelFont.Advance);
 
     private static readonly Vector4 _windowBack = new(0.04f, 0.06f, 0.16f, 0.85f);
+    private static readonly Vector4 _enemyWindowBack = new(0.2f, 0.03f, 0.04f, 0.85f);
     private static readonly Vector4 _portraitBack = new(0.12f, 0.18f, 0.32f, 1f);
     private static readonly Vector4 _text = new(1f, 1f, 1f, 1f);
     private static readonly Vector4 _shadow = new(0f, 0f, 0f, 0.6f);
@@ -113,8 +114,11 @@ public static class CommsHud
         }
     }
 
-    /// <summary>The comms window: slides in from the left, portrait on the left, name and typed text beside it.</summary>
-    private static void DrawWindow(HudRenderer hud, CommsChannel comms, float time)
+    /// <summary>
+    /// The comms window: slides in from the left, portrait on the left, name and typed text beside it. A rival ace's
+    /// line comes in on a dark red window. Public for scenes with their own crew (dogfights).
+    /// </summary>
+    public static void DrawWindow(HudRenderer hud, CommsChannel comms, float time)
     {
         if (comms.Openness <= 0f)
         {
@@ -129,7 +133,7 @@ public static class CommsHud
         CommsLine? line = comms.Current;
         Vector4 frame = line is null ? _text : Colour(line.Speaker);
 
-        hud.Rect(x, y, WindowWidth, WindowHeight, _windowBack);
+        hud.Rect(x, y, WindowWidth, WindowHeight, EnemyAces.IsAce(line?.Speaker) ? _enemyWindowBack : _windowBack);
         hud.Frame(x, y, WindowWidth, WindowHeight, 1, frame);
 
         // ---- Portrait (with a burst of static as the channel opens) -----------------------------
