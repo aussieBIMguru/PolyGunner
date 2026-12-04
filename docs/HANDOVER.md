@@ -1,8 +1,57 @@
 # PolyGunner: Handover
 
-*Updated 4 Dec 2026, after Round 4 ("the Game Maker", `docs/EDITOR_BRIEF.md`). Read it with `docs/BRIEF.md` (the game's
+*Updated 5 Dec 2026 (Round 6 below); first written after Round 4 ("the Game Maker", `docs/EDITOR_BRIEF.md`). Read it with `docs/BRIEF.md` (the game's
 design), `docs/EDITOR_BRIEF.md` (the editor's) and `docs/DECISIONS.md` (every judgement call made while you were away).
 `docs/R4_PROGRESS.md` is the phase-by-phase log.*
+
+## Round 6: four new bosses, boss themes, the Tidecrest finale, a title screen (5 Dec 2026, done while Gavin was away)
+
+`dotnet build` 0 warnings, **462/462 tests**. Smoke runs were done this time (you OK'd them):
+the Training Bot, Asteroid Harvester and Battlecruiser were watched in-game; see "Seen on screen" below. Every number is
+still a first guess.
+
+**Bosses** (all `BossEnemy` subclasses in `Enemies/`; `Flow/BossFight.cs` creates them by id; meshes in
+`Meshes/BossMeshes.cs`). The boss bar now flashes orange whenever the boss can be hurt (`IsVulnerableNow`), and a line
+under it shows the boss's objective (a countdown or "ARMS LEFT n"). Bosses call out their own banners (`Callout`).
+
+| Boss | Level | How it plays |
+|---|---|---|
+| **Training Bot** (`TrainingBot.cs`) | Test Range | White and orange robot with a painted bullseye on its back, running 70 ahead on jet legs. For 9 s it drops hurdles (solid barriers), crates or plasma mines in turn and throws 10-ball plasma rings. Then it turns to face you for 5 s with its chest core flashing: **the only time it can be hurt** (36 hits). Then it charges down a locked lane (dodge), ends up 16 behind you firing at your back ("BRAKE TO LET IT PASS"); brake and it overtakes and runs ahead again (it gives up after 14 s). |
+| **Asteroid Harvester** (`AsteroidHarvester.cs`) | Ironhold Belt | Diamond hull with a glowing grinder core and four laser arms, 95 ahead. Lasers for 7 s; then it pulls three big rocks into its core and spits a 3-wave cluster back (big rocks can't be shot: weave through the gaps). Then the arms' vents flash, it spins slowly, and the arms can be shot (14 hits each) for 9 s. **Taking an arm out ends the window**; lose every arm and it's done (so four cycles). |
+| **Battlecruiser** (`Battlecruiser.cs`) | Veil Nebula | A ship so big it becomes the ground. **Deck run** (2,400 units, about a minute, "TRENCH n"): you fly low over the deck, among towers, gantries and deck guns, with waves of Darts, Weavers, Kamikazes, Gunships and chasers. **Dive**: the hull rises round you and you're in the trench. **Trench** (2,000, "CORE n"): beams, pillars and bulkheads with one gap, wall guns, roofed stretches, a chaser now and then. **Core**: the reactor fills an opening in a bulkhead; shoot it (30 hits) or fly straight into it (no harm done). **Escape** (1,400, "ESCAPE n"): red alarm lights, explosions along the walls, wreckage dropping into your path. Out the far end, the hull sinks away and blows. If you die in the trench you restart at the trench, not the deck. |
+| **Robo Warrior** (`RoboWarrior.cs`) | Tidecrest Sea | 24-unit crimson-and-black samurai mech with a crested helmet and a katana. **4 katana swings**: wind-up, then a slash sends a glowing blade-line through where you are, at the angle of the swing (diagonals, flat, vertical); dodge off the line. Then **missiles** in growing salvos while the **visor glows** (the weak point, 48 hits). Every quarter of health taken it goes back to 4 swings; in the 3rd and 4th missile phases it also fires plasma rings. |
+
+The Pirate Station moved to **Cinder Reach**; its behaviour is unchanged.
+
+**Safe once you've won.** The moment a boss dies, or a no-boss level's goal is reached, the ship becomes untouchable (no
+damage, knockback, scenery collisions or crash) and every wingmate invulnerable; anything still flying is cleared away. If
+the ship was already going down, it's pulled back into level flight with a full shield and the life it cost is given back.
+The same happens for End (debug clear). This fixes crashing out during the closing dialogue, seen on both kinds of level. Winning the dogfight makes you untouchable and your wingmates unhittable too.
+
+**Boss themes** (`Audio/MusicTracks.cs`): five new high-tempo tracks, one per boss: Black Flag (Pirate Station, 168 BPM),
+Live Fire (Training Bot, 172), Grinder (Harvester, 166), Trench Run (Battlecruiser, 180) and Steel Ronin (Robo Warrior,
+184, hirajoshi scale with taiko). The level's music cross-fades to the theme when the fight starts and back if you die
+before it. **Per-level override:** `LevelFile.bossMusic` (null = the boss's own theme); in the editor, the Level tab's Boss
+section has "Own boss music" with a track picker (and a Play button). Themes are rendered at level load so the switch
+doesn't hitch. Nobody has listened to them yet.
+
+**Tidecrest Sea** (`tidecrest-sea`): an ocean level after Fang Ambush, now the campaign's last stop, ending with the Robo
+Warrior. It's a blue Continents planet ("Tidecrest") on the map, uses the action theme, and has a Hale / Kragg / lead briefing.
+
+**Title screen** (`Scenes/TitleScene.cs`, `Hud/TitleLogo.cs`, `Meshes/TitleMeshes.cs`): a chrome-and-fire italic
+"POLYGUNNER" logo that slides in, flashes and gets a laser underline; a star vortex swirling toward the camera over
+glowing spiral arms; Corsairs and Interceptors dogfighting Bandits and Chasers across it (bolts, kills, warp-ins); a
+blinking PRESS START. `--play` opens on it.
+
+**Data:** `LevelFile.bossMusic` is new (optional, no schema bump). `BossCatalog` lists the four new ids. Your uncommitted
+campaign edits from 4 Dec (lead Sable with Rook, Brock and Rivet; the Veil line given to the lead; Cinder's turret wave at
+4910) are now built into `DefaultCampaign`, so the regenerated JSON keeps them.
+
+**Seen on screen** (`docs/screenshots/r6/`): the Training Bot running with a hurdle down and plasma rings out, then turned with its core flashing; the Harvester pulling in rocks, then spinning with its arms open; the Battlecruiser's deck run (towers, deck guns, fighters), the trench mouth, the trench (lit walls, beams, bulkheads) through to the escape; the Robo Warrior's slash lines and its guard pose over the sea; the title screen and the map with Tidecrest. Fixes made from these: the bot is 1.5× bigger, the Warrior stands 75 ahead (it was lost in the sea haze at 100), bulkheads and beams carry their hazard stripes on both faces, and the "bogey on your six" warning moves below the boss bar. **Not seen:** a full kill of any boss by hand (the tests do that), the core blowing up on screen, or the outro after the new bosses.
+
+**Assumptions to check:** each boss's numbers (health, timings, distances); the Battlecruiser's whole run (about 2.5
+minutes of fight) and the core being rammable with no harm; the Harvester needing an arm per cycle (four cycles); the
+Warrior's slash lines being dodgeable at full speed; the Training Bot giving up and returning after 14 s if you never brake.
 
 ## Round 5: new enemies, scatter zones, bosses, the dogfight (4 Dec 2026, done while Gavin was away)
 

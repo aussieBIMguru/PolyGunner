@@ -211,7 +211,8 @@
     ],
     "baseSpeed": 40
   },
-  "boss": "none",
+  "boss": "battlecruiser",
+  "bossMusic": null,
   "randomAssists": true,
   "placements": {
     "props": [
@@ -603,9 +604,14 @@
         "hold": 2.5
       },
       {
-        "speaker": "Lizzie",
+        "speaker": "Lead",
         "text": "Stay close, everyone. Sensors go fuzzy in the gas.",
         "hold": 2
+      },
+      {
+        "speaker": "Hale",
+        "text": "Something big is guarding that route. If it\u0027s a capital ship, find a way inside.",
+        "hold": 2.5
       }
     ],
     "planetZoomSeconds": 3

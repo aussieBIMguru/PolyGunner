@@ -4,11 +4,11 @@
   "title": "PolyGunner",
   "settings": {
     "shipClass": "Interceptor",
-    "leadPilot": "Wolf",
+    "leadPilot": "Sable",
     "wingmates": [
-      "Lizzie",
-      "Pedro",
-      "Maive"
+      "Rook",
+      "Brock",
+      "Rivet"
     ],
     "startingLives": 3,
     "startingBombs": 3

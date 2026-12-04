@@ -11,13 +11,19 @@ namespace PolyGunner.Game.Enemies;
 /// hangar opens to launch fighters (it can only be hurt while open). Once all three parts are gone the core is
 /// exposed and starts throwing plasma until it's destroyed.
 /// </summary>
-public sealed class PirateStation : Enemy
+public sealed class PirateStation : BossEnemy
 {
     /// <summary>The id levels use to ask for this boss.</summary>
     public const string Id = "pirate-station";
 
     /// <summary>Shown on the boss health bar.</summary>
-    public const string DisplayName = "PIRATE STATION";
+    public const string BarName = "PIRATE STATION";
+
+    /// <inheritdoc />
+    public override string DisplayName => BarName;
+
+    /// <inheritdoc />
+    public override bool IsVulnerableNow => IsExposed || _parts.Any(p => p.IsActive && p.IsOpen);
 
     /// <summary>How far ahead of the player it keeps station.</summary>
     public const float StationDistance = 80f;
@@ -69,7 +75,7 @@ public sealed class PirateStation : Enemy
     public bool BecameExposed { get; private set; }
 
     /// <summary>Health across the core and every part still attached, 0..1, for the boss bar.</summary>
-    public float HealthFraction
+    public override float HealthFraction
     {
         get
         {
@@ -91,12 +97,6 @@ public sealed class PirateStation : Enemy
     public override float ExplosionSize => 6f;
 
     /// <inheritdoc />
-    public override bool IsTough => true;
-
-    /// <inheritdoc />
-    public override float DespawnDistance => 400f;
-
-    /// <inheritdoc />
     protected override void Think(float deltaSeconds, EnemyContext context)
     {
         if (!_built)
@@ -110,6 +110,7 @@ public sealed class PirateStation : Enemy
         {
             context.Play(Sfx.HatchOpen, 1f, 0.7f);
             context.Play(Sfx.BossWarning);
+            Callout("WARNING  CORE EXPOSED", 2);
         }
 
         float ahead = context.AheadOfPlayer(Position);

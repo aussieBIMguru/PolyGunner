@@ -63,7 +63,7 @@ On the galaxy map, Left / Right choose a route and Fire flies it. In a briefing,
 The boost meter only works from full. A barrel roll deflects enemy shots. When a chaser sits on your tail, **brake** to make
 it overshoot, or boost twice to lose it.
 
-Some levels end in a boss fight (the Pirate Station: shoot the generators and the hangar while they're open, then the exposed core), and Fang
+Rail levels end in a boss fight, each with its own theme: the Training Bot (shoot its core when it turns round; brake to let it pass when it gets behind you), the Pirate Station (shoot the generators and the hangar while they're open, then the exposed core), the Asteroid Harvester (weave through the rocks it spits, then shoot an arm while they flash), the Battlecruiser (a deck run, a trench run to its core, then escape) and the Robo Warrior (dodge the katana slash lines, then shoot the glowing visor). The boss bar flashes orange when the boss can be hurt. Fang
 Ambush is a free-flight 4-on-4 dogfight: it's won when all four of Kragg's aces are down. A wingmate shot down sits out
 the next mission.
 

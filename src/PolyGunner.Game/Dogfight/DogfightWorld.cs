@@ -200,6 +200,17 @@ public sealed class DogfightWorld
     }
 
     /// <summary>Debug: takes the player's shield straight to zero (call after <see cref="Update"/>).</summary>
+    /// <summary>The fight is won: the player can't be touched (no damage, no crash) and the wingmates can't be shot down.</summary>
+    public void SecureVictory()
+    {
+        Status.GodMode = true;
+        Status.IsUntouchable = true;
+        foreach (Fighter wingmate in _wingmates)
+        {
+            wingmate.IsInvulnerable = true;
+        }
+    }
+
     public void ForceCrash()
     {
         Status.ForceCrash();

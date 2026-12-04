@@ -155,6 +155,37 @@
         "y": 2,
         "z": 8
       }
+    },
+    {
+      "kind": "Planet",
+      "planet": {
+        "radius": 6.5,
+        "spinSpeed": 9,
+        "axialTilt": 12,
+        "primary": "#1A5AB0",
+        "secondary": "#2A9AC8",
+        "tertiary": "#F0F6FF",
+        "pattern": "Continents",
+        "patternSeed": 11,
+        "detail": 2,
+        "atmosphere": "#70C0FF",
+        "rings": null,
+        "moons": [
+          {
+            "radius": 0.7,
+            "distance": 10,
+            "speed": 22,
+            "colour": "#C8D0D8"
+          }
+        ]
+      },
+      "id": "tidecrest",
+      "name": "Tidecrest",
+      "position": {
+        "x": 70,
+        "y": -4,
+        "z": 26
+      }
     }
   ],
   "nodes": [
@@ -212,6 +243,17 @@
         "y": 3,
         "z": 0
       }
+    },
+    {
+      "id": "node-tidecrest",
+      "bodyId": "tidecrest",
+      "position": null,
+      "levelId": "tidecrest-sea",
+      "iconOffset": {
+        "x": 0,
+        "y": 3,
+        "z": 0
+      }
     }
   ],
   "links": [
@@ -234,6 +276,10 @@
     {
       "fromNodeId": "node-ironhold",
       "toNodeId": "node-fang"
+    },
+    {
+      "fromNodeId": "node-fang",
+      "toNodeId": "node-tidecrest"
     }
   ]
 }

@@ -251,7 +251,8 @@
     ],
     "baseSpeed": 40
   },
-  "boss": "pirate-station",
+  "boss": "asteroid-harvester",
+  "bossMusic": null,
   "randomAssists": true,
   "placements": {
     "props": [

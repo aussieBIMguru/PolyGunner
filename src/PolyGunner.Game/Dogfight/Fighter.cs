@@ -222,13 +222,16 @@ public sealed class Fighter
         Position += Forward * Speed * deltaSeconds;
     }
 
+    /// <summary>True once the fight is won: hits no longer land.</summary>
+    public bool IsInvulnerable { get; set; }
+
     /// <summary>
     /// Takes <paramref name="damage"/> hits from <paramref name="attacker"/>. Returns true if that shot it down (it
     /// starts falling). Ignored unless flying.
     /// </summary>
     public bool TakeHit(int damage, Fighter? attacker)
     {
-        if (State != FighterState.Flying)
+        if (State != FighterState.Flying || IsInvulnerable)
         {
             return false;
         }

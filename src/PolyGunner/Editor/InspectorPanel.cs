@@ -1,5 +1,6 @@
 using System.Numerics;
 using ImGuiNET;
+using PolyGunner.Game.Audio;
 using PolyGunner.Game.Combat;
 using PolyGunner.Game.Data;
 using PolyGunner.Game.Editing;
@@ -38,7 +39,7 @@ internal static class InspectorPanel
         {
             if (ImGui.BeginTabItem("Level"))
             {
-                DrawLevel(doc, level, viewport);
+                DrawLevel(doc, level, viewport, music);
                 ImGui.EndTabItem();
             }
 
@@ -216,7 +217,7 @@ internal static class InspectorPanel
 
     // ---- The level itself -------------------------------------------------------------------------------
 
-    private static void DrawLevel(EditorDocument doc, LevelFile level, LevelViewport viewport)
+    private static void DrawLevel(EditorDocument doc, LevelFile level, LevelViewport viewport, MusicPicker music)
     {
         ImGui.TextDisabled($"id: {level.Id}");
         Widgets.Text(doc, "Name##level", level.Name, v => level.Name = v);
@@ -241,6 +242,28 @@ internal static class InspectorPanel
         }
 
         Widgets.Help("Fought when the player reaches the goal; the level ends when it's beaten. None: the level ends at the goal.");
+
+        if (BossCatalog.HasBoss(level.Boss))
+        {
+            string? theme = MusicTracks.BossThemeFor(level.Boss);
+            bool overridden = !string.IsNullOrWhiteSpace(level.BossMusic);
+            if (ImGui.Checkbox("Own boss music##level", ref overridden))
+            {
+                string? value = overridden ? theme ?? MusicTracks.Action : null;
+                doc.Edit("level.bossMusic", false, _ => level.BossMusic = value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(level.BossMusic))
+            {
+                music.Draw(doc, "Boss music##level", level.BossMusic, v => level.BossMusic = v);
+            }
+            else
+            {
+                ImGui.TextDisabled($"Boss theme: {MusicTracks.Find(theme)?.Name ?? "(none)"}");
+            }
+
+            Widgets.Help("The boss brings its own theme when the fight starts. Tick to pick a different track for this level.");
+        }
 
         ImGui.SeparatorText("Scatter zones (procedural)");
         int wholeZones = level.Placements.ScatterZones.Count(z => z.WholeLevel);

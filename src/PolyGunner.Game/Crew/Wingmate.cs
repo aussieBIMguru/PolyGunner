@@ -73,10 +73,13 @@ public sealed class Wingmate
         IsFalling = false;
     }
 
+    /// <summary>True once the mission is won: hits no longer land.</summary>
+    public bool IsInvulnerable { get; set; }
+
     /// <summary>Takes a hit. Returns true if that was the last of its health.</summary>
     public bool TakeHit()
     {
-        if (IsOut)
+        if (IsOut || IsInvulnerable)
         {
             return false;
         }
@@ -98,6 +101,7 @@ public sealed class Wingmate
         Kills = 0;
         Disappear();
         HitFlash = 0f;
+        IsInvulnerable = false;
     }
 
     /// <summary>Carries health over from earlier in the run (0 = already lost).</summary>

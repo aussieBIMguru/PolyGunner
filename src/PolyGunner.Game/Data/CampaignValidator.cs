@@ -200,6 +200,11 @@ public static class CampaignValidator
         }
 
         // ---- Boss ------------------------------------------------------------------------------------------
+        if (!string.IsNullOrWhiteSpace(level.BossMusic) && !Audio.MusicTracks.IsKnown(level.BossMusic))
+        {
+            Add(IssueSeverity.Warning, "bossMusic", $"Unknown boss music track '{level.BossMusic}'; the fight will be silent.");
+        }
+
         if (!BossCatalog.IsKnown(level.Boss))
         {
             Add(IssueSeverity.Error, "boss", $"Unknown boss '{level.Boss}'.");

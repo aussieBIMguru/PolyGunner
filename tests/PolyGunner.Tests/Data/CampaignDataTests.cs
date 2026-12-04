@@ -244,13 +244,26 @@ public class DefaultCampaignTests
     }
 
     [Fact]
-    public void ShippedCampaign_EndsWithTheFangDogfight_AfterIronhold()
+    public void ShippedCampaign_RunsIronhold_ThenTheFangDogfight_ThenTidecrest()
     {
         Campaign campaign = DefaultCampaign.Create();
 
         Assert.Equal(LevelMode.Dogfight, campaign.Levels[DefaultCampaign.FangAmbushId].Mode);
         Assert.Contains(campaign.Galaxy.Links, l => l.FromNodeId == "node-ironhold" && l.ToNodeId == "node-fang");
-        Assert.Equal(PirateStation.Id, campaign.Levels[DefaultCampaign.IronholdBeltId].Boss);
+        Assert.Contains(campaign.Galaxy.Links, l => l.FromNodeId == "node-fang" && l.ToNodeId == "node-tidecrest");
+        Assert.Equal(EnvironmentPreset.Ocean.ToString(), campaign.Levels[DefaultCampaign.TidecrestSeaId].Environment.Ground.Scheme);
+    }
+
+    [Fact]
+    public void ShippedCampaign_GivesEachRailLevelItsOwnBoss()
+    {
+        Campaign campaign = DefaultCampaign.Create();
+        Assert.Equal(TrainingBot.Id, campaign.Levels[DefaultCampaign.TestRangeId].Boss);
+        Assert.Equal(PirateStation.Id, campaign.Levels[DefaultCampaign.CinderReachId].Boss);
+        Assert.Equal(Battlecruiser.Id, campaign.Levels[DefaultCampaign.VeilNebulaId].Boss);
+        Assert.Equal(AsteroidHarvester.Id, campaign.Levels[DefaultCampaign.IronholdBeltId].Boss);
+        Assert.Equal(RoboWarrior.Id, campaign.Levels[DefaultCampaign.TidecrestSeaId].Boss);
+        Assert.All(campaign.Levels.Values.Where(l => l.Mode == LevelMode.Rail), l => Assert.NotNull(l.Placements.Checkpoints.PreBoss));
     }
 
     [Fact]
@@ -302,10 +315,10 @@ public class DefaultCampaignTests
     }
 
     [Fact]
-    public void Galaxy_HasFiveLevels_WithTwoBranchesInTheMiddle()
+    public void Galaxy_HasSixLevels_WithTwoBranchesInTheMiddle()
     {
         Campaign campaign = DefaultCampaign.Create();
-        Assert.Equal(5, campaign.Levels.Count);
+        Assert.Equal(6, campaign.Levels.Count);
         Assert.Equal(2, campaign.Galaxy.Links.Count(l => l.FromNodeId == campaign.Info.StartNodeId));
         Assert.Equal(2, campaign.Galaxy.Links.Count(l => l.ToNodeId == "node-ironhold"));
     }
@@ -449,6 +462,7 @@ public class CampaignValidatorTests
     public void BadSquadSettings_AreErrors()
     {
         Campaign campaign = DefaultCampaign.Create();
+        campaign.Info.Settings.LeadPilot = "Wolf";
         campaign.Info.Settings.Wingmates = ["Lizzie", "Lizzie", "Wolf"];
         List<ValidationIssue> errors = Errors(campaign);
         Assert.Contains(errors, e => e.Message.Contains("different pilot"));

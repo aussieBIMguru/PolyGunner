@@ -57,7 +57,7 @@ public static class CombatHud
     private const float TailSpread = 55f;
 
     /// <summary>Queues the combat HUD for one frame.</summary>
-    public static void Draw(HudRenderer hud, ReticleScreen reticles, CombatWorld combat, PlayerShip ship, float time)
+    public static void Draw(HudRenderer hud, ReticleScreen reticles, CombatWorld combat, PlayerShip ship, float time, float tailWarningY = 28f)
     {
         bool blinkOn = ((int)(time * 10f) & 1) == 0;
         PlayerGun gun = combat.Gun;
@@ -92,7 +92,7 @@ public static class CombatHud
         PixelFont.Draw(hud, 10, H - 34, "LASER", _label, 1, _shadow);
         PixelFont.Draw(hud, 10 + PixelFont.Measure("LASER ") , H - 34, ship.LaserTier.Label(), tierColour, 1, _shadow);
 
-        DrawTailWarning(hud, combat, ship, time);
+        DrawTailWarning(hud, combat, ship, time, tailWarningY);
     }
 
     /// <summary>
@@ -100,7 +100,7 @@ public static class CombatHud
     /// along the bottom edge under each one, placed by where it sits left or right of the ship. A chevron
     /// flashes yellow just before its chaser fires: move off that line.
     /// </summary>
-    private static void DrawTailWarning(HudRenderer hud, CombatWorld combat, PlayerShip ship, float time)
+    private static void DrawTailWarning(HudRenderer hud, CombatWorld combat, PlayerShip ship, float time, float textY)
     {
         bool any = false;
         Vector3 player = RailSpace.Of(ship);
@@ -121,7 +121,7 @@ public static class CombatHud
         if (any && ((int)(time * 4f) & 1) == 0)
         {
             const string text = "BOGEY ON YOUR SIX - BRAKE!";
-            PixelFont.Draw(hud, (W - PixelFont.Measure(text)) / 2f, 28, text, _tail, 1, _shadow);
+            PixelFont.Draw(hud, (W - PixelFont.Measure(text)) / 2f, textY, text, _tail, 1, _shadow);
         }
     }
 

@@ -1,4 +1,5 @@
 using System.Numerics;
+using PolyGunner.Game.Audio;
 using PolyGunner.Game.Combat;
 using PolyGunner.Game.Crew;
 using PolyGunner.Game.Enemies;
@@ -8,7 +9,10 @@ namespace PolyGunner.Game.Data;
 
 /// <summary>
 /// Builds the shipped <c>campaigns/Default</c> campaign from code: the original test range, converted from its code
-/// builders (rail, scatter, waves, chasers and crew cues), and three shorter variations on two branches.
+/// builders (rail, scatter, waves, chasers and crew cues), three shorter variations on two branches, the Fang
+/// Ambush dogfight, and the Tidecrest Sea finale. Each rail level ends with its own boss: the Training Bot on the test
+/// range, the Pirate Station at Cinder Reach, the Battlecruiser in the Veil, the Asteroid Harvester at Ironhold and the
+/// Robo Warrior over Tidecrest.
 /// The JSON in the repo was written from this (<c>PolyGunner --write-default-campaign &lt;folder&gt;</c>), and a test
 /// checks the two still agree.
 /// </summary>
@@ -19,6 +23,7 @@ public static class DefaultCampaign
     public const string VeilNebulaId = "veil-nebula";
     public const string IronholdBeltId = "ironhold-belt";
     public const string FangAmbushId = "fang-ambush";
+    public const string TidecrestSeaId = "tidecrest-sea";
 
     /// <summary>The whole default campaign.</summary>
     public static Campaign Create()
@@ -30,6 +35,7 @@ public static class DefaultCampaign
                 Id = "Default",
                 Title = "PolyGunner",
                 StartNodeId = "node-test-range",
+                Settings = new CampaignSettings { LeadPilot = "Sable", Wingmates = ["Rook", "Brock", "Rivet"] },
             },
             Galaxy = CreateGalaxy(),
         };
@@ -60,7 +66,7 @@ public static class DefaultCampaign
             Name = "Test Range",
             Environment = EnvironmentPresets.Create(EnvironmentPreset.GrasslandDay),
             Rail = new RailData { ControlPoints = [.. points.Select(Vec3.From)], BaseSpeed = new FlightTuning().CruiseSpeed },
-            Boss = PirateStation.Id,
+            Boss = TrainingBot.Id,
             RandomAssists = true,
         };
 
@@ -140,7 +146,10 @@ public static class DefaultCampaign
         return level;
     }
 
-    /// <summary>The galaxy: Test Range leads to Cinder Reach or the Veil Nebula; both lead to Ironhold Belt.</summary>
+    /// <summary>
+    /// The galaxy: Test Range leads to Cinder Reach or the Veil Nebula; both lead to Ironhold Belt, then Fang Ambush,
+    /// then the Tidecrest Sea.
+    /// </summary>
     public static GalaxyFile CreateGalaxy() => new()
     {
         Bodies =
@@ -180,6 +189,11 @@ public static class DefaultCampaign
                 Id = "fang-nest", Name = "Fang Nest", Position = new Vec3(52f, 2f, 8f),
                 ShipCount = 4, Formation = ArmadaFormation.Wedge, Spread = 3f,
             },
+            new PlanetBody
+            {
+                Id = "tidecrest", Name = "Tidecrest", Position = new Vec3(70f, -4f, 26f),
+                Planet = new PlanetParams { Radius = 6.5f, SpinSpeed = 9f, AxialTilt = 12f, Primary = "#1A5AB0", Secondary = "#2A9AC8", Tertiary = "#F0F6FF", Pattern = PlanetPattern.Continents, PatternSeed = 11, Atmosphere = "#70C0FF", Moons = [new MoonData { Radius = 0.7f, Distance = 10f, Speed = 22f, Colour = "#C8D0D8" }] },
+            },
         ],
         Nodes =
         [
@@ -188,6 +202,7 @@ public static class DefaultCampaign
             new NodeData { Id = "node-veil", BodyId = "veil", LevelId = VeilNebulaId },
             new NodeData { Id = "node-ironhold", BodyId = "ironhold", LevelId = IronholdBeltId },
             new NodeData { Id = "node-fang", BodyId = "fang-nest", LevelId = FangAmbushId },
+            new NodeData { Id = "node-tidecrest", BodyId = "tidecrest", LevelId = TidecrestSeaId },
         ],
         Links =
         [
@@ -196,16 +211,22 @@ public static class DefaultCampaign
             new LinkData { FromNodeId = "node-cinder", ToNodeId = "node-ironhold" },
             new LinkData { FromNodeId = "node-veil", ToNodeId = "node-ironhold" },
             new LinkData { FromNodeId = "node-ironhold", ToNodeId = "node-fang" },
+            new LinkData { FromNodeId = "node-fang", ToNodeId = "node-tidecrest" },
         ],
     };
 
-    /// <summary>The three short follow-on levels, each made from the test range with a different look, then the dogfight.</summary>
+    /// <summary>The short follow-on levels, each made from the test range with a different look, the dogfight, and the finale.</summary>
     public static IEnumerable<LevelFile> CreateVariations()
     {
         // ---- Cinder Reach: lava world with two suns ------------------------------------------------
         LevelFile cinder = LevelEditing.CreateVariation(CreateTestRange(), CinderReachId, "Cinder Reach", seed: 2, pointCount: 34, EnvironmentPreset.LavaWorld);
         cinder.Environment.Backdrop.Add(new SunBackdrop { Azimuth = 35f, Elevation = 12f, Size = 5f, Colour = "#FFF0D0", GlowColour = "#FF9040", GlowSize = 1.8f });
         cinder.Environment.Music = "inferno";
+        cinder.Boss = PirateStation.Id;
+        foreach (WavePlacement turrets in cinder.Placements.Waves.Where(w => w.Kind == EnemyKind.Turret && w.At == 4900f))
+        {
+            turrets.At = 4910f; // moved in the editor, clear of the scenery there
+        }
         cinder.Briefing.Lines =
         [
             new BriefingLine { Speaker = "Hale", Text = "Cinder Reach. Kragg's foundries sit in the lava fields. Knock out their turrets.", Hold = 2.5f },
@@ -215,16 +236,18 @@ public static class DefaultCampaign
         // ---- Veil Nebula: open space, stars streaming past ----------------------------------------------
         LevelFile veil = LevelEditing.CreateVariation(CreateTestRange(), VeilNebulaId, "Veil Nebula", seed: 3, pointCount: 30, EnvironmentPreset.DeepSpaceNebula);
         veil.Environment.Music = "nebula";
+        veil.Boss = Battlecruiser.Id;
         veil.Briefing.Lines =
         [
             new BriefingLine { Speaker = "Hale", Text = "The Veil hides a supply route. No ground out there, so nothing to hide behind.", Hold = 2.5f },
-            new BriefingLine { Speaker = "Lizzie", Text = "Stay close, everyone. Sensors go fuzzy in the gas.", Hold = 2f },
+            new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Stay close, everyone. Sensors go fuzzy in the gas.", Hold = 2f },
+            new BriefingLine { Speaker = "Hale", Text = "Something big is guarding that route. If it's a capital ship, find a way inside.", Hold = 2.5f },
         ];
 
         // ---- Ironhold Belt: asteroid field with a moon backdrop -------------------------------------------
         LevelFile ironhold = LevelEditing.CreateVariation(CreateTestRange(), IronholdBeltId, "Ironhold Belt", seed: 4, pointCount: 38, EnvironmentPreset.AsteroidField);
         ironhold.Environment.Music = "siege";
-        ironhold.Boss = PirateStation.Id;
+        ironhold.Boss = AsteroidHarvester.Id;
         float ironholdGoal = ironhold.Placements.Checkpoints.Goal;
         ironhold.Placements.ScatterZones.Add(new ScatterZone { WholeLevel = true, Seed = 41, Density = 0.8f, Kinds = [ScatterKind.Asteroids] });
         ironhold.Placements.ScatterZones.Add(new ScatterZone
@@ -241,7 +264,19 @@ public static class DefaultCampaign
             new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Let's not keep him waiting. Wings, on me.", Hold = 2f },
         ];
 
-        return [cinder, veil, ironhold, CreateFangAmbush()];
+        // ---- Tidecrest Sea: the finale, low over an ocean world --------------------------------------------
+        LevelFile tidecrest = LevelEditing.CreateVariation(CreateTestRange(), TidecrestSeaId, "Tidecrest Sea", seed: 5, pointCount: 36, EnvironmentPreset.Ocean);
+        tidecrest.Environment.Music = MusicTracks.Action;
+        tidecrest.Boss = RoboWarrior.Id;
+        tidecrest.Environment.Backdrop.Add(new SunBackdrop { Azimuth = -25f, Elevation = 18f, Size = 4f, Colour = "#FFF8E8", GlowColour = "#FFD890", GlowSize = 1.6f });
+        tidecrest.Briefing.Lines =
+        [
+            new BriefingLine { Speaker = "Hale", Text = "Kragg has fallen back to Tidecrest. Nothing but ocean down there, and his last card.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Kragg", Text = "You've met my fleet. Now meet my champion. Steel does not bleed, pups.", Hold = 2.5f },
+            new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Everything's got a weak spot. Find it. Wings, on me, one last time.", Hold = 2f },
+        ];
+
+        return [cinder, veil, ironhold, CreateFangAmbush(), tidecrest];
     }
 
     /// <summary>

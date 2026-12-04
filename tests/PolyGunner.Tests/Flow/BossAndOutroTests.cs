@@ -38,7 +38,7 @@ public class BossFightTests
     public void TheStation_ComesWithTwoGeneratorsAndAHangar_AndKeepsPaceAhead()
     {
         (BossFight fight, CombatWorld world, PlayerShip ship) = Started();
-        PirateStation station = fight.Boss!;
+        var station = (PirateStation)fight.Boss!;
 
         Assert.Equal(2, station.Parts.Count(p => p.Kind == EnemyKind.BossGenerator));
         Assert.Single(station.Parts, p => p.Kind == EnemyKind.BossHangar);
@@ -54,7 +54,7 @@ public class BossFightTests
     public void Parts_AreArmouredUntilTheyOpen_AndTheCoreUntilThePartsAreGone()
     {
         (BossFight fight, CombatWorld world, PlayerShip ship) = Started();
-        PirateStation station = fight.Boss!;
+        var station = (PirateStation)fight.Boss!;
         Assert.False(station.TakeDamage(99));
 
         foreach (BossPart part in station.Parts)
@@ -76,7 +76,7 @@ public class BossFightTests
     public void TheGenerators_TakeTurnsOpening_AndTheHangarLaunchesFighters()
     {
         (BossFight fight, CombatWorld world, PlayerShip ship) = Started();
-        PirateStation station = fight.Boss!;
+        var station = (PirateStation)fight.Boss!;
         var opened = new HashSet<BossPart>();
         bool bothAtOnce = false;
         bool launched = false;
@@ -99,7 +99,8 @@ public class BossFightTests
     public void Destroyed_ItBlowsApart_ThenTheFightIsDone()
     {
         (BossFight fight, CombatWorld world, PlayerShip ship) = Started();
-        foreach (BossPart part in fight.Boss!.Parts)
+        var station = (PirateStation)fight.Boss!;
+        foreach (BossPart part in station.Parts)
         {
             part.Open(5f);
             Step(fight, world, ship, 1);
@@ -107,7 +108,7 @@ public class BossFightTests
         }
 
         Step(fight, world, ship, 2);
-        fight.Boss.TakeDamage(99);
+        station.TakeDamage(99);
         BossEvents events = Step(fight, world, ship, 2);
         Assert.True(events.HasFlag(BossEvents.Defeated));
         Assert.Equal(BossPhase.Defeated, fight.Phase);

@@ -36,9 +36,10 @@ public enum BossEvents
 }
 
 /// <summary>
-/// The boss fight at the end of a level: puts the boss in, keeps the crew chipping in now and then, and once the boss
-/// is destroyed clears the field and plays out its death throes. The fight lasts as long as it takes (the rail runs on
-/// past the goal); crashing out of it puts the player back at the last checkpoint and the fight starts afresh. Pure.
+/// The boss fight at the end of a level: puts the boss in, keeps the crew chipping in now and then, passes the boss's
+/// callouts on to the scene, and once the boss is destroyed clears the field and plays out its death throes. The
+/// fight lasts as long as it takes (the rail runs on past the goal); crashing out of it puts the player back at the
+/// last checkpoint and the fight starts afresh (a long boss sequence resumes from the stage it had reached). Pure.
 /// </summary>
 public sealed class BossFight
 {
@@ -52,9 +53,11 @@ public sealed class BossFight
     private const float BlastInterval = 0.16f;
 
     private readonly Random _random = new(19);
+    private readonly List<BossCallout> _callouts = [];
     private float _assistTimer;
     private float _defeatTime;
     private float _blastTimer;
+    private int _resumeStage;
     private Vector3 _wreck;
 
     /// <summary>Creates the fight for a boss id from <see cref="BossCatalog"/>.</summary>
@@ -66,18 +69,37 @@ public sealed class BossFight
     public string BossId { get; }
 
     /// <summary>The name on the health bar.</summary>
-    public string Name => BossId == PirateStation.Id ? PirateStation.DisplayName : BossCatalog.NameOf(BossId).ToUpperInvariant();
+    public string Name => Boss?.DisplayName ?? BossCatalog.NameOf(BossId).ToUpperInvariant();
 
     public BossPhase Phase { get; private set; }
 
     /// <summary>The boss, once the fight has started.</summary>
-    public PirateStation? Boss { get; private set; }
+    public BossEnemy? Boss { get; private set; }
 
     /// <summary>True while the health bar should show.</summary>
     public bool ShowsHealthBar => Phase is BossPhase.Fighting or BossPhase.Defeated;
 
     /// <summary>The boss's remaining health, 0..1.</summary>
     public float HealthFraction => Phase == BossPhase.Fighting && Boss is { } boss ? boss.HealthFraction : Phase == BossPhase.Waiting ? 1f : 0f;
+
+    /// <summary>True while the boss can be hurt (the health bar flashes).</summary>
+    public bool IsVulnerableNow => Phase == BossPhase.Fighting && Boss is { IsVulnerableNow: true };
+
+    /// <summary>The boss's objective line (a countdown, parts left), while fighting.</summary>
+    public string? Objective => Phase == BossPhase.Fighting ? Boss?.Objective : null;
+
+    /// <summary>Banners the boss asked for since the scene last looked.</summary>
+    public IReadOnlyList<BossCallout> Callouts => _callouts;
+
+    /// <summary>Makes the boss for <paramref name="bossId"/>, <paramref name="stage"/> stages in, ahead of the player.</summary>
+    public static BossEnemy Create(string bossId, Vector3 playerPosition, int stage = 0) => bossId switch
+    {
+        TrainingBot.Id => new TrainingBot(playerPosition),
+        AsteroidHarvester.Id => new AsteroidHarvester(playerPosition),
+        Battlecruiser.Id => new Battlecruiser(playerPosition, stage),
+        RoboWarrior.Id => new RoboWarrior(playerPosition),
+        _ => new PirateStation(playerPosition),
+    };
 
     /// <summary>Brings the boss in ahead of the player.</summary>
     public BossEvents Start(CombatWorld combat, PlayerShip ship)
@@ -87,7 +109,7 @@ public sealed class BossFight
             return BossEvents.None;
         }
 
-        Boss = new PirateStation(RailSpace.Of(ship));
+        Boss = Create(BossId, RailSpace.Of(ship), _resumeStage);
         combat.Add(Boss);
         Phase = BossPhase.Fighting;
         _assistTimer = FirstAssistDelay;
@@ -97,6 +119,7 @@ public sealed class BossFight
     /// <summary>Advances the fight. Call after combat and before the crew.</summary>
     public BossEvents Update(float deltaSeconds, CombatWorld combat, PlayerShip ship, Squadron? squad)
     {
+        _callouts.Clear();
         switch (Phase)
         {
             case BossPhase.Fighting:
@@ -110,12 +133,30 @@ public sealed class BossFight
         }
     }
 
-    /// <summary>Back to before the fight (the player respawned at a checkpoint before the goal).</summary>
+    /// <summary>
+    /// Back to before the fight (the player respawned at a checkpoint before the goal). A boss that was beaten stays
+    /// beaten; a long sequence remembers the stage it had reached.
+    /// </summary>
     public void Reset()
+    {
+        if (Phase is BossPhase.Defeated or BossPhase.Done)
+        {
+            return;
+        }
+
+        _resumeStage = Math.Max(_resumeStage, Boss?.Stage ?? 0);
+        Boss = null;
+        Phase = BossPhase.Waiting;
+        _defeatTime = 0f;
+    }
+
+    /// <summary>Forgets everything, the stage reached included (a full restart of the level).</summary>
+    public void Restart()
     {
         Boss = null;
         Phase = BossPhase.Waiting;
         _defeatTime = 0f;
+        _resumeStage = 0;
     }
 
     private BossEvents UpdateFighting(float deltaSeconds, CombatWorld combat, PlayerShip ship, Squadron? squad)
@@ -126,14 +167,19 @@ public sealed class BossFight
         }
 
         BossEvents events = BossEvents.None;
-        if (boss.BecameExposed)
+        if (boss is PirateStation { BecameExposed: true })
         {
             events |= BossEvents.Exposed;
         }
 
+        while (boss.TryTakeCallout(out BossCallout callout))
+        {
+            _callouts.Add(callout);
+        }
+
         if (boss.IsDestroyed)
         {
-            _wreck = boss.Position;
+            _wreck = boss.WreckPosition;
             combat.ClearHostiles();
             Phase = BossPhase.Defeated;
             _defeatTime = 0f;
@@ -145,6 +191,7 @@ public sealed class BossFight
         {
             // Lost somehow (it never should be): bring it back rather than leave the player flying forever.
             Phase = BossPhase.Waiting;
+            _resumeStage = Math.Max(_resumeStage, boss.Stage);
             return events | Start(combat, ship);
         }
 

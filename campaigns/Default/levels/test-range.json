@@ -345,7 +345,8 @@
     ],
     "baseSpeed": 40
   },
-  "boss": "pirate-station",
+  "boss": "training-bot",
+  "bossMusic": null,
   "randomAssists": true,
   "placements": {
     "props": [],

@@ -346,6 +346,13 @@ public static class GameSounds
             new SynthVoice { Wave = Waveform.Sine, Frequency = 55f, Sweep = 0.4f, Decay = 0.8f, Sustain = 0.3f, Hold = 0.3f, Release = 0.6f, Volume = 1f },
             new SynthVoice { Wave = Waveform.Noise, Frequency = 6000f, Delay = 0.25f, Decay = 0.4f, Sustain = 0.2f, Hold = 0.2f, Release = 0.3f, Volume = 0.35f },
         ]) { Volume = 0.8f, BitDepth = 6 },
+
+        [Sfx.Slash] = new("slash",
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 7000f, Sweep = 0.15f, Attack = 0.01f, Decay = 0.25f, Sustain = 0.2f, Hold = 0.05f, Release = 0.15f, Volume = 0.9f, Lowpass = 5000f },
+            new SynthVoice { Wave = Waveform.Saw, Frequency = 1400f, Sweep = 0.3f, Attack = 0.005f, Decay = 0.2f, Sustain = 0.3f, Hold = 0.05f, Release = 0.2f, VibratoRate = 30f, VibratoDepth = 0.08f, Volume = 0.5f, Lowpass = 3000f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 220f, Sweep = 0.5f, Decay = 0.3f, Sustain = 0f, Hold = 0f, Release = 0.1f, Volume = 0.6f },
+        ]) { Volume = 0.7f, BitDepth = 8 },
     };
 
     /// <summary>

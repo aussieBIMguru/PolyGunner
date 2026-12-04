@@ -13,6 +13,15 @@ public enum BassStyle
 
     /// <summary>One long note per half bar: slow and spacious.</summary>
     Drone,
+
+    /// <summary>Relentless 16ths jumping root / octave on every note, accented on the beat.</summary>
+    Octave,
+
+    /// <summary>A galloping 8th-16th-16th on every beat, rising to the fifth and the octave in the second half.</summary>
+    Gallop,
+
+    /// <summary>Two detuned low saws grinding 16ths against the flat second and the octave. Industrial.</summary>
+    Grind,
 }
 
 /// <summary>How a track's drums play.</summary>
@@ -29,6 +38,20 @@ public enum DrumStyle
 
     /// <summary>No drums, just a soft tick on the beat.</summary>
     Soft,
+
+    /// <summary>
+    /// Boss fight: four-on-the-floor with kick pickups, 16th hats, a crash every 4 bars and a tom fill every 4th bar.
+    /// </summary>
+    Boss,
+
+    /// <summary>Syncopated robotic kicks, 16th hats with chip blips, and a rising snare roll every 4th bar.</summary>
+    Machine,
+
+    /// <summary>Heavy broken kicks, metallic clanks on the off-beats and low tom fills every 4th bar.</summary>
+    Industrial,
+
+    /// <summary>Taiko-style big drums and rim clicks, a crash every 4 bars and a drum run every 4th bar.</summary>
+    Taiko,
 }
 
 /// <summary>
@@ -68,6 +91,21 @@ public sealed record MusicTrack(string Id, string Name, string Description, floa
     /// <summary>Overall level of the rendered preset.</summary>
     public float Volume { get; init; } = 0.7f;
 
+    /// <summary>The arpeggio's 16 chord-note indices (0–3) per bar; null for the standard up-and-down pattern.</summary>
+    public int[]? ArpPattern { get; init; }
+
+    /// <summary>16th positions in every bar where a short saw chord stab hits (null for none).</summary>
+    public int[]? Stabs { get; init; }
+
+    /// <summary>Level of each note of a chord stab.</summary>
+    public float StabVolume { get; init; } = 0.06f;
+
+    /// <summary>A second melody line, per bar in the same "note:16ths" form as <see cref="Lead"/> (null for none).</summary>
+    public IReadOnlyList<string>? Harmony { get; init; }
+
+    /// <summary>Harmony level.</summary>
+    public float HarmonyVolume { get; init; } = 0.16f;
+
     /// <summary>Bars in the loop.</summary>
     public int Bars => Chords.Count;
 
@@ -106,6 +144,21 @@ public static class MusicTracks
     /// <summary>Loop length of <see cref="ActionTheme"/> in seconds.</summary>
     public const float ActionLoopSeconds = ActionBars * 16 * ActionStep;
 
+    /// <summary>"Black Flag": the Pirate Station boss theme.</summary>
+    public const string BossPirate = "boss-pirate";
+
+    /// <summary>"Live Fire": the Training Bot boss theme.</summary>
+    public const string BossTrainer = "boss-trainer";
+
+    /// <summary>"Grinder": the Asteroid Harvester boss theme.</summary>
+    public const string BossHarvester = "boss-harvester";
+
+    /// <summary>"Trench Run": the Battlecruiser boss theme.</summary>
+    public const string BossCruiser = "boss-cruiser";
+
+    /// <summary>"Steel Ronin": the Robo Warrior boss theme (the campaign finale).</summary>
+    public const string BossWarrior = "boss-warrior";
+
     private static readonly Dictionary<string, Lazy<SfxPreset>> _presets;
 
     static MusicTracks()
@@ -117,6 +170,11 @@ public static class MusicTracks
             DriftTrack(),
             SiegeTrack(),
             StarlanesTrack(),
+            BlackFlagTrack(),
+            LiveFireTrack(),
+            GrinderTrack(),
+            TrenchRunTrack(),
+            SteelRoninTrack(),
         ];
         _presets = All.ToDictionary(t => t.Id, t => new Lazy<SfxPreset>(() => Build(t)), StringComparer.OrdinalIgnoreCase);
     }
@@ -138,6 +196,20 @@ public static class MusicTracks
 
     /// <summary>The rendered preset for a track id, or null for "none" and unknown ids.</summary>
     public static SfxPreset? Preset(string? id) => id is not null && _presets.TryGetValue(id, out Lazy<SfxPreset>? preset) ? preset.Value : null;
+
+    /// <summary>
+    /// The boss theme written for a boss id ("pirate-station" → "boss-pirate"), or null if that boss has none.
+    /// Case-insensitive.
+    /// </summary>
+    public static string? BossThemeFor(string bossId) => bossId?.ToLowerInvariant() switch
+    {
+        "pirate-station" => BossPirate,
+        "training-bot" => BossTrainer,
+        "asteroid-harvester" => BossHarvester,
+        "battlecruiser" => BossCruiser,
+        "robo-warrior" => BossWarrior,
+        _ => null,
+    };
 
     /// <summary>Frequency of a note name such as "A4", "C#5" or "Bb3" (A4 = 440 Hz).</summary>
     public static float Frequency(string note) => MidiToHz(Midi(note));
@@ -349,6 +421,302 @@ public static class MusicTracks
         };
     }
 
+    // ---- Boss themes -----------------------------------------------------------------------------
+
+    /// <summary>
+    /// "Black Flag": 168 BPM in D minor, 20 bars. Swaggering dotted shanty lead with a harmony line, galloping bass,
+    /// chord stabs and boss drums. A: Dm–Bb–C–Dm / Gm–A; B: Gm–Dm–Bb–C with a chromatic climb on A; then a flat-second
+    /// (Eb) turn. The Pirate Station.
+    /// </summary>
+    private static MusicTrack BlackFlagTrack()
+    {
+        string[] dm = ["D3", "F3", "A3", "D4"];
+        string[] bb = ["D3", "F3", "Bb3", "D4"];
+        string[] c = ["E3", "G3", "C4", "E4"];
+        string[] gm = ["D3", "G3", "Bb3", "D4"];
+        string[] a = ["C#3", "E3", "A3", "C#4"];
+        string[] eb = ["Eb3", "G3", "Bb3", "Eb4"];
+        return new MusicTrack(
+            BossPirate, "Black Flag", "168 BPM, D minor. Swaggering pirate bravado; the Pirate Station boss.", 168f,
+            [
+                ("D2", dm), ("D2", dm), ("Bb1", bb), ("C2", c), ("D2", dm), ("G1", gm), ("A1", a), ("A1", a),
+                ("G1", gm), ("G1", gm), ("D2", dm), ("D2", dm), ("Bb1", bb), ("C2", c), ("A1", a), ("A1", a),
+                ("D2", dm), ("Eb2", eb), ("D2", dm), ("A1", a),
+            ],
+            [
+                "D5:3 D5:3 A4:2 D5:2 E5:2 F5:4",
+                "E5:3 D5:3 C#5:2 D5:8",
+                "F5:3 F5:3 D5:2 F5:2 G5:2 A5:4",
+                "G5:3 F5:3 E5:2 C5:8",
+                "A5:3 A5:3 F5:2 D6:6 C6:2",
+                "Bb5:3 A5:3 G5:2 D5:6 G5:2",
+                "A5:3 G5:3 F5:2 E5:4 C#5:4",
+                "E5:2 F5:2 G5:2 A5:2 Bb5:2 A5:2 G5:2 E5:2",
+                "D6:4 Bb5:2 G5:2 D6:4 C6:2 Bb5:2",
+                "A5:3 Bb5:3 A5:2 G5:8",
+                "F5:4 D5:2 F5:2 A5:4 G5:2 F5:2",
+                "E5:3 F5:3 E5:2 D5:8",
+                "D5:2 F5:2 Bb5:4 A5:2 Bb5:2 D6:4",
+                "C6:2 Bb5:2 A5:2 G5:2 E5:4 G5:4",
+                "A4:2 Bb4:2 B4:2 C5:2 C#5:2 D5:2 D#5:2 E5:2",
+                "A5:4 R:2 A5:2 A5:2 R:2 C#6:4",
+                "D6:6 C6:2 A5:4 F5:4",
+                "Eb6:6 D6:2 Bb5:4 G5:4",
+                "F5:3 E5:3 D5:2 A5:3 G5:3 F5:2",
+                "E5:2 F5:2 E5:2 D5:2 C#5:4 R:4",
+            ])
+        {
+            Bass = BassStyle.Gallop,
+            Drums = DrumStyle.Boss,
+            ArpStep = 2,
+            ArpVolume = 0.06f,
+            Stabs = [0, 6, 12],
+            StabVolume = 0.055f,
+            LeadDuty = 0.25f,
+            LeadVolume = 0.28f,
+            Harmony =
+            [
+                "R:16",
+                "R:16",
+                "R:16",
+                "R:16",
+                "F5:3 F5:3 D5:2 A5:6 A5:2",
+                "G5:3 F5:3 D5:2 Bb4:6 D5:2",
+                "E5:3 E5:3 D5:2 C#5:4 A4:4",
+                "R:16",
+                "R:16",
+                "R:16",
+                "R:16",
+                "R:16",
+                "Bb4:2 D5:2 F5:4 F5:2 F5:2 Bb5:4",
+                "G5:2 G5:2 F5:2 E5:2 C5:4 E5:4",
+                "R:16",
+                "R:16",
+                "A5:6 A5:2 F5:4 D5:4",
+                "Bb5:6 Bb5:2 G5:4 Eb5:4",
+                "D5:3 C#5:3 A4:2 F5:3 E5:3 D5:2",
+                "C#5:2 D5:2 C#5:2 A4:2 A4:4 R:4",
+            ],
+            HarmonyVolume = 0.15f,
+        };
+    }
+
+    /// <summary>
+    /// "Live Fire": 172 BPM in E minor, 16 bars. Staccato blip lead over a robotic crossing 16th arpeggio, octave bass
+    /// and machine drums. A: Em–C–D–B; B: Am–Em with a chromatic climb, then a diminished run. The Training Bot.
+    /// </summary>
+    private static MusicTrack LiveFireTrack()
+    {
+        string[] em = ["E3", "G3", "B3", "E4"];
+        string[] c = ["E3", "G3", "C4", "E4"];
+        string[] d = ["D3", "F#3", "A3", "D4"];
+        string[] b = ["D#3", "F#3", "B3", "D#4"];
+        string[] am = ["E3", "A3", "C4", "E4"];
+        string[] dim = ["D#3", "F#3", "A3", "C4"];
+        return new MusicTrack(
+            BossTrainer, "Live Fire", "172 BPM, E minor. Mechanical and sequenced, playful but tense; the Training Bot boss.", 172f,
+            [
+                ("E2", em), ("E2", em), ("C2", c), ("D2", d), ("E2", em), ("E2", em), ("C2", c), ("B1", b),
+                ("A1", am), ("A1", am), ("E2", em), ("E2", em), ("C2", c), ("D2", d), ("D#2", dim), ("B1", b),
+            ],
+            [
+                "E5:1 R:1 E5:1 R:1 G5:1 R:1 E5:1 R:1 B5:2 A5:2 G5:2 F#5:2",
+                "E5:1 R:1 E5:1 R:1 G5:1 R:1 E5:1 R:1 D6:4 B5:4",
+                "C6:1 R:1 C6:1 R:1 B5:1 R:1 G5:1 R:1 E5:2 G5:2 C6:2 E6:2",
+                "D6:2 C6:2 B5:2 A5:2 F#5:4 D5:4",
+                "B5:1 R:1 B5:1 R:1 A5:1 R:1 G5:1 R:1 F#5:2 G5:2 A5:2 B5:2",
+                "E6:2 R:2 B5:2 R:2 G5:2 R:2 E5:2 R:2",
+                "G5:2 C6:2 E6:2 C6:2 G5:2 C6:2 E6:2 G6:2",
+                "F#6:4 D#6:4 B5:4 R:4",
+                "A5:1 A5:1 R:2 C6:1 C6:1 R:2 E6:2 D6:2 C6:2 B5:2",
+                "A5:1 A5:1 R:2 C6:1 C6:1 R:2 A5:8",
+                "G5:1 G5:1 R:2 B5:1 B5:1 R:2 E6:2 D6:2 B5:2 G5:2",
+                "F#5:2 G5:2 A5:2 B5:2 C6:2 C#6:2 D6:2 D#6:2",
+                "E6:4 R:2 E6:2 D6:2 C6:2 G5:4",
+                "F#6:4 R:2 F#6:2 E6:2 D6:2 A5:4",
+                "A5:1 R:1 C6:1 R:1 D#6:1 R:1 F#6:1 R:1 D#6:1 R:1 C6:1 R:1 A5:1 R:1 F#5:1 R:1",
+                "D#5:2 F#5:2 B5:2 D#6:2 F#6:4 R:4",
+            ])
+        {
+            Bass = BassStyle.Octave,
+            Drums = DrumStyle.Machine,
+            ArpStep = 1,
+            ArpVolume = 0.09f,
+            ArpPattern = [0, 2, 1, 3, 0, 2, 1, 3, 0, 2, 1, 3, 2, 3, 1, 0],
+            LeadDuty = 0.125f,
+            LeadVolume = 0.28f,
+        };
+    }
+
+    /// <summary>
+    /// "Grinder": 166 BPM in C# minor (phrygian), 20 bars. Two detuned saws grind 16ths against the flat second,
+    /// under a pad, metallic industrial drums and a dark lead that ends hammering up a diminished chord. A: C#m–D–A–G#;
+    /// B: F#m–D–C#m–A–G (the tritone). The Asteroid Harvester.
+    /// </summary>
+    private static MusicTrack GrinderTrack()
+    {
+        string[] csm = ["C#3", "E3", "G#3", "C#4"];
+        string[] d = ["D3", "F#3", "A3", "D4"];
+        string[] a = ["C#3", "E3", "A3", "C#4"];
+        string[] gs = ["C3", "D#3", "G#3", "C4"];
+        string[] fsm = ["C#3", "F#3", "A3", "C#4"];
+        string[] g = ["D3", "G3", "B3", "D4"];
+        string[] dim = ["D#3", "F#3", "A3", "D#4"];
+        return new MusicTrack(
+            BossHarvester, "Grinder", "166 BPM, C# phrygian. Industrial, grinding and ominous; the Asteroid Harvester boss.", 166f,
+            [
+                ("C#2", csm), ("C#2", csm), ("D2", d), ("C#2", csm), ("C#2", csm), ("C#2", csm), ("A1", a), ("G#1", gs),
+                ("F#1", fsm), ("F#1", fsm), ("D2", d), ("D2", d), ("C#2", csm), ("C#2", csm), ("A1", a), ("G1", g),
+                ("C#2", csm), ("D2", d), ("D#2", dim), ("G#1", gs),
+            ],
+            [
+                "C#5:6 D5:2 C#5:4 G#4:4",
+                "E5:6 D5:2 C#5:8",
+                "D5:6 E5:2 F#5:4 A5:4",
+                "G#5:8 G5:4 E5:4",
+                "C#6:6 B5:2 G#5:4 E5:4",
+                "D6:6 C#6:2 G#5:8",
+                "A5:4 G#5:4 E5:4 C#5:4",
+                "C5:4 D#5:4 G#5:6 R:2",
+                "F#5:2 F#5:2 A5:2 F#5:2 C#6:4 A5:4",
+                "G#5:2 A5:2 G#5:2 F#5:2 C#5:8",
+                "D5:2 F#5:2 A5:2 D6:2 C#6:4 A5:4",
+                "F#5:4 E5:4 D5:4 C#5:4",
+                "E5:2 E5:2 G#5:2 E5:2 C#6:6 R:2",
+                "D6:2 C#6:2 B5:2 G#5:2 E5:8",
+                "A5:2 C#6:2 E6:4 D6:4 C#6:4",
+                "D6:4 B5:4 G5:4 F5:4",
+                "C#6:4 R:2 C#6:2 R:2 C#6:2 C#6:4",
+                "D6:4 R:2 D6:2 R:2 D6:2 D6:4",
+                "D#6:4 R:2 D#6:2 R:2 F#6:2 A6:4",
+                "G#6:4 F#6:2 E6:2 D#6:2 C6:2 G#5:4",
+            ])
+        {
+            Bass = BassStyle.Grind,
+            Drums = DrumStyle.Industrial,
+            ArpStep = 2,
+            ArpVolume = 0.05f,
+            PadVolume = 0.05f,
+            LeadDuty = 0.5f,
+            LeadVolume = 0.26f,
+        };
+    }
+
+    /// <summary>
+    /// "Trench Run": 180 BPM in G minor, 24 bars. Opens on a ticking countdown lead that climbs Gm–Eb–F–D, breaks into a
+    /// heroic theme over Gm–Eb–Bb–F, then a soaring climax and a chromatic turnaround. Relentless 16th bass, stabs and
+    /// boss drums all the way. The Battlecruiser.
+    /// </summary>
+    private static MusicTrack TrenchRunTrack()
+    {
+        string[] gm = ["D3", "G3", "Bb3", "D4"];
+        string[] eb = ["Eb3", "G3", "Bb3", "Eb4"];
+        string[] f = ["F3", "A3", "C4", "F4"];
+        string[] d = ["D3", "F#3", "A3", "D4"];
+        string[] bb = ["D3", "F3", "Bb3", "D4"];
+        return new MusicTrack(
+            BossCruiser, "Trench Run", "180 BPM, G minor. Epic and relentless: a countdown into a heroic charge; the Battlecruiser boss.", 180f,
+            [
+                ("G1", gm), ("G1", gm), ("Eb2", eb), ("Eb2", eb), ("F2", f), ("F2", f), ("D2", d), ("D2", d),
+                ("G1", gm), ("Eb2", eb), ("Bb1", bb), ("F2", f), ("G1", gm), ("Eb2", eb), ("F2", f), ("D2", d),
+                ("Eb2", eb), ("F2", f), ("G1", gm), ("G1", gm), ("Eb2", eb), ("F2", f), ("D2", d), ("D2", d),
+            ],
+            [
+                "D5:2 D5:2 D5:2 D5:2 D5:2 D5:2 G5:4",
+                "D5:2 D5:2 D5:2 D5:2 F5:4 G5:4",
+                "Eb5:2 Eb5:2 Eb5:2 Eb5:2 Eb5:2 Eb5:2 Bb5:4",
+                "Eb5:2 Eb5:2 Eb5:2 Eb5:2 G5:4 Bb5:4",
+                "F5:2 F5:2 F5:2 F5:2 F5:2 F5:2 C6:4",
+                "F5:2 F5:2 F5:2 F5:2 A5:4 C6:4",
+                "F#5:2 F#5:2 G5:2 G5:2 A5:2 A5:2 Bb5:2 B5:2",
+                "C6:2 C#6:2 D6:4 R:2 D6:2 R:2 D6:2",
+                "G5:4 Bb5:2 D6:2 G6:6 F6:2",
+                "Eb6:4 D6:2 C6:2 Bb5:4 G5:4",
+                "F5:4 Bb5:2 D6:2 F6:6 Eb6:2",
+                "D6:4 C6:2 Bb5:2 A5:4 F5:4",
+                "G5:4 Bb5:2 D6:2 G6:4 A6:4",
+                "Bb6:6 A6:2 G6:4 Eb6:4",
+                "F6:4 Eb6:2 D6:2 C6:4 A5:4",
+                "F#5:2 A5:2 D6:2 F#6:2 A6:4 F#6:4",
+                "G6:6 F6:2 Eb6:4 Bb5:4",
+                "A6:6 G6:2 F6:4 C6:4",
+                "Bb6:4 A6:2 G6:2 D6:4 Bb5:4",
+                "G5:2 A5:2 Bb5:2 C6:2 D6:2 Eb6:2 F6:2 F#6:2",
+                "G6:4 R:2 G6:2 F6:2 Eb6:2 D6:4",
+                "A6:4 R:2 A6:2 G6:2 F6:2 C6:4",
+                "D6:1 Eb6:1 E6:1 F6:1 F#6:4 A6:4 F#6:4",
+                "D6:2 R:2 D6:2 R:2 F#5:2 G5:2 A5:2 C6:2",
+            ])
+        {
+            Bass = BassStyle.Drive,
+            Drums = DrumStyle.Boss,
+            ArpStep = 1,
+            ArpVolume = 0.07f,
+            Stabs = [0, 3, 6, 10],
+            StabVolume = 0.05f,
+            LeadDuty = 0.25f,
+            LeadVolume = 0.27f,
+        };
+    }
+
+    /// <summary>
+    /// "Steel Ronin": 184 BPM in A minor, 24 bars, the lead in the hirajoshi scale (A B C E F) with fast 16th runs.
+    /// Octave bass, taiko drums and stabs. A: Am–F–E5; B: F–E5–Dm with a harmonic-minor climb; C: the theme an octave
+    /// up. The Robo Warrior and the campaign finale.
+    /// </summary>
+    private static MusicTrack SteelRoninTrack()
+    {
+        string[] am = ["A3", "C4", "E4", "A4"];
+        string[] f = ["F3", "A3", "C4", "F4"];
+        string[] e5 = ["E3", "B3", "E4", "B4"];
+        string[] fmaj7 = ["F3", "A3", "C4", "E4"];
+        string[] dm = ["D3", "F3", "A3", "D4"];
+        string[] e = ["E3", "G#3", "B3", "E4"];
+        return new MusicTrack(
+            BossWarrior, "Steel Ronin", "184 BPM, A hirajoshi. Martial, fierce and fast; the Robo Warrior finale.", 184f,
+            [
+                ("A1", am), ("A1", am), ("F1", f), ("E2", e5), ("A1", am), ("A1", am), ("F1", fmaj7), ("E2", e5),
+                ("F1", f), ("F1", f), ("E2", e5), ("E2", e5), ("D2", dm), ("D2", dm), ("E2", e5), ("E2", e),
+                ("A1", am), ("F1", f), ("E2", e5), ("A1", am), ("F1", f), ("F1", fmaj7), ("E2", e5), ("E2", e),
+            ],
+            [
+                "A5:2 B5:2 C6:2 E6:2 A6:4 F6:2 E6:2",
+                "C6:3 B5:3 A5:2 E5:8",
+                "F5:2 A5:2 C6:2 F6:2 E6:4 C6:4",
+                "B5:3 C6:3 B5:2 E5:4 F5:2 E5:2",
+                "A5:1 B5:1 C6:1 E6:1 A6:4 R:2 A6:2 F6:2 E6:2",
+                "C6:4 E6:2 C6:2 B5:4 A5:4",
+                "F6:4 E6:2 C6:2 A5:4 F5:4",
+                "E5:2 F5:2 A5:2 B5:2 C6:2 B5:2 F5:2 E5:2",
+                "A6:6 F6:2 E6:4 C6:4",
+                "F6:2 E6:2 C6:2 A5:2 C6:8",
+                "B5:6 C6:2 B5:4 F5:4",
+                "E5:1 F5:1 A5:1 B5:1 C6:1 E6:1 F6:1 A6:1 B6:8",
+                "A6:4 F6:2 D6:2 A5:4 F5:4",
+                "D6:2 F6:2 A6:2 D6:2 C6:4 A5:4",
+                "B5:2 R:2 B5:2 R:2 B5:2 C6:2 B5:2 A5:2",
+                "G#5:2 A5:2 B5:2 C6:2 D6:2 E6:2 F6:2 G#6:2",
+                "A6:6 E6:2 C6:4 A5:4",
+                "F6:4 E6:2 C6:2 F6:4 A6:4",
+                "B6:6 A6:2 F6:4 E6:4",
+                "C6:2 B5:2 A5:2 E5:2 A5:8",
+                "F5:2 A5:2 C6:2 E6:2 F6:2 E6:2 C6:2 A5:2",
+                "E6:4 F6:2 E6:2 C6:4 A5:4",
+                "B5:2 B5:2 C6:2 B5:2 F6:2 E6:2 C6:2 B5:2",
+                "E6:2 R:2 E6:2 R:2 G#5:2 B5:2 D6:2 E6:2",
+            ])
+        {
+            Bass = BassStyle.Octave,
+            Drums = DrumStyle.Taiko,
+            ArpStep = 2,
+            ArpVolume = 0.06f,
+            Stabs = [0, 10],
+            StabVolume = 0.05f,
+            LeadDuty = 0.25f,
+            LeadVolume = 0.27f,
+        };
+    }
+
     // ---- The builder ------------------------------------------------------------------------------
 
     private static SfxPreset Build(MusicTrack track)
@@ -370,7 +738,7 @@ public static class MusicTracks
 
             if (track.ArpVolume > 0f)
             {
-                int[] pattern = [0, 1, 2, 3, 2, 1, 2, 3, 0, 1, 2, 3, 2, 3, 2, 1];
+                int[] pattern = track.ArpPattern ?? [0, 1, 2, 3, 2, 1, 2, 3, 0, 1, 2, 3, 2, 3, 2, 1];
                 int arpStep = Math.Max(1, track.ArpStep);
                 for (int i = 0; i < 16; i += arpStep)
                 {
@@ -387,11 +755,44 @@ public static class MusicTracks
                 }
             }
 
+            if (track.Stabs is { } stabs)
+            {
+                foreach (int i in stabs)
+                {
+                    foreach (string note in arp.Skip(1))
+                    {
+                        voices.Add(Note(Waveform.Saw, Midi(note) + 12, barStart + (i * step), 2 * step,
+                            volume: track.StabVolume, lowpass: 2600f, decay: 0.08f, sustain: 0.3f));
+                    }
+                }
+            }
+
             AddDrums(voices, track.Drums, barStart, step, bar);
             AddLead(voices, track, track.Lead[bar], barStart, step);
+            if (track.Harmony is { } harmony)
+            {
+                AddLine(voices, harmony[bar], barStart, step, track.HarmonyVolume, duty: 0.5f, withOctave: false);
+            }
         }
 
-        return new SfxPreset("music-" + track.Id, voices) { Volume = track.Volume, Loop = true };
+        // Drum fills and stabs late in the last bar are trimmed so nothing rings past the loop point.
+        List<SynthVoice> fitted = [.. voices.Select(v => FitTo(v, loop))];
+        return new SfxPreset("music-" + track.Id, fitted) { Volume = track.Volume, Loop = true };
+    }
+
+    /// <summary>Shortens <paramref name="voice"/> (hold first, then decay) so it is silent by <paramref name="end"/>.</summary>
+    private static SynthVoice FitTo(SynthVoice voice, float end)
+    {
+        float over = voice.EndSeconds - end;
+        if (over <= 0f)
+        {
+            return voice;
+        }
+
+        float hold = MathF.Max(0f, voice.Hold - over);
+        over -= voice.Hold - hold;
+        float decay = MathF.Max(0f, voice.Decay - over);
+        return voice with { Hold = hold, Decay = decay };
     }
 
     private static void AddBass(List<SynthVoice> voices, BassStyle style, int root, float barStart, float step)
@@ -426,10 +827,56 @@ public static class MusicTracks
                 }
 
                 break;
+
+            case BassStyle.Octave:
+                for (int i = 0; i < 16; i++)
+                {
+                    float volume = i % 4 == 0 ? 0.48f : 0.32f;
+                    int midi = i % 2 == 1 ? root + 12 : root;
+                    voices.Add(Note(Waveform.Saw, midi, barStart + (i * step), step, volume: volume, lowpass: 1200f, decay: 0.04f, sustain: 0.4f));
+                }
+
+                break;
+
+            case BassStyle.Gallop:
+                int[] beatOffsets = [0, 0, 7, 12];
+                for (int beat = 0; beat < 4; beat++)
+                {
+                    int midi = root + beatOffsets[beat];
+                    float beatStart = barStart + (beat * 4 * step);
+                    (int At, int Length, float Volume)[] hits = [(0, 2, 0.5f), (2, 1, 0.36f), (3, 1, 0.4f)];
+                    foreach ((int at, int length, float volume) in hits)
+                    {
+                        voices.Add(Note(Waveform.Saw, midi, beatStart + (at * step), length * step, volume: volume, lowpass: 950f, decay: 0.05f, sustain: 0.5f));
+                        voices.Add(Note(Waveform.Square, midi + 12, beatStart + (at * step), length * step, volume: volume * 0.3f, lowpass: 700f, decay: 0.05f, sustain: 0.4f, duty: 0.3f));
+                    }
+                }
+
+                break;
+
+            case BassStyle.Grind:
+                int[] offsets = [0, 0, 12, 0, 1, 0, 0, 12, 0, 0, 12, 0, 1, 0, 13, 12];
+                for (int i = 0; i < 16; i++)
+                {
+                    float volume = i % 4 == 0 ? 0.4f : 0.28f;
+                    int midi = root + offsets[i];
+                    float start = barStart + (i * step);
+                    voices.Add(Note(Waveform.Saw, midi, start, step, volume: volume, lowpass: 700f, decay: 0.05f, sustain: 0.5f));
+                    voices.Add(Note(Waveform.Saw, midi, start, step, volume: volume * 0.8f, lowpass: 700f, decay: 0.05f, sustain: 0.5f, cents: 16f));
+                    voices.Add(Note(Waveform.Square, midi, start, step, volume: volume * 0.3f, lowpass: 450f, decay: 0.04f, sustain: 0.4f, duty: 0.125f));
+                }
+
+                break;
         }
     }
 
-    private static void AddLead(List<SynthVoice> voices, MusicTrack track, string bar, float barStart, float step)
+    private static void AddLead(List<SynthVoice> voices, MusicTrack track, string bar, float barStart, float step) =>
+        AddLine(voices, bar, barStart, step, track.LeadVolume, track.LeadDuty, withOctave: true);
+
+    /// <summary>
+    /// One bar of a melody line in "note:16ths" tokens: a square voice, optionally doubled by a triangle an octave down.
+    /// </summary>
+    private static void AddLine(List<SynthVoice> voices, string bar, float barStart, float step, float volume, float duty, bool withOctave)
     {
         float time = barStart;
         foreach (string token in bar.Split(' ', StringSplitOptions.RemoveEmptyEntries))
@@ -439,8 +886,11 @@ public static class MusicTracks
             if (parts[0] != "R")
             {
                 int midi = Midi(parts[0]);
-                voices.Add(Note(Waveform.Square, midi, time, length, volume: track.LeadVolume, lowpass: 4500f, decay: 0.1f, sustain: 0.7f, duty: track.LeadDuty, vibrato: length > 3 * step));
-                voices.Add(Note(Waveform.Triangle, midi - 12, time, length, volume: track.LeadVolume * 0.6f, lowpass: 0f, decay: 0.1f, sustain: 0.7f));
+                voices.Add(Note(Waveform.Square, midi, time, length, volume: volume, lowpass: 4500f, decay: 0.1f, sustain: 0.7f, duty: duty, vibrato: length > 3 * step));
+                if (withOctave)
+                {
+                    voices.Add(Note(Waveform.Triangle, midi - 12, time, length, volume: volume * 0.6f, lowpass: 0f, decay: 0.1f, sustain: 0.7f));
+                }
             }
 
             time += length;
@@ -488,6 +938,162 @@ public static class MusicTracks
                 }
 
                 break;
+
+            case DrumStyle.Boss:
+            {
+                bool fill = bar % 4 == 3;
+                if (bar % 4 == 0)
+                {
+                    Crash(voices, barStart);
+                }
+
+                Kicks(voices, barStart, step, fill ? [0, 4, 8] : [0, 4, 7, 8, 12, 14]);
+                Snares(voices, barStart, step, fill ? [4, 12, 14] : [4, 12]);
+                for (int i = 0; i < (fill ? 8 : 16); i++)
+                {
+                    Hat(voices, barStart, step, i, open: i is 6 && !fill, volume: i % 2 == 0 ? 0.12f : 0.07f);
+                }
+
+                if (fill)
+                {
+                    // High, mid and low toms tumbling down into the next phrase.
+                    float[] toms = [330f, 330f, 290f, 290f, 220f, 220f, 165f, 165f];
+                    for (int i = 0; i < toms.Length; i++)
+                    {
+                        Tom(voices, barStart + ((8 + i) * step), toms[i], volume: 0.5f + (i * 0.03f), decay: 0.1f);
+                    }
+                }
+
+                break;
+            }
+
+            case DrumStyle.Machine:
+            {
+                bool fill = bar % 4 == 3;
+                if (bar % 8 == 0)
+                {
+                    Crash(voices, barStart);
+                }
+
+                Kicks(voices, barStart, step, fill ? [0, 3, 6] : [0, 3, 6, 8, 11, 14]);
+                Snares(voices, barStart, step, fill ? [4] : [4, 12]);
+                for (int i = 0; i < 16; i++)
+                {
+                    Hat(voices, barStart, step, i, open: false, volume: i % 4 == 2 ? 0.13f : 0.06f);
+                }
+
+                int[] blips = [2, 10];
+                foreach (int i in blips)
+                {
+                    voices.Add(Note(Waveform.Square, 96 + (bar % 2 == 0 ? 0 : 7), barStart + (i * step), step, volume: 0.06f, lowpass: 0f, decay: 0.02f, sustain: 0.2f, duty: 0.25f));
+                }
+
+                if (fill)
+                {
+                    Roll(voices, barStart, step, from: 8, to: 15);
+                }
+
+                break;
+            }
+
+            case DrumStyle.Industrial:
+            {
+                bool fill = bar % 4 == 3;
+                if (bar % 4 == 0)
+                {
+                    Crash(voices, barStart);
+                }
+
+                Kicks(voices, barStart, step, fill ? [0, 3, 8] : [0, 3, 8, 11]);
+                Snares(voices, barStart, step, fill ? [4] : [4, 12]);
+                for (int i = 0; i < 16; i += 2)
+                {
+                    Hat(voices, barStart, step, i, open: false, volume: 0.07f);
+                }
+
+                int[] clanks = [2, 6, 10, 14];
+                foreach (int i in clanks)
+                {
+                    Clank(voices, barStart + (i * step), volume: i == 14 ? 0.16f : 0.12f);
+                }
+
+                if (fill)
+                {
+                    float[] toms = [196f, 175f, 147f, 131f, 110f, 98f, 82f, 73f];
+                    for (int i = 0; i < toms.Length; i++)
+                    {
+                        Tom(voices, barStart + ((8 + i) * step), toms[i], volume: 0.6f, decay: 0.1f);
+                    }
+                }
+
+                break;
+            }
+
+            case DrumStyle.Taiko:
+            {
+                bool fill = bar % 4 == 3;
+                if (bar % 4 == 0)
+                {
+                    Crash(voices, barStart);
+                }
+
+                Kicks(voices, barStart, step, [0, 8]);
+                Snares(voices, barStart, step, [4, 12]);
+                int[] drums = fill ? [0, 3, 6] : [0, 3, 6, 10, 11];
+                foreach (int i in drums)
+                {
+                    Tom(voices, barStart + (i * step), 98f, volume: 0.6f, decay: 0.16f);
+                }
+
+                int[] rims = [2, 7, 10, 15];
+                foreach (int i in rims)
+                {
+                    Clank(voices, barStart + (i * step), volume: 0.07f);
+                }
+
+                for (int i = 0; i < 16; i += 2)
+                {
+                    Hat(voices, barStart, step, i, open: false, volume: 0.09f);
+                }
+
+                if (fill)
+                {
+                    // A rising run across the drums.
+                    float[] run = [98f, 110f, 131f, 147f, 165f, 196f, 220f];
+                    for (int i = 0; i < run.Length; i++)
+                    {
+                        Tom(voices, barStart + ((9 + i) * step), run[i], volume: 0.5f + (i * 0.04f), decay: 0.09f);
+                    }
+                }
+
+                break;
+            }
+        }
+    }
+
+    /// <summary>A long noise crash at the top of a phrase.</summary>
+    private static void Crash(List<SynthVoice> voices, float at) =>
+        voices.Add(new SynthVoice { Wave = Waveform.Noise, Frequency = 9000f, Delay = at, Attack = 0.002f, Decay = 0.5f, Sustain = 0f, Hold = 0f, Release = 0.05f, Volume = 0.2f, Lowpass = 9000f });
+
+    /// <summary>A pitched tom: a triangle thump that drops in pitch.</summary>
+    private static void Tom(List<SynthVoice> voices, float at, float frequency, float volume, float decay) =>
+        voices.Add(new SynthVoice { Wave = Waveform.Triangle, Frequency = frequency, Sweep = 0.55f, Delay = at, Attack = 0.001f, Decay = decay, Sustain = 0f, Hold = 0f, Release = 0.01f, Volume = volume });
+
+    /// <summary>A metallic clank (a short pitched square over a burst of noise): industrial off-beats and rim clicks.</summary>
+    private static void Clank(List<SynthVoice> voices, float at, float volume)
+    {
+        voices.Add(new SynthVoice { Wave = Waveform.Square, Frequency = 1400f, Sweep = 0.7f, Duty = 0.3f, Delay = at, Attack = 0.001f, Decay = 0.05f, Sustain = 0f, Hold = 0f, Release = 0.005f, Volume = volume, Lowpass = 5000f });
+        voices.Add(new SynthVoice { Wave = Waveform.Noise, Frequency = 7000f, Delay = at, Attack = 0.001f, Decay = 0.04f, Sustain = 0f, Hold = 0f, Release = 0.005f, Volume = volume * 1.2f, Lowpass = 7000f });
+    }
+
+    /// <summary>A snare roll on every 16th from <paramref name="from"/> to <paramref name="to"/>, growing louder.</summary>
+    private static void Roll(List<SynthVoice> voices, float barStart, float step, int from, int to)
+    {
+        for (int i = from; i <= to; i++)
+        {
+            float volume = 0.25f + (0.35f * (i - from) / Math.Max(1, to - from));
+            float decay = MathF.Min(0.07f, step - 0.01f);
+            voices.Add(new SynthVoice { Wave = Waveform.Noise, Frequency = 6000f, Delay = barStart + (i * step), Attack = 0.001f, Decay = decay, Sustain = 0.15f, Hold = 0f, Release = 0.005f, Volume = volume, Lowpass = 5000f });
         }
     }
 
@@ -520,7 +1126,7 @@ public static class MusicTracks
     /// One note: starts at <paramref name="start"/> and is fully silent by the end of <paramref name="length"/>,
     /// so notes never spill across the loop point.
     /// </summary>
-    private static SynthVoice Note(Waveform wave, int midi, float start, float length, float volume, float lowpass, float decay, float sustain, float duty = 0.5f, bool vibrato = false)
+    private static SynthVoice Note(Waveform wave, int midi, float start, float length, float volume, float lowpass, float decay, float sustain, float duty = 0.5f, bool vibrato = false, float cents = 0f)
     {
         const float attack = 0.004f;
         float release = MathF.Min(0.04f, length * 0.25f);
@@ -530,7 +1136,7 @@ public static class MusicTracks
         return new SynthVoice
         {
             Wave = wave,
-            Frequency = MidiToHz(midi),
+            Frequency = MidiToHz(midi) * MathF.Pow(2f, cents / 1200f),
             Duty = duty,
             Delay = start,
             Attack = attack,

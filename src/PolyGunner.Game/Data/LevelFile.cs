@@ -106,6 +106,12 @@ public sealed record LevelFile
     /// </summary>
     public string Boss { get; set; } = BossCatalog.None;
 
+    /// <summary>
+    /// The music track for the boss fight, or null to use the boss's own theme (see
+    /// <c>MusicTracks.BossThemeFor</c>). Set it to override the theme for this level.
+    /// </summary>
+    public string? BossMusic { get; set; }
+
     /// <summary>When true, wingmates also drop in to help at random moments.</summary>
     public bool RandomAssists { get; set; } = true;
 
@@ -280,7 +286,21 @@ public static class BossCatalog
     [
         (None, "None"),
         (PirateStation.Id, "Pirate Station"),
+        (TrainingBot.Id, "Training Bot"),
+        (AsteroidHarvester.Id, "Asteroid Harvester"),
+        (Battlecruiser.Id, "Battlecruiser"),
+        (RoboWarrior.Id, "Robo Warrior"),
     ];
+
+    /// <summary>The enemy kind whose mesh stands for a boss in the editor.</summary>
+    public static EnemyKind PreviewKind(string? id) => id switch
+    {
+        TrainingBot.Id => EnemyKind.TrainingBot,
+        AsteroidHarvester.Id => EnemyKind.Harvester,
+        Battlecruiser.Id => EnemyKind.CruiserCore,
+        RoboWarrior.Id => EnemyKind.RoboWarrior,
+        _ => EnemyKind.BossCore,
+    };
 
     /// <summary>True for "none" and every boss that exists.</summary>
     public static bool IsKnown(string? id) => All.Any(b => b.Id == (id ?? None));

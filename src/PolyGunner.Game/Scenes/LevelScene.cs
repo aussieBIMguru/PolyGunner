@@ -156,6 +156,7 @@ public sealed class LevelScene : ILevelSession
     // ---- The end: a boss fight (if the level has one), then the squad forms up and blasts off ------
     private readonly BossFight? _boss;
     private VictoryOutro? _outro;
+    private bool _bossMusicOn;
 
     /// <summary>Creates the scene for a level. With no audio player it runs silently.</summary>
     public LevelScene(LevelFile level, AudioPlayer? audio = null, LevelSessionOptions? options = null)
@@ -334,7 +335,7 @@ public sealed class LevelScene : ILevelSession
             _chase.Shake(0.4f);
         }
 
-        if (_ship.IsFlying)
+        if (_ship.IsFlying && !_ship.IsUntouchable)
         {
             ResolveCollisions(_combat.Sounds);
         }
@@ -464,7 +465,7 @@ public sealed class LevelScene : ILevelSession
         DrawBossBar(hud);
         if (_combat is not null && _ship.IsFlying)
         {
-            CombatHud.Draw(hud, _reticles, _combat, _ship, _time);
+            CombatHud.Draw(hud, _reticles, _combat, _ship, _time, _boss is { ShowsHealthBar: true } ? 50f : 28f); // under the boss bar and its objective
         }
 
         if (_squad is not null)
@@ -487,7 +488,7 @@ public sealed class LevelScene : ILevelSession
         const float width = 260f, height = 7f, top = 26f;
         float x = (HudRenderer.CanvasWidth - width) / 2f;
         float fill = boss.HealthFraction;
-        bool exposed = boss.Boss is { IsExposed: true };
+        bool exposed = boss.IsVulnerableNow;
         var shadow = new Vector4(0f, 0f, 0f, 0.7f);
         var bar = exposed && ((int)(_time * 6f) & 1) == 0 ? new Vector4(1f, 0.65f, 0.2f, 1f) : new Vector4(0.95f, 0.2f, 0.2f, 1f);
 
@@ -495,6 +496,13 @@ public sealed class LevelScene : ILevelSession
         hud.Rect(x - 1f, top - 1f, width + 2f, height + 2f, new Vector4(0f, 0f, 0f, 0.6f));
         hud.Rect(x, top, width * fill, height, bar);
         hud.Frame(x - 2f, top - 2f, width + 4f, height + 4f, 1f, new Vector4(1f, 0.85f, 0.4f, 0.9f));
+
+        // The boss's objective (a countdown, parts left) under the bar.
+        if (boss.Objective is { Length: > 0 } objective)
+        {
+            PixelFont.Draw(hud, (HudRenderer.CanvasWidth - PixelFont.Measure(objective)) / 2f, top + height + 4f, objective,
+                new Vector4(0.85f, 0.95f, 1f, 1f), 1, shadow);
+        }
     }
 
     /// <summary>The level name over the black at the start, staying a moment as the shutters open.</summary>
@@ -523,7 +531,7 @@ public sealed class LevelScene : ILevelSession
     {
         foreach (Enemy enemy in _combat!.Enemies)
         {
-            if (!enemy.IsActive || enemy.Position.Z > drawLimit)
+            if (!enemy.IsActive || !enemy.IsVisible || enemy.Position.Z > drawLimit)
             {
                 continue;
             }
@@ -805,6 +813,12 @@ public sealed class LevelScene : ILevelSession
         _alarm.Reset();
         _hitFlash = 0f;
         _sounds?.StartMusic(_level.Level.Environment.Music);
+
+        // Render the boss theme now, so switching to it mid-level doesn't stall a frame.
+        if (_boss is not null)
+        {
+            _sounds?.PreloadTrack(string.IsNullOrWhiteSpace(_level.Level.BossMusic) ? MusicTracks.BossThemeFor(_boss.BossId) : _level.Level.BossMusic);
+        }
     }
 
     /// <summary>
@@ -900,10 +914,22 @@ public sealed class LevelScene : ILevelSession
         _progress.ResetTo(_options.StartDistance);
         Outcome = LevelOutcome.Playing;
         _outro = null;
-        _boss?.Reset();
+        _boss?.Restart();
+        _ship.GodMode = false;
+        _ship.IsUntouchable = false;
+        if (_bossMusicOn)
+        {
+            _bossMusicOn = false;
+            _sounds?.SwitchMusic(_level.Level.Environment.Music, 0.8f);
+        }
+
         if (_squad is not null)
         {
             _squad.EventsEnabled = true;
+            foreach (Wingmate wingmate in _squad.Wingmates)
+            {
+                wingmate.IsInvulnerable = false;
+            }
         }
 
         if (_combat is not null)
@@ -939,6 +965,38 @@ public sealed class LevelScene : ILevelSession
         _chase.Snap(_rail, _ship);
     }
 
+    /// <summary>
+    /// The mission is won: the ship and every wingmate become untouchable straight away, a ship that was going down is
+    /// pulled out of it (and the life it cost is given back), and anything still shooting is cleared away, so nothing
+    /// can crash the squad out during the closing scenes.
+    /// </summary>
+    private void SecureVictory(CombatWorld combat)
+    {
+        _ship.GodMode = true;
+        _ship.IsUntouchable = true;
+        if (_ship.Recover())
+        {
+            if (_ship.Crashes == _crashesCounted)
+            {
+                _run.AddLife(); // the crash that was under way cost a life: give it back
+            }
+
+            _crashesCounted = _ship.Crashes;
+            _chase.Snap(_rail, _ship);
+            if (_wipe.IsClosing)
+            {
+                _wipe.Reveal(RespawnRevealSeconds);
+            }
+        }
+
+        foreach (Wingmate wingmate in _squad?.Wingmates ?? [])
+        {
+            wingmate.IsInvulnerable = true;
+        }
+
+        combat.ClearHostiles();
+    }
+
     /// <summary>The shield gave out: a life goes. Out of lives, the wreck stays down and the game is over.</summary>
     private void OnCrashed()
     {
@@ -956,6 +1014,12 @@ public sealed class LevelScene : ILevelSession
         _boss?.Reset(); // the fight starts afresh when they reach the goal again
         StartAt(checkpoint);
         _banner = null;
+        if (_bossMusicOn)
+        {
+            // Back to the level's own track until the boss comes in again.
+            _bossMusicOn = false;
+            _sounds?.SwitchMusic(_level.Level.Environment.Music, 0.8f);
+        }
     }
 
     /// <summary>Rings, the goal, and the delay before a game over.</summary>
@@ -1013,6 +1077,14 @@ public sealed class LevelScene : ILevelSession
             ShowBanner("WARNING  " + boss.Name);
             _sirensLeft = 3;
             _sirenTimer = 0f;
+
+            // The boss's own theme (or the level's override) kicks in.
+            string? theme = string.IsNullOrWhiteSpace(_level.Level.BossMusic) ? MusicTracks.BossThemeFor(boss.BossId) : _level.Level.BossMusic;
+            if (theme is not null)
+            {
+                _sounds?.SwitchMusic(theme, 0.4f);
+                _bossMusicOn = true;
+            }
         }
         else if (_boss is null)
         {
@@ -1029,18 +1101,21 @@ public sealed class LevelScene : ILevelSession
         }
 
         BossEvents events = _boss.Update(deltaSeconds, combat, _ship, _squad);
-        if (events.HasFlag(BossEvents.Exposed))
+        foreach (BossCallout callout in _boss.Callouts)
         {
-            ShowBanner("WARNING  CORE EXPOSED");
-            _sirensLeft = 2;
-            _sirenTimer = 0f;
+            ShowBanner(callout.Text);
+            if (callout.Sirens > 0)
+            {
+                _sirensLeft = callout.Sirens;
+                _sirenTimer = 0f;
+            }
         }
 
         if (events.HasFlag(BossEvents.Defeated))
         {
             ShowBanner(_boss.Name + " DESTROYED");
             _chase.Shake(1f);
-            _ship.GodMode = true; // nothing left that should hurt, but don't let a stray wreck spoil it
+            SecureVictory(combat); // won: from here on nothing can hurt the squad
         }
 
         if (events.HasFlag(BossEvents.Finished))
@@ -1065,8 +1140,8 @@ public sealed class LevelScene : ILevelSession
         combat.SpawningEnabled = false;
         _wipe.ShowLetterbox(true);
         ShowBanner(banner);
+        SecureVictory(combat);
         Result = BuildResult(combat);
-        _ship.GodMode = true; // nothing can spoil the victory lap
         _outro = new VictoryOutro(_squad, _ship);
     }
 

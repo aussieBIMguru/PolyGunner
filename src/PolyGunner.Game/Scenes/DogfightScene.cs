@@ -518,7 +518,7 @@ public sealed class DogfightScene : ILevelSession
             _comms.Victory();
             Result = BuildResult();
             Outcome = LevelOutcome.Cleared;
-            status.GodMode = true; // nothing can spoil the victory beat
+            _world.SecureVictory(); // nothing can spoil the victory beat
         }
     }
 

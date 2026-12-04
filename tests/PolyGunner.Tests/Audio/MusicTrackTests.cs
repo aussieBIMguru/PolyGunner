@@ -17,10 +17,25 @@ public class MusicTrackTests
         return data;
     }
 
+    private static readonly string[] _levelTrackIds = ["action", "inferno", "nebula", "siege", "map"];
+
+    public static TheoryData<string> BossTrackIds() =>
+    [
+        MusicTracks.BossPirate,
+        MusicTracks.BossTrainer,
+        MusicTracks.BossHarvester,
+        MusicTracks.BossCruiser,
+        MusicTracks.BossWarrior,
+    ];
+
+    private static double Rms(short[] samples) => Math.Sqrt(samples.Average(s => (double)s * s));
+
+    private static readonly Lazy<double> _actionRms = new(() => Rms(Synth.Render(MusicTracks.ActionTheme)));
+
     [Fact]
-    public void ThereAreFiveTracks_WithUniqueIdsAndNames()
+    public void ThereAreTenTracks_WithUniqueIdsAndNames()
     {
-        Assert.Equal(5, MusicTracks.All.Count);
+        Assert.Equal(10, MusicTracks.All.Count);
         Assert.Equal(MusicTracks.All.Count, MusicTracks.All.Select(t => t.Id.ToLowerInvariant()).Distinct().Count());
         Assert.Equal(MusicTracks.All.Count, MusicTracks.All.Select(t => t.Name).Distinct().Count());
         Assert.DoesNotContain(MusicTracks.All, t => t.Id == MusicTracks.None);
@@ -40,6 +55,60 @@ public class MusicTrackTests
         }
 
         Assert.All(track.Chords, c => Assert.Equal(4, c.Arp.Length));
+
+        if (track.Harmony is { } harmony)
+        {
+            Assert.Equal(track.Bars, harmony.Count);
+            Assert.All(harmony, bar => Assert.Equal(16, bar.Split(' ', StringSplitOptions.RemoveEmptyEntries).Sum(t => int.Parse(t.Split(':')[1]))));
+        }
+
+        if (track.ArpPattern is { } pattern)
+        {
+            Assert.Equal(16, pattern.Length);
+            Assert.All(pattern, i => Assert.InRange(i, 0, 3));
+        }
+
+        Assert.All(track.Stabs ?? [], i => Assert.InRange(i, 0, 15));
+    }
+
+    [Theory]
+    [MemberData(nameof(BossTrackIds))]
+    public void BossThemes_AreFasterThanEveryLevelTrack_AndLoopFor20To35Seconds(string id)
+    {
+        MusicTrack track = MusicTracks.Find(id)!;
+        float fastestLevel = _levelTrackIds.Max(l => MusicTracks.Find(l)!.Bpm);
+
+        Assert.InRange(track.Bpm, 165f, 185f);
+        Assert.True(track.Bpm > fastestLevel, $"{id} at {track.Bpm} BPM");
+        Assert.InRange(track.LoopSeconds, 20f, 35f);
+    }
+
+    [Theory]
+    [MemberData(nameof(BossTrackIds))]
+    public void BossThemes_AreAsLoudAsTheActionTheme_WithinAFifth(string id)
+    {
+        double rms = Rms(Synth.Render(MusicTracks.Preset(id)!));
+        double ratio = rms / _actionRms.Value;
+
+        Assert.True(ratio is > 0.8 and < 1.2, $"{id} RMS is {ratio:F2}x the action theme");
+    }
+
+    [Theory]
+    [InlineData("pirate-station", "boss-pirate")]
+    [InlineData("training-bot", "boss-trainer")]
+    [InlineData("asteroid-harvester", "boss-harvester")]
+    [InlineData("battlecruiser", "boss-cruiser")]
+    [InlineData("robo-warrior", "boss-warrior")]
+    [InlineData("Robo-Warrior", "boss-warrior")]
+    [InlineData("mothership", null)]
+    [InlineData("", null)]
+    public void BossThemeFor_MapsBossIds_ToKnownTracks(string bossId, string? track)
+    {
+        Assert.Equal(track, MusicTracks.BossThemeFor(bossId));
+        if (track is not null)
+        {
+            Assert.True(MusicTracks.IsKnown(track));
+        }
     }
 
     [Theory]

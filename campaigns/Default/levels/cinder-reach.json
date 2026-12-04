@@ -226,7 +226,8 @@
     ],
     "baseSpeed": 40
   },
-  "boss": "none",
+  "boss": "pirate-station",
+  "bossMusic": null,
   "randomAssists": true,
   "placements": {
     "props": [],
@@ -369,7 +370,7 @@
       },
       {
         "kind": "Turret",
-        "at": 4900,
+        "at": 4910,
         "count": 3,
         "offset": {
           "x": 8,

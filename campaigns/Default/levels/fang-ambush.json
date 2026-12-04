@@ -63,6 +63,7 @@
     "baseSpeed": 40
   },
   "boss": "none",
+  "bossMusic": null,
   "randomAssists": true,
   "placements": {
     "props": [],

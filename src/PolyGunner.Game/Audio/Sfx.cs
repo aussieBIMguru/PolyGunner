@@ -88,6 +88,9 @@ public enum Sfx
 
     /// <summary>A big ship breaking up: a long rolling boom.</summary>
     BossExplosion,
+
+    /// <summary>A katana slash tearing the air: a hissing swish with a ringing edge.</summary>
+    Slash,
 }
 
 /// <summary>A queued request to play a sound.</summary>

@@ -219,6 +219,9 @@ public sealed class GameFlow : IScene
             case BriefingScene briefing when briefing.IsDone:
                 return _briefingOnly ? CreateFinished : CreateLevel;
 
+            case TitleScene title when title.IsDone:
+                return StartRun;
+
             case MenuScreen menu when menu.IsDone:
                 return _menuNext?.Invoke(menu);
 
@@ -267,25 +270,20 @@ public sealed class GameFlow : IScene
         return new MenuScreen(title, lines, options, _sounds, prompt) { AllowCancel = allowCancel };
     }
 
+    /// <summary>The animated title screen (the art logo, the vortex and the dogfight); Fire or Start begins a run.</summary>
     private IScene CreateTitle()
     {
         _run = null;
         string gameTitle = (GameTitle ?? "PolyGunner").ToUpperInvariant();
         string campaignTitle = _campaign.Info.Title.ToUpperInvariant();
-        List<MenuLine> lines =
-        [
-            MenuLine.Gap,
-            campaignTitle == gameTitle ? MenuLine.Gap : new(campaignTitle, MenuLine.Blue, 2),
-            MenuLine.Gap,
-            MenuLine.Gap,
-            new("ARROWS / STICK  FLY    SPACE  FIRE    K  BOMB", MenuLine.Grey),
-            new("SHIFT  BOOST    CTRL  BRAKE    Q / E  BANK", MenuLine.Grey),
-        ];
-        return Menu(gameTitle, lines, _ =>
-        {
-            _run = new RunState(_campaign.Info);
-            return CreateMap;
-        }, prompt: "PRESS START");
+        return new TitleScene(gameTitle, campaignTitle == gameTitle ? null : campaignTitle, _sounds);
+    }
+
+    /// <summary>A fresh run, straight onto the galaxy map.</summary>
+    private IScene StartRun()
+    {
+        _run = new RunState(_campaign.Info);
+        return CreateMap();
     }
 
     /// <summary>The galaxy map: launch the first level, or choose and fly the next route.</summary>

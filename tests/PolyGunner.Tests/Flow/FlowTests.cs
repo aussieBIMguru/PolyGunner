@@ -85,7 +85,10 @@ public class RunStateTests
         Assert.False(run.IsCampaignComplete(galaxy));
         run.ClearLevel(Cleared());
 
-        // Ironhold leads on to the Fang dogfight, the last stop.
+        // Ironhold leads on to the Fang dogfight, then the Tidecrest finale, the last stop.
+        Assert.False(run.IsCampaignComplete(galaxy));
+        Assert.True(run.MoveTo(galaxy, Assert.Single(run.AvailableLinks(galaxy)).ToNodeId));
+        run.ClearLevel(Cleared());
         Assert.False(run.IsCampaignComplete(galaxy));
         Assert.True(run.MoveTo(galaxy, Assert.Single(run.AvailableLinks(galaxy)).ToNodeId));
         run.ClearLevel(Cleared());

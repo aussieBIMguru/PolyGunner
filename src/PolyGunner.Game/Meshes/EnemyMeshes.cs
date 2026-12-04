@@ -42,6 +42,19 @@ public static partial class EnemyMeshes
         EnemyKind.BossCore => [StationCore(0), StationCore(1), StationCore(2)],
         EnemyKind.BossGenerator => [Generator(0), Generator(1), Generator(2)],
         EnemyKind.BossHangar => [Hangar(0), Hangar(1), Hangar(2)],
+        EnemyKind.TrainingBot => TrainingBotFrames(),
+        EnemyKind.BotHurdle => [BotHurdle()],
+        EnemyKind.Harvester => [Harvester(0), Harvester(1), Harvester(2)],
+        EnemyKind.HarvesterArm => [HarvesterArm(0), HarvesterArm(1), HarvesterArm(2), HarvesterArm(3)],
+        EnemyKind.HarvesterRock =>
+        [
+            .. Enumerable.Range(1, 3).Select(seed => TerrainMeshes.Asteroid(seed + 6, Palette.Hex(0x9A8A78), Palette.Hex(0x5E5248))),
+        ],
+        EnemyKind.HullSection => [.. Enum.GetValues<HullLook>().Select(HullSection)],
+        EnemyKind.CruiserCore => [CruiserCore(0), CruiserCore(1)],
+        EnemyKind.RoboWarrior => RoboWarriorFrames(),
+        EnemyKind.WarriorVisor => [WarriorVisor(0), WarriorVisor(1), WarriorVisor(2)],
+        EnemyKind.SlashWave => [SlashWave(0), SlashWave(1)],
         _ => [EffectMeshes.Octahedron(Palette.Hex(0xB0B0B0), Palette.Hex(0x707070))],
     };
 

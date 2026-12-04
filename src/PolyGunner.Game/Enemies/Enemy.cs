@@ -90,6 +90,41 @@ public enum EnemyKind
 
     /// <summary>A broken-off chunk of a big ship, falling away.</summary>
     Wreckage,
+
+    // ---- Bosses and their pieces (added after the first boss, so saved files keep their numbers) ----
+
+    /// <summary>The Training Bot boss: a running, flying target robot.</summary>
+    TrainingBot,
+
+    /// <summary>A hurdle the Training Bot drops: a low barrier across part of the path.</summary>
+    BotHurdle,
+
+    /// <summary>The Asteroid Harvester's diamond hull and processing core.</summary>
+    Harvester,
+
+    /// <summary>One of the Asteroid Harvester's four laser arms.</summary>
+    HarvesterArm,
+
+    /// <summary>An asteroid the Harvester collects, or a rock from the cluster it spits back.</summary>
+    HarvesterRock,
+
+    /// <summary>The Battlecruiser's controller (never drawn: the ship is its hull sections).</summary>
+    Battlecruiser,
+
+    /// <summary>A section of the Battlecruiser's hull: deck, wall, ceiling, tower or bulkhead.</summary>
+    HullSection,
+
+    /// <summary>The Battlecruiser's reactor core, at the end of the trench.</summary>
+    CruiserCore,
+
+    /// <summary>The Robo Warrior boss: a samurai mech with a katana.</summary>
+    RoboWarrior,
+
+    /// <summary>The Robo Warrior's eye visor: its weak point.</summary>
+    WarriorVisor,
+
+    /// <summary>A katana slash: a line of energy flying at the player at the blade's angle.</summary>
+    SlashWave,
 }
 
 /// <summary>Facts about enemy kinds the editor and validator need.</summary>
@@ -97,6 +132,7 @@ public static class EnemyKinds
 {
     /// <summary>True if the kind can be placed as a wave (not a puppet, a test target or a piece of something else).</summary>
     public static bool IsPlaceable(EnemyKind kind) =>
+        kind < EnemyKind.TrainingBot &&
         kind is not (EnemyKind.Bandit or EnemyKind.Dummy or EnemyKind.Missile or EnemyKind.SplitterShard or EnemyKind.Crate
             or EnemyKind.KamikazeWreck or EnemyKind.Window or EnemyKind.MountedTurret or EnemyKind.MountedLauncher
             or EnemyKind.BossCore or EnemyKind.BossGenerator or EnemyKind.BossHangar or EnemyKind.Wreckage);
@@ -197,6 +233,21 @@ public sealed class EnemyContext
         if (playSound)
         {
             Sounds.Play(Sfx.PlasmaShot);
+        }
+    }
+
+    /// <summary>
+    /// Fires a ring of plasma balls from <paramref name="centre"/>: it spreads outward at <paramref name="spreadSpeed"/>
+    /// while closing on the player at <paramref name="closingSpeed"/>, so the player threads the middle before it
+    /// widens or stays outside it.
+    /// </summary>
+    public void FirePlasmaRing(Vector3 centre, int count, float spreadSpeed, float closingSpeed, float phase = 0f)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            float angle = phase + (i * MathF.Tau / count);
+            var velocity = new Vector3(MathF.Cos(angle) * spreadSpeed, MathF.Sin(angle) * spreadSpeed, -closingSpeed);
+            FirePlasma(centre, velocity, playSound: i == 0);
         }
     }
 
@@ -407,6 +458,9 @@ public abstract class Enemy
     /// <summary>True to draw it lined up with the rail (big ships) rather than turned to face the player.</summary>
     public virtual bool AlignsWithRail => false;
 
+    /// <summary>False for things with no body of their own (a boss's controller): never drawn.</summary>
+    public virtual bool IsVisible => true;
+
     // ---- Combat rules ---------------------------------------------------------------------------------
 
     /// <summary>True while shots bounce off it (a closed hatch, an armoured hull): it sparks but takes no damage.</summary>
@@ -420,6 +474,15 @@ public abstract class Enemy
 
     /// <summary>False for things that shouldn't count toward the player's hits (missiles, crates).</summary>
     public virtual bool CountsAsHit => true;
+
+    /// <summary>False for things shots pass straight through (a katana's slash wave): they can still touch the player.</summary>
+    public virtual bool StopsShots => true;
+
+    /// <summary>
+    /// True if it's touching a player sphere at <paramref name="player"/> (rail space). Most enemies are a sphere of
+    /// <see cref="Radius"/>; long thin things (slash waves) override this.
+    /// </summary>
+    public virtual bool TouchesPlayer(Vector3 player, float radius) => Vector3.Distance(Position, player) <= Radius + radius;
 
     /// <summary>
     /// Rail-space boxes the player can fly into (hulls, landed crates). Null for ordinary enemies, which use their

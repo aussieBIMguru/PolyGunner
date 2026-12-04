@@ -337,7 +337,7 @@ internal sealed class LevelViewport : IDisposable
         float goal = p.Checkpoints.Goal;
         if (BossCatalog.HasBoss(level.Boss) && goal + 80f >= from && goal <= to)
         {
-            flat.Draw(_meshes.Enemy(EnemyKind.BossCore), StraightView.FacingThePlayer * Matrix4x4.CreateTranslation(goal + 80f, 4f, 0f));
+            flat.Draw(_meshes.Enemy(BossCatalog.PreviewKind(level.Boss)), StraightView.FacingThePlayer * Matrix4x4.CreateTranslation(goal + 80f, 4f, 0f));
         }
 
         // The player at the cursor, so the scale of everything reads at a glance.

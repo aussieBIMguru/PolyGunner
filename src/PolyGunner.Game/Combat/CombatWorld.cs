@@ -416,7 +416,7 @@ public sealed class CombatWorld
             Enemy? struck = null;
             foreach (Enemy enemy in _enemies)
             {
-                if (enemy.IsHittable && enemy.Radius > 0f &&
+                if (enemy.IsHittable && enemy.Radius > 0f && enemy.StopsShots &&
                     Collision.SegmentVsSphere(shot.Previous, shot.Position, enemy.Position, shot.Radius + enemy.Radius))
                 {
                     struck = enemy;
@@ -477,7 +477,7 @@ public sealed class CombatWorld
         int splash = Math.Max(1, Tuning.ChargeShotDamage / 2);
         foreach (Enemy enemy in _enemies)
         {
-            if (enemy != direct && enemy.IsActive &&
+            if (enemy != direct && enemy.IsActive && enemy.StopsShots &&
                 Vector3.Distance(enemy.Position, position) < ChargeSplashRadius + enemy.Radius)
             {
                 enemy.TakeDamage(splash);
@@ -599,7 +599,7 @@ public sealed class CombatWorld
         foreach (Enemy enemy in _enemies)
         {
             if (!enemy.IsHittable || enemy.Solids is not null || enemy.Radius <= 0f ||
-                Vector3.Distance(enemy.Position, player) > enemy.Radius + shipRadius)
+                !enemy.TouchesPlayer(player, shipRadius))
             {
                 continue;
             }

@@ -57,12 +57,23 @@ public sealed class SoundBoard
     private string _track;
     private bool _trackSilent;
 
+    /// <summary>How long the current track takes to fade in.</summary>
+    private float _fadeInSeconds = MusicFadeInSeconds;
+
+    /// <summary>A track waiting for the current one to fade out (<see cref="SwitchMusic"/>), or null.</summary>
+    private string? _pendingTrack;
+
+    /// <summary>How long the pending switch fades out the old track and fades in the new one.</summary>
+    private float _switchSeconds;
+
     /// <summary>
     /// Puts <paramref name="trackId"/> on the music loop, rendering it the first time (a second or so). Restarts it from
     /// the top with a fade-in if it changed, or if <paramref name="restart"/>; "none" or an unknown id is silence.
     /// </summary>
     public void SelectTrack(string? trackId, bool restart = false)
     {
+        _pendingTrack = null;
+        _fadeInSeconds = MusicFadeInSeconds;
         SfxPreset? preset = MusicTracks.Preset(trackId);
         if (preset is null)
         {
@@ -100,11 +111,76 @@ public sealed class SoundBoard
         _track = id;
     }
 
-    /// <summary>Fades the music in and holds it at the normal level (the map, briefings and editor previews).</summary>
-    public void UpdateCalmMusic(float deltaSeconds)
+    /// <summary>
+    /// Switches the music mid-level (a boss arrives): the current track fades out over <paramref name="fadeSeconds"/>,
+    /// then <paramref name="trackId"/> starts from the top and fades in over the same time, instead of the slow
+    /// level-start fade. If the music is already silent the new track starts at once. Does nothing if
+    /// <paramref name="trackId"/> is already playing (or already pending); "none" or an unknown id fades to silence.
+    /// The fade runs in <see cref="UpdateMusic"/> / <see cref="UpdateCalmMusic"/>.
+    /// </summary>
+    public void SwitchMusic(string? trackId, float fadeSeconds = 0.5f)
     {
-        _musicFade = MathF.Min(1f, _musicFade + (deltaSeconds / MusicFadeInSeconds));
-        float target = MusicMuted || _trackSilent ? 0f : MusicVolume * _musicFade;
+        string id = MusicTracks.Find(trackId)?.Id ?? MusicTracks.None;
+        bool playing = !_trackSilent && string.Equals(id, _track, StringComparison.OrdinalIgnoreCase);
+        if ((playing && _pendingTrack is null) || string.Equals(id, _pendingTrack, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        float seconds = MathF.Max(0.05f, fadeSeconds);
+        if (_trackSilent || MusicMuted || _musicVolume < 0.01f)
+        {
+            StartSwitched(id, seconds);
+            return;
+        }
+
+        _pendingTrack = id;
+        _switchSeconds = seconds;
+    }
+
+    /// <summary>
+    /// Renders and uploads <paramref name="trackId"/> without playing it, so a later <see cref="SwitchMusic"/> doesn't
+    /// stall the frame (rendering takes a second or so). Call at level load for the level's boss theme. Unknown ids and
+    /// "none" are ignored.
+    /// </summary>
+    public void PreloadTrack(string? trackId)
+    {
+        if (MusicTracks.Find(trackId) is not { } track || _trackSounds.ContainsKey(track.Id))
+        {
+            return;
+        }
+
+        _trackSounds[track.Id] = _player.Load(MusicTracks.Preset(track.Id)!);
+    }
+
+    /// <summary>Fades the music in and holds it at the normal level (the map, briefings and editor previews).</summary>
+    public void UpdateCalmMusic(float deltaSeconds) => StepMusic(deltaSeconds, MusicVolume);
+
+    /// <summary>Starts <paramref name="id"/> from the top with a fade-in of <paramref name="fadeSeconds"/>.</summary>
+    private void StartSwitched(string id, float fadeSeconds)
+    {
+        SelectTrack(id, restart: true);
+        _fadeInSeconds = fadeSeconds;
+    }
+
+    /// <summary>Moves the music level toward <paramref name="level"/> (fading in, or out for a pending switch).</summary>
+    private void StepMusic(float deltaSeconds, float level)
+    {
+        if (_pendingTrack is not null)
+        {
+            // Fade the old track out linearly, then hand over to the new one.
+            _musicVolume = MathF.Max(0f, _musicVolume - (MusicVolume * deltaSeconds / _switchSeconds));
+            _player.SetLoop(_musicLoop, _musicVolume, 1f);
+            if (_musicVolume <= 0f)
+            {
+                StartSwitched(_pendingTrack, _switchSeconds);
+            }
+
+            return;
+        }
+
+        _musicFade = MathF.Min(1f, _musicFade + (deltaSeconds / _fadeInSeconds));
+        float target = MusicMuted || _trackSilent ? 0f : level * _musicFade;
         _musicVolume += (target - _musicVolume) * (1f - MathF.Exp(-MusicVolumeResponse * deltaSeconds));
         _player.SetLoop(_musicLoop, _musicVolume, 1f);
     }
@@ -147,14 +223,8 @@ public sealed class SoundBoard
     public void StartMusic(string? trackId = MusicTracks.Action) => SelectTrack(trackId, restart: true);
 
     /// <summary>Fades the music in after a start, and ducks it while the ship is crashing or wrecked.</summary>
-    public void UpdateMusic(float deltaSeconds, PlayerShip ship)
-    {
-        _musicFade = MathF.Min(1f, _musicFade + (deltaSeconds / MusicFadeInSeconds));
-
-        float target = MusicMuted || _trackSilent ? 0f : (ship.IsFlying ? MusicVolume : MusicDuckedVolume) * _musicFade;
-        _musicVolume += (target - _musicVolume) * (1f - MathF.Exp(-MusicVolumeResponse * deltaSeconds));
-        _player.SetLoop(_musicLoop, _musicVolume, 1f);
-    }
+    public void UpdateMusic(float deltaSeconds, PlayerShip ship) =>
+        StepMusic(deltaSeconds, ship.IsFlying ? MusicVolume : MusicDuckedVolume);
 
     /// <summary>Silences the engine and music (pause, scene exit).</summary>
     public void Silence()

@@ -142,6 +142,12 @@ public sealed class PlayerShip
     /// <summary>Debug: take knockback but no damage.</summary>
     public bool GodMode { get; set; }
 
+    /// <summary>
+    /// True once the mission is won: nothing touches the ship at all (no damage, no knockback, no crash), so nothing
+    /// can spoil the closing scenes.
+    /// </summary>
+    public bool IsUntouchable { get; set; }
+
     /// <summary>When true, a wreck stays wrecked instead of respawning (out of lives).</summary>
     public bool HoldRespawn { get; set; }
 
@@ -234,7 +240,7 @@ public sealed class PlayerShip
     /// <returns>True if damage was taken (for screen flash / shake).</returns>
     public bool ApplyHit(Vector2 pushDirection, float pushDistance, float damage)
     {
-        if (State != ShipState.Flying)
+        if (State != ShipState.Flying || IsUntouchable)
         {
             return false;
         }
@@ -269,10 +275,30 @@ public sealed class PlayerShip
     /// <summary>Debug: takes the shield straight to zero and starts the crash.</summary>
     public void ForceCrash()
     {
-        if (State == ShipState.Flying)
+        if (State == ShipState.Flying && !IsUntouchable)
         {
             BeginCrash(Vector2.Zero);
         }
+    }
+
+    /// <summary>
+    /// Pulls a crashing or wrecked ship straight back into level flight where it is, with a full shield (the mission
+    /// was won while it was going down). Does nothing to a ship that's flying.
+    /// </summary>
+    /// <returns>True if the ship was down and has been recovered.</returns>
+    public bool Recover()
+    {
+        if (State == ShipState.Flying)
+        {
+            return false;
+        }
+
+        Respawn();
+        Offset = new Vector2(Math.Clamp(Offset.X, Tuning.BoxMin.X, Tuning.BoxMax.X), 2f);
+        Speed = Tuning.CruiseSpeed;
+        HoldRespawn = false;
+        Events &= ~ShipEvents.Respawned;
+        return true;
     }
 
     /// <summary>Restores shield from a pickup, up to the maximum.</summary>
