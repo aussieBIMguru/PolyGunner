@@ -32,6 +32,21 @@ public static class TerrainMeshes
     public const float ArchOpeningHeight = 0.8f;
 
     /// <summary>
+    /// Free-standing gate centred on the origin: an opening spanning x and y = -1..1, framed by bars 0.08 thick,
+    /// 0.2 deep. Scale x and y to the half-size of the opening.
+    /// </summary>
+    public static IReadOnlyList<Box3> GateBoxes { get; } =
+    [
+        new(new Vector3(-1.08f, -1.08f, -0.1f), new Vector3(-1f, 1.08f, 0.1f)),
+        new(new Vector3(1f, -1.08f, -0.1f), new Vector3(1.08f, 1.08f, 0.1f)),
+        new(new Vector3(-1f, 1f, -0.1f), new Vector3(1f, 1.08f, 0.1f)),
+        new(new Vector3(-1f, -1.08f, -0.1f), new Vector3(1f, -1f, 0.1f)),
+    ];
+
+    /// <summary>Gate mesh: a frame with contrasting tops on each bar.</summary>
+    public static MeshData Gate(Vector4 body, Vector4 cap) => FromBoxes(GateBoxes, body, cap);
+
+    /// <summary>
     /// A square checkerboard patch on the XZ plane (y = 0) centred on the origin.
     /// Draw it at a position snapped to two tiles and the pattern stays fixed to the world.
     /// </summary>

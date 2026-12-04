@@ -1,0 +1,901 @@
+{
+  "id": "test-range",
+  "name": "Test Range",
+  "planetName": null,
+  "mode": "Rail",
+  "environment": {
+    "preset": "GrasslandDay",
+    "ground": {
+      "mode": "Planet",
+      "pattern": "Checker",
+      "scheme": "Grass",
+      "colours": [
+        "#3F8F4A",
+        "#34783D"
+      ],
+      "patternScale": 20,
+      "seed": 1
+    },
+    "sky": {
+      "mode": "Solid",
+      "top": "#5C8CD9",
+      "bottom": "#5C8CD9",
+      "horizonHaze": null,
+      "fadeColour": null,
+      "fadeStart": 0.6
+    },
+    "clouds": null,
+    "backdrop": [],
+    "stars": null,
+    "cullDistance": 140,
+    "music": "action"
+  },
+  "rail": {
+    "controlPoints": [
+      {
+        "x": 0,
+        "y": 8,
+        "z": 0
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -200
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -400
+      },
+      {
+        "x": 0,
+        "y": 10.493737,
+        "z": -600
+      },
+      {
+        "x": 34.525917,
+        "y": 10.273243,
+        "z": -800
+      },
+      {
+        "x": 54.908924,
+        "y": 9.496181,
+        "z": -1000
+      },
+      {
+        "x": 56.255875,
+        "y": 8.3528,
+        "z": -1200
+      },
+      {
+        "x": 45.349327,
+        "y": 7.123042,
+        "z": -1400
+      },
+      {
+        "x": 34.568626,
+        "y": 6.1079936,
+        "z": -1600
+      },
+      {
+        "x": 32.02122,
+        "y": 5.5561748,
+        "z": -1800
+      },
+      {
+        "x": 35.41333,
+        "y": 5.6026893,
+        "z": -2000
+      },
+      {
+        "x": 34.297707,
+        "y": 6.2361493,
+        "z": -2200
+      },
+      {
+        "x": 18.935408,
+        "y": 7.301461,
+        "z": -2400
+      },
+      {
+        "x": -11.050708,
+        "y": 8.5378,
+        "z": -2600
+      },
+      {
+        "x": -44.93509,
+        "y": 9.642467,
+        "z": -2800
+      },
+      {
+        "x": -67.55538,
+        "y": 10.344999,
+        "z": -3000
+      },
+      {
+        "x": -69.51608,
+        "y": 10.473395,
+        "z": -3200
+      },
+      {
+        "x": -53.362442,
+        "y": 9.996218,
+        "z": -3400
+      },
+      {
+        "x": -31.165709,
+        "y": 9.030296,
+        "z": -3600
+      },
+      {
+        "x": -15.406511,
+        "y": 7.8121223,
+        "z": -3800
+      },
+      {
+        "x": -10.0532,
+        "y": 6.639947,
+        "z": -4000
+      },
+      {
+        "x": -8.523671,
+        "y": 5.8007603,
+        "z": -4200
+      },
+      {
+        "x": 0.044116974,
+        "y": 5.5000243,
+        "z": -4400
+      },
+      {
+        "x": 21.114517,
+        "y": 5.81137,
+        "z": -4600
+      },
+      {
+        "x": 49.170113,
+        "y": 6.6585674,
+        "z": -4800
+      },
+      {
+        "x": 70.62272,
+        "y": 7.834195,
+        "z": -5000
+      },
+      {
+        "x": 73.1698,
+        "y": 9.050418,
+        "z": -5200
+      },
+      {
+        "x": 54.62799,
+        "y": 10.009461,
+        "z": -5400
+      },
+      {
+        "x": 24.616327,
+        "y": 10.476519,
+        "z": -5600
+      },
+      {
+        "x": -2.18787,
+        "y": 10.337237,
+        "z": -5800
+      },
+      {
+        "x": -16.182636,
+        "y": 9.62572,
+        "z": -6000
+      },
+      {
+        "x": -18.812223,
+        "y": 8.516169,
+        "z": -6200
+      },
+      {
+        "x": -20.014933,
+        "y": 7.280242,
+        "z": -6400
+      },
+      {
+        "x": -29.255747,
+        "y": 6.2205367,
+        "z": -6600
+      },
+      {
+        "x": -47.105186,
+        "y": 5.596506,
+        "z": -6800
+      },
+      {
+        "x": -63.89055,
+        "y": 5.560935,
+        "z": -7000
+      },
+      {
+        "x": -66.55089,
+        "y": 6.122532,
+        "z": -7200
+      },
+      {
+        "x": -48.564796,
+        "y": 7.1437984,
+        "z": -7400
+      },
+      {
+        "x": -15.4320755,
+        "y": 8.374693,
+        "z": -7600
+      },
+      {
+        "x": 18.5044,
+        "y": 9.513849,
+        "z": -7800
+      },
+      {
+        "x": 39.61244,
+        "y": 10.282363,
+        "z": -8000
+      },
+      {
+        "x": 43.825356,
+        "y": 10.492075,
+        "z": -8200
+      },
+      {
+        "x": 38.27622,
+        "y": 10.091639,
+        "z": -8400
+      },
+      {
+        "x": 34.647827,
+        "y": 9.179097,
+        "z": -8600
+      },
+      {
+        "x": 39.424236,
+        "y": 7.977872,
+        "z": -8800
+      },
+      {
+        "x": 48.53041,
+        "y": 6.7820635,
+        "z": -9000
+      },
+      {
+        "x": 50.47187,
+        "y": 5.884449,
+        "z": -9200
+      },
+      {
+        "x": 35.59179,
+        "y": 5.504795,
+        "z": -9400
+      },
+      {
+        "x": 4.371684,
+        "y": 5.736054,
+        "z": -9600
+      },
+      {
+        "x": -31.62569,
+        "y": 6.5216064,
+        "z": -9800
+      },
+      {
+        "x": -57.044235,
+        "y": 7.669121,
+        "z": -10000
+      },
+      {
+        "x": -62.91442,
+        "y": 8.897646,
+        "z": -10200
+      },
+      {
+        "x": -52.19611,
+        "y": 9.906396,
+        "z": -10400
+      },
+      {
+        "x": -36.64136,
+        "y": 10.448394,
+        "z": -10600
+      },
+      {
+        "x": -27.459097,
+        "y": 10.39094,
+        "z": -10800
+      },
+      {
+        "x": -26.90071,
+        "y": 9.7481,
+        "z": -11000
+      },
+      {
+        "x": -27.125587,
+        "y": 8.677264,
+        "z": -11200
+      },
+      {
+        "x": -17.137182,
+        "y": 7.440611,
+        "z": -11400
+      },
+      {
+        "x": 7.5828047,
+        "y": 6.340915,
+        "z": -11600
+      },
+      {
+        "x": 40.190212,
+        "y": 5.647422,
+        "z": -11800
+      },
+      {
+        "x": 66.21976,
+        "y": 5.529921,
+        "z": -12000
+      },
+      {
+        "x": 73.29376,
+        "y": 6.017182,
+        "z": -12200
+      }
+    ],
+    "baseSpeed": 40
+  },
+  "scatter": {
+    "seed": 1,
+    "density": 1,
+    "kinds": [
+      "Pillar",
+      "Block",
+      "Arch"
+    ]
+  },
+  "randomAssists": true,
+  "placements": {
+    "props": [],
+    "waves": [
+      {
+        "kind": "Dart",
+        "at": 400,
+        "count": 5,
+        "offset": {
+          "x": -30,
+          "y": 2
+        },
+        "step": {
+          "x": -4,
+          "y": 0.6
+        },
+        "ahead": 130,
+        "aheadStep": 3,
+        "direction": 1,
+        "bonus": "SmallShield"
+      },
+      {
+        "kind": "Dart",
+        "at": 900,
+        "count": 5,
+        "offset": {
+          "x": 30,
+          "y": -1
+        },
+        "step": {
+          "x": 4,
+          "y": 0.6
+        },
+        "ahead": 130,
+        "aheadStep": 3,
+        "direction": -1,
+        "bonus": null
+      },
+      {
+        "kind": "Weaver",
+        "at": 1400,
+        "count": 3,
+        "offset": {
+          "x": -8,
+          "y": 2
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 15,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Turret",
+        "at": 2000,
+        "count": 2,
+        "offset": {
+          "x": -7,
+          "y": 0
+        },
+        "step": {
+          "x": 14,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 40,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Spinner",
+        "at": 2500,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 1.5
+        },
+        "ahead": 150,
+        "aheadStep": 25,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 3100,
+        "count": 6,
+        "offset": {
+          "x": -30,
+          "y": 5
+        },
+        "step": {
+          "x": -3,
+          "y": -1.2
+        },
+        "ahead": 130,
+        "aheadStep": 2,
+        "direction": 1,
+        "bonus": "LargeShield"
+      },
+      {
+        "kind": "Gunship",
+        "at": 3600,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "step": {
+          "x": 0,
+          "y": 0
+        },
+        "ahead": 160,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Weaver",
+        "at": 4600,
+        "count": 4,
+        "offset": {
+          "x": -9,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 1.5
+        },
+        "ahead": 130,
+        "aheadStep": 12,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Turret",
+        "at": 4900,
+        "count": 3,
+        "offset": {
+          "x": 8,
+          "y": 0
+        },
+        "step": {
+          "x": -8,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 35,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 5400,
+        "count": 5,
+        "offset": {
+          "x": 30,
+          "y": 3
+        },
+        "step": {
+          "x": 4,
+          "y": -0.8
+        },
+        "ahead": 130,
+        "aheadStep": 3,
+        "direction": -1,
+        "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 5500,
+        "count": 5,
+        "offset": {
+          "x": -30,
+          "y": -2
+        },
+        "step": {
+          "x": -4,
+          "y": 0.8
+        },
+        "ahead": 130,
+        "aheadStep": 3,
+        "direction": 1,
+        "bonus": "SmallShield"
+      },
+      {
+        "kind": "Spinner",
+        "at": 6000,
+        "count": 4,
+        "offset": {
+          "x": -8,
+          "y": 3
+        },
+        "step": {
+          "x": 5.5,
+          "y": -2
+        },
+        "ahead": 150,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Gunship",
+        "at": 6600,
+        "count": 1,
+        "offset": {
+          "x": -4,
+          "y": 3
+        },
+        "step": {
+          "x": 0,
+          "y": 0
+        },
+        "ahead": 160,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Weaver",
+        "at": 6700,
+        "count": 3,
+        "offset": {
+          "x": -10,
+          "y": -2
+        },
+        "step": {
+          "x": 10,
+          "y": 2
+        },
+        "ahead": 130,
+        "aheadStep": 10,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Turret",
+        "at": 7300,
+        "count": 4,
+        "offset": {
+          "x": -9,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 30,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 7800,
+        "count": 8,
+        "offset": {
+          "x": -30,
+          "y": 6
+        },
+        "step": {
+          "x": -3,
+          "y": -1.5
+        },
+        "ahead": 130,
+        "aheadStep": 2,
+        "direction": 1,
+        "bonus": "LargeShield"
+      },
+      {
+        "kind": "Spinner",
+        "at": 8400,
+        "count": 5,
+        "offset": {
+          "x": -10,
+          "y": 0
+        },
+        "step": {
+          "x": 5,
+          "y": 1
+        },
+        "ahead": 160,
+        "aheadStep": 18,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Weaver",
+        "at": 9000,
+        "count": 5,
+        "offset": {
+          "x": -10,
+          "y": 3
+        },
+        "step": {
+          "x": 5,
+          "y": -1.5
+        },
+        "ahead": 130,
+        "aheadStep": 10,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Gunship",
+        "at": 9600,
+        "count": 1,
+        "offset": {
+          "x": 4,
+          "y": 4
+        },
+        "step": {
+          "x": 0,
+          "y": 0
+        },
+        "ahead": 160,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 10200,
+        "count": 6,
+        "offset": {
+          "x": 30,
+          "y": 0
+        },
+        "step": {
+          "x": 3.5,
+          "y": 1
+        },
+        "ahead": 130,
+        "aheadStep": 2,
+        "direction": -1,
+        "bonus": "SmallShield"
+      },
+      {
+        "kind": "Turret",
+        "at": 10250,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 160,
+        "aheadStep": 25,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Spinner",
+        "at": 10800,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 2
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 15,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Weaver",
+        "at": 10850,
+        "count": 3,
+        "offset": {
+          "x": -8,
+          "y": -2
+        },
+        "step": {
+          "x": 8,
+          "y": 2
+        },
+        "ahead": 130,
+        "aheadStep": 12,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Gunship",
+        "at": 11300,
+        "count": 2,
+        "offset": {
+          "x": -8,
+          "y": 3
+        },
+        "step": {
+          "x": 16,
+          "y": 0
+        },
+        "ahead": 160,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
+      }
+    ],
+    "tails": [
+      {
+        "at": 1700,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      },
+      {
+        "at": 4300,
+        "count": 1,
+        "offset": {
+          "x": -2,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      },
+      {
+        "at": 7500,
+        "count": 2,
+        "offset": {
+          "x": -3,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      },
+      {
+        "at": 10500,
+        "count": 2,
+        "offset": {
+          "x": 3,
+          "y": 0
+        },
+        "step": {
+          "x": -6,
+          "y": 1
+        }
+      }
+    ],
+    "crewEvents": [
+      {
+        "at": 80,
+        "kind": "Intro",
+        "who": "Wolf"
+      },
+      {
+        "at": 792.6884,
+        "kind": "Chase",
+        "who": "Maive"
+      },
+      {
+        "at": 2233.94,
+        "kind": "Rescue",
+        "who": "Lizzie"
+      },
+      {
+        "at": 3675.1917,
+        "kind": "Chase",
+        "who": "Pedro"
+      },
+      {
+        "at": 5116.443,
+        "kind": "Rescue",
+        "who": "Maive"
+      },
+      {
+        "at": 6557.6953,
+        "kind": "Chase",
+        "who": "Lizzie"
+      },
+      {
+        "at": 7998.947,
+        "kind": "Rescue",
+        "who": "Pedro"
+      },
+      {
+        "at": 9440.198,
+        "kind": "Chase",
+        "who": "Maive"
+      },
+      {
+        "at": 10881.45,
+        "kind": "Rescue",
+        "who": "Lizzie"
+      }
+    ],
+    "assists": [],
+    "checkpoints": {
+      "midway": 6100,
+      "preBoss": 10730,
+      "goal": 12190
+    },
+    "bossZones": [
+      {
+        "at": 10970,
+        "length": 600,
+        "bossId": "placeholder"
+      }
+    ]
+  },
+  "briefing": {
+    "lines": [
+      {
+        "speaker": "Hale",
+        "text": "Morning, squad. The range on Verdance is set up for live fire. Targets are real.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Hale",
+        "text": "Watch your six out there. If something sits on your tail, brake and let it pass.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Wolf",
+        "text": "Copy, Admiral. Wings, keep it tight and try not to embarrass me.",
+        "hold": 2
+      }
+    ],
+    "planetZoomSeconds": 3
+  }
+}

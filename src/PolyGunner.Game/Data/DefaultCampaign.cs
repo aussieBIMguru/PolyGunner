@@ -1,0 +1,217 @@
+using System.Numerics;
+using PolyGunner.Game.Combat;
+using PolyGunner.Game.Crew;
+using PolyGunner.Game.Enemies;
+using PolyGunner.Game.Flight;
+
+namespace PolyGunner.Game.Data;
+
+/// <summary>
+/// Builds the shipped <c>campaigns/Default</c> campaign from code: the original test range, converted from its code
+/// builders (rail, scatter, waves, chasers and crew cues), and three shorter variations on two branches.
+/// The JSON in the repo was written from this (<c>PolyGunner --write-default-campaign &lt;folder&gt;</c>), and a test
+/// checks the two still agree.
+/// </summary>
+public static class DefaultCampaign
+{
+    public const string TestRangeId = "test-range";
+    public const string CinderReachId = "cinder-reach";
+    public const string VeilNebulaId = "veil-nebula";
+    public const string IronholdBeltId = "ironhold-belt";
+
+    /// <summary>The whole default campaign.</summary>
+    public static Campaign Create()
+    {
+        var campaign = new Campaign
+        {
+            Info = new CampaignFile
+            {
+                Id = "Default",
+                Title = "PolyGunner",
+                StartNodeId = "node-test-range",
+            },
+            Galaxy = CreateGalaxy(),
+        };
+
+        LevelFile testRange = CreateTestRange();
+        campaign.Levels[testRange.Id] = testRange;
+
+        foreach (LevelFile level in CreateVariations())
+        {
+            campaign.Levels[level.Id] = level;
+        }
+
+        return campaign;
+    }
+
+    /// <summary>The original test course as data, exactly as the code builders lay it out.</summary>
+    public static LevelFile CreateTestRange()
+    {
+        IReadOnlyList<Vector3> points = RailPath.TestCoursePoints();
+        float length = new RailPath(points).Length;
+
+        // The old scene restarted 60 units before the end of the rail; the goal sits there.
+        float goal = MathF.Floor((length - 60f) / 10f) * 10f;
+
+        var level = new LevelFile
+        {
+            Id = TestRangeId,
+            Name = "Test Range",
+            Environment = EnvironmentPresets.Create(EnvironmentPreset.GrasslandDay),
+            Rail = new RailData { ControlPoints = [.. points.Select(Vec3.From)], BaseSpeed = new FlightTuning().CruiseSpeed },
+            Scatter = new ScatterData { Seed = 1, Density = 1f },
+            RandomAssists = true,
+        };
+
+        foreach (Wave wave in TestCourseWaves.Create())
+        {
+            if (wave.Kind == EnemyKind.Chaser)
+            {
+                level.Placements.Tails.Add(new TailPlacement
+                {
+                    At = wave.At,
+                    Count = wave.Count,
+                    Offset = Vec2.From(wave.Offset),
+                    Step = wave.Count > 1 ? Vec2.From(wave.Step) : new Vec2(6f, 0f),
+                });
+            }
+            else
+            {
+                level.Placements.Waves.Add(FromWave(wave));
+            }
+        }
+
+        foreach (CrewEventCue cue in TestCourseCrewEvents.Create(length))
+        {
+            level.Placements.CrewEvents.Add(new CrewEventPlacement
+            {
+                At = cue.At,
+                Kind = cue.Kind switch
+                {
+                    CrewEventKind.Intro => CrewEventPlacementKind.Intro,
+                    CrewEventKind.Rescue => CrewEventPlacementKind.Rescue,
+                    _ => CrewEventPlacementKind.Chase,
+                },
+                Who = cue.Who.ToString(),
+            });
+        }
+
+        level.Placements.Checkpoints = new CheckpointsData
+        {
+            Midway = MathF.Round(goal * 0.5f / 10f) * 10f,
+            PreBoss = MathF.Round(goal * 0.88f / 10f) * 10f,
+            Goal = goal,
+        };
+        level.Placements.BossZones.Add(new BossZonePlacement { At = MathF.Round(goal * 0.9f / 10f) * 10f, Length = 600f });
+
+        level.Briefing = new BriefingData
+        {
+            PlanetZoomSeconds = 3f,
+            Lines =
+            [
+                new BriefingLine { Speaker = "Hale", Text = "Morning, squad. The range on Verdance is set up for live fire. Targets are real.", Hold = 2.5f },
+                new BriefingLine { Speaker = "Hale", Text = "Watch your six out there. If something sits on your tail, brake and let it pass.", Hold = 2.5f },
+                new BriefingLine { Speaker = "Wolf", Text = "Copy, Admiral. Wings, keep it tight and try not to embarrass me.", Hold = 2f },
+            ],
+        };
+
+        return level;
+    }
+
+    /// <summary>The galaxy: Test Range leads to Cinder Reach or the Veil Nebula; both lead to Ironhold Belt.</summary>
+    public static GalaxyFile CreateGalaxy() => new()
+    {
+        Bodies =
+        [
+            new PlanetBody
+            {
+                Id = "verdance", Name = "Verdance", Position = new Vec3(-30f, 0f, 10f),
+                Planet = new PlanetParams { Radius = 6f, Primary = "#3A7AC8", Secondary = "#3F8F4A", Tertiary = "#E8EEF4", Pattern = PlanetPattern.Continents, PatternSeed = 3, Atmosphere = "#A0D0FF" },
+            },
+            new PlanetBody
+            {
+                Id = "cinder", Name = "Cinder Reach", Position = new Vec3(0f, 4f, -18f),
+                Planet = new PlanetParams { Radius = 5f, SpinSpeed = 14f, Primary = "#3A2420", Secondary = "#FF6A10", Tertiary = "#FFB030", Pattern = PlanetPattern.Lava, PatternSeed = 7, Atmosphere = "#FF5010", Moons = [new MoonData { Radius = 0.8f, Distance = 9f, Speed = 30f, Colour = "#806050" }] },
+            },
+            new NebulaBody
+            {
+                Id = "veil", Name = "Veil Nebula", Position = new Vec3(2f, -3f, 22f),
+                Size = new Vec3(18f, 7f, 12f), ColourA = "#8040C0", ColourB = "#30A0D0", PuffCount = 26, Density = 0.55f, Seed = 3,
+            },
+            new AsteroidBeltBody
+            {
+                Id = "ironhold", Name = "Ironhold Belt", Position = new Vec3(34f, 0f, 0f),
+                Shape = BeltShape.Ring, Radius = 10f, Width = 4f, RockCount = 48, Seed = 5,
+            },
+            new ArmadaBody
+            {
+                Id = "kragg-fleet", Name = "Kragg's Armada", Position = new Vec3(40f, 6f, -10f),
+                ShipCount = 5, Formation = ArmadaFormation.Wedge, Spread = 4f,
+            },
+            new PlanetBody
+            {
+                Id = "ringed-giant", Name = "Thule", Position = new Vec3(10f, -8f, -45f),
+                Planet = new PlanetParams { Radius = 9f, SpinSpeed = 6f, AxialTilt = 25f, Primary = "#C8A070", Secondary = "#A07850", Tertiary = "#E8D0A0", Pattern = PlanetPattern.Gas, Rings = new PlanetRings() },
+            },
+        ],
+        Nodes =
+        [
+            new NodeData { Id = "node-test-range", BodyId = "verdance", LevelId = TestRangeId },
+            new NodeData { Id = "node-cinder", BodyId = "cinder", LevelId = CinderReachId },
+            new NodeData { Id = "node-veil", BodyId = "veil", LevelId = VeilNebulaId },
+            new NodeData { Id = "node-ironhold", BodyId = "ironhold", LevelId = IronholdBeltId },
+        ],
+        Links =
+        [
+            new LinkData { FromNodeId = "node-test-range", ToNodeId = "node-cinder" },
+            new LinkData { FromNodeId = "node-test-range", ToNodeId = "node-veil" },
+            new LinkData { FromNodeId = "node-cinder", ToNodeId = "node-ironhold" },
+            new LinkData { FromNodeId = "node-veil", ToNodeId = "node-ironhold" },
+        ],
+    };
+
+    /// <summary>The three short follow-on levels, each made from the test range with a different look.</summary>
+    public static IEnumerable<LevelFile> CreateVariations()
+    {
+        // ---- Cinder Reach: lava world with two suns ------------------------------------------------
+        LevelFile cinder = LevelEditing.CreateVariation(CreateTestRange(), CinderReachId, "Cinder Reach", seed: 2, pointCount: 34, EnvironmentPreset.LavaWorld);
+        cinder.Environment.Backdrop.Add(new SunBackdrop { Azimuth = 35f, Elevation = 12f, Size = 5f, Colour = "#FFF0D0", GlowColour = "#FF9040", GlowSize = 1.8f });
+        cinder.Briefing.Lines =
+        [
+            new BriefingLine { Speaker = "Hale", Text = "Cinder Reach. Kragg's foundries sit in the lava fields. Knock out their turrets.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Kragg", Text = "Little pups, flying into my furnace? I'll have your hulls melted by supper.", Hold = 2.5f },
+        ];
+
+        // ---- Veil Nebula: open space, stars streaming past ----------------------------------------------
+        LevelFile veil = LevelEditing.CreateVariation(CreateTestRange(), VeilNebulaId, "Veil Nebula", seed: 3, pointCount: 30, EnvironmentPreset.DeepSpaceNebula);
+        veil.Briefing.Lines =
+        [
+            new BriefingLine { Speaker = "Hale", Text = "The Veil hides a supply route. No ground out there, so nothing to hide behind.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Lizzie", Text = "Stay close, everyone. Sensors go fuzzy in the gas.", Hold = 2f },
+        ];
+
+        // ---- Ironhold Belt: asteroid field with a moon backdrop -------------------------------------------
+        LevelFile ironhold = LevelEditing.CreateVariation(CreateTestRange(), IronholdBeltId, "Ironhold Belt", seed: 4, pointCount: 38, EnvironmentPreset.AsteroidField);
+        ironhold.Briefing.Lines =
+        [
+            new BriefingLine { Speaker = "Hale", Text = "Kragg's armada is massing at Ironhold. Punch through the belt and break them up.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Kragg", Text = "Come, then. My fleet has been so bored waiting for you.", Hold = 2f },
+            new BriefingLine { Speaker = "Wolf", Text = "Let's not keep him waiting. Wings, on me.", Hold = 2f },
+        ];
+
+        return [cinder, veil, ironhold];
+    }
+
+    private static WavePlacement FromWave(Wave wave) => new()
+    {
+        Kind = wave.Kind,
+        At = wave.At,
+        Count = wave.Count,
+        Offset = Vec2.From(wave.Offset),
+        Step = Vec2.From(wave.Step),
+        Ahead = wave.Ahead,
+        AheadStep = wave.AheadStep,
+        Direction = wave.Direction,
+        Bonus = wave.Bonus,
+    };
+}

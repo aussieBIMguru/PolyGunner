@@ -16,13 +16,24 @@ public enum PropKind
 
     /// <summary>Arch straddling the rail - fly through the opening.</summary>
     Arch,
+
+    /// <summary>Thin tall pillar.</summary>
+    Post,
+
+    /// <summary>Free-standing frame sized to the screen box - fly through it.</summary>
+    Gate,
 }
 
 /// <summary>A placed prop. Scale is applied before yaw rotation, then translation.</summary>
 public readonly record struct Prop(PropKind Kind, float RailDistance, Vector3 Position, float Yaw, Vector3 Scale)
 {
     /// <summary>Collision boxes in unscaled local space.</summary>
-    public IReadOnlyList<Box3> Boxes => Kind == PropKind.Arch ? TerrainMeshes.ArchBoxes : TerrainMeshes.PillarBoxes;
+    public IReadOnlyList<Box3> Boxes => Kind switch
+    {
+        PropKind.Arch => TerrainMeshes.ArchBoxes,
+        PropKind.Gate => TerrainMeshes.GateBoxes,
+        _ => TerrainMeshes.PillarBoxes,
+    };
 
     /// <summary>Model matrix for rendering.</summary>
     public Matrix4x4 Model =>
@@ -97,12 +108,25 @@ public sealed class PropField
     /// </summary>
     /// <param name="rail">Rail to decorate.</param>
     /// <param name="seed">Layout seed.</param>
-    public static PropField GenerateTestCourse(RailPath rail, int seed = 1)
+    public static PropField GenerateTestCourse(RailPath rail, int seed = 1) => new(Scatter(rail, seed));
+
+    /// <summary>
+    /// Procedural scenery along a rail: a row every 14 units (divided by <paramref name="density"/>) with towers well off
+    /// to the sides, every fifth row something on the flight line (a tall tower or a low block), and every
+    /// seventeenth row an arch to thread. <paramref name="kinds"/> limits which of Pillar, Block and Arch are used;
+    /// the rhythm stays the same when a kind is left out. With the defaults this is exactly the M1 test course.
+    /// </summary>
+    public static List<Prop> Scatter(RailPath rail, int seed = 1, float density = 1f, IReadOnlyCollection<PropKind>? kinds = null)
     {
         const float startDistance = 160f;
-        const float spacing = 14f;
+        const float baseSpacing = 14f;
         const int archEvery = 17;
         const int obstacleEvery = 5;
+
+        bool pillars = kinds?.Contains(PropKind.Pillar) ?? true;
+        bool blocks = kinds?.Contains(PropKind.Block) ?? true;
+        bool arches = kinds?.Contains(PropKind.Arch) ?? true;
+        float spacing = baseSpacing / Math.Clamp(density, 0.1f, 10f);
 
         var props = new List<Prop>();
         int step = 0;
@@ -116,15 +140,19 @@ public sealed class PropField
 
             if (step % archEvery == 0)
             {
-                // Opening sits a few units above the rail so cruising height threads it.
-                float scale = (railHeight + 3.5f) / TerrainMeshes.ArchOpeningHeight;
-                props.Add(new Prop(PropKind.Arch, d, ground, yaw, new Vector3(scale)));
+                if (arches)
+                {
+                    // Opening sits a few units above the rail so cruising height threads it.
+                    float scale = (railHeight + 3.5f) / TerrainMeshes.ArchOpeningHeight;
+                    props.Add(new Prop(PropKind.Arch, d, ground, yaw, new Vector3(scale)));
+                }
+
                 continue;
             }
 
             // Scenery towers well off to the sides.
             int towers = 1 + (int)(Hash.Unit(step, seed, 0) * 2f);
-            for (int i = 0; i < towers; i++)
+            for (int i = 0; i < towers && pillars; i++)
             {
                 float side = Hash.Unit(step, seed, 10 + i) < 0.5f ? -1f : 1f;
                 float lateral = side * (13f + (Hash.Unit(step, seed, 20 + i) * 35f));
@@ -142,9 +170,12 @@ public sealed class PropField
                 if (Hash.Unit(step, seed, 51) < 0.6f)
                 {
                     // Tall tower: sidestep it.
-                    props.Add(new Prop(PropKind.Pillar, d, position, yaw, new Vector3(3.5f, 34f, 3.5f)));
+                    if (pillars)
+                    {
+                        props.Add(new Prop(PropKind.Pillar, d, position, yaw, new Vector3(3.5f, 34f, 3.5f)));
+                    }
                 }
-                else
+                else if (blocks)
                 {
                     // Low wide block: its top sits below cruising height, so diving hits it.
                     float height = railHeight - 2.2f;
@@ -153,11 +184,11 @@ public sealed class PropField
             }
         }
 
-        return new PropField(props);
+        return props;
     }
 
     /// <summary>Yaw that turns local +X to the frame's right (so props square up to the rail).</summary>
-    private static float YawFacing(RailFrame frame) => MathF.Atan2(-frame.Right.Z, frame.Right.X);
+    public static float YawFacing(RailFrame frame) => MathF.Atan2(-frame.Right.Z, frame.Right.X);
 
     private int LowerBound(float distance)
     {

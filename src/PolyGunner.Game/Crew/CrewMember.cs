@@ -51,4 +51,14 @@ public static class Roster
 
     /// <summary>Profile for a crew member.</summary>
     public static CrewProfile Profile(CrewMember member) => _profiles[member];
+
+    /// <summary>True if <paramref name="pilotId"/> names a built-in pilot.</summary>
+    public static bool IsKnown(string pilotId) => TryParse(pilotId, out _);
+
+    /// <summary>Looks up a pilot by id (case-sensitive, as stored in campaign files).</summary>
+    public static bool TryParse(string? pilotId, out CrewMember member)
+    {
+        member = default;
+        return pilotId is not null && Enum.TryParse(pilotId, ignoreCase: false, out member) && Enum.IsDefined(member);
+    }
 }

@@ -79,6 +79,9 @@ public sealed class CombatWorld
     /// <summary>When false, the spawn script is paused (debug).</summary>
     public bool SpawningEnabled { get; set; } = true;
 
+    /// <summary>False in space levels: shots don't stop at world y = 0.</summary>
+    public bool HasGround { get; set; } = true;
+
     /// <summary>What happened in the most recent <see cref="Update"/> (the crew react to it).</summary>
     public CombatStepResult LastStep { get; private set; }
 
@@ -376,7 +379,7 @@ public sealed class CombatWorld
     private bool HitsScenery(Vector3 railPosition, float radius)
     {
         Vector3 world = RailSpace.ToWorld(_rail, railPosition);
-        return world.Y < 0f || _props.TryCollide(world, radius, railPosition.Z, out _, out _);
+        return (HasGround && world.Y < 0f) || _props.TryCollide(world, radius, railPosition.Z, out _, out _);
     }
 
     /// <summary>
@@ -396,7 +399,7 @@ public sealed class CombatWorld
                 continue;
             }
 
-            if (shot.Position.Z < player.Z - EnemyShotBehind || RailSpace.ToWorld(_rail, shot.Position).Y < -1f)
+            if (shot.Position.Z < player.Z - EnemyShotBehind || (HasGround && RailSpace.ToWorld(_rail, shot.Position).Y < -1f))
             {
                 Projectiles.RemoveAt(i);
                 continue;

@@ -7,6 +7,7 @@ using PolyGunner.Engine.Rendering;
 using PolyGunner.Game.Audio;
 using PolyGunner.Game.Combat;
 using PolyGunner.Game.Crew;
+using PolyGunner.Game.Data;
 using PolyGunner.Game.Enemies;
 using PolyGunner.Game.Flight;
 using PolyGunner.Game.Hud;
@@ -47,8 +48,9 @@ public sealed class TestRangeScene : IScene
     private static readonly SceneLighting _lighting = new(new Vector3(-0.4f, -1f, -0.35f), 0.35f);
     private static readonly Vector4 _flashWhite = Palette.Glow(1f, 1f, 1f);
 
-    private readonly RailPath _rail = RailPath.CreateTestCourse();
-    private readonly PlayerShip _ship = new();
+    private readonly LevelRuntime _level;
+    private readonly RailPath _rail;
+    private readonly PlayerShip _ship;
     private readonly ChaseCamera _chase = new();
     private readonly AudioPlayer? _audio;
     private readonly List<Mesh> _meshes = [];
@@ -73,6 +75,8 @@ public sealed class TestRangeScene : IScene
     private Mesh? _pillarMesh;
     private Mesh? _blockMesh;
     private Mesh? _archMesh;
+    private Mesh? _postMesh;
+    private Mesh? _gateMesh;
     private Mesh? _laserMesh;
     private Mesh? _hyperMesh;
     private Mesh? _deflectedMesh;
@@ -89,14 +93,28 @@ public sealed class TestRangeScene : IScene
     private float _hitFlash;
     private ReticleScreen _reticles;
 
-    /// <summary>Creates the scene. With no audio player it runs silently.</summary>
-    public TestRangeScene(AudioPlayer? audio = null)
+    /// <summary>Creates the scene for a level. With no audio player it runs silently.</summary>
+    public TestRangeScene(LevelFile level, AudioPlayer? audio = null)
     {
         _audio = audio;
+        _level = LevelBuilder.Build(level);
+        _rail = _level.Rail;
+
+        // Space levels have no ground to bounce on: a crash tumbles and blows up in mid-air.
+        var tuning = new FlightTuning { CruiseSpeed = level.Rail.BaseSpeed };
+        if (!_level.HasGround)
+        {
+            tuning = tuning with { CrashMaxSeconds = 1.5f };
+        }
+
+        _ship = new PlayerShip(tuning);
+        ClearColour = level.Environment.Sky.Mode == SkyMode.Off
+            ? Vector3.Zero
+            : HexColour.ParseOrMagenta(level.Environment.Sky.Top);
     }
 
     /// <inheritdoc />
-    public Vector3 ClearColour { get; } = new(0.36f, 0.55f, 0.85f);
+    public Vector3 ClearColour { get; }
 
     /// <summary>Completed laps of the test rail.</summary>
     public int Laps { get; private set; }
@@ -104,9 +122,9 @@ public sealed class TestRangeScene : IScene
     /// <inheritdoc />
     public void Load(GL gl)
     {
-        _props = PropField.GenerateTestCourse(_rail);
-        _combat = new CombatWorld(_rail, _props, TestCourseWaves.Create());
-        _squad = new Squadron(TestCourseCrewEvents.Create(_rail.Length));
+        _props = _level.Props;
+        _combat = new CombatWorld(_rail, _props, _level.Waves) { HasGround = _level.HasGround };
+        _squad = new Squadron(_level.CrewCues) { AssistsEnabled = _level.Level.RandomAssists };
         if (_audio is not null)
         {
             _sounds = new SoundBoard(_audio);
@@ -121,11 +139,16 @@ public sealed class TestRangeScene : IScene
 
         // ---- World -----------------------------------------------------------------------
         _shipMesh = Upload(ShipMeshes.PlayerFighter());
+        List<string> groundColours = _level.Level.Environment.Ground.Colours;
         _groundMesh = Upload(TerrainMeshes.CheckerPatch(
-            GroundTilesPerSide, GroundTileSize, Palette.Hex(0x3F8F4A), Palette.Hex(0x34783D)));
+            GroundTilesPerSide, GroundTileSize,
+            HexColour.Lit(groundColours.ElementAtOrDefault(0)),
+            HexColour.Lit(groundColours.ElementAtOrDefault(1) ?? groundColours.ElementAtOrDefault(0))));
         _pillarMesh = Upload(TerrainMeshes.Pillar(Palette.Hex(0x9AA3B5), Palette.Hex(0xE0A030)));
         _blockMesh = Upload(TerrainMeshes.Pillar(Palette.Hex(0x8A5A44), Palette.Hex(0xD04030)));
         _archMesh = Upload(TerrainMeshes.Arch(Palette.Hex(0xB5874F), Palette.Hex(0xD9D9D9)));
+        _postMesh = Upload(TerrainMeshes.Pillar(Palette.Hex(0xC8CCD4), Palette.Hex(0xE04030)));
+        _gateMesh = Upload(TerrainMeshes.Gate(Palette.Hex(0x7A8494), Palette.Glow(1f, 0.8f, 0.2f)));
 
         // ---- Enemies, each with a white hit-flash twin -------------------------------------
         foreach (EnemyKind kind in Enum.GetValues<EnemyKind>())
@@ -163,7 +186,7 @@ public sealed class TestRangeScene : IScene
 
         _chase.Snap(_rail, _ship);
         BeginLevel();
-        Console.WriteLine($"Test course: {_rail.Length:0} units, {_props.Props.Count} props, {_combat.Script.Waves.Count} enemy waves, {_squad.Cues.Count} crew cues");
+        Console.WriteLine($"{_level.Level.Name}: {_rail.Length:0} units, {_props.Props.Count} props, {_combat.Script.Waves.Count} enemy waves, {_squad.Cues.Count} crew cues");
         Console.WriteLine(_audio?.IsAvailable == true ? "Audio: OpenAL ready" : "Audio: silent");
     }
 
@@ -185,14 +208,15 @@ public sealed class TestRangeScene : IScene
         bool rollingBefore = _ship.IsDeflecting;
         bool rechargingBefore = _ship.Boost.IsRecharging;
 
-        _ship.Update(deltaSeconds, FlightControls.From(input), RailSpace.GroundY(_rail, _ship.RailDistance));
+        float groundY = _level.HasGround ? RailSpace.GroundY(_rail, _ship.RailDistance) : float.NegativeInfinity;
+        _ship.Update(deltaSeconds, FlightControls.From(input), groundY);
         if (_crashRequested)
         {
             _crashRequested = false;
             _ship.ForceCrash();
         }
 
-        if (_ship.RailDistance >= _rail.Length - 60f)
+        if (_ship.RailDistance >= _level.Goal)
         {
             Laps++;
             Restart();
@@ -252,20 +276,25 @@ public sealed class TestRangeScene : IScene
         flat.Begin(camera, context.Aspect, context.TargetSize, _lighting, context.Settings);
 
         // Ground patch follows the camera, snapped to two tiles so the checker stays fixed to the world.
-        float snap = GroundTileSize * 2f;
-        float groundX = MathF.Floor(camera.Position.X / snap) * snap;
-        float groundZ = MathF.Floor(camera.Position.Z / snap) * snap;
-        flat.Draw(_groundMesh, Matrix4x4.CreateTranslation(groundX, 0f, groundZ));
+        if (_level.HasGround)
+        {
+            float snap = GroundTileSize * 2f;
+            float groundX = MathF.Floor(camera.Position.X / snap) * snap;
+            float groundZ = MathF.Floor(camera.Position.Z / snap) * snap;
+            flat.Draw(_groundMesh, Matrix4x4.CreateTranslation(groundX, 0f, groundZ));
+        }
 
         // Props from just behind the camera out to the pop-in distance.
         float distance = _ship.RailDistance;
-        float drawLimit = distance + context.Settings.PopInDistance;
+        float drawLimit = distance + _level.Level.Environment.CullDistance;
         foreach (Prop prop in _props.Range(distance - PropsBehind, drawLimit))
         {
             Mesh mesh = prop.Kind switch
             {
                 PropKind.Arch => _archMesh,
                 PropKind.Block => _blockMesh,
+                PropKind.Post => _postMesh!,
+                PropKind.Gate => _gateMesh!,
                 _ => _pillarMesh,
             };
             flat.Draw(mesh, prop.Model);
@@ -330,7 +359,7 @@ public sealed class TestRangeScene : IScene
         var subtitle = new Vector4(0.85f, 0.9f, 1f, fade);
         var shadow = new Vector4(0f, 0f, 0f, 0.6f * fade);
 
-        const string name = "TEST RANGE";
+        string name = _level.Level.Name.ToUpperInvariant();
         const string strap = "WOLF SQUADRON - ALL WINGS";
         float y = (HudRenderer.CanvasHeight / 2f) - 14f;
         PixelFont.Draw(hud, (HudRenderer.CanvasWidth - PixelFont.Measure(name, 3)) / 2f, y, name, title, 3, shadow);
@@ -712,9 +741,9 @@ public sealed class TestRangeScene : IScene
 
         RailFrame frame = _rail.Evaluate(_ship.RailDistance);
 
-        // ---- Ground (y = 0) -----------------------------------------------------------
+        // ---- Ground (y = 0), unless this is a space level ------------------------------
         Vector3 position = frame.ToWorld(_ship.Offset);
-        if (position.Y - radius < 0f)
+        if (_level.HasGround && position.Y - radius < 0f)
         {
             float penetration = radius - position.Y;
             damaged |= _ship.ApplyHit(frame.ToBox(Vector3.UnitY), penetration, tuning.GroundDamage);
@@ -785,6 +814,15 @@ public sealed class TestRangeScene : IScene
 
                 // Leg: back toward the opening in the middle.
                 return new Vector2(lateral >= 0f ? -1f : 1f, 0f);
+            }
+
+            case PropKind.Gate:
+            {
+                // Frame: back toward the middle of the opening, along whichever axis is further out.
+                float vertical = shipPosition.Y - prop.Position.Y;
+                return MathF.Abs(lateral) / MathF.Max(prop.Scale.X, 0.1f) >= MathF.Abs(vertical) / MathF.Max(prop.Scale.Y, 0.1f)
+                    ? new Vector2(lateral >= 0f ? -1f : 1f, 0f)
+                    : new Vector2(0f, vertical >= 0f ? -1f : 1f);
             }
 
             default:

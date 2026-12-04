@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "Default",
+  "title": "PolyGunner",
+  "settings": {
+    "shipClass": "Interceptor",
+    "leadPilot": "Wolf",
+    "wingmates": [
+      "Lizzie",
+      "Pedro",
+      "Maive"
+    ],
+    "startingLives": 3,
+    "startingBombs": 3
+  },
+  "startNodeId": "node-test-range"
+}

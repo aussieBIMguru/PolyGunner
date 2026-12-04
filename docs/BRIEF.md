@@ -181,6 +181,18 @@ About every eighth of a level, a wingmate either **chases** a target running fro
 | **M6** | Audio | Synth SFX for everything, sequencer with level and boss tracks |
 | **M7** | Shell | Title, star-map stub, pause, game over, settings and rebinding, debug menu complete |
 
+## 12a. Dogfight levels (design intent, not built yet)
+
+Added in Round 4 as groundwork only. `LevelFile.mode` is `Rail` today; `Dogfight` is reserved, and the validator refuses it with "not yet supported".
+
+- **Free flight, not rails.** A dogfight level is a bounded 3D volume of space (the space environment: stars, backdrop, no ground). The player and every other ship actually fly around in it, with full yaw, pitch and speed control, not a screen box on a rail.
+- **Arena edge.** Reaching the boundary triggers a short cutscene that turns the ship round (a loop or U-turn the player doesn't steer), then control returns, pointing back into the fight.
+- **Squad versus squad.** The player's four ships (lead plus three wingmates) against a rival squadron. Which side is "good" depends on who you're flying as. Rival aces have more HP, names, portraits and their own comms lines (taunts, reactions, retreats).
+- **Everyone fights everyone.** Enemy craft dogfight the player *and* the wingmates; the wingmates fight back on their own. Shots hit whoever they reach, so ships can hit each other in the crossfire. The aim is to take the rivals out before they take your squad out.
+- **Positioning matters.** Enemies come up behind you, and you can manoeuvre behind or around them in turn. Braking to force an overshoot, breaking off when hit and coming back round all carry over from the rail game.
+- **Shared AI.** `TailBehaviour` (Round 4, §5a of the editor brief) is the seed of the dogfight AI. It's written against relative positions and speeds rather than the rail, so the same states (approach, tail, overshoot, veer off, re-acquire, disengage) can drive free-flight pursuers later. Each state change has a bark hook for rival taunts.
+- Still to design: the free-flight camera and controls, arena size and edge cutscene, the radar or off-screen indicators, win/lose conditions, and how wingmates pick targets.
+
 ## 13. Out of Scope (for now)
 
 All-range or free-roam modes, branching paths, multiplayer, recorded voice, external model files, story campaign beyond the stub, save slots, achievements.

@@ -120,7 +120,10 @@ public sealed class RailPath
     /// The M1 test course: a few hundred metres straight, then gentle weaving left/right with
     /// rolling altitude, about 12 km long (~5 minutes at cruise speed).
     /// </summary>
-    public static RailPath CreateTestCourse()
+    public static RailPath CreateTestCourse() => new(TestCoursePoints());
+
+    /// <summary>The test course's control points (the source for the default campaign's <c>test-range</c> level).</summary>
+    public static IReadOnlyList<Vector3> TestCoursePoints()
     {
         const int pointCount = 62;
         const float spacing = 200f;
@@ -133,7 +136,7 @@ public sealed class RailPath
             points.Add(new Vector3(weave, altitude, -i * spacing));
         }
 
-        return new RailPath(points);
+        return points;
     }
 
     private static Vector3 CatmullRom(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float t)

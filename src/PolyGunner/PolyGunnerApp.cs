@@ -42,9 +42,13 @@ public sealed class PolyGunnerApp : IDisposable
     private int _sceneRedrawsSinceTitle;
     private int _lastTriangleCount;
 
+    private readonly Func<AudioPlayer?, IScene> _createScene;
+
     /// <summary>Creates the window (not shown until <see cref="Run"/>).</summary>
-    public PolyGunnerApp()
+    /// <param name="createScene">Builds the scene to run once the GL context and audio exist.</param>
+    public PolyGunnerApp(Func<AudioPlayer?, IScene> createScene)
     {
+        _createScene = createScene;
         WindowOptions options = WindowOptions.Default with
         {
             Title = "PolyGunner",
@@ -72,7 +76,7 @@ public sealed class PolyGunnerApp : IDisposable
         _hud = new HudRenderer(_gl);
 
         _audio = AudioPlayer.Create();
-        _scene = new TestRangeScene(_audio);
+        _scene = _createScene(_audio);
         _scene.Load(_gl);
 
         Console.WriteLine($"OpenGL {_gl.GetStringS(StringName.Version)} on {_gl.GetStringS(StringName.Renderer)}");

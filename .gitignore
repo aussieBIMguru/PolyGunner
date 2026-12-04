@@ -29,3 +29,7 @@ Thumbs.db
 # PolyGunner runtime files
 crash.log
 settings.json
+
+# Campaign save backups
+campaigns/**/*.bak
+campaigns/**/*.tmp
