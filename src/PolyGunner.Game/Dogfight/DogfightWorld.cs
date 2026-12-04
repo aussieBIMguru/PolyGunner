@@ -380,7 +380,7 @@ public sealed class DogfightWorld
             {
                 bool hyper = Status.LaserTier == LaserTier.Hyper;
                 DogfightShotKind kind = hyper ? DogfightShotKind.HyperLaser : DogfightShotKind.Laser;
-                int damage = hyper ? Weapons.HyperDamage : Weapons.LaserDamage;
+                float damage = hyper ? Weapons.HyperDamage : Weapons.TwinDamage;
                 float radius = hyper ? Weapons.HyperRadius : Weapons.LaserRadius;
                 Vector3 offset = right * Weapons.WingGunSpacing;
                 AddShot(muzzle - offset, velocity, kind, FighterSide.Squad, Player, damage, radius, life);
@@ -512,7 +512,7 @@ public sealed class DogfightWorld
 
     // ---- Shots ------------------------------------------------------------------------------------------
 
-    private void AddShot(Vector3 position, Vector3 velocity, DogfightShotKind kind, FighterSide side, Fighter owner, int damage, float radius, float life) =>
+    private void AddShot(Vector3 position, Vector3 velocity, DogfightShotKind kind, FighterSide side, Fighter owner, float damage, float radius, float life) =>
         _shots.Add(new DogfightShot
         {
             Position = position,
@@ -736,6 +736,17 @@ public sealed class DogfightWorld
         {
             Vector3 slot = aceSlots[i % aceSlots.Length] + new Vector3(0f, 0f, -40f * (i / aceSlots.Length));
             _aces[i].Place(centre + new Vector3(0f, 0f, -gap) + slot, MathF.PI, 0f, Tuning.AiCruiseSpeed);
+        }
+
+        // Fang Squadron scrambles the moment the fight starts: each ace breaks a different way (climb, dive, hard
+        // left, hard right) instead of flying in formation into the squad's guns.
+        (float Turn, float Climb)[] breaks = [(0.35f, 1f), (-1f, 0.2f), (1f, -0.2f), (-0.35f, -0.8f)];
+        int index = 0;
+        foreach (FighterBrain brain in _brains.Where(b => b.Self.Side == FighterSide.Rivals))
+        {
+            (float turn, float climb) = breaks[index % breaks.Length];
+            brain.Scramble(Tuning.AceScrambleSeconds + (0.25f * index), turn, climb);
+            index++;
         }
     }
 

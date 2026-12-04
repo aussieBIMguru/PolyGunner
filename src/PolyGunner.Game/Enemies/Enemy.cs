@@ -639,6 +639,33 @@ public abstract class Enemy
         return IsDestroyed;
     }
 
+    /// <summary>
+    /// Applies fractional damage (the twin laser's half-point bolts): whole points come off at once and the rest
+    /// carries over to the next hit. Returns true if this hit destroyed it.
+    /// </summary>
+    public bool TakeDamage(float damage, bool byPlayer = true)
+    {
+        if (!IsHittable || damage <= 0f || IsShielded)
+        {
+            return false;
+        }
+
+        _damageCarry += damage;
+        int whole = (int)MathF.Floor(_damageCarry + 1e-4f);
+        _damageCarry = MathF.Max(0f, _damageCarry - whole);
+        if (whole > 0)
+        {
+            return TakeDamage(whole, byPlayer);
+        }
+
+        LastHitByPlayer = byPlayer;
+        HitFlash = 1f;
+        _hitPending = true;
+        return false;
+    }
+
+    private float _damageCarry;
+
     /// <summary>Destroys it outright, ignoring any shield (a ship breaking up takes its parts with it).</summary>
     public void Destroy(bool byPlayer = true)
     {

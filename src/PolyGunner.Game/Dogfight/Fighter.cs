@@ -222,6 +222,8 @@ public sealed class Fighter
         Position += Forward * Speed * deltaSeconds;
     }
 
+    private float _damageCarry;
+
     /// <summary>True once the fight is won: hits no longer land.</summary>
     public bool IsInvulnerable { get; set; }
 
@@ -229,7 +231,7 @@ public sealed class Fighter
     /// Takes <paramref name="damage"/> hits from <paramref name="attacker"/>. Returns true if that shot it down (it
     /// starts falling). Ignored unless flying.
     /// </summary>
-    public bool TakeHit(int damage, Fighter? attacker)
+    public bool TakeHit(float damage, Fighter? attacker)
     {
         if (State != FighterState.Flying || IsInvulnerable)
         {
@@ -238,7 +240,12 @@ public sealed class Fighter
 
         HitFlash = 1f;
         LastAttacker = attacker ?? LastAttacker;
-        Health = Math.Max(0, Health - Math.Max(1, damage));
+
+        // Half-point hits (the twin laser) carry over: whole points come off as they add up.
+        _damageCarry += MathF.Max(0f, damage);
+        int whole = (int)MathF.Floor(_damageCarry + 1e-4f);
+        _damageCarry -= whole;
+        Health = Math.Max(0, Health - whole);
         if (Health > 0)
         {
             return false;

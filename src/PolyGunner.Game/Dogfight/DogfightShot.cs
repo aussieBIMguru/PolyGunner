@@ -34,7 +34,7 @@ public struct DogfightShot
     /// <summary>Who fired it (kill credit).</summary>
     public Fighter Owner;
 
-    public int Damage;
+    public float Damage;
     public float Radius;
     public float Age;
     public float Life;

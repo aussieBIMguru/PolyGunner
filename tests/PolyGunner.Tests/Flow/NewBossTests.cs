@@ -309,6 +309,32 @@ public class NewBossTests
     }
 }
 
+/// <summary>Laser strength by tier: single 1 a shot, twin 1.5 (0.75 a bolt), hyper 2 (1 a bolt).</summary>
+public class LaserTierDamageTests
+{
+    [Fact]
+    public void Tiers_Are1_1point5_And2_AShot()
+    {
+        var tuning = new WeaponTuning();
+        Assert.Equal(1f, tuning.LaserDamage);
+        Assert.Equal(1.5f, tuning.TwinDamage * 2f);
+        Assert.Equal(2f, tuning.HyperDamage * 2f);
+    }
+
+    [Fact]
+    public void PartPointsCarryOver_SoFourTwinBoltsTakeThreeHealth()
+    {
+        var target = new DummyEnemy(Vector3.Zero, health: 3);
+        for (int i = 0; i < 3; i++)
+        {
+            Assert.False(target.TakeDamage(0.75f));
+        }
+
+        Assert.Equal(1, target.Health);
+        Assert.True(target.TakeDamage(0.75f));
+    }
+}
+
 /// <summary>Once a mission is won nothing can bring the squad down.</summary>
 public class VictorySafetyTests
 {

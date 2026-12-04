@@ -51,7 +51,7 @@ public struct Projectile
     public float Radius;
 
     /// <summary>Damage to enemies (player shots).</summary>
-    public int Damage;
+    public float Damage;
 
     /// <summary>Shield damage to the player (enemy shots).</summary>
     public float ShieldDamage;

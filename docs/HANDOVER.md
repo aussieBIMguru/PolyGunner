@@ -40,6 +40,10 @@ Warrior. It's a blue Continents planet ("Tidecrest") on the map, uses the action
 
 **Aiming past the box edge** (asked at the end of the round): held against an edge of the flight box and still pushing outward, the nose keeps turning that way over about a third of a second (`PlayerShip.EdgeAim`; `FlightTuning.EdgeAimPitch` 0.4 and `EdgeAimYaw` 0.45 on top of the normal limits). Pitch goes up to 0.75 rad instead of 0.35, and yaw up to 0.6 instead of 0.15. The shots and reticles follow, so you can hit the Robo Warrior's head or guns off to the side of the Battlecruiser. Let go or move off the edge and it eases back. Before, the movement that sets the nose's angle was zeroed at the edge, so the aim flattened out exactly when you needed it.
 
+**Laser balance** (asked at the end of the round): the single laser is unchanged (1 a shot). The twin laser is now 0.75 a bolt, so **1.5× a single shot** (it was 2×). The hyper laser is 1 a bolt, so **2×** (it was 4×). Part points carry over between hits on the same target (`Enemy.TakeDamage(float)`, and the same on dogfight fighters). The numbers are `WeaponTuning.LaserDamage`, `TwinDamage` and `HyperDamage`.
+
+**Fang Squadron scrambles** (asked at the end of the round): the aces used to fly in formation head-on into the squad and get shredded in the crossfire. They now break formation the moment the fight starts, one climbing, one diving and two peeling off hard left and right, all on boost, for about 2.6 s (`DogfightTuning.AceScrambleSeconds`). Then they turn back to fight.
+
 **Title screen** (`Scenes/TitleScene.cs`, `Hud/TitleLogo.cs`, `Meshes/TitleMeshes.cs`): a chrome-and-fire italic
 "POLYGUNNER" logo that slides in, flashes and gets a laser underline; a star vortex swirling toward the camera over
 glowing spiral arms; Corsairs and Interceptors dogfighting Bandits and Chasers across it (bolts, kills, warp-ins); a

@@ -32,6 +32,9 @@ public sealed class FighterBrain
     private float _evadeCooldown;
     private float _evadeTurn;
     private float _evadeClimb;
+    private float _scrambleTime;
+    private float _scrambleTurn;
+    private float _scrambleClimb;
 
     /// <summary>Creates a brain for <paramref name="self"/>.</summary>
     public FighterBrain(Fighter self, DogfightTuning tuning, Random random)
@@ -64,10 +67,31 @@ public sealed class FighterBrain
         _retargetTimer = 0f;
         _evadeTime = 0f;
         _evadeCooldown = 0f;
+        _scrambleTime = 0f;
     }
 
-    /// <summary>Makes <paramref name="target"/> the target now (tests, scripted moments).</summary>
+    /// <summary>True while it's still breaking away at the start of the fight.</summary>
+    public bool IsScrambling => _scrambleTime > 0f;
+
+    /// <summary>
+    /// The opening break: for <paramref name="seconds"/> it boosts away turning <paramref name="turn"/> and climbing
+    /// <paramref name="climb"/> (each -1..1), ignoring everything but the arena edge, then picks a fight.
+    /// </summary>
+    public void Scramble(float seconds, float turn, float climb)
+    {
+        _scrambleTime = seconds;
+        _scrambleTurn = turn;
+        _scrambleClimb = climb;
+    }
+
+    /// <summary>Makes <paramref name="target"/> the target now (tests, scripted moments); ends any opening scramble.</summary>
     public void SetTarget(Fighter? target)
+    {
+        _scrambleTime = 0f;
+        AssignTarget(target);
+    }
+
+    private void AssignTarget(Fighter? target)
     {
         Target = target;
         _retargetTimer = _tuning.RetargetMin + (_random.NextSingle() * (_tuning.RetargetMax - _tuning.RetargetMin));
@@ -105,6 +129,14 @@ public sealed class FighterBrain
             }
 
             return DogfightGeometry.SteerToward(Self, inward, _tuning.AiCruiseSpeed, 1.2f);
+        }
+
+        // ---- The opening scramble: break formation before the squads meet -------------------------------
+        if (_scrambleTime > 0f)
+        {
+            _scrambleTime -= deltaSeconds;
+            Mode = BrainMode.Evade;
+            return new FighterInput(_scrambleTurn, _scrambleClimb, _tuning.AiBoostSpeed, 1.15f);
         }
 
         // ---- Something on our tail: break hard for a moment ------------------------------------------
@@ -216,7 +248,7 @@ public sealed class FighterBrain
             }
         }
 
-        SetTarget(best ?? crowded);
+        AssignTarget(best ?? crowded);
     }
 
     private bool TooLow(ArenaBounds arena) => arena.HasGround && Self.Position.Y < arena.Floor * 0.6f;

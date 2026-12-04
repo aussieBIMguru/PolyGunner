@@ -267,6 +267,29 @@ public class DogfightAiTests
     }
 
     [Fact]
+    public void FangSquadron_ScramblesAtTheStart_InsteadOfFlyingIntoTheSquadsGuns()
+    {
+        DogfightWorld world = Fight.World();
+        List<Fighter> aces = [.. world.Aces];
+        Assert.All(world.Brains.Where(b => b.Self.Side == FighterSide.Rivals), b => Assert.True(b.IsScrambling));
+        Assert.All(world.Brains.Where(b => b.Self.Side == FighterSide.Squad), b => Assert.False(b.IsScrambling));
+
+        static float Spread(List<Fighter> fighters)
+        {
+            Vector3 middle = fighters.Aggregate(Vector3.Zero, (s, f) => s + f.Position) / fighters.Count;
+            return fighters.Max(f => Vector3.Distance(f.Position, middle));
+        }
+
+        float before = Spread(aces);
+        Fight.Run(world, 2f);
+        Assert.True(Spread(aces) > before + 15f, "the formation breaks up");
+        Assert.All(aces, a => Assert.True(a.IsFlying, "nobody is shot down in the opening seconds"));
+
+        Fight.Run(world, 2f);
+        Assert.All(world.Brains, b => Assert.False(b.IsScrambling));
+    }
+
+    [Fact]
     public void AnAceOnThePlayersTail_Fires_AndHits()
     {
         DogfightWorld world = Fight.World(Fight.Steady(), [EnemyAces.Vex]);

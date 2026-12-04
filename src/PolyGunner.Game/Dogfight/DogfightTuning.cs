@@ -123,6 +123,9 @@ public sealed record DogfightTuning
     /// <summary>Seconds before the AI opens fire after the fight starts (the opening head-on pass is just for show).</summary>
     public float HoldFireSeconds { get; init; } = 6.5f;
 
+    /// <summary>How long the aces break away at the start before turning to fight.</summary>
+    public float AceScrambleSeconds { get; init; } = 2.6f;
+
     // ---- AI guns -------------------------------------------------------------------------------------
     public float AceFireInterval { get; init; } = 0.3f;
 

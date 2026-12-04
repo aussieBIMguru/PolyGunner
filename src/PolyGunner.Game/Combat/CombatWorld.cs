@@ -376,7 +376,12 @@ public sealed class CombatWorld
             Owner = ProjectileOwner.Player,
             Velocity = velocity,
             Radius = hyper ? Tuning.HyperRadius : Tuning.LaserRadius,
-            Damage = hyper ? Tuning.HyperDamage : Tuning.LaserDamage,
+            Damage = tier switch
+            {
+                LaserTier.Hyper => Tuning.HyperDamage,
+                LaserTier.Twin => Tuning.TwinDamage,
+                _ => Tuning.LaserDamage,
+            },
             Life = Tuning.LaserLife,
         };
 
