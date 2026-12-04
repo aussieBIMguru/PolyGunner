@@ -1,5 +1,6 @@
 using System.Numerics;
 using PolyGunner.Game.Data;
+using PolyGunner.Game.Editing;
 using PolyGunner.Game.Flow;
 using PolyGunner.Game.Galaxy;
 
@@ -84,6 +85,90 @@ public class GalaxyLayoutTests
         (Vector3 centre, float radius) = GalaxyLayout.Bounds(galaxy);
 
         Assert.All(galaxy.Bodies, b => Assert.True(Vector3.Distance(centre, b.Position.ToVector3()) <= radius));
+    }
+}
+
+public class GalaxyEditingTests
+{
+    [Fact]
+    public void AddedBodies_GetUniqueIds_AtThePointGiven()
+    {
+        Campaign campaign = DefaultCampaign.Create();
+        string a = GalaxyEditing.AddBody(campaign, BodyKind.Planet, new Vector3(1f, 2f, 3f));
+        string b = GalaxyEditing.AddBody(campaign, BodyKind.Planet, Vector3.Zero);
+
+        Assert.NotEqual(a, b);
+        Assert.Equal(new Vec3(1f, 2f, 3f), campaign.Galaxy.Bodies.First(x => x.Id == a).Position);
+        Assert.IsType<PlanetBody>(campaign.Galaxy.Bodies.First(x => x.Id == b));
+    }
+
+    [Fact]
+    public void DeletingABody_LeavesItsNodesWhereTheyWere()
+    {
+        Campaign campaign = DefaultCampaign.Create();
+        BodyData verdance = campaign.Galaxy.Bodies.First(b => b.Id == "verdance");
+        NodeData node = campaign.Galaxy.Nodes.First(n => n.BodyId == "verdance");
+
+        GalaxyEditing.DeleteBody(campaign, "verdance");
+
+        Assert.Null(node.BodyId);
+        Assert.Equal(verdance.Position, node.Position);
+        Assert.DoesNotContain(CampaignValidator.Validate(campaign), i => i.Severity == IssueSeverity.Error && i.Target.Path.Contains(node.Id));
+    }
+
+    [Fact]
+    public void Links_RefuseSelfAndDuplicates_AndDeletingANodeDropsItsRoutes()
+    {
+        Campaign campaign = DefaultCampaign.Create();
+        int before = campaign.Galaxy.Links.Count;
+
+        Assert.False(GalaxyEditing.AddLink(campaign, "node-cinder", "node-cinder"));
+        Assert.False(GalaxyEditing.AddLink(campaign, "node-test-range", "node-cinder"));
+        Assert.True(GalaxyEditing.AddLink(campaign, "node-cinder", "node-veil"));
+        Assert.Equal(before + 1, campaign.Galaxy.Links.Count);
+
+        GalaxyEditing.DeleteNode(campaign, "node-veil");
+        Assert.DoesNotContain(campaign.Galaxy.Links, l => l.FromNodeId == "node-veil" || l.ToNodeId == "node-veil");
+        Assert.True(GalaxyEditing.RemoveLink(campaign, "node-test-range", "node-cinder"));
+    }
+
+    [Fact]
+    public void AnUnlinkedNode_IsFlaggedAsUnreachable_UntilARouteReachesIt()
+    {
+        Campaign campaign = DefaultCampaign.Create();
+        string body = GalaxyEditing.AddBody(campaign, BodyKind.Nebula, Vector3.Zero);
+        string node = GalaxyEditing.AddNode(campaign, body, Vector3.Zero, DefaultCampaign.TestRangeId);
+
+        Assert.Contains(CampaignValidator.Validate(campaign), i => i.Target.Path == $"nodes[{node}]");
+
+        GalaxyEditing.AddLink(campaign, "node-ironhold", node);
+        Assert.DoesNotContain(CampaignValidator.Validate(campaign), i => i.Target.Path == $"nodes[{node}]");
+    }
+
+    [Fact]
+    public void TheFirstNodeOfAnEmptyGalaxy_BecomesTheStart()
+    {
+        Campaign campaign = DefaultCampaign.Create();
+        campaign.Galaxy = new GalaxyFile();
+        campaign.Info.StartNodeId = string.Empty;
+
+        string node = GalaxyEditing.AddNode(campaign, null, new Vector3(4f, 0f, 0f), DefaultCampaign.TestRangeId);
+
+        Assert.Equal(node, campaign.Info.StartNodeId);
+        Assert.Equal(new Vec3(4f, 0f, 0f), campaign.Galaxy.Nodes[0].Position);
+    }
+
+    [Fact]
+    public void MovingANodeOffItsBody_KeepsItInPlace()
+    {
+        Campaign campaign = DefaultCampaign.Create();
+        NodeData node = campaign.Galaxy.Nodes.First(n => n.BodyId == "cinder");
+        Vector3 before = GalaxyLayout.Anchor(campaign.Galaxy, node);
+
+        GalaxyEditing.SetNodeBody(campaign, node.Id, null);
+
+        Assert.Null(node.BodyId);
+        Assert.Equal(before, GalaxyLayout.Anchor(campaign.Galaxy, node));
     }
 }
 

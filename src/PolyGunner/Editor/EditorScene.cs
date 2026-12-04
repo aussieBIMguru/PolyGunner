@@ -18,6 +18,7 @@ internal enum EditorPage
 {
     Level,
     Squad,
+    Galaxy,
 }
 
 /// <summary>
@@ -39,6 +40,7 @@ internal sealed partial class EditorScene : IGuiScene
     private EditorMeshes? _meshes;
     private LevelViewport? _viewport;
     private SquadPanel? _squadPanel;
+    private GalaxyView? _galaxy;
     private EditorPage _page = EditorPage.Level;
     private SoundBoard? _sounds;
     private GameFlow? _playtest;
@@ -96,6 +98,7 @@ internal sealed partial class EditorScene : IGuiScene
         _meshes = new EditorMeshes(gl);
         _viewport = new LevelViewport(gl, _meshes);
         _squadPanel = new SquadPanel(gl, _meshes);
+        _galaxy = new GalaxyView(gl);
         if (_audio is not null)
         {
             _sounds = new SoundBoard(_audio);
@@ -138,6 +141,7 @@ internal sealed partial class EditorScene : IGuiScene
             _viewport.Tool = null;
         }
 
+        _galaxy?.CancelTool();
         return true; // Esc never quits the editor; use File > Quit or close the window
     }
 
@@ -161,6 +165,7 @@ internal sealed partial class EditorScene : IGuiScene
         _playtest = null;
         _viewport?.Dispose();
         _squadPanel?.Dispose();
+        _galaxy?.Dispose();
         _meshes?.Dispose();
         _sounds?.Silence();
     }
@@ -195,6 +200,9 @@ internal sealed partial class EditorScene : IGuiScene
                 case EditorPage.Squad:
                     SquadPanel.DrawSettings(_doc);
                     break;
+                case EditorPage.Galaxy:
+                    _galaxy?.DrawInspector(_doc);
+                    break;
                 default:
                     InspectorPanel.Draw(_doc, _viewport);
                     break;
@@ -211,6 +219,9 @@ internal sealed partial class EditorScene : IGuiScene
             {
                 case EditorPage.Squad:
                     _squadPanel?.DrawPreview(_doc, context, deltaSeconds);
+                    break;
+                case EditorPage.Galaxy:
+                    _galaxy?.Draw(_doc, context, deltaSeconds);
                     break;
                 default:
                     _viewport.Draw(_doc, context, deltaSeconds);
@@ -229,6 +240,7 @@ internal sealed partial class EditorScene : IGuiScene
     private string ViewportTitle() => _page switch
     {
         EditorPage.Squad => "Squad and ship###Viewport",
+        EditorPage.Galaxy => "Galaxy map###Viewport",
         _ => _doc.Level is { } level ? $"Level: {level.Name} [{level.Id}]###Viewport" : "Level###Viewport",
     };
 
@@ -378,6 +390,11 @@ internal sealed partial class EditorScene : IGuiScene
             _page = EditorPage.Squad;
         }
 
+        if (ImGui.Selectable("Galaxy map", _page == EditorPage.Galaxy))
+        {
+            _page = EditorPage.Galaxy;
+        }
+
         if (ImGui.TreeNodeEx("Levels", ImGuiTreeNodeFlags.DefaultOpen))
         {
             foreach ((string id, LevelFile level) in _doc.Campaign.Levels)
@@ -429,15 +446,18 @@ internal sealed partial class EditorScene : IGuiScene
 
             ImGui.EndPopup();
         }
-
-        ImGui.Spacing();
-        ImGui.TextDisabled("Galaxy map (R4 P5)");
     }
 
     private void DrawPalette()
     {
         if (_viewport is null)
         {
+            return;
+        }
+
+        if (_page == EditorPage.Galaxy && _galaxy is not null)
+        {
+            DrawGalaxyPalette(_galaxy);
             return;
         }
 
@@ -467,6 +487,50 @@ internal sealed partial class EditorScene : IGuiScene
 
         ImGui.Spacing();
         ImGui.TextWrapped("Pick an item, then click in the view to place it. Placement snaps to 10 units; hold Alt to place freely.");
+    }
+
+    private void DrawGalaxyPalette(GalaxyView galaxy)
+    {
+        ImGui.SeparatorText("Bodies");
+        foreach (BodyKind kind in Enum.GetValues<BodyKind>())
+        {
+            if (ImGui.Selectable($"Add {kind switch { BodyKind.AsteroidBelt => "asteroid belt", _ => kind.ToString().ToLowerInvariant() }}"))
+            {
+                galaxy.AddBody(_doc, kind);
+            }
+        }
+
+        ImGui.SeparatorText("Nodes and routes");
+        if (ImGui.Selectable(galaxy.SelectedBody is null ? "Add node (free)" : "Add node on selected body"))
+        {
+            galaxy.AddNodeOn(_doc, galaxy.SelectedBody);
+        }
+
+        if (ImGui.Selectable("Link tool", galaxy.LinkTool))
+        {
+            galaxy.LinkTool = !galaxy.LinkTool;
+            galaxy.LinkFrom = null;
+        }
+
+        if (ImGui.Selectable("Delete selected (Del)"))
+        {
+            galaxy.DeleteSelected(_doc);
+        }
+
+        ImGui.SeparatorText("View");
+        if (ImGui.Selectable("Frame all"))
+        {
+            galaxy.FrameAll(_doc.Campaign.Galaxy);
+        }
+
+        bool animate = galaxy.Animate;
+        if (ImGui.Checkbox("Animate", ref animate))
+        {
+            galaxy.Animate = animate;
+        }
+
+        ImGui.Spacing();
+        ImGui.TextWrapped("New bodies and free nodes go where the camera is looking. Routes are one-way: link tool, click A then B.");
     }
 
     private void DrawValidation()
@@ -501,6 +565,32 @@ internal sealed partial class EditorScene : IGuiScene
     /// <summary>Opens the level an issue is about and selects the item its path names, if it can.</summary>
     private void JumpTo(ValidationIssue issue)
     {
+        if (issue.Target.Area == IssueArea.Galaxy || issue.Target.Path == "startNodeId")
+        {
+            // Galaxy issues name things as nodes[id] or bodies[id]: open the map and select it.
+            _page = EditorPage.Galaxy;
+            Match named = Regex.Match(issue.Target.Path, @"^(nodes|bodies)\[(.+)\]");
+            if (_galaxy is not null && named.Success)
+            {
+                if (named.Groups[1].Value == "nodes")
+                {
+                    _galaxy.SelectedNode = named.Groups[2].Value;
+                }
+                else
+                {
+                    _galaxy.SelectedBody = named.Groups[2].Value;
+                }
+            }
+
+            return;
+        }
+
+        if (issue.Target.Area == IssueArea.Campaign)
+        {
+            _page = EditorPage.Squad;
+            return;
+        }
+
         if (issue.Target.LevelId is not { } levelId || !_doc.Campaign.Levels.ContainsKey(levelId))
         {
             return;
@@ -610,7 +700,11 @@ internal sealed partial class EditorScene : IGuiScene
 
         if (ImGui.IsKeyPressed(ImGuiKey.Delete, false))
         {
-            if (_viewport is { Focus: ViewportFocus.RailPoint, SelectedRailPoint: >= 0 })
+            if (_page == EditorPage.Galaxy)
+            {
+                _galaxy?.DeleteSelected(_doc);
+            }
+            else if (_viewport is { Focus: ViewportFocus.RailPoint, SelectedRailPoint: >= 0 })
             {
                 _viewport.DeleteRailPoint(_doc);
             }

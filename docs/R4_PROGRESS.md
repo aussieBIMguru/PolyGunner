@@ -74,4 +74,18 @@ Git: `C:\Users\Gavin\AppData\Local\GitHubDesktop\app-3.7.1\resources\app\git\cmd
 - 286 tests pass. Smoke: squad page, Corsair + Sable lead preview, play-test with Sable's roll call in a Corsair.
 - Known: HUD life icons are still the Interceptor silhouette.
 
-## P5 Galaxy map: next
+## P5 Galaxy map: done
+- `Meshes/GalaxyMeshes` (belt rocks, capital-ship armada, Bayer-dithered nebula, `Extent`), `Galaxy/GalaxyRenderer`
+  (3-shell twinkling starfield, spinning planets with rings/atmosphere/moons, turning belts, bobbing armadas),
+  `Galaxy/GalaxyLayout` (anchors, icon positions, bounds, link/node states, route arc), `Galaxy/RouteChooser`.
+- `Scenes/GalaxyMapScene`: three-quarter swaying camera, HUD icons and dotted routes in four states, names, lead's ship
+  hovering and flying the route. GameFlow uses it (AfterMap → briefing or campaign complete). `RunState.Travelled`.
+- Debug: End in a level clears it (all F keys taken). Smoke script: arrows/End/Home now sent as extended keys; `drag:` step.
+- `Editing/GalaxyEditing` (add/delete body, add/delete node, link/unlink, node on/off body, unique ids).
+- Editor "Galaxy map" page: `GalaxyView` (orbit camera, select, XZ drag / Alt-Y drag, link tool, right-click unlink,
+  START marker, names), Inspector for nodes (level incl. "New level...", body, offset, start, routes) and every body kind
+  (planet incl. radius and moons), Palette with add/delete/link/frame. Validation galaxy issues jump to the node.
+- Default galaxy: Thule moved clear of Cinder Reach; Ironhold rocks larger.
+- 302 tests. Smoke: map at start, End-clear, route switch, flight, galaxy editor drag + undo.
+
+## P6 Briefings: next
