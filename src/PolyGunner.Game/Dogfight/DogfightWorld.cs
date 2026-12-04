@@ -214,11 +214,13 @@ public sealed class DogfightWorld
             Fighter? fighter = _wingmates.FirstOrDefault(w => w.Pilot == pilot);
             if (fighter is null)
             {
-                return new WingmateResult(pilot.ToString(), 0, 0);
+                // Sat this one out after being shot down last time: back next mission.
+                return new WingmateResult(pilot.ToString(), 0, 0, WingmateStatus.Resting);
             }
 
             int health = fighter.IsFlying ? (int)MathF.Ceiling(fighter.Health / (float)Tuning.WingmateHullPerHealth) : 0;
-            return new WingmateResult(pilot.ToString(), Math.Clamp(health, 0, Wingmate.MaxHealth), fighter.Kills);
+            health = Math.Clamp(health, 0, Wingmate.MaxHealth);
+            return new WingmateResult(pilot.ToString(), health, fighter.Kills, WingmateResult.StatusFor(Wingmate.MaxHealth, health));
         }),
     ];
 

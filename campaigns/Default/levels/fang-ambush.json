@@ -1,0 +1,100 @@
+{
+  "id": "fang-ambush",
+  "name": "Fang Ambush",
+  "planetName": null,
+  "mode": "Dogfight",
+  "environment": {
+    "preset": "Space",
+    "ground": {
+      "mode": "None",
+      "pattern": "Flat",
+      "scheme": "Metal",
+      "colours": [
+        "#5A6270",
+        "#6E7684",
+        "#485060"
+      ],
+      "patternScale": 20,
+      "seed": 1
+    },
+    "sky": {
+      "mode": "Off",
+      "top": "#000000",
+      "bottom": "#000000",
+      "horizonHaze": null,
+      "fadeColour": null,
+      "fadeStart": 0.6
+    },
+    "clouds": null,
+    "backdrop": [
+      {
+        "kind": "Sun",
+        "colour": "#FFF2B0",
+        "glowColour": "#FFB040",
+        "glowSize": 2,
+        "azimuth": 40,
+        "elevation": 10,
+        "size": 5
+      }
+    ],
+    "stars": {
+      "density": 1.2,
+      "layers": 3,
+      "colour": "#FFFFFF",
+      "twinkle": 0.3,
+      "streak": 1
+    },
+    "cullDistance": 140,
+    "music": "siege"
+  },
+  "rail": {
+    "controlPoints": [
+      {
+        "x": 0,
+        "y": 8,
+        "z": 0
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -400
+      }
+    ],
+    "baseSpeed": 40
+  },
+  "boss": "none",
+  "randomAssists": true,
+  "placements": {
+    "props": [],
+    "waves": [],
+    "tails": [],
+    "crewEvents": [],
+    "assists": [],
+    "checkpoints": {
+      "midway": null,
+      "preBoss": null,
+      "goal": 390
+    },
+    "scatterZones": []
+  },
+  "briefing": {
+    "lines": [
+      {
+        "speaker": "Hale",
+        "text": "Fang Squadron is waiting past the belt. Four aces, no escorts. Take them all down.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Kragg",
+        "text": "My Fangs will pick your little squad apart.",
+        "hold": 2
+      },
+      {
+        "speaker": "Lead",
+        "text": "Four on four. Pick a target and stay on it.",
+        "hold": 2
+      }
+    ],
+    "planetZoomSeconds": 3
+  }
+}

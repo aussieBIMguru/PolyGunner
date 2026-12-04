@@ -18,6 +18,7 @@ public static class DefaultCampaign
     public const string CinderReachId = "cinder-reach";
     public const string VeilNebulaId = "veil-nebula";
     public const string IronholdBeltId = "ironhold-belt";
+    public const string FangAmbushId = "fang-ambush";
 
     /// <summary>The whole default campaign.</summary>
     public static Campaign Create()
@@ -174,6 +175,11 @@ public static class DefaultCampaign
                 Id = "ringed-giant", Name = "Thule", Position = new Vec3(40f, -14f, -64f),
                 Planet = new PlanetParams { Radius = 9f, SpinSpeed = 6f, AxialTilt = 25f, Primary = "#C8A070", Secondary = "#A07850", Tertiary = "#E8D0A0", Pattern = PlanetPattern.Gas, Rings = new PlanetRings() },
             },
+            new ArmadaBody
+            {
+                Id = "fang-nest", Name = "Fang Nest", Position = new Vec3(52f, 2f, 8f),
+                ShipCount = 4, Formation = ArmadaFormation.Wedge, Spread = 3f,
+            },
         ],
         Nodes =
         [
@@ -181,6 +187,7 @@ public static class DefaultCampaign
             new NodeData { Id = "node-cinder", BodyId = "cinder", LevelId = CinderReachId },
             new NodeData { Id = "node-veil", BodyId = "veil", LevelId = VeilNebulaId },
             new NodeData { Id = "node-ironhold", BodyId = "ironhold", LevelId = IronholdBeltId },
+            new NodeData { Id = "node-fang", BodyId = "fang-nest", LevelId = FangAmbushId },
         ],
         Links =
         [
@@ -188,10 +195,11 @@ public static class DefaultCampaign
             new LinkData { FromNodeId = "node-test-range", ToNodeId = "node-veil" },
             new LinkData { FromNodeId = "node-cinder", ToNodeId = "node-ironhold" },
             new LinkData { FromNodeId = "node-veil", ToNodeId = "node-ironhold" },
+            new LinkData { FromNodeId = "node-ironhold", ToNodeId = "node-fang" },
         ],
     };
 
-    /// <summary>The three short follow-on levels, each made from the test range with a different look.</summary>
+    /// <summary>The three short follow-on levels, each made from the test range with a different look, then the dogfight.</summary>
     public static IEnumerable<LevelFile> CreateVariations()
     {
         // ---- Cinder Reach: lava world with two suns ------------------------------------------------
@@ -233,7 +241,34 @@ public static class DefaultCampaign
             new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Let's not keep him waiting. Wings, on me.", Hold = 2f },
         ];
 
-        return [cinder, veil, ironhold];
+        return [cinder, veil, ironhold, CreateFangAmbush()];
+    }
+
+    /// <summary>
+    /// Fang Ambush: the 4-on-4 dogfight against Kragg's aces, past Ironhold. Free flight, so it has no placements;
+    /// the short rail is only there so the editor has something to draw.
+    /// </summary>
+    public static LevelFile CreateFangAmbush()
+    {
+        var level = new LevelFile
+        {
+            Id = FangAmbushId,
+            Name = "Fang Ambush",
+            Mode = LevelMode.Dogfight,
+            Environment = EnvironmentPresets.Create(EnvironmentPreset.Space),
+            Rail = new RailData { ControlPoints = [new Vec3(0f, 8f, 0f), new Vec3(0f, 8f, -400f)] },
+        };
+
+        level.Environment.Music = "siege";
+        level.Placements.Checkpoints.Goal = 390f;
+        level.Briefing.Lines =
+        [
+            new BriefingLine { Speaker = "Hale", Text = "Fang Squadron is waiting past the belt. Four aces, no escorts. Take them all down.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Kragg", Text = "My Fangs will pick your little squad apart.", Hold = 2f },
+            new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Four on four. Pick a target and stay on it.", Hold = 2f },
+        ];
+
+        return level;
     }
 
     private static WavePlacement FromWave(Wave wave) => new()

@@ -140,6 +140,21 @@
         "y": -14,
         "z": -64
       }
+    },
+    {
+      "kind": "Armada",
+      "shipCount": 4,
+      "formation": "Wedge",
+      "spread": 3,
+      "hullColour": "#704048",
+      "drift": 0.5,
+      "id": "fang-nest",
+      "name": "Fang Nest",
+      "position": {
+        "x": 52,
+        "y": 2,
+        "z": 8
+      }
     }
   ],
   "nodes": [
@@ -186,6 +201,17 @@
         "y": 3,
         "z": 0
       }
+    },
+    {
+      "id": "node-fang",
+      "bodyId": "fang-nest",
+      "position": null,
+      "levelId": "fang-ambush",
+      "iconOffset": {
+        "x": 0,
+        "y": 3,
+        "z": 0
+      }
     }
   ],
   "links": [
@@ -204,6 +230,10 @@
     {
       "fromNodeId": "node-veil",
       "toNodeId": "node-ironhold"
+    },
+    {
+      "fromNodeId": "node-ironhold",
+      "toNodeId": "node-fang"
     }
   ]
 }

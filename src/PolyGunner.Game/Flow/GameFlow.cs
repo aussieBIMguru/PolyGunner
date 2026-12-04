@@ -359,9 +359,14 @@ public sealed class GameFlow : IScene
             new(result.LevelName.ToUpperInvariant(), MenuLine.Blue),
             MenuLine.Gap,
             new($"HITS {result.Hits:000}", MenuLine.White, 2),
-            new($"HIT RATE {MathF.Round(result.HitRate * 100f):0}%  ({result.ShotsHit}/{result.ShotsFired})", MenuLine.White),
-            MenuLine.Gap,
         ];
+
+        if (result.ShotsFired > 0)
+        {
+            lines.Add(new($"HIT RATE {MathF.Round(result.HitRate * 100f):0}%  ({result.ShotsHit}/{result.ShotsFired})", MenuLine.White));
+        }
+
+        lines.Add(MenuLine.Gap);
 
         // Crew notes: who's fine, who's hurt, who's sitting the next one out, who's back.
         foreach (WingmateResult wingmate in result.Wingmates)

@@ -244,6 +244,16 @@ public class DefaultCampaignTests
     }
 
     [Fact]
+    public void ShippedCampaign_EndsWithTheFangDogfight_AfterIronhold()
+    {
+        Campaign campaign = DefaultCampaign.Create();
+
+        Assert.Equal(LevelMode.Dogfight, campaign.Levels[DefaultCampaign.FangAmbushId].Mode);
+        Assert.Contains(campaign.Galaxy.Links, l => l.FromNodeId == "node-ironhold" && l.ToNodeId == "node-fang");
+        Assert.Equal(PirateStation.Id, campaign.Levels[DefaultCampaign.IronholdBeltId].Boss);
+    }
+
+    [Fact]
     public void ShippedCampaign_PassesValidation()
     {
         Result<Campaign, LoadError> loaded = CampaignStore.Load(DataTestHelpers.RepoDefaultCampaign());
@@ -292,10 +302,10 @@ public class DefaultCampaignTests
     }
 
     [Fact]
-    public void Galaxy_HasFourLevelsOnTwoBranches()
+    public void Galaxy_HasFiveLevels_WithTwoBranchesInTheMiddle()
     {
         Campaign campaign = DefaultCampaign.Create();
-        Assert.Equal(4, campaign.Levels.Count);
+        Assert.Equal(5, campaign.Levels.Count);
         Assert.Equal(2, campaign.Galaxy.Links.Count(l => l.FromNodeId == campaign.Info.StartNodeId));
         Assert.Equal(2, campaign.Galaxy.Links.Count(l => l.ToNodeId == "node-ironhold"));
     }
