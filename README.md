@@ -63,6 +63,10 @@ On the galaxy map, Left / Right choose a route and Fire flies it. In a briefing,
 The boost meter only works from full. A barrel roll deflects enemy shots. When a chaser sits on your tail, **brake** to make
 it overshoot, or boost twice to lose it.
 
+Some levels end in a boss fight (the Pirate Station: shoot the generators and the hangar while they're open, then the exposed core), and Fang
+Ambush is a free-flight 4-on-4 dogfight: it's won when all four of Kragg's aces are down. A wingmate shot down sits out
+the next mission.
+
 ### Debug keys (dev builds only; an exported game has none)
 
 | Key | Effect |
@@ -70,7 +74,7 @@ it overshoot, or boost twice to lose it.
 | F1 / F2 / F3 / F4 / F5 / F6 | Resolution / scene refresh rate / vertex snap / light bands / 15-bit colour / wireframe |
 | F7 / F8 / F9 | God mode / cycle laser tier / enemy spawns on or off |
 | F10 / F11 / F12 | Trigger a crew event / crash / music on or off |
-| End | Clear the level now |
+| End | Clear the level now (on a boss level: skip to the victory outro) |
 | Backspace | Restart the level |
 | Esc | Quit (or back to the editor from a play-test) |
 

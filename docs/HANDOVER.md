@@ -4,6 +4,70 @@
 design), `docs/EDITOR_BRIEF.md` (the editor's) and `docs/DECISIONS.md` (every judgement call made while you were away).
 `docs/R4_PROGRESS.md` is the phase-by-phase log.*
 
+## Round 5: new enemies, scatter zones, bosses, the dogfight (4 Dec 2026, done while Gavin was away)
+
+All on `develop` in three commits plus a merge: `eea61d5` (enemies, zones, boss, outro, crew bench, hit rate),
+`7188fce` (merge of `feature/dogfight`) and `8540475` (Fang Ambush in the default campaign). `dotnet build` 0 warnings,
+**405/405 tests**. **Nothing in this round has been seen on screen or played**: no smoke runs were done, as you were at
+the desk. All of it needs a look, and every number is a first guess.
+
+**New enemies** (`Enemies/HeavyEnemies.cs`, `Flyers.cs`, `Robot.cs`; meshes in `Meshes/HeavyEnemyMeshes.cs`; all placeable in the editor palette):
+
+| Kind | What it does |
+|---|---|
+| PlasmaBaller | Stationary octagonal drum. As you approach it charges (it glows) and throws 3 volleys of 3 slow plasma balls. 6 hits. |
+| Turret | Now half height. Once you've flown past, it turns and fires two more pairs at your back (8–55 units behind). 3 hits. |
+| MissileLauncher | Ground pod, like the turret; launches a slow homing torpedo (shootable, 1 hit) every few seconds, behind too. |
+| Splitter | Three-pod ship that holds station 48 ahead, level with you (6 hits); shot down, it breaks into 3 shards that fan out and fire. |
+| Robot | 7-unit bipedal walker that strides across the screen (it needs ground) carrying 3 crates; they drop, land and become solid obstacles. 16 hits. |
+| Kamikaze | Trails you. Shot down, its burning wreck lunges straight at you (can't be shot off course; barrel-roll or dodge). |
+| PlasmaBomb | Floating mine; within 30 units it goes off in a 12-ball plasma ring. |
+| Phoenix | Flapping bird-ship that weaves ahead; now and then it brakes hard so you fly into it. |
+
+**Obstacles and scatter zones.** `LevelFile.Scatter` is gone; a level now has `placements.scatterZones`, each either the whole
+level or a stretch (`at`, `length`), with a seed, density and kinds: Pillar, Block, Arch (as before), **RiseTower** (rows of
+three towers that sink and shoot up in turn, so one is always down), **CrossBar** (bars sliding across or up and down the
+screen), **Asteroids** (tumbling rocks, works in space) and **Armada** (capital ships either side of the route; they're
+spawned as `CapitalShip` waves, not props). Place a zone from the palette ("Scatter zone"); the Level tab has "Add
+whole-level zone". Zones are bands in the level view and the overview strip.
+
+**Capital ships** (`Enemies/CapitalShip.cs`): built from a seed (3 hull shapes, size, part layout), blinking running lights,
+armoured hull you can crash into. On the face toward the path: 3–5 lit windows, 2–3 turrets and maybe a missile
+launcher. Shoot out every window and it sinks away smoking with its guns switched off.
+
+**Bosses.** Each level has `boss`: `"none"` (the level ends at the goal) or `"pirate-station"`. **The goal gate is gone.** On a
+boss level the rail runs on 24,000 units past the goal (`LevelBuilder.BossArenaLength`), nothing is scattered there,
+reaching the goal starts the fight, and it carries on until the boss is dead. The **Pirate Station** (`Enemies/PirateStation.cs`,
+`Flow/BossFight.cs`) holds station 80 ahead: two generator boxes on the left take turns opening (4.5 s) to show their cores,
+the hangar on the right opens every 11 s and launches 3 Weavers, and it fires missiles. Destroy all three parts and the core
+is exposed: it fires plasma fans and faster missiles until it dies. Wingmates chip in every 14 s or so. Its health bar at the
+top shows "PIRATE STATION". Test Range and Ironhold Belt have it; Cinder Reach and Veil Nebula don't.
+
+**Victory outro** (`Crew/VictoryOutro.cs`). The boss blows apart. The squad forms up on you (downed pilots excepted), the
+lead calls the win, each wingmate reports their status ("good" or "damaged" lines, new for all 8 pilots), the lead says
+"head home", and everyone boosts off while the camera holds still. Then the level-clear screen. End (debug) jumps straight here.
+
+**Crew bench and debrief.** A wingmate shot down sits out the next mission, then comes back at full health. Damage short of
+that carries over as before. The level-clear screen adds **HIT RATE nn% (hits/shots)** and a line per wingmate: OK, DAMAGED,
+DOWN – OUT NEXT MISSION, or RESTED – BACK NEXT MISSION.
+
+**The dogfight** (`Dogfight/`, `Scenes/DogfightScene.cs`, built on a separate branch and merged): `mode: Dogfight` levels now
+play as free flight inside a cylinder arena (turn-around at the edges) against **Fang Squadron**, Kragg's four aces (Vex
+the viper, Gnash the hyena, Talon the hawk, Krunch the rhino; portraits and voices in `Crew/EnemyAces.cs`,
+`Hud/AcePortraits.cs`). It's 4 against 4: your wingmates fight too, everyone can tail and be tailed, and the aces taunt
+the lead now and then (and after a hit), complain when hurt, and give a defeat line as they go down. The level is cleared
+when all four aces are down. The new level **Fang Ambush** comes after Ironhold Belt and is now the campaign's last stop.
+
+**Data:** schema version **2**. Old files migrate on load: a level-wide `scatter` becomes a whole-level zone; `bossZones`
+are removed and a level that had any gets `boss: "pirate-station"`, otherwise `"none"`. Checkpoints now hold midway,
+pre-boss and goal only. The validator errors on an unknown boss or a zero-length zone, warns when a boss level has no
+pre-boss checkpoint, and warns when ground enemies (Turret, MissileLauncher, Robot) are placed in a level with no ground.
+
+**Assumptions to check:** that "loops until beaten" means the boss keeps going (no timer) rather than the level looping; the
+boss's numbers (40 core hits, 12 per generator, 16 for the hangar); the Weaver as the hangar's fighter; "takes a few shots" as 6
+for the baller; a downed crewmate missing exactly one mission; the dogfight going last in the campaign; Kragg's
+aces as the dogfight's enemy crew.
+
 ## Round 4: where things stand
 
 Every phase ends green: `dotnet build` with 0 warnings, **336/336 tests** (after the music work), and a smoke run of anything visual. Each phase is
@@ -20,7 +84,7 @@ a local commit on `develop`; nothing has been pushed.
 | **P6 Briefings** | ✅ Commanders Hale and Kragg, planet zoom, typed lines; editor Briefing tab with preview. | Runtime briefing, editor preview. |
 | **P7 Export** | ✅ File → Export Game, `game.json` play-only startup, `--export`. | Exported exe: title → map → briefing → level. |
 | **P8 Docs** | ✅ This file, README, DECISIONS. | – |
-| Dogfight levels | Design intent only (`Mode: Dogfight` is in the data; the level plays as a rail level). See below. | – |
+| Dogfight levels | Built in Round 5 (see above). | – |
 
 **None of it has been played by hand.** Feel, balance and the new pilots' lines all want a real session.
 
@@ -109,9 +173,10 @@ tests/PolyGunner.Tests/   + Data (campaign, store, validator, builder, export), 
 ## Known issues and gaps
 
 - HUD life icons are still the Interceptor silhouette when flying a Corsair.
-- Dogfight levels are data only: `Mode: Dogfight` plays on the rail. The intent (Gavin, mid-round): free flight in a bounded
-  3D space, a short turn-around cutscene at the edge, the squad of four against an enemy squad with their own AI that
-  tail you and can be tailed, and that can hit each other. Not started.
+- Round 5 (enemies, zones, boss, outro, dogfight) is untested on screen. The editor has no dogfight-specific view: a
+  dogfight level shows its placeholder rail, and the scene ignores it.
+- The dogfight doesn't count shots, so its clear screen has no hit rate.
+- There's only one boss so far (`BossCatalog.All`); a second needs an entry there and a case in `BossFight.Start`.
 - The export is framework-dependent: the player needs the .NET 10 runtime. A self-contained publish is a later step.
 - Export uses a text field for the folder (ImGui.NET has no file dialog).
 - No in-game options screen; the music on/off is still F12 (debug).
@@ -123,7 +188,7 @@ tests/PolyGunner.Tests/   + Data (campaign, store, validator, builder, export), 
 | File | Shows |
 |---|---|
 | `p2-title.png` | The title screen (P2 menu page). |
-| `p2-ring.png`, `p2-boss.png` | A checkpoint ring ahead; the boss-zone warning banner. |
+| `p2-ring.png`, `p2-boss.png` | A checkpoint ring ahead; the boss-zone warning banner (boss zones were replaced in Round 5). |
 | `p2-clear.png`, `p2-gameover.png` | Level clear tally; game over. |
 | `p3-env-*.png` | The four default levels' environments: Test Range (grass, sky), Cinder Reach (lava, sunset), Ironhold Belt and Veil Nebula (space). |
 | `editor-level.png` | The editor on Cinder Reach: straight rail view, plan inset, pilot's eye, front inset, overview strip, Level tab. |
