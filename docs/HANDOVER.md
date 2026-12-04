@@ -115,8 +115,8 @@ tests/PolyGunner.Tests/   + Data (campaign, store, validator, builder, export), 
 - The export is framework-dependent: the player needs the .NET 10 runtime. A self-contained publish is a later step.
 - Export uses a text field for the folder (ImGui.NET has no file dialog).
 - No in-game options screen; the music on/off is still F12 (debug).
-- Map and briefing scenes don't have their own music yet (queued below).
 - Commanders only speak in briefings; they have no in-level comms lines.
+- The title, level-clear and game-over screens have no music.
 
 ## Screenshots (`docs/screenshots/r4/`, from the smoke runs; 768×576 previews of the 1280×960 window)
 
@@ -137,10 +137,14 @@ tests/PolyGunner.Tests/   + Data (campaign, store, validator, builder, export), 
 | `briefing.png` | A briefing: Admiral Hale, the planet growing, typed text. |
 | `exported-title.png`, `exported-briefing.png` | An exported game ("Star Run") at its title and first briefing. |
 
-## Queued next (Gavin, mid-round)
+## Music (done after P8, as asked mid-round)
 
-About four more chip-synth music tracks, a music selector on the galaxy map screen, and a dropdown of the tracks for the
-level's `environment.music` (it's free text in the Environment tab today).
+Five chip-synth tracks in `Audio/MusicTracks` (written as note lists, one builder): **Strike Wing** `action` (the original
+theme), **Furnace** `inferno` (lava), **Drift** `nebula` (deep space), **Siege** `siege` (armadas, bosses) and
+**Starlanes** `map` (the galaxy map and briefings). Choose them in the editor: **Environment tab → Music** for a level, and
+**Galaxy page → Palette → Map music** for the map; both have Play / Stop to audition. None of them has been listened to by
+a person yet. Furnace (13.9 s) and Siege (11.7 s) are short loops and may want a B section; levels are balanced to within
+about 20% RMS of the action theme.
 
 ## Earlier rounds
 
