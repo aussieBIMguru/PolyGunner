@@ -1,0 +1,675 @@
+{
+  "id": "cinder-reach",
+  "name": "Cinder Reach",
+  "planetName": null,
+  "mode": "Rail",
+  "environment": {
+    "preset": "LavaWorld",
+    "ground": {
+      "mode": "Planet",
+      "pattern": "Cracks",
+      "scheme": "Lava",
+      "colours": [
+        "#2A1A18",
+        "#3A2420",
+        "#FF6A10",
+        "#FFB030"
+      ],
+      "patternScale": 24,
+      "seed": 1
+    },
+    "sky": {
+      "mode": "Gradient",
+      "top": "#200808",
+      "bottom": "#A03010",
+      "horizonHaze": "#FF6020",
+      "fadeColour": "#601808",
+      "fadeStart": 0.5
+    },
+    "clouds": null,
+    "backdrop": [
+      {
+        "kind": "Sun",
+        "colour": "#FFE0A0",
+        "glowColour": "#FF5010",
+        "glowSize": 2,
+        "azimuth": -25,
+        "elevation": 25,
+        "size": 9
+      },
+      {
+        "kind": "Sun",
+        "colour": "#FFF0D0",
+        "glowColour": "#FF9040",
+        "glowSize": 1.8,
+        "azimuth": 35,
+        "elevation": 12,
+        "size": 5
+      }
+    ],
+    "stars": null,
+    "cullDistance": 140,
+    "music": "inferno"
+  },
+  "rail": {
+    "controlPoints": [
+      {
+        "x": 0,
+        "y": 8,
+        "z": 0
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -200
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -400
+      },
+      {
+        "x": 0,
+        "y": 5.501768,
+        "z": -600
+      },
+      {
+        "x": -28.904976,
+        "y": 5.7913632,
+        "z": -800
+      },
+      {
+        "x": -39.529976,
+        "y": 6.520711,
+        "z": -1000
+      },
+      {
+        "x": -30.26989,
+        "y": 7.5445933,
+        "z": -1200
+      },
+      {
+        "x": -11.0306015,
+        "y": 8.659151,
+        "z": -1400
+      },
+      {
+        "x": 3.8967304,
+        "y": 9.642467,
+        "z": -1600
+      },
+      {
+        "x": 5.6845093,
+        "y": 10.298758,
+        "z": -1800
+      },
+      {
+        "x": -3.1710835,
+        "y": 10.497354,
+        "z": -2000
+      },
+      {
+        "x": -10.948109,
+        "y": 10.19871,
+        "z": -2200
+      },
+      {
+        "x": -5.2853127,
+        "y": 9.462295,
+        "z": -2400
+      },
+      {
+        "x": 17.648546,
+        "y": 8.434724,
+        "z": -2600
+      },
+      {
+        "x": 49.720333,
+        "y": 7.320599,
+        "z": -2800
+      },
+      {
+        "x": 75.558014,
+        "y": 6.3417463,
+        "z": -3000
+      },
+      {
+        "x": 82.30935,
+        "y": 5.693061,
+        "z": -3200
+      },
+      {
+        "x": 67.87276,
+        "y": 5.5037017,
+        "z": -3400
+      },
+      {
+        "x": 42.05781,
+        "y": 5.81137,
+        "z": -3600
+      },
+      {
+        "x": 19.91507,
+        "y": 6.5548077,
+        "z": -3800
+      },
+      {
+        "x": 11.771709,
+        "y": 7.5859885,
+        "z": -4000
+      },
+      {
+        "x": 16.719034,
+        "y": 8.699606,
+        "z": -4200
+      },
+      {
+        "x": 23.926092,
+        "y": 9.6739235,
+        "z": -4400
+      },
+      {
+        "x": 20.81101,
+        "y": 10.314956,
+        "z": -4600
+      },
+      {
+        "x": 2.4257355,
+        "y": 10.495067,
+        "z": -4800
+      },
+      {
+        "x": -24.416374,
+        "y": 10.178395,
+        "z": -5000
+      },
+      {
+        "x": -45.159954,
+        "y": 9.427992,
+        "z": -5200
+      },
+      {
+        "x": -47.006683,
+        "y": 8.39327,
+        "z": -5400
+      },
+      {
+        "x": -27.47749,
+        "y": 7.280242,
+        "z": -5600
+      },
+      {
+        "x": 3.7697592,
+        "y": 6.310526,
+        "z": -5800
+      },
+      {
+        "x": 31.116888,
+        "y": 5.6771903,
+        "z": -6000
+      },
+      {
+        "x": 42.99848,
+        "y": 5.5063415,
+        "z": -6200
+      },
+      {
+        "x": 39.008266,
+        "y": 5.8319936,
+        "z": -6400
+      },
+      {
+        "x": 29.347095,
+        "y": 6.58931,
+        "z": -6600
+      }
+    ],
+    "baseSpeed": 40
+  },
+  "boss": "pirate-station",
+  "bossMusic": null,
+  "randomAssists": true,
+  "placements": {
+    "props": [],
+    "waves": [
+      {
+        "kind": "Dart",
+        "at": 400,
+        "count": 5,
+        "offset": {
+          "x": -30,
+          "y": 2
+        },
+        "step": {
+          "x": -4,
+          "y": 0.6
+        },
+        "ahead": 130,
+        "aheadStep": 3,
+        "direction": 1,
+        "bonus": "SmallShield"
+      },
+      {
+        "kind": "Dart",
+        "at": 900,
+        "count": 5,
+        "offset": {
+          "x": 30,
+          "y": -1
+        },
+        "step": {
+          "x": 4,
+          "y": 0.6
+        },
+        "ahead": 130,
+        "aheadStep": 3,
+        "direction": -1,
+        "bonus": null
+      },
+      {
+        "kind": "Weaver",
+        "at": 1400,
+        "count": 3,
+        "offset": {
+          "x": -8,
+          "y": 2
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 15,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Turret",
+        "at": 2000,
+        "count": 2,
+        "offset": {
+          "x": -7,
+          "y": 0
+        },
+        "step": {
+          "x": 14,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 40,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Spinner",
+        "at": 2500,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 1.5
+        },
+        "ahead": 150,
+        "aheadStep": 25,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 3100,
+        "count": 6,
+        "offset": {
+          "x": -30,
+          "y": 5
+        },
+        "step": {
+          "x": -3,
+          "y": -1.2
+        },
+        "ahead": 130,
+        "aheadStep": 2,
+        "direction": 1,
+        "bonus": "LargeShield"
+      },
+      {
+        "kind": "Gunship",
+        "at": 3600,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "step": {
+          "x": 0,
+          "y": 0
+        },
+        "ahead": 160,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Weaver",
+        "at": 4600,
+        "count": 4,
+        "offset": {
+          "x": -9,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 1.5
+        },
+        "ahead": 130,
+        "aheadStep": 12,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Turret",
+        "at": 4910,
+        "count": 3,
+        "offset": {
+          "x": 8,
+          "y": 0
+        },
+        "step": {
+          "x": -8,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 35,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 5400,
+        "count": 5,
+        "offset": {
+          "x": 30,
+          "y": 3
+        },
+        "step": {
+          "x": 4,
+          "y": -0.8
+        },
+        "ahead": 130,
+        "aheadStep": 3,
+        "direction": -1,
+        "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 5500,
+        "count": 5,
+        "offset": {
+          "x": -30,
+          "y": -2
+        },
+        "step": {
+          "x": -4,
+          "y": 0.8
+        },
+        "ahead": 130,
+        "aheadStep": 3,
+        "direction": 1,
+        "bonus": "SmallShield"
+      },
+      {
+        "kind": "Spinner",
+        "at": 6000,
+        "count": 4,
+        "offset": {
+          "x": -8,
+          "y": 3
+        },
+        "step": {
+          "x": 5.5,
+          "y": -2
+        },
+        "ahead": 150,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "PlasmaBaller",
+        "at": 1100,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 1
+        },
+        "step": {
+          "x": 12,
+          "y": 2
+        },
+        "ahead": 150,
+        "aheadStep": 30,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Kamikaze",
+        "at": 1850,
+        "count": 2,
+        "offset": {
+          "x": -5,
+          "y": 2
+        },
+        "step": {
+          "x": 10,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "MissileLauncher",
+        "at": 2250,
+        "count": 2,
+        "offset": {
+          "x": -8,
+          "y": 0
+        },
+        "step": {
+          "x": 16,
+          "y": 0
+        },
+        "ahead": 160,
+        "aheadStep": 40,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Splitter",
+        "at": 2800,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 2
+        },
+        "step": {
+          "x": 0,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "PlasmaBomb",
+        "at": 3350,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": -1
+        },
+        "step": {
+          "x": 6,
+          "y": 2.5
+        },
+        "ahead": 150,
+        "aheadStep": 35,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Robot",
+        "at": 3850,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 0,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Phoenix",
+        "at": 5150,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 3
+        },
+        "step": {
+          "x": 12,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 10,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Splitter",
+        "at": 6300,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 2
+        },
+        "step": {
+          "x": 12,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
+      }
+    ],
+    "tails": [
+      {
+        "at": 1700,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      },
+      {
+        "at": 4300,
+        "count": 1,
+        "offset": {
+          "x": -2,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      }
+    ],
+    "crewEvents": [
+      {
+        "at": 80,
+        "kind": "Intro",
+        "who": "Wolf"
+      },
+      {
+        "at": 802,
+        "kind": "Chase",
+        "who": "Maive"
+      },
+      {
+        "at": 2260,
+        "kind": "Rescue",
+        "who": "Lizzie"
+      },
+      {
+        "at": 3717,
+        "kind": "Chase",
+        "who": "Pedro"
+      },
+      {
+        "at": 5175,
+        "kind": "Rescue",
+        "who": "Maive"
+      }
+    ],
+    "assists": [],
+    "checkpoints": {
+      "midway": 3280,
+      "preBoss": 5580,
+      "goal": 6560
+    },
+    "scatterZones": [
+      {
+        "wholeLevel": true,
+        "at": 0,
+        "length": 600,
+        "seed": 3,
+        "density": 1,
+        "kinds": [
+          "Pillar",
+          "Block",
+          "Arch"
+        ]
+      },
+      {
+        "wholeLevel": false,
+        "at": 4950,
+        "length": 400,
+        "seed": 13,
+        "density": 1,
+        "kinds": [
+          "RiseTower"
+        ]
+      }
+    ]
+  },
+  "briefing": {
+    "lines": [
+      {
+        "speaker": "Hale",
+        "text": "Cinder Reach. Kragg\u0027s foundries sit in the lava fields. Knock out their turrets.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Kragg",
+        "text": "Little pups, flying into my furnace? I\u0027ll have your hulls melted by supper.",
+        "hold": 2.5
+      }
+    ],
+    "planetZoomSeconds": 3
+  }
+}

@@ -1,0 +1,619 @@
+{
+  "id": "veil-nebula",
+  "name": "Veil Nebula",
+  "planetName": null,
+  "mode": "Rail",
+  "environment": {
+    "preset": "DeepSpaceNebula",
+    "ground": {
+      "mode": "None",
+      "pattern": "Flat",
+      "scheme": "Alien",
+      "colours": [
+        "#5A2A78",
+        "#7A3C9A",
+        "#30C0A0"
+      ],
+      "patternScale": 20,
+      "seed": 1
+    },
+    "sky": {
+      "mode": "Off",
+      "top": "#000000",
+      "bottom": "#000000",
+      "horizonHaze": null,
+      "fadeColour": null,
+      "fadeStart": 0.6
+    },
+    "clouds": null,
+    "backdrop": [
+      {
+        "kind": "Nebula",
+        "colourA": "#8040C0",
+        "colourB": "#30A0D0",
+        "seed": 3,
+        "azimuth": -10,
+        "elevation": 8,
+        "size": 60
+      },
+      {
+        "kind": "Nebula",
+        "colourA": "#C04080",
+        "colourB": "#6040C0",
+        "seed": 8,
+        "azimuth": 50,
+        "elevation": -12,
+        "size": 35
+      }
+    ],
+    "stars": {
+      "density": 1.5,
+      "layers": 3,
+      "colour": "#E0D8FF",
+      "twinkle": 0.3,
+      "streak": 1
+    },
+    "cullDistance": 140,
+    "music": "nebula"
+  },
+  "rail": {
+    "controlPoints": [
+      {
+        "x": 0,
+        "y": 8,
+        "z": 0
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -200
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -400
+      },
+      {
+        "x": 0,
+        "y": 8.415106,
+        "z": -600
+      },
+      {
+        "x": 20.089218,
+        "y": 9.4461,
+        "z": -800
+      },
+      {
+        "x": 48.572037,
+        "y": 10.189167,
+        "z": -1000
+      },
+      {
+        "x": 73.918236,
+        "y": 10.496359,
+        "z": -1200
+      },
+      {
+        "x": 88.39641,
+        "y": 10.306511,
+        "z": -1400
+      },
+      {
+        "x": 92.30579,
+        "y": 9.657421,
+        "z": -1600
+      },
+      {
+        "x": 92.6781,
+        "y": 8.678334,
+        "z": -1800
+      },
+      {
+        "x": 97.449936,
+        "y": 7.5641823,
+        "z": -2000
+      },
+      {
+        "x": 109.18179,
+        "y": 6.536806,
+        "z": -2200
+      },
+      {
+        "x": 122.690384,
+        "y": 5.8007603,
+        "z": -2400
+      },
+      {
+        "x": 128.27188,
+        "y": 5.502596,
+        "z": -2600
+      },
+      {
+        "x": 118.356606,
+        "y": 5.7016783,
+        "z": -2800
+      },
+      {
+        "x": 93.063995,
+        "y": 6.3583713,
+        "z": -3000
+      },
+      {
+        "x": 60.83617,
+        "y": 7.341921,
+        "z": -3200
+      },
+      {
+        "x": 33.642006,
+        "y": 8.456498,
+        "z": -3400
+      },
+      {
+        "x": 19.911465,
+        "y": 9.480184,
+        "z": -3600
+      },
+      {
+        "x": 19.888775,
+        "y": 10.209157,
+        "z": -3800
+      },
+      {
+        "x": 26.447674,
+        "y": 10.498274,
+        "z": -4000
+      },
+      {
+        "x": 30.708199,
+        "y": 10.289969,
+        "z": -4200
+      },
+      {
+        "x": 28.552341,
+        "y": 9.62572,
+        "z": -4400
+      },
+      {
+        "x": 23.556091,
+        "y": 8.63778,
+        "z": -4600
+      },
+      {
+        "x": 24.330029,
+        "y": 7.5228543,
+        "z": -4800
+      },
+      {
+        "x": 38.10123,
+        "y": 6.5029297,
+        "z": -5000
+      },
+      {
+        "x": 64.96193,
+        "y": 5.781083,
+        "z": -5200
+      },
+      {
+        "x": 96.78621,
+        "y": 5.501034,
+        "z": -5400
+      },
+      {
+        "x": 121.6616,
+        "y": 5.7185445,
+        "z": -5600
+      },
+      {
+        "x": 130.94012,
+        "y": 6.3903046,
+        "z": -5800
+      }
+    ],
+    "baseSpeed": 40
+  },
+  "boss": "battlecruiser",
+  "bossMusic": null,
+  "randomAssists": true,
+  "placements": {
+    "props": [
+      {
+        "kind": "Gate",
+        "at": 600,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      {
+        "kind": "Gate",
+        "at": 1500,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      {
+        "kind": "Gate",
+        "at": 2400,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      {
+        "kind": "Gate",
+        "at": 3300,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      {
+        "kind": "Gate",
+        "at": 4200,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      {
+        "kind": "Gate",
+        "at": 5100,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      }
+    ],
+    "waves": [
+      {
+        "kind": "Dart",
+        "at": 400,
+        "count": 5,
+        "offset": {
+          "x": -30,
+          "y": 2
+        },
+        "step": {
+          "x": -4,
+          "y": 0.6
+        },
+        "ahead": 130,
+        "aheadStep": 3,
+        "direction": 1,
+        "bonus": "SmallShield"
+      },
+      {
+        "kind": "Dart",
+        "at": 900,
+        "count": 5,
+        "offset": {
+          "x": 30,
+          "y": -1
+        },
+        "step": {
+          "x": 4,
+          "y": 0.6
+        },
+        "ahead": 130,
+        "aheadStep": 3,
+        "direction": -1,
+        "bonus": null
+      },
+      {
+        "kind": "Weaver",
+        "at": 1400,
+        "count": 3,
+        "offset": {
+          "x": -8,
+          "y": 2
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 15,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Spinner",
+        "at": 2500,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 1.5
+        },
+        "ahead": 150,
+        "aheadStep": 25,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 3100,
+        "count": 6,
+        "offset": {
+          "x": -30,
+          "y": 5
+        },
+        "step": {
+          "x": -3,
+          "y": -1.2
+        },
+        "ahead": 130,
+        "aheadStep": 2,
+        "direction": 1,
+        "bonus": "LargeShield"
+      },
+      {
+        "kind": "Gunship",
+        "at": 3600,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "step": {
+          "x": 0,
+          "y": 0
+        },
+        "ahead": 160,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Weaver",
+        "at": 4600,
+        "count": 4,
+        "offset": {
+          "x": -9,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 1.5
+        },
+        "ahead": 130,
+        "aheadStep": 12,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 5400,
+        "count": 5,
+        "offset": {
+          "x": 30,
+          "y": 3
+        },
+        "step": {
+          "x": 4,
+          "y": -0.8
+        },
+        "ahead": 130,
+        "aheadStep": 3,
+        "direction": -1,
+        "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 5500,
+        "count": 5,
+        "offset": {
+          "x": -30,
+          "y": -2
+        },
+        "step": {
+          "x": -4,
+          "y": 0.8
+        },
+        "ahead": 130,
+        "aheadStep": 3,
+        "direction": 1,
+        "bonus": "SmallShield"
+      },
+      {
+        "kind": "PlasmaBaller",
+        "at": 1100,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 1
+        },
+        "step": {
+          "x": 12,
+          "y": 2
+        },
+        "ahead": 150,
+        "aheadStep": 30,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Kamikaze",
+        "at": 1850,
+        "count": 2,
+        "offset": {
+          "x": -5,
+          "y": 2
+        },
+        "step": {
+          "x": 10,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Splitter",
+        "at": 2800,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 2
+        },
+        "step": {
+          "x": 0,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "PlasmaBomb",
+        "at": 3350,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": -1
+        },
+        "step": {
+          "x": 6,
+          "y": 2.5
+        },
+        "ahead": 150,
+        "aheadStep": 35,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Phoenix",
+        "at": 5150,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 3
+        },
+        "step": {
+          "x": 12,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 10,
+        "direction": 1,
+        "bonus": null
+      }
+    ],
+    "tails": [
+      {
+        "at": 1700,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      },
+      {
+        "at": 4300,
+        "count": 1,
+        "offset": {
+          "x": -2,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      }
+    ],
+    "crewEvents": [
+      {
+        "at": 80,
+        "kind": "Intro",
+        "who": "Wolf"
+      },
+      {
+        "at": 905,
+        "kind": "Chase",
+        "who": "Maive"
+      },
+      {
+        "at": 2551,
+        "kind": "Rescue",
+        "who": "Lizzie"
+      },
+      {
+        "at": 4197,
+        "kind": "Chase",
+        "who": "Pedro"
+      }
+    ],
+    "assists": [],
+    "checkpoints": {
+      "midway": 2880,
+      "preBoss": 4900,
+      "goal": 5760
+    },
+    "scatterZones": [
+      {
+        "wholeLevel": false,
+        "at": 4950,
+        "length": 400,
+        "seed": 14,
+        "density": 1,
+        "kinds": [
+          "RiseTower"
+        ]
+      }
+    ]
+  },
+  "briefing": {
+    "lines": [
+      {
+        "speaker": "Hale",
+        "text": "The Veil hides a supply route. No ground out there, so nothing to hide behind.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Lead",
+        "text": "Stay close, everyone. Sensors go fuzzy in the gas.",
+        "hold": 2
+      },
+      {
+        "speaker": "Hale",
+        "text": "Something big is guarding that route. If it\u0027s a capital ship, find a way inside.",
+        "hold": 2.5
+      }
+    ],
+    "planetZoomSeconds": 3
+  }
+}

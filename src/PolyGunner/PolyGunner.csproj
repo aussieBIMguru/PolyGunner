@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Exe (with console) during development for log output. Switch to WinExe for release builds later. -->
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PolyGunner</RootNamespace>
+    <AssemblyName>PolyGunner</AssemblyName>
+    <!-- ImGui.NET's native pointers (turning off imgui.ini). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Shipped campaigns, copied beside the exe (a dev checkout reads and saves the repo's copy instead). -->
+    <None Include="..\..\campaigns\**\*.json" Exclude="..\..\campaigns\**\*.bak;..\..\campaigns\**\*.tmp" CopyToOutputDirectory="PreserveNewest" LinkBase="campaigns" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Silk.NET.OpenGL.Extensions.ImGui" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PolyGunner.Engine\PolyGunner.Engine.csproj" />
+    <ProjectReference Include="..\PolyGunner.Game\PolyGunner.Game.csproj" />
+  </ItemGroup>
+
+</Project>

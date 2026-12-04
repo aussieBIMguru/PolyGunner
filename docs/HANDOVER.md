@@ -1,0 +1,412 @@
+# PolyGunner: Handover
+
+*Updated 5 Dec 2026 (Round 6 below); first written after Round 4 ("the Game Maker", `docs/EDITOR_BRIEF.md`). Read it with `docs/BRIEF.md` (the game's
+design), `docs/EDITOR_BRIEF.md` (the editor's) and `docs/DECISIONS.md` (every judgement call made while you were away).
+`docs/R4_PROGRESS.md` is the phase-by-phase log.*
+
+## Round 6: four new bosses, boss themes, the Tidecrest finale, a title screen (5 Dec 2026, done while Gavin was away)
+
+`dotnet build` 0 warnings, **462/462 tests**. Smoke runs were done this time (you OK'd them):
+the Training Bot, Asteroid Harvester and Battlecruiser were watched in-game; see "Seen on screen" below. Every number is
+still a first guess.
+
+**Bosses** (all `BossEnemy` subclasses in `Enemies/`; `Flow/BossFight.cs` creates them by id; meshes in
+`Meshes/BossMeshes.cs`). The boss bar now flashes orange whenever the boss can be hurt (`IsVulnerableNow`), and a line
+under it shows the boss's objective (a countdown or "ARMS LEFT n"). Bosses call out their own banners (`Callout`).
+
+| Boss | Level | How it plays |
+|---|---|---|
+| **Training Bot** (`TrainingBot.cs`) | Test Range | White and orange robot with a painted bullseye on its back, running 70 ahead on jet legs. For 9 s it drops hurdles (solid barriers), crates or plasma mines in turn and throws 10-ball plasma rings. Then it turns to face you for 5 s with its chest core flashing: **the only time it can be hurt** (36 hits). Then it charges down a locked lane (dodge), ends up 16 behind you firing at your back ("BRAKE TO LET IT PASS"); brake and it overtakes and runs ahead again (it gives up after 14 s). |
+| **Asteroid Harvester** (`AsteroidHarvester.cs`) | Ironhold Belt | Diamond hull with a glowing grinder core and four laser arms, 95 ahead. Lasers for 7 s; then it pulls three big rocks into its core and spits a 3-wave cluster back (big rocks can't be shot: weave through the gaps). Then the arms' vents flash, it spins slowly, and the arms can be shot (14 hits each) for 9 s. **Taking an arm out ends the window**; lose every arm and it's done (so four cycles). |
+| **Battlecruiser** (`Battlecruiser.cs`) | Veil Nebula | A ship so big it becomes the ground. **Deck run** (2,400 units, about a minute, "TRENCH n"): you fly low over the deck, among towers, gantries and deck guns, with waves of Darts, Weavers, Kamikazes, Gunships and chasers. **Dive**: the hull rises round you and you're in the trench. **Trench** (2,000, "CORE n"): beams, pillars and bulkheads with one gap, wall guns, roofed stretches, a chaser now and then. **Core**: the reactor fills an opening in a bulkhead; shoot it (30 hits) or fly straight into it (no harm done). **Escape** (1,400, "ESCAPE n"): red alarm lights, explosions along the walls, wreckage dropping into your path. Out the far end, the hull sinks away and blows. If you die in the trench you restart at the trench, not the deck. |
+| **Robo Warrior** (`RoboWarrior.cs`) | Tidecrest Sea | 24-unit crimson-and-black samurai mech with a crested helmet and a katana. **4 katana swings**: wind-up, then a slash sends a glowing blade-line through where you are, at the angle of the swing (diagonals, flat, vertical); dodge off the line. Then **missiles** in growing salvos while the **visor glows** (the weak point, 48 hits). Every quarter of health taken it goes back to 4 swings; in the 3rd and 4th missile phases it also fires plasma rings. |
+
+The Pirate Station moved to **Cinder Reach**; its behaviour is unchanged.
+
+**Safe once you've won.** The moment a boss dies, or a no-boss level's goal is reached, the ship becomes untouchable (no
+damage, knockback, scenery collisions or crash) and every wingmate invulnerable; anything still flying is cleared away. If
+the ship was already going down, it's pulled back into level flight with a full shield and the life it cost is given back.
+The same happens for End (debug clear). This fixes crashing out during the closing dialogue, seen on both kinds of level. Winning the dogfight makes you untouchable and your wingmates unhittable too.
+
+**Boss themes** (`Audio/MusicTracks.cs`): five new high-tempo tracks, one per boss: Black Flag (Pirate Station, 168 BPM),
+Live Fire (Training Bot, 172), Grinder (Harvester, 166), Trench Run (Battlecruiser, 180) and Steel Ronin (Robo Warrior,
+184, hirajoshi scale with taiko). The level's music cross-fades to the theme when the fight starts and back if you die
+before it. **Per-level override:** `LevelFile.bossMusic` (null = the boss's own theme); in the editor, the Level tab's Boss
+section has "Own boss music" with a track picker (and a Play button). Themes are rendered at level load so the switch
+doesn't hitch. Nobody has listened to them yet.
+
+**Tidecrest Sea** (`tidecrest-sea`): an ocean level after Fang Ambush, now the campaign's last stop, ending with the Robo
+Warrior. It's a blue Continents planet ("Tidecrest") on the map, uses the action theme, and has a Hale / Kragg / lead briefing.
+
+**Aiming past the box edge** (asked at the end of the round): held against an edge of the flight box and still pushing outward, the nose keeps turning that way over about a third of a second (`PlayerShip.EdgeAim`; `FlightTuning.EdgeAimPitch` 0.4 and `EdgeAimYaw` 0.45 on top of the normal limits). Pitch goes up to 0.75 rad instead of 0.35, and yaw up to 0.6 instead of 0.15. The shots and reticles follow, so you can hit the Robo Warrior's head or guns off to the side of the Battlecruiser. Let go or move off the edge and it eases back. Before, the movement that sets the nose's angle was zeroed at the edge, so the aim flattened out exactly when you needed it.
+
+**Laser balance** (asked at the end of the round): the single laser is unchanged (1 a shot). The twin laser is now 0.75 a bolt, so **1.5× a single shot** (it was 2×). The hyper laser is 1 a bolt, so **2×** (it was 4×). Part points carry over between hits on the same target (`Enemy.TakeDamage(float)`, and the same on dogfight fighters). The numbers are `WeaponTuning.LaserDamage`, `TwinDamage` and `HyperDamage`.
+
+**Fang Squadron scrambles** (asked at the end of the round): the aces used to fly in formation head-on into the squad and get shredded in the crossfire. They now break formation the moment the fight starts, one climbing, one diving and two peeling off hard left and right, all on boost, for about 2.6 s (`DogfightTuning.AceScrambleSeconds`). Then they turn back to fight.
+
+**Title screen** (`Scenes/TitleScene.cs`, `Hud/TitleLogo.cs`, `Meshes/TitleMeshes.cs`): a chrome-and-fire italic
+"POLYGUNNER" logo that slides in, flashes and gets a laser underline; a star vortex swirling toward the camera over
+glowing spiral arms; Corsairs and Interceptors dogfighting Bandits and Chasers across it (bolts, kills, warp-ins); a
+blinking PRESS START. `--play` opens on it.
+
+**Data:** `LevelFile.bossMusic` is new (optional, no schema bump). `BossCatalog` lists the four new ids. Your uncommitted
+campaign edits from 4 Dec (lead Sable with Rook, Brock and Rivet; the Veil line given to the lead; Cinder's turret wave at
+4910) are now built into `DefaultCampaign`, so the regenerated JSON keeps them.
+
+**Seen on screen** (`docs/screenshots/r6/`): the Training Bot running with a hurdle down and plasma rings out, then turned with its core flashing; the Harvester pulling in rocks, then spinning with its arms open; the Battlecruiser's deck run (towers, deck guns, fighters), the trench mouth, the trench (lit walls, beams, bulkheads) through to the escape; the Robo Warrior's slash lines and its guard pose over the sea; the title screen and the map with Tidecrest. Fixes made from these: the bot is 1.5× bigger, the Warrior stands 75 ahead (it was lost in the sea haze at 100), bulkheads and beams carry their hazard stripes on both faces, and the "bogey on your six" warning moves below the boss bar. **Not seen:** a full kill of any boss by hand (the tests do that), the core blowing up on screen, or the outro after the new bosses.
+
+**Assumptions to check:** each boss's numbers (health, timings, distances); the Battlecruiser's whole run (about 2.5
+minutes of fight) and the core being rammable with no harm; the Harvester needing an arm per cycle (four cycles); the
+Warrior's slash lines being dodgeable at full speed; the Training Bot giving up and returning after 14 s if you never brake.
+
+## Round 5: new enemies, scatter zones, bosses, the dogfight (4 Dec 2026, done while Gavin was away)
+
+All on `develop` in three commits plus a merge: `eea61d5` (enemies, zones, boss, outro, crew bench, hit rate),
+`7188fce` (merge of `feature/dogfight`) and `8540475` (Fang Ambush in the default campaign). `dotnet build` 0 warnings,
+**405/405 tests**. **Nothing in this round has been seen on screen or played**: no smoke runs were done, as you were at
+the desk. All of it needs a look, and every number is a first guess.
+
+**New enemies** (`Enemies/HeavyEnemies.cs`, `Flyers.cs`, `Robot.cs`; meshes in `Meshes/HeavyEnemyMeshes.cs`; all placeable in the editor palette):
+
+| Kind | What it does |
+|---|---|
+| PlasmaBaller | Stationary octagonal drum. As you approach it charges (it glows) and throws 3 volleys of 3 slow plasma balls. 6 hits. |
+| Turret | Now half height. Once you've flown past, it turns and fires two more pairs at your back (8–55 units behind). 3 hits. |
+| MissileLauncher | Ground pod, like the turret; launches a slow homing torpedo (shootable, 1 hit) every few seconds, behind too. |
+| Splitter | Three-pod ship that holds station 48 ahead, level with you (6 hits); shot down, it breaks into 3 shards that fan out and fire. |
+| Robot | 7-unit bipedal walker that strides across the screen (it needs ground) carrying 3 crates; they drop, land and become solid obstacles. 16 hits. |
+| Kamikaze | Trails you. Shot down, its burning wreck lunges straight at you (can't be shot off course; barrel-roll or dodge). |
+| PlasmaBomb | Floating mine; within 30 units it goes off in a 12-ball plasma ring. |
+| Phoenix | Flapping bird-ship that weaves ahead; now and then it brakes hard so you fly into it. |
+
+**Obstacles and scatter zones.** `LevelFile.Scatter` is gone; a level now has `placements.scatterZones`, each either the whole
+level or a stretch (`at`, `length`), with a seed, density and kinds: Pillar, Block, Arch (as before), **RiseTower** (rows of
+three towers that sink and shoot up in turn, so one is always down), **CrossBar** (bars sliding across or up and down the
+screen), **Asteroids** (tumbling rocks, works in space) and **Armada** (capital ships either side of the route; they're
+spawned as `CapitalShip` waves, not props). Place a zone from the palette ("Scatter zone"); the Level tab has "Add
+whole-level zone". Zones are bands in the level view and the overview strip.
+
+**Capital ships** (`Enemies/CapitalShip.cs`): built from a seed (3 hull shapes, size, part layout), blinking running lights,
+armoured hull you can crash into. On the face toward the path: 3–5 lit windows, 2–3 turrets and maybe a missile
+launcher. Shoot out every window and it sinks away smoking with its guns switched off.
+
+**Bosses.** Each level has `boss`: `"none"` (the level ends at the goal) or `"pirate-station"`. **The goal gate is gone.** On a
+boss level the rail runs on 24,000 units past the goal (`LevelBuilder.BossArenaLength`), nothing is scattered there,
+reaching the goal starts the fight, and it carries on until the boss is dead. The **Pirate Station** (`Enemies/PirateStation.cs`,
+`Flow/BossFight.cs`) holds station 80 ahead: two generator boxes on the left take turns opening (4.5 s) to show their cores,
+the hangar on the right opens every 11 s and launches 3 Weavers, and it fires missiles. Destroy all three parts and the core
+is exposed: it fires plasma fans and faster missiles until it dies. Wingmates chip in every 14 s or so. Its health bar at the
+top shows "PIRATE STATION". Test Range and Ironhold Belt have it; Cinder Reach and Veil Nebula don't.
+
+**Victory outro** (`Crew/VictoryOutro.cs`). The boss blows apart. The squad forms up on you (downed pilots excepted), the
+lead calls the win, each wingmate reports their status ("good" or "damaged" lines, new for all 8 pilots), the lead says
+"head home", and everyone boosts off while the camera holds still. Then the level-clear screen. End (debug) jumps straight here.
+
+**Crew bench and debrief.** A wingmate shot down sits out the next mission, then comes back at full health. Damage short of
+that carries over as before. The level-clear screen adds **HIT RATE nn% (hits/shots)** and a line per wingmate: OK, DAMAGED,
+DOWN – OUT NEXT MISSION, or RESTED – BACK NEXT MISSION.
+
+**The dogfight** (`Dogfight/`, `Scenes/DogfightScene.cs`, built on a separate branch and merged): `mode: Dogfight` levels now
+play as free flight inside a cylinder arena (turn-around at the edges) against **Fang Squadron**, Kragg's four aces (Vex
+the viper, Gnash the hyena, Talon the hawk, Krunch the rhino; portraits and voices in `Crew/EnemyAces.cs`,
+`Hud/AcePortraits.cs`). It's 4 against 4: your wingmates fight too, everyone can tail and be tailed, and the aces taunt
+the lead now and then (and after a hit), complain when hurt, and give a defeat line as they go down. The level is cleared
+when all four aces are down. The new level **Fang Ambush** comes after Ironhold Belt and is now the campaign's last stop.
+
+**Data:** schema version **2**. Old files migrate on load: a level-wide `scatter` becomes a whole-level zone; `bossZones`
+are removed and a level that had any gets `boss: "pirate-station"`, otherwise `"none"`. Checkpoints now hold midway,
+pre-boss and goal only. The validator errors on an unknown boss or a zero-length zone, warns when a boss level has no
+pre-boss checkpoint, and warns when ground enemies (Turret, MissileLauncher, Robot) are placed in a level with no ground.
+
+**Assumptions to check:** that "loops until beaten" means the boss keeps going (no timer) rather than the level looping; the
+boss's numbers (40 core hits, 12 per generator, 16 for the hangar); the Weaver as the hangar's fighter; "takes a few shots" as 6
+for the baller; a downed crewmate missing exactly one mission; the dogfight going last in the campaign; Kragg's
+aces as the dogfight's enemy crew.
+
+## Round 4: where things stand
+
+Every phase ends green: `dotnet build` with 0 warnings, **336/336 tests** (after the music work), and a smoke run of anything visual. Each phase is
+a local commit on `develop`; nothing has been pushed.
+
+| Phase | Status | Smoke-tested on screen |
+|---|---|---|
+| **P0 Baseline** | ✅ Commit `Baseline before R4` (157 tests). | – |
+| **P1 Data model** | ✅ Campaign / level / galaxy JSON (`campaigns/Default`), loader with migrations, validator, level builder. | Test Range plays from JSON. |
+| **P2 Level flow, tail chasers** | ✅ Title → map → briefing → level → clear → map; lives, checkpoints, goal, game over; `TailBehaviour` chasers. | Title, rings, boss warning, goal, clear, game over. |
+| **P3 Editor, environments** | ✅ ImGui editor (level view, inspector, palette, validation, undo, play-test) and sky / ground / backdrop environments. | Placement, F5 play-test, undo/redo, environments. |
+| **P4 Pilots and ships** | ✅ 8 pilots (lead + 3 wingmates chosen per campaign), Corsair ship class, lines for every pilot. | Squad page, Sable leading in a Corsair. |
+| **P5 Galaxy map** | ✅ 3D map (planets, belts, armadas, nebulae), route choice, ship flight; galaxy editor page. | Map, route switch, flight, galaxy editing. |
+| **P6 Briefings** | ✅ Commanders Hale and Kragg, planet zoom, typed lines; editor Briefing tab with preview. | Runtime briefing, editor preview. |
+| **P7 Export** | ✅ File → Export Game, `game.json` play-only startup, `--export`. | Exported exe: title → map → briefing → level. |
+| **P8 Docs** | ✅ This file, README, DECISIONS. | – |
+| Dogfight levels | Built in Round 5 (see above). | – |
+
+**None of it has been played by hand.** Feel, balance and the new pilots' lines all want a real session.
+
+Repo: `C:\Users\Gavin\Documents\GitHub\PolyGunner`, branch `develop`. `git` isn't on PATH in the Claude Code shell; use
+GitHub Desktop's (`%LOCALAPPDATA%\GitHubDesktop\app-3.7.1\resources\app\git\cmd\git.exe`).
+
+## Launch modes
+
+| Command | What it does |
+|---|---|
+| `PolyGunner` (no arguments) | Opens the editor on the last campaign saved or opened, or `campaigns/Default`. |
+| `PolyGunner --play [folder]` | Plays a campaign from the title screen. |
+| `PolyGunner --level <folder> <levelId> [--at d]` | Plays one level on a loop, optionally from rail distance `d`. |
+| `PolyGunner --export <campaign> <output> [title]` | Exports a play-only game (as File → Export Game does). |
+| `PolyGunner --write-default-campaign <folder>` | Regenerates the shipped campaign from `DefaultCampaign`. **Run this after changing the builders**: a test checks the JSON matches. |
+| An exported game | `game.json` beside the exe with `editorEnabled: false`: plays `campaign/` from its own title, no debug keys, window titled with the game's name. |
+
+`Properties/launchSettings.json` has Editor, Play Default and Test Range profiles.
+
+## Keys and shortcuts
+
+**Flying:** see the README. **App debug keys** (dev builds, game scenes): F1 resolution, F2 scene Hz, F3 vertex snap,
+F4 light bands, F5 15-bit, F6 wireframe. **Level debug keys:** F7 god mode, F8 laser tier, F9 spawns, F10 crew event,
+F11 crash, F12 music, **End clears the level** (goes straight to the clear screen and the map), Backspace restarts. Esc
+quits, or returns to the editor from a play-test or preview. None of these exist in an exported game except Esc.
+
+**Galaxy map:** Left / Right choose a route, Fire or Start flies it.
+**Briefing:** Fire types out the line, then moves on; Start (P / Enter) skips the briefing.
+
+**Editor:**
+
+| Where | Input | Does |
+|---|---|---|
+| Anywhere | Ctrl+S / Ctrl+Z / Ctrl+Shift+Z or Ctrl+Y / Ctrl+D / Del | Save / undo / redo / duplicate / delete selection (or the selected rail point, node or body) |
+| Anywhere | F5 / Shift+F5 | Play-test from the cursor / from the start. Esc comes back. |
+| Level view | Wheel / Shift+wheel / Ctrl+wheel | Pan along the rail / pan up and down / zoom |
+| Level view | Middle-drag | Pan |
+| Level view | Click or drag on the ruler | Move the cursor |
+| Level view | Click / Shift+click / drag in space | Select / toggle / box select |
+| Level view | Drag an item | Move it, snapped to 10 units; hold Alt for free |
+| Level view | Palette item, then click | Place it (Alt: unsnapped); right-click drops the tool |
+| Plan inset | Drag a point / double-click the line / Del | Move / add / remove a rail control point |
+| Front inset | Drag | Move the selection in X/Y |
+| Galaxy page | Left-click / drag / Alt-drag | Select (nodes before bodies) / move on the plane / move up and down |
+| Galaxy page | Right-drag / middle-drag / wheel | Orbit / pan / zoom |
+| Galaxy page | Link tool, click two nodes / right-click a route | Add a route / delete it. Esc cancels the tool. |
+
+## Round 4 code map (new and changed)
+
+```
+src/PolyGunner/
+  Program.cs              launch modes, game.json, --export, crash.log
+  PolyGunnerApp.cs        hosts ImGui for IGuiScene; GameTitle (exported game: plain title, no debug keys)
+  Editor/                 EditorScene (+ .Export.cs), LevelViewport, InspectorPanel, SquadPanel, GalaxyView,
+                          BriefingPanel, Widgets, EditorMeshes, EditorPreferencesStore
+src/PolyGunner.Engine/    RenderTexture (FBO), IGuiScene
+src/PolyGunner.Game/
+  Data/       DataTypes, LevelFile, EnvironmentData (+ presets), CampaignFile (galaxy, bodies, Campaign), CampaignJson
+              (source-generated; GameManifest, EditorPreferences), CampaignStore (+ Migrations), CampaignValidator,
+              LevelBuilder (file → runtime), DefaultCampaign (code builders), CampaignLocator, GameExporter
+  Editing/    Placements, EditorDocument (snapshot undo, gestures, selection), LevelEditing, GalaxyEditing, StraightView
+  Flow/       RunState (lives, bombs, laser, wingmate health, position, routes travelled), LevelProgress, GameFlow
+  Galaxy/     GalaxyLayout (anchors, states, route arc), RouteChooser, GalaxyRenderer (stars, bodies)
+  Briefing/   BriefingPlayer (pure)
+  Crew/       Pilots (PilotId, PilotProfile, Roster, SquadSetup), Commanders (BriefingSpeaker, Hale, Kragg), CrewLines
+              (every cue for every pilot), CommsChannel, Squadron, CrewEvents
+  Enemies/    TailBehaviour (chaser state machine), Chaser, Bandit (VeersWhenHit)
+  Flight/     ShipClasses (per-class tuning)
+  Meshes/     ShipMeshes (Interceptor + Corsair), GroundMeshes, SkyMeshes, PlanetMeshes, GalaxyMeshes
+  World/      EnvironmentRenderer
+  Scenes/     LevelScene (was TestRangeScene; LevelSessionOptions), MenuScreen, GalaxyMapScene, BriefingScene
+tests/PolyGunner.Tests/   + Data (campaign, store, validator, builder, export), Editing, Flow, Galaxy, Briefing, Pilots
+```
+
+## Things to tune by feel
+
+- Tail chasers: overshoot distance and how long they sit behind (`TailBehaviour`); whether veer-off on a hit is too forgiving.
+- Corsair vs Interceptor (`ShipClasses`): fly both and push the difference if it doesn't read.
+- Lives and bombs per campaign (Squad page); the shield top-up at checkpoint rings.
+- Galaxy map: camera sway, ship scale (2.4), route flight time (`RouteChooser.FlightSeconds = 1.8`).
+- Briefing: zoom time (per level, default in the Briefing tab), typing speeds and pitch ranges for Hale and Kragg
+  (`Commanders`), the 32×32 portraits.
+- Environment presets: fog bands, cloud density, star counts.
+- The new pilots' garble voices (`GameSounds` Voice* presets) and their lines (`CrewLines`).
+
+## Known issues and gaps
+
+- HUD life icons are still the Interceptor silhouette when flying a Corsair.
+- Round 5 (enemies, zones, boss, outro, dogfight) is untested on screen. The editor has no dogfight-specific view: a
+  dogfight level shows its placeholder rail, and the scene ignores it.
+- The dogfight doesn't count shots, so its clear screen has no hit rate.
+- There's only one boss so far (`BossCatalog.All`); a second needs an entry there and a case in `BossFight.Start`.
+- The export is framework-dependent: the player needs the .NET 10 runtime. A self-contained publish is a later step.
+- Export uses a text field for the folder (ImGui.NET has no file dialog).
+- No in-game options screen; the music on/off is still F12 (debug).
+- Commanders only speak in briefings; they have no in-level comms lines.
+- The title, level-clear and game-over screens have no music.
+
+## Screenshots (`docs/screenshots/r4/`, from the smoke runs; 768×576 previews of the 1280×960 window)
+
+| File | Shows |
+|---|---|
+| `p2-title.png` | The title screen (P2 menu page). |
+| `p2-ring.png`, `p2-boss.png` | A checkpoint ring ahead; the boss-zone warning banner (boss zones were replaced in Round 5). |
+| `p2-clear.png`, `p2-gameover.png` | Level clear tally; game over. |
+| `p3-env-*.png` | The four default levels' environments: Test Range (grass, sky), Cinder Reach (lava, sunset), Ironhold Belt and Veil Nebula (space). |
+| `editor-level.png` | The editor on Cinder Reach: straight rail view, plan inset, pilot's eye, front inset, overview strip, Level tab. |
+| `editor-placing.png` | Placing a Dart from the palette, with its inspector. |
+| `editor-squad.png` | Squad and ship page: ship class dropdown, lead and wingmates, portraits, turning ship preview. |
+| `editor-galaxy.png` | Galaxy map page: bodies, nodes, routes, START marker, planet inspector with a moon. |
+| `editor-briefing.png` | Briefing tab: zoom time, three lines with speaker, text, count and hold. |
+| `editor-export.png` | File → Export Game dialog with its default title and folder. |
+| `map-start.png` | The galaxy map at the start of a run. |
+| `map-routes.png` | After clearing Test Range: the two routes out (highlighted gold, available green). |
+| `briefing.png` | A briefing: Admiral Hale, the planet growing, typed text. |
+| `exported-title.png`, `exported-briefing.png` | An exported game ("Star Run") at its title and first briefing. |
+
+## Music (done after P8, as asked mid-round)
+
+Five chip-synth tracks in `Audio/MusicTracks` (written as note lists, one builder): **Strike Wing** `action` (the original
+theme), **Furnace** `inferno` (lava), **Drift** `nebula` (deep space), **Siege** `siege` (armadas, bosses) and
+**Starlanes** `map` (the galaxy map and briefings). Choose them in the editor: **Environment tab → Music** for a level, and
+**Galaxy page → Palette → Map music** for the map; both have Play / Stop to audition. None of them has been listened to by
+a person yet. Furnace (13.9 s) and Siege (11.7 s) are short loops and may want a B section; levels are balanced to within
+about 20% RMS of the action theme.
+
+## Earlier rounds
+
+The sections below are the handover as it stood before Round 4. The code map in them predates the data-driven levels.
+
+## How we work
+
+- **Claude Code runs on Gavin's PC** and has the .NET SDK (11.0.100, targeting net10.0) and network access, so it can `dotnet build`, `dotnet test` and launch `PolyGunner.exe` for smoke runs and window screenshots.
+- If a newly added package "doesn't exist" at compile time even though restore succeeded, delete that project's `obj` folder. The asset cache goes stale.
+- Don't rewrite files with Windows PowerShell `Get-Content`/`Set-Content`: it reads UTF-8 as ANSI (which mangles the `—` in the window title) and adds a BOM. Use the Edit tool.
+- Smoke runs can send keys to the game (`keybd_event` after `SetForegroundWindow`) and screenshot it, but that steals focus from whatever Gavin is doing. Ask before running them.
+- Esc quits through a flag that `OnRender` handles after the debug keys. Calling `_window.Close()` mid-frame disposes everything under the running frame. `Program.cs` guards Run and Dispose separately, so `crash.log` gets the real exception rather than Silk's "Reset inside of the render loop".
+- **Gavin's code style:** readable and well organised, XML doc comments, nullable reference types, explicit types unless `new()` makes the type obvious, LINQ where the cost is fine, and no exceptions escaping in user-facing paths.
+
+## Tech stack (confirmed working)
+
+- .NET 10 with **central package management** (`Directory.Packages.props`): Silk.NET **2.22.0** (Windowing, OpenGL, Input, **OpenAL**), **Silk.NET.OpenAL.Soft.Native 1.23.1** and xUnit 2.9.2.
+- **OpenAL** through `ALContext.GetApi(soft: true)` / `AL.GetApi(soft: true)`, `BufferData(buffer, BufferFormat.Mono16, short[], rate)`, and `SetSourceProperty` with `SourceInteger.Buffer`, `SourceFloat.Gain`/`Pitch` and `SourceBoolean.Looping`.
+- **OpenGL 3.3 Core** through Silk.NET. These API forms compiled without problems:
+  - `GL.GetApi(window)` and `window.CreateInput()`
+  - `BufferData` called with a `fixed` pointer and an `nuint` size
+  - `VertexAttribPointer(..., (void*)offset)`
+  - `TexImage2D(..., InternalFormat.Rgba8, ..., (void*)0)`
+  - `PolygonMode(GLEnum.FrontAndBack, GLEnum.Line)`, and `CullFace` / `FrontFace` with `GLEnum`
+  - `GetStringS(StringName.Version)`
+- **Maths:** System.Numerics matrices are uploaded *untransposed*. In GLSL, write `uMVP * vec4(...)`, and compose in C# as `model * view * projection`.
+- **Coordinates:** right-handed, +Y up, forward is **-Z**. A right bank is a **negative** roll.
+
+## Code map
+
+```
+src/PolyGunner/            App: window, 60 Hz fixed-step loop, throttled scene redraw, present + HUD every frame, F1–F6 debug keys
+src/PolyGunner.Engine/
+  Audio/       SfxPreset + SynthVoice (oscillator, ADSR, sweep, vibrato, low-pass), Synth.Render (pure → 16-bit PCM, 22 kHz),
+               AudioPlayer (OpenAL Soft: 24 one-shot voices with oldest-steal, looping voices; silent fallback, never throws)
+  Core/        FixedTimestep, SceneRefreshClock (the choppy Super FX redraw), IScene (Load/Update/Render/RenderHud)
+  Input/       GameAction enum, InputBindings (keys, pad buttons, triggers), InputState
+               (Step() runs before each sim step; WasPressed/IsHeld for gameplay; ConsumePress for debug keys)
+  Physics/     Box3, CollisionHit, Collision.SphereVsAabb / SphereVsYawedBox / SegmentVsSphere (swept, for fast shots)
+  Rendering/   RetroTarget (low-res framebuffer, nearest-neighbour upscale, letterbox, 15-bit), FlatRenderer (flat shading,
+               light bands, vertex snap), MeshBuilder (non-indexed flat faces; AddTriangleFacing fixes winding),
+               Mesh, ShaderProgram (embedded GLSL in Rendering/Shaders/*.glsl), Camera, Palette (alpha channel = lit factor;
+               Glow() = full-bright), HudRenderer (320×240 virtual canvas, Rect/Frame/Gauge, drawn every frame), RetroSettings,
+               PixelFont (3×5 code-defined font: digits, A–Z, a few symbols), MeshData.Recoloured (hit-flash twins)
+src/PolyGunner.Game/
+  Audio/       Sfx enum + SoundQueue (the sim requests sounds; the scene drains them), GameSounds (every preset + EngineLoop),
+               SoundBoard (loads presets, caps repeats per step, bends the engine hum with speed)
+  Combat/      RailSpace (see below), CombatWorld (spawning, gun, enemies, collisions, kills, drops, pickups; pure),
+               PlayerGun (tap to fire with buffering, hold to charge, release a charge shot), LaserTier, WeaponTuning (all
+               combat numbers), Projectile + ProjectilePool, ExplosionField (shards + fireballs), Pickup
+  Crew/        CrewMember + Roster (profiles: name, voice, typing speed, pitch range), CrewLines (cue → variants per member),
+               CommsChannel (priority queue, typewriter, voice syllables, slide in/out; pure), Wingmate (rail-space ship,
+               hidden health), CrewEvents (ChaseEvent, RescueEvent, AssistEvent), Squadron (cues, assists, crash reactions),
+               CrewEventCue + TestCourseCrewEvents (intro + 8 events)
+  Enemies/     Enemy base + EnemyContext (FireAtPlayer / FireRelative / FireAbsolute), EnemyTypes (Dart, Weaver, Turret, Spinner,
+               Gunship), Bandit (puppet fighter steered by crew events), DummyEnemy (tests), SpawnScript + Wave + WaveGroup
+               (formation bonus), TestCourseWaves (24 waves)
+  Flight/      RailPath (Catmull-Rom with an arc-length table; RailFrame: ToWorld/ToBox/ToMatrix), PlayerShip (pure sim:
+               box offset, banking, BarrelRoll, BoostMeter, shield, ApplyHit, ShipState + crash sequence, ShipEvents),
+               FlightTuning (all the feel numbers), FlightControls (plain input struct, easy to test),
+               ChaseCamera (lag, lean, boost FOV, shake; holds height and watches the wreck during a crash)
+  World/       PropField (props sorted by rail distance: Range() for drawing and pop-in, TryCollide()), Prop, PropKind, Hash
+  Meshes/      ShipMeshes.PlayerFighter(Livery) (Wolf + a livery per wingmate), TerrainMeshes (box lists shared by mesh
+               and collision), EnemyMeshes (5 enemies + Bandit), EffectMeshes (octahedron for bolts/fireballs/upgrade, shard, ring)
+  Hud/         FlightHud (shield, boost, progress bar with ring markers, hit flash, deflect brackets),
+               CombatHud (near/far reticles, charge gauge, HITS counter, laser tier) + ReticleScreen.TryProject,
+               CommsHud (comms window, wingmate status top-left, name tags over wingmates), Portraits (16×16 pixel art in code)
+  Scenes/      TestRangeScene (the course plus combat and crew; prop collision with face-on escape rules; flight sounds on
+               state edges; crash effects)
+tests/PolyGunner.Tests/    Timing, meshes, letterbox, collision, flight + crash, rail, props, combat (gun, lasers, shots, deflect,
+                           ram, enemies, drops, bonus, spawn script), crew (chase, rescue, assist, cues, comms, lines,
+                           portraits, wrap), synth and presets, pixel font
+```
+
+**Key patterns to keep:**
+- Gameplay logic stays pure and testable (it takes plain structs, with no GL or devices). Scenes connect it to rendering.
+- Anything placed along the rail is stored by **rail distance** and queried with binary-search ranges.
+- The 3D scene redraws at 20 Hz while the HUD draws every frame. Reticle screen positions are projected at scene redraw, so they line up with the 20 Hz picture.
+- **Combat runs in rail space** (`RailSpace`): X right and Y up in the screen box, Z = rail distance. Enemies, shots, pickups and debris all live there, so motion reads the same on curves, and lasers follow the gentle bends, which keeps them on the reticles. This deliberately differs from the plan's "world-space projectiles". Convert with `RailSpace.ToWorld` only to draw, and to test player shots against the ground and props.
+- **Enemy shot speeds are relative to the player** (`EnemyContext.FireRelative` adds the player's rail speed), so closing speed stays readable whatever the scroll speed.
+- The simulation requests sounds through `SoundQueue`. It never touches audio devices.
+
+## M2: what was built
+
+- **Lasers:** tap to fire, with a tap during the cooldown buffered. Single fires from the nose. Twin and Hyper fire from the wingtips and follow the bank, and Hyper is fatter, blue and does 2 damage. Tier is `PlayerShip.LaserTier`; a crash drops one tier. Aim follows the ship's yaw and pitch at 60% (`WeaponTuning.AimFromAttitude`). Swept collision means fast bolts can't skip past targets. Player shots stop on the ground and on props.
+- **Charge shot (placeholder):** hold for 0.3 s to start charging, full after 0.9 s more; a glowing ball grows at the nose and the reticles blink. Releasing when full fires a big bolt (8 damage plus splash). Lock-on and homing are still M3.
+- **Barrel roll deflect:** while rolling, enemy bolts within an extra 2.2 units are knocked back out as cyan player shots that hurt enemies ("ting" sound).
+- **Enemies:** Dart (1 HP, formation sweep, pulls up if close), Weaver (2 HP, steered sine weave, one aimed shot, then peels off), Turret (3 HP, on the ground, tracks the player, fires every 2.2 s at 25–130 range), Spinner (1 HP, homes head-on and spins, bursts into 8 shots near the player *or when shot*, so kill it far away), Gunship (10 HP, holds station 65 ahead, sways, fans 3-shot bursts, leaves after 14 s). Each has a white hit-flash twin mesh.
+- **Ramming** an enemy costs 10 shield and deals it 2 damage, which counts as a kill on a Dart.
+- **Drops:** Dart has a 10% chance of a small ring, Weaver 35% of a small ring, Gunship always drops a laser upgrade (a large ring instead if already at Hyper). **Formation bonus:** shoot down a whole wave and its `Bonus` drops from the last member. Small ring +25 shield, large ring full.
+- **Explosions:** tumbling shards (hot glow and dark debris) that keep the enemy's momentum and fall, plus a swelling fireball; small sparks on hits. Big explosions shake the camera.
+- **HUD:** near brackets and far box reticles, a charge gauge, `HITS 000` top right, and `LASER <TIER>` above the shield.
+- **Sounds:** lasers (one per tier), charge-up, charge-ready, charge shot, enemy shot, enemy hit, small and large explosions, player hit, prop or ground bump, crash, deflect, barrel roll, **boost, brake, boost recharged**, shield pickup, laser upgrade, and an engine drone whose pitch follows speed.
+- **Debug keys:** F7 god mode, F8 cycle laser tier, F9 toggle enemy spawns, Backspace restart.
+
+## Crew slice: what was built
+
+- **The squad:** Wolf (the player), Lizzie, Pedro, Maive. See the brief, section 7, for looks and personalities. Each wingmate flies the squad's fighter in their own colours (green/blue, pink/brown, tan/orange).
+- **Chase** (scripted): a red-winged Bandit breaks past over your shoulder with a wingmate behind it. It jinks about 32 units ahead. The wingmate's shots go deliberately wide until 5.5 s (your window), then land, with a forced kill at 7.5 s as a backstop. Shoot it first and you get the hit, and the wingmate reacts to the steal; otherwise they brag and it counts as *their* kill (`Wingmate.Kills`).
+- **Rescue** (scripted): the wingmate crosses the screen and back, about 32 units ahead and creeping forward, with 1–2 Bandits trailing it and firing. Every 3–4 s they aren't cleared, the wingmate takes a hit (hidden health 4). At 0 they say a "pulling out" line, fall away trailing fire, and are **gone for the run** (Backspace or a lap brings them back). Clearing the pursuers gets a thank-you, with a 50% chance of a small shield ring ahead of you. After 13 s the bandits break off and the wingmate complains.
+- **Assist** (unscripted): every 30–45 s (first after 25 s), if nothing else is running, a wingmate swoops in from behind and shoots a Dart, Weaver or Turret 35–110 ahead. Spinners are left alone because they burst.
+- **Kill credit:** wingmate shots are `ProjectileOwner.Ally`. `Enemy.LastHitByPlayer` decides who gets the kill. Wingmate kills don't add to HITS, don't drop pickups and break the formation bonus.
+- **Schedule:** `TestCourseCrewEvents` puts Wolf's intro at 40 units, then 8 events spread evenly (alternating chase and rescue, rotating wingmates). An event that's due waits for the current one, and is skipped if it's more than 1200 units late. If the named wingmate is out, another steps in.
+- **Comms:** one line at a time. It slides in with a radio chirp and a moment of static, types out with a garble syllable every 2–3 letters (pitched per letter, rising before "?"), holds for 1.6 s, then plays the next queued line or slides out. Priority order is Banter < Reaction < Urgent < Critical, and Critical cuts in. Queued lines expire (3 s for banter, 5 s for reactions, 8 s for urgent). All lines live in `CrewLines`; keep them under about 90 characters (3 rows of 49). The window sits bottom-centre between the LASER label and the gauges.
+- **Portraits:** 16×16 pixel art defined as strings in `Portraits` (like the font), drawn at 2× with mouth-open and blink rows. The brief said "low-poly portrait"; pixel art was quicker and reads well, and swapping it later is self-contained.
+- **HUD:** wingmate initials and health pips top-left (crossed out when lost, blinking red when in trouble), and name tags with corner ticks over wingmates on screen.
+- **Crash sequence:** at 0 shield the ship pops up, tumbles nose-down with a fire trail, bounces twice on the ground (`RailSpace.GroundY`) and explodes. Two seconds later it respawns in place with full shield and 2.5 s of invulnerability. A wingmate cries out (Critical); Wolf answers on respawn. While not flying, the ship can't shoot, be hit, ram or collect pickups, and the camera holds its height, drops back and watches the wreck. Lives and checkpoints are still M3.
+- **Sounds:** ally laser, ally hit, comms open and close, and a garble voice for each of the four.
+- **Debug keys:** F10 triggers chase → rescue → assist in turn (replacing whatever is running), F11 crashes the ship, F12 toggles music.
+
+## Round 3: roll call, smarter enemies, tail chasers, sirens, music, wipes (3 Dec 2026)
+
+Builds with 0 warnings; **157/157 tests pass**. Not smoke-run on screen yet.
+
+- **Roll call:** the Intro cue (now at 80 units, after the opening wipe) has Wolf ask the wings to check in. Each wingmate still flying answers in a random order with an in-character `CheckIn` line, then Wolf signs off (`FormUp`). `Squadron` feeds these to the radio one at a time as the line on air finishes typing (`CommsChannel.IsHolding`), so they never go stale in the queue.
+- **Smarter enemies:** `EnemyContext` now knows the player's box velocity, aim line and whether they're firing. `FireAtPlayer(lead:)` aims part-way ahead of the player's drift. `Enemy.UpdateEvasion` makes an enemy in the line of fire jink away, with a cooldown, so a held trigger isn't a free kill. Darts track the player's height, and every second Dart in a wave fires one leading shot as it crosses your lane. Weavers slide their weave toward you, dodge, and fire two shots. Turrets fire pairs, the second one leading. Spinners home harder. Gunships strafe across your lane, dodge, lead their bursts, and fire faster below half health.
+- **Chaser** (`Enemies/Chaser.cs`, yellow-trimmed Bandit airframe, 3 HP): it spawns behind you, settles about 14 units back (out of sight behind the camera) and fires slow bolts forward after a 0.6 s warning (blip sound plus a yellow chevron). It matches speed sluggishly (4 u/s²), so **braking** makes it overshoot into view. It then weaves in front and drifts back to get behind you again. **Boosting** twice loses it. It gives up after 22 s. HUD: "BOGEY ON YOUR SIX - BRAKE!" plus chevrons along the bottom edge placed by its side. Crew: a wingmate shouts `BogeyOnSix` ("brake, let him fly past"), nags with `TailReminder` after 6 s, and cheers `Overshot`. Waves at 1700, 4300, 7500 (pair) and 10500 (pair).
+- **Shield bars and sirens:** the shield gauge is drawn as 5 bars (`FlightTuning.ShieldBars`). `ShieldAlarm`: on 2 bars, a two-tone warning every 1.2 s and a blinking "SHIELD LOW"; on the last bar, a rising whoop every 0.55 s, "SHIELD CRITICAL", a flashing gauge and pulsing red screen edges.
+- **Music:** `MusicTracks.ActionTheme` is a 16-bar loop at 150 BPM in A minor (Am–F–C–G, then F–G–Am–E), written as note lists and rendered by the chip synth: octave bass, drums with fills, 16th arpeggio and a square lead. It starts from the top with a fade-in on every level start and restart, and ducks while crashing. `AudioPlayer.RestartLoop` was added for this. F12 toggles the music.
+- **Cinematic transitions:** `Hud/ScreenWipe` draws black shutters with a slanted, amber-edged leading edge, plus letterbox bars. The level opens on black with a "TEST RANGE" title card, then the shutters open, and the letterbox clears at 3.8 s. In a crash the letterbox slides in, the shutters close just before the respawn, and open again on it, with the camera snapped while the screen is black.
+- **Sound:** lasers are about 60% louder (preset volumes). Flying into props plays a new `Impact` crunch (5-bit, with a metal shriek and grinding debris) with sparks and a bigger shake. Ground scrapes and wreck bounces use a grittier `Bump`. New: `AlarmLow`, `AlarmCritical`, `TailAlert` and `TailLock`.
+
+Things to tune by feel: chaser overshoot distance (`Chaser.TailAcceleration`; tests guarantee more than 5 units ahead after a full brake), dodge strength and cooldowns per enemy, music level (`SoundBoard.MusicVolume`), and whether the siren is too much.
+
+## Next: play-test M2 and the crew, then M3
+
+Fly a few laps and tune by feel. Every number is in `WeaponTuning`, the enemy type constants, `TestCourseWaves` and `GameSounds`. Things to watch:
+- Are enemy bolts slow enough at `EnemyShotSpeed = 32`? Is the Spinner burst fair?
+- Darts are small at range; they may need scaling up.
+- Is the engine hum too loud or annoying? (`SoundBoard.EngineVolume`)
+- The turret yaw sign was worked out on paper and hasn't been checked by eye. Its barrel should point at the ship.
+- Enemies always face the player, so a Weaver or Gunship flying away shows its front.
+- The charge-up sound keeps playing if you release early.
+- Crew: is 5.5 s the right window to steal a chase kill? Are the rescue hits (every 3–4 s, 4 health) too harsh? Are the garble voices distinct enough? (`GameSounds` Voice* presets, `Roster` pitch ranges)
+- Bandit shots aimed at a wingmate can hit you if you're in the way. That's intended, but watch it. There's no friendly fire yet.
+- Wingmates and bandits are drawn at the same scale as your ship and can read small; scale them up if needed.
+
+M3 (from the brief): the distance-keyed level script, rings, crash and respawn with lives, smart bombs, the charge shot with lock-on, and the full HUD.
+
+## Open decisions (from the brief)
+
+- Wolf's proper name (he's "WOLF" on the comms for now), the ship name and the boss name (working name "Bulwark"). Wingmates are settled: Lizzie, Pedro, Maive.
+- Scoring: a hit counter only, or points and medals?
+- Difficulty modes.
+- 4:3 only, or a widescreen low-res option?

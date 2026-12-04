@@ -1,0 +1,776 @@
+{
+  "id": "ironhold-belt",
+  "name": "Ironhold Belt",
+  "planetName": null,
+  "mode": "Rail",
+  "environment": {
+    "preset": "AsteroidField",
+    "ground": {
+      "mode": "None",
+      "pattern": "Flat",
+      "scheme": "Metal",
+      "colours": [
+        "#5A6270",
+        "#6E7684",
+        "#485060"
+      ],
+      "patternScale": 20,
+      "seed": 1
+    },
+    "sky": {
+      "mode": "Off",
+      "top": "#000000",
+      "bottom": "#000000",
+      "horizonHaze": null,
+      "fadeColour": null,
+      "fadeStart": 0.6
+    },
+    "clouds": null,
+    "backdrop": [
+      {
+        "kind": "Moon",
+        "colour": "#B0A898",
+        "phase": 0.6,
+        "craterSeed": 4,
+        "azimuth": -20,
+        "elevation": 15,
+        "size": 14
+      },
+      {
+        "kind": "Sun",
+        "colour": "#FFF2B0",
+        "glowColour": "#FFB040",
+        "glowSize": 2,
+        "azimuth": 60,
+        "elevation": 25,
+        "size": 4
+      }
+    ],
+    "stars": {
+      "density": 1,
+      "layers": 3,
+      "colour": "#FFFFFF",
+      "twinkle": 0.3,
+      "streak": 1
+    },
+    "cullDistance": 140,
+    "music": "siege"
+  },
+  "rail": {
+    "controlPoints": [
+      {
+        "x": 0,
+        "y": 8,
+        "z": 0
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -200
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -400
+      },
+      {
+        "x": 0,
+        "y": 10.391264,
+        "z": -600
+      },
+      {
+        "x": 22.841415,
+        "y": 9.835992,
+        "z": -800
+      },
+      {
+        "x": 25.638866,
+        "y": 8.915164,
+        "z": -1000
+      },
+      {
+        "x": 10.676155,
+        "y": 7.8121223,
+        "z": -1200
+      },
+      {
+        "x": -10.079824,
+        "y": 6.7464876,
+        "z": -1400
+      },
+      {
+        "x": -23.310364,
+        "y": 5.930434,
+        "z": -1600
+      },
+      {
+        "x": -23.316162,
+        "y": 5.526443,
+        "z": -1800
+      },
+      {
+        "x": -15.537228,
+        "y": 5.614952,
+        "z": -2000
+      },
+      {
+        "x": -12.265879,
+        "y": 6.1783376,
+        "z": -2200
+      },
+      {
+        "x": -23.53203,
+        "y": 7.1044264,
+        "z": -2400
+      },
+      {
+        "x": -49.440075,
+        "y": 8.208829,
+        "z": -2600
+      },
+      {
+        "x": -79.25998,
+        "y": 9.271654,
+        "z": -2800
+      },
+      {
+        "x": -97.98052,
+        "y": 10.081284,
+        "z": -3000
+      },
+      {
+        "x": -95.94928,
+        "y": 10.476519,
+        "z": -3200
+      },
+      {
+        "x": -75.104126,
+        "y": 10.378664,
+        "z": -3400
+      },
+      {
+        "x": -47.59562,
+        "y": 9.807204,
+        "z": -3600
+      },
+      {
+        "x": -27.742445,
+        "y": 8.875917,
+        "z": -3800
+      },
+      {
+        "x": -22.768055,
+        "y": 7.770232,
+        "z": -4000
+      },
+      {
+        "x": -28.565691,
+        "y": 6.7102957,
+        "z": -4200
+      },
+      {
+        "x": -33.29939,
+        "y": 5.9071445,
+        "z": -4400
+      },
+      {
+        "x": -26.304768,
+        "y": 5.520695,
+        "z": -4600
+      },
+      {
+        "x": -6.144438,
+        "y": 5.6278877,
+        "z": -4800
+      },
+      {
+        "x": 17.745865,
+        "y": 6.207382,
+        "z": -5000
+      },
+      {
+        "x": 31.01297,
+        "y": 7.1437984,
+        "z": -5200
+      },
+      {
+        "x": 23.942291,
+        "y": 8.25069,
+        "z": -5400
+      },
+      {
+        "x": -1.8608932,
+        "y": 9.307664,
+        "z": -5600
+      },
+      {
+        "x": -34.217724,
+        "y": 10.104275,
+        "z": -5800
+      },
+      {
+        "x": -58.078156,
+        "y": 10.481915,
+        "z": -6000
+      },
+      {
+        "x": -65.005325,
+        "y": 10.365391,
+        "z": -6200
+      },
+      {
+        "x": -58.072376,
+        "y": 9.777902,
+        "z": -6400
+      },
+      {
+        "x": -48.93239,
+        "y": 8.836425,
+        "z": -6600
+      },
+      {
+        "x": -49.1453,
+        "y": 7.728412,
+        "z": -6800
+      },
+      {
+        "x": -61.740013,
+        "y": 6.67447,
+        "z": -7000
+      },
+      {
+        "x": -78.81214,
+        "y": 5.884449,
+        "z": -7200
+      },
+      {
+        "x": -86.8278,
+        "y": 5.515648,
+        "z": -7400
+      }
+    ],
+    "baseSpeed": 40
+  },
+  "boss": "asteroid-harvester",
+  "bossMusic": null,
+  "randomAssists": true,
+  "placements": {
+    "props": [
+      {
+        "kind": "Gate",
+        "at": 600,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      {
+        "kind": "Gate",
+        "at": 1500,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      {
+        "kind": "Gate",
+        "at": 2400,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      {
+        "kind": "Gate",
+        "at": 3300,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      {
+        "kind": "Gate",
+        "at": 4200,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      {
+        "kind": "Gate",
+        "at": 5100,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      {
+        "kind": "Gate",
+        "at": 6000,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      {
+        "kind": "Gate",
+        "at": 6900,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      }
+    ],
+    "waves": [
+      {
+        "kind": "Dart",
+        "at": 400,
+        "count": 5,
+        "offset": {
+          "x": -30,
+          "y": 2
+        },
+        "step": {
+          "x": -4,
+          "y": 0.6
+        },
+        "ahead": 130,
+        "aheadStep": 3,
+        "direction": 1,
+        "bonus": "SmallShield"
+      },
+      {
+        "kind": "Dart",
+        "at": 900,
+        "count": 5,
+        "offset": {
+          "x": 30,
+          "y": -1
+        },
+        "step": {
+          "x": 4,
+          "y": 0.6
+        },
+        "ahead": 130,
+        "aheadStep": 3,
+        "direction": -1,
+        "bonus": null
+      },
+      {
+        "kind": "Weaver",
+        "at": 1400,
+        "count": 3,
+        "offset": {
+          "x": -8,
+          "y": 2
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 15,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Spinner",
+        "at": 2500,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 1.5
+        },
+        "ahead": 150,
+        "aheadStep": 25,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 3100,
+        "count": 6,
+        "offset": {
+          "x": -30,
+          "y": 5
+        },
+        "step": {
+          "x": -3,
+          "y": -1.2
+        },
+        "ahead": 130,
+        "aheadStep": 2,
+        "direction": 1,
+        "bonus": "LargeShield"
+      },
+      {
+        "kind": "Gunship",
+        "at": 3600,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "step": {
+          "x": 0,
+          "y": 0
+        },
+        "ahead": 160,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Weaver",
+        "at": 4600,
+        "count": 4,
+        "offset": {
+          "x": -9,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 1.5
+        },
+        "ahead": 130,
+        "aheadStep": 12,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 5400,
+        "count": 5,
+        "offset": {
+          "x": 30,
+          "y": 3
+        },
+        "step": {
+          "x": 4,
+          "y": -0.8
+        },
+        "ahead": 130,
+        "aheadStep": 3,
+        "direction": -1,
+        "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 5500,
+        "count": 5,
+        "offset": {
+          "x": -30,
+          "y": -2
+        },
+        "step": {
+          "x": -4,
+          "y": 0.8
+        },
+        "ahead": 130,
+        "aheadStep": 3,
+        "direction": 1,
+        "bonus": "SmallShield"
+      },
+      {
+        "kind": "Spinner",
+        "at": 6000,
+        "count": 4,
+        "offset": {
+          "x": -8,
+          "y": 3
+        },
+        "step": {
+          "x": 5.5,
+          "y": -2
+        },
+        "ahead": 150,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Gunship",
+        "at": 6600,
+        "count": 1,
+        "offset": {
+          "x": -4,
+          "y": 3
+        },
+        "step": {
+          "x": 0,
+          "y": 0
+        },
+        "ahead": 160,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Weaver",
+        "at": 6700,
+        "count": 3,
+        "offset": {
+          "x": -10,
+          "y": -2
+        },
+        "step": {
+          "x": 10,
+          "y": 2
+        },
+        "ahead": 130,
+        "aheadStep": 10,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "PlasmaBaller",
+        "at": 1100,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 1
+        },
+        "step": {
+          "x": 12,
+          "y": 2
+        },
+        "ahead": 150,
+        "aheadStep": 30,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Kamikaze",
+        "at": 1850,
+        "count": 2,
+        "offset": {
+          "x": -5,
+          "y": 2
+        },
+        "step": {
+          "x": 10,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Splitter",
+        "at": 2800,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 2
+        },
+        "step": {
+          "x": 0,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "PlasmaBomb",
+        "at": 3350,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": -1
+        },
+        "step": {
+          "x": 6,
+          "y": 2.5
+        },
+        "ahead": 150,
+        "aheadStep": 35,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Phoenix",
+        "at": 5150,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 3
+        },
+        "step": {
+          "x": 12,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 10,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Splitter",
+        "at": 6300,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 2
+        },
+        "step": {
+          "x": 12,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
+      }
+    ],
+    "tails": [
+      {
+        "at": 1700,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      },
+      {
+        "at": 4300,
+        "count": 1,
+        "offset": {
+          "x": -2,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      }
+    ],
+    "crewEvents": [
+      {
+        "at": 80,
+        "kind": "Intro",
+        "who": "Wolf"
+      },
+      {
+        "at": 900,
+        "kind": "Chase",
+        "who": "Maive"
+      },
+      {
+        "at": 2535,
+        "kind": "Rescue",
+        "who": "Lizzie"
+      },
+      {
+        "at": 4171,
+        "kind": "Chase",
+        "who": "Pedro"
+      },
+      {
+        "at": 5806,
+        "kind": "Rescue",
+        "who": "Maive"
+      }
+    ],
+    "assists": [],
+    "checkpoints": {
+      "midway": 3680,
+      "preBoss": 6260,
+      "goal": 7360
+    },
+    "scatterZones": [
+      {
+        "wholeLevel": false,
+        "at": 4950,
+        "length": 400,
+        "seed": 15,
+        "density": 1,
+        "kinds": [
+          "RiseTower"
+        ]
+      },
+      {
+        "wholeLevel": true,
+        "at": 0,
+        "length": 600,
+        "seed": 41,
+        "density": 0.8,
+        "kinds": [
+          "Asteroids"
+        ]
+      },
+      {
+        "wholeLevel": false,
+        "at": 2210,
+        "length": 2580,
+        "seed": 42,
+        "density": 1,
+        "kinds": [
+          "Armada"
+        ]
+      }
+    ]
+  },
+  "briefing": {
+    "lines": [
+      {
+        "speaker": "Hale",
+        "text": "Kragg\u0027s armada is massing at Ironhold. Punch through the belt and break them up.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Kragg",
+        "text": "Come, then. My fleet has been so bored waiting for you.",
+        "hold": 2
+      },
+      {
+        "speaker": "Lead",
+        "text": "Let\u0027s not keep him waiting. Wings, on me.",
+        "hold": 2
+      }
+    ],
+    "planetZoomSeconds": 3
+  }
+}

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>PolyGunner.Engine</RootNamespace>
+    <!-- Needed for GL pointer calls (vertex attribs, uniforms, buffer uploads). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Silk.NET.Windowing" />
+    <PackageReference Include="Silk.NET.OpenGL" />
+    <PackageReference Include="Silk.NET.Input" />
+    <PackageReference Include="Silk.NET.OpenAL" />
+    <PackageReference Include="Silk.NET.OpenAL.Soft.Native" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- GLSL sources are embedded as "Shaders.<file name>", e.g. Shaders.flat.vert.glsl -->
+    <EmbeddedResource Include="Rendering\Shaders\*.glsl" LogicalName="Shaders.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PolyGunner.Tests" />
+  </ItemGroup>
+
+</Project>

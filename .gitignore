@@ -1,0 +1,35 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+artifacts/
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.user
+*.suo
+*.userprefs
+*.rsuser
+
+# Test results
+[Tt]est[Rr]esult*/
+*.trx
+coverage*.xml
+
+# NuGet
+*.nupkg
+packages/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# PolyGunner runtime files
+crash.log
+settings.json
+
+# Campaign save backups
+campaigns/**/*.bak
+campaigns/**/*.tmp

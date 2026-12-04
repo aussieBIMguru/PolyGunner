@@ -1,0 +1,15 @@
+{
+  "profiles": {
+    "Editor": {
+      "commandName": "Project"
+    },
+    "Play Default": {
+      "commandName": "Project",
+      "commandLineArgs": "--play Default"
+    },
+    "Test Range": {
+      "commandName": "Project",
+      "commandLineArgs": "--level Default test-range"
+    }
+  }
+}

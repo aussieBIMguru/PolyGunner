@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "id": "Default",
+  "title": "PolyGunner",
+  "settings": {
+    "shipClass": "Interceptor",
+    "leadPilot": "Sable",
+    "wingmates": [
+      "Rook",
+      "Brock",
+      "Rivet"
+    ],
+    "startingLives": 3,
+    "startingBombs": 3
+  },
+  "startNodeId": "node-test-range"
+}
