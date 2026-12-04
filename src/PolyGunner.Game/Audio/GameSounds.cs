@@ -176,6 +176,33 @@ public static class GameSounds
             new SynthVoice { Wave = Waveform.Triangle, Frequency = 1320f, Delay = 0.12f, Decay = 0.05f, Sustain = 0.6f, Hold = 0.06f, Release = 0.12f, Volume = 0.8f },
         ]) { Volume = 0.5f },
 
+        // Checkpoint ring: a quick major arpeggio with a shimmering top note.
+        [Sfx.RingPass] = new("ring-pass",
+        [
+            new SynthVoice { Wave = Waveform.Triangle, Frequency = 784f, Decay = 0.03f, Sustain = 0.6f, Hold = 0.04f, Release = 0.04f, Volume = 0.8f },
+            new SynthVoice { Wave = Waveform.Triangle, Frequency = 988f, Delay = 0.05f, Decay = 0.03f, Sustain = 0.6f, Hold = 0.04f, Release = 0.04f, Volume = 0.8f },
+            new SynthVoice { Wave = Waveform.Triangle, Frequency = 1175f, Delay = 0.1f, Decay = 0.03f, Sustain = 0.6f, Hold = 0.04f, Release = 0.04f, Volume = 0.8f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 1568f, Duty = 0.25f, Delay = 0.15f, Decay = 0.05f, Sustain = 0.5f, Hold = 0.2f, Release = 0.3f, Volume = 0.4f, VibratoRate = 12f, VibratoDepth = 0.015f },
+        ]) { Volume = 0.5f },
+
+        // Boss zone: a slow, low two-tone siren.
+        [Sfx.BossWarning] = new("boss-warning",
+        [
+            new SynthVoice { Wave = Waveform.Square, Frequency = 330f, Duty = 0.5f, Attack = 0.05f, Decay = 0.05f, Sustain = 0.8f, Hold = 0.35f, Release = 0.05f, Volume = 0.6f, Lowpass = 2200f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 247f, Duty = 0.5f, Delay = 0.45f, Attack = 0.05f, Decay = 0.05f, Sustain = 0.8f, Hold = 0.35f, Release = 0.1f, Volume = 0.6f, Lowpass = 2200f },
+        ]) { Volume = 0.4f },
+
+        [Sfx.MenuMove] = new("menu-move",
+        [
+            new SynthVoice { Wave = Waveform.Square, Frequency = 880f, Duty = 0.25f, Decay = 0.02f, Sustain = 0.5f, Hold = 0.02f, Release = 0.02f, Volume = 0.5f },
+        ]) { Volume = 0.3f },
+
+        [Sfx.MenuSelect] = new("menu-select",
+        [
+            new SynthVoice { Wave = Waveform.Square, Frequency = 660f, Duty = 0.25f, Decay = 0.02f, Sustain = 0.6f, Hold = 0.04f, Release = 0.02f, Volume = 0.5f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 1320f, Duty = 0.25f, Delay = 0.05f, Decay = 0.03f, Sustain = 0.6f, Hold = 0.08f, Release = 0.1f, Volume = 0.5f },
+        ]) { Volume = 0.35f },
+
         [Sfx.LaserUpgrade] = new("laser-upgrade",
         [
             new SynthVoice { Wave = Waveform.Square, Frequency = 523f, Duty = 0.25f, Decay = 0.02f, Sustain = 0.6f, Hold = 0.04f, Release = 0.02f, Volume = 0.5f },

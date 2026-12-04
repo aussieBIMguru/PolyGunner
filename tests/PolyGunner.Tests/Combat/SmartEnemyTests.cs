@@ -35,7 +35,7 @@ public class ChaserTests
     {
         (CombatWorld world, PlayerShip ship, Chaser chaser) = Tailed();
 
-        Assert.Equal(ChaserState.Tailing, chaser.State);
+        Assert.Equal(TailState.Tailing, chaser.State);
         float behind = ship.RailDistance - chaser.Position.Z;
         Assert.InRange(behind, Chaser.TailDistance - 3f, Chaser.TailDistance + 3f);
         Assert.Contains(world.ChasersBehind, c => c == chaser);
@@ -54,23 +54,39 @@ public class ChaserTests
     }
 
     [Fact]
-    public void Braking_MakesTheChaserOvershoot_IntoView()
+    public void FullBrake_PutsTheChaserWellAhead_InTheReticleLane_ForThreeSeconds()
     {
         (CombatWorld world, PlayerShip ship, Chaser chaser) = Tailed();
         bool overshootReported = false;
+        float inLane = 0f;
+        float longestInLane = 0f;
         float furthestAhead = float.NegativeInfinity;
+        string trace = string.Empty;
 
-        Fly(world, ship, Brake, 1.6f, () => overshootReported |= world.LastStep.Chasers.HasFlag(ChaserEvents.Overshot));
-        Fly(world, ship, FlightControls.None, 1.5f, () =>
+        void Measure()
         {
             overshootReported |= world.LastStep.Chasers.HasFlag(ChaserEvents.Overshot);
-            furthestAhead = MathF.Max(furthestAhead, chaser.Position.Z - ship.RailDistance);
-        });
+            float ahead = chaser.Position.Z - ship.RailDistance;
+            if (ahead > furthestAhead)
+            {
+                trace = $"ahead {ahead:0.0} dx {chaser.Position.X - ship.Offset.X:0.0} dy {chaser.Position.Y - ship.Offset.Y:0.0} {chaser.State} active {chaser.IsActive}";
+            }
+
+            furthestAhead = MathF.Max(furthestAhead, ahead);
+            bool lane = ahead >= 25f &&
+                        MathF.Abs(chaser.Position.X - ship.Offset.X) < 5f &&
+                        MathF.Abs(chaser.Position.Y - ship.Offset.Y) < 5f;
+            inLane = lane ? inLane + Arena.Step : 0f;
+            longestInLane = MathF.Max(longestInLane, inLane);
+        }
+
+        Fly(world, ship, Brake, 1.6f, Measure);
+        Fly(world, ship, FlightControls.None, 6f, Measure);
 
         Assert.True(overshootReported);
         Assert.Equal(1, chaser.Overshoots);
-        Assert.True(furthestAhead > 5f, $"Only got {furthestAhead:0.0} ahead");
-        Assert.Empty(world.ChasersBehind);
+        Assert.True(furthestAhead >= 25f, $"Only got {furthestAhead:0.0} ahead");
+        Assert.True(longestInLane >= 3f, $"Only {longestInLane:0.0} s in the lane; furthest: {trace}");
     }
 
     [Fact]
@@ -79,10 +95,29 @@ public class ChaserTests
         (CombatWorld world, PlayerShip ship, Chaser chaser) = Tailed();
 
         Fly(world, ship, Brake, 1.6f);
-        Fly(world, ship, FlightControls.None, 12f);
+        Fly(world, ship, FlightControls.None, 14f);
 
         Assert.True(chaser.IsActive);
-        Assert.Equal(ChaserState.Tailing, chaser.State);
+        Assert.Equal(TailState.Tailing, chaser.State);
+    }
+
+    [Fact]
+    public void HittingAChaser_MakesItVeerOff_ThenComeBackRound()
+    {
+        (CombatWorld world, PlayerShip ship, Chaser chaser) = Tailed();
+        bool veered = false;
+        bool backOnTail = false;
+
+        chaser.TakeDamage(1);
+        Fly(world, ship, FlightControls.None, 8f, () =>
+        {
+            veered |= world.LastStep.Chasers.HasFlag(ChaserEvents.VeeredOff);
+            backOnTail |= veered && world.LastStep.Chasers.HasFlag(ChaserEvents.OnTail);
+        });
+
+        Assert.True(veered);
+        Assert.True(backOnTail);
+        Assert.Equal(1, chaser.Behaviour.Veers);
     }
 
     [Fact]
@@ -108,6 +143,170 @@ public class ChaserTests
 
         Assert.False(chaser.IsActive);
         Assert.Equal(0, world.Hits);
+    }
+}
+
+/// <summary>The tail state machine on its own: a player flying straight at a steady speed.</summary>
+public class TailBehaviourTests
+{
+    private const float Step = 1f / 60f;
+
+    private sealed class Sim
+    {
+        public TailBehaviour Behaviour { get; }
+        public Vector3 Position;
+        public Vector3 Player;
+        public float PlayerSpeed = 40f;
+        public BoostMode Boost = BoostMode.Cruise;
+        public List<(TailState From, TailState To)> Transitions { get; } = [];
+
+        public Sim(float behind = 45f, TailTuning? tuning = null)
+        {
+            Behaviour = new TailBehaviour(tuning: tuning) { };
+            Behaviour.OnTransition = (from, to) => Transitions.Add((from, to));
+            Position = new Vector3(0f, 0f, -behind);
+        }
+
+        public TailOutput Run(float seconds, bool hitFirst = false)
+        {
+            TailOutput last = default;
+            for (int i = 0; i < (int)(seconds * 60f); i++)
+            {
+                Player += new Vector3(0f, 0f, PlayerSpeed * Step);
+                last = Behaviour.Update(Step, new TailInput(Position, Player, PlayerSpeed, Boost, hitFirst && i == 0));
+                Position += last.Velocity * Step;
+            }
+
+            return last;
+        }
+
+        public float Ahead => Position.Z - Player.Z;
+    }
+
+    [Fact]
+    public void Approach_ThenTailing_AndMayFireOnlyOnTheTail()
+    {
+        var sim = new Sim();
+        TailOutput approaching = sim.Run(0.1f);
+        Assert.Equal(TailState.Approach, sim.Behaviour.State);
+        Assert.False(approaching.MayFire);
+
+        TailOutput tailing = sim.Run(5f);
+        Assert.Equal(TailState.Tailing, sim.Behaviour.State);
+        Assert.True(tailing.MayFire);
+        Assert.Contains((TailState.Approach, TailState.Tailing), sim.Transitions);
+    }
+
+    [Fact]
+    public void Tailing_Brake_Overshot_ThenReacquire_ThenTailing()
+    {
+        var sim = new Sim();
+        sim.Run(5f);
+
+        sim.Boost = BoostMode.Brake;
+        sim.PlayerSpeed = 20f;
+        sim.Run(1f);
+        Assert.Equal(TailState.Overshot, sim.Behaviour.State);
+
+        sim.Boost = BoostMode.Cruise;
+        sim.PlayerSpeed = 40f;
+        sim.Run(6f);
+        Assert.Contains((TailState.Overshot, TailState.Reacquire), sim.Transitions);
+
+        sim.Run(8f);
+        Assert.Equal(TailState.Tailing, sim.Behaviour.State);
+        Assert.Contains((TailState.Reacquire, TailState.Tailing), sim.Transitions);
+    }
+
+    [Fact]
+    public void Hit_VeerOff_LeavesTheLane_ThenReacquires()
+    {
+        var sim = new Sim();
+        sim.Run(5f);
+
+        sim.Run(0.6f, hitFirst: true);
+        Assert.Equal(TailState.VeerOff, sim.Behaviour.State);
+        Vector2 offset = new(sim.Position.X - sim.Player.X, sim.Position.Y - sim.Player.Y);
+        Assert.True(offset.Length() > 5f, $"Only {offset.Length():0.0} out of the lane");
+
+        sim.Run(sim.Behaviour.Tuning.ReacquireDelay);
+        Assert.Contains((TailState.VeerOff, TailState.Reacquire), sim.Transitions);
+
+        sim.Run(8f);
+        Assert.Equal(TailState.Tailing, sim.Behaviour.State);
+    }
+
+    [Fact]
+    public void HitWhileOvershot_AlsoVeersOff()
+    {
+        var sim = new Sim();
+        sim.Run(5f);
+        sim.Boost = BoostMode.Brake;
+        sim.PlayerSpeed = 20f;
+        sim.Run(1f);
+        sim.Boost = BoostMode.Cruise;
+
+        sim.Run(0.1f, hitFirst: true);
+        Assert.Contains((TailState.Overshot, TailState.VeerOff), sim.Transitions);
+    }
+
+    [Fact]
+    public void GivesUp_AfterTheGiveUpTime()
+    {
+        var sim = new Sim(tuning: new TailTuning { GiveUpTime = 6f });
+        sim.Run(7f);
+        Assert.Equal(TailState.Disengage, sim.Behaviour.State);
+        Assert.Contains((TailState.Tailing, TailState.Disengage), sim.Transitions);
+    }
+
+    [Fact]
+    public void Boosting_Away_Disengages()
+    {
+        var sim = new Sim();
+        sim.Run(5f);
+        sim.PlayerSpeed = 75f;
+        sim.Boost = BoostMode.Boost;
+        sim.Run(3f);
+        Assert.Equal(TailState.Disengage, sim.Behaviour.State);
+    }
+
+    [Fact]
+    public void ReacquireTooFarBehind_Disengages()
+    {
+        var sim = new Sim();
+        sim.Run(5f);
+        sim.Behaviour.ForceState(TailState.Reacquire);
+        sim.Position = sim.Player + new Vector3(0f, 0f, -60f);
+        sim.Run(0.1f);
+        Assert.Equal(TailState.Disengage, sim.Behaviour.State);
+    }
+}
+
+public class BanditVeerTests
+{
+    [Fact]
+    public void RescuePursuer_HitButNotKilled_VeersOffThenReturnsToItsGoal()
+    {
+        CombatWorld world = Arena.World();
+        var ship = new PlayerShip { GodMode = true };
+        var bandit = new Bandit(new Vector3(0f, 2f, 30f), new Vector3(0f, 0f, 40f), health: 3) { VeersWhenHit = true };
+        bandit.Goal = bandit.Position;
+        bandit.GoalVelocity = new Vector3(0f, 0f, 40f);
+        world.Add(bandit);
+
+        Arena.Run(world, ship, 10);
+        bandit.TakeDamage(1);
+        Arena.Run(world, ship, 2);
+        Assert.True(bandit.IsVeering);
+
+        for (int i = 0; i < 60 * 3; i++)
+        {
+            bandit.Goal = new Vector3(0f, 2f, ship.RailDistance + 30f); // the rescue event keeps moving its goal
+            Arena.Run(world, ship, 1);
+        }
+
+        Assert.True(bandit.IsActive);
+        Assert.False(bandit.IsVeering);
     }
 }
 

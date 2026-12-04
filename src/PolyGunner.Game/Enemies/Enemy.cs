@@ -66,6 +66,9 @@ public sealed class EnemyContext
     /// <summary>True if the player has fired in the last moment (enemies in the line of fire dodge).</summary>
     public bool PlayerFiring { get; internal set; }
 
+    /// <summary>Whether the player is boosting, braking or cruising (tail chasers react to a brake).</summary>
+    public BoostMode PlayerBoost { get; internal set; }
+
     private ProjectilePool Shots { get; }
 
     private SoundQueue Sounds { get; }
@@ -240,6 +243,10 @@ public abstract class Enemy
     protected Vector2 EvadeVelocity { get; private set; }
 
     private float _evadeCooldown;
+    private bool _hitPending;
+
+    /// <summary>True during the step after it took a hit that didn't kill it (for veer-off reactions).</summary>
+    protected bool WasHit { get; private set; }
 
     /// <summary>Advances one step.</summary>
     public void Update(float deltaSeconds, EnemyContext context)
@@ -251,6 +258,8 @@ public abstract class Enemy
 
         Age += deltaSeconds;
         HitFlash = MathF.Max(0f, HitFlash - (deltaSeconds * 8f));
+        WasHit = _hitPending;
+        _hitPending = false;
 
         Think(deltaSeconds, context);
         Position += Velocity * deltaSeconds;
@@ -312,6 +321,7 @@ public abstract class Enemy
         LastHitByPlayer = byPlayer;
         Health = Math.Max(0, Health - damage);
         HitFlash = 1f;
+        _hitPending = !IsDestroyed;
         return IsDestroyed;
     }
 

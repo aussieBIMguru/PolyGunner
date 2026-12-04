@@ -281,6 +281,7 @@ public sealed class RescueEvent : CrewEvent
             var bandit = new Bandit(start + new Vector3(-_side * (6f + (6f * i)), i == 0 ? 1f : -1f, -4f - (5f * i)), velocity, health: 2)
             {
                 FireInterval = 1.1f,
+                VeersWhenHit = true,
             };
             bandit.HoldFire(0.6f + (0.5f * i));
             _pursuers.Add(bandit);

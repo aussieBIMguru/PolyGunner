@@ -100,6 +100,13 @@ public sealed class Wingmate
         HitFlash = 0f;
     }
 
+    /// <summary>Carries health over from earlier in the run (0 = already lost).</summary>
+    public void Restore(int health)
+    {
+        Reset();
+        Health = Math.Clamp(health, 0, MaxHealth);
+    }
+
     /// <summary>Steers toward the goal (or drops away if going down) and moves.</summary>
     public void Update(float deltaSeconds)
     {

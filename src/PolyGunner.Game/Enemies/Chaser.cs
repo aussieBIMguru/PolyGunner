@@ -3,99 +3,81 @@ using PolyGunner.Game.Combat;
 
 namespace PolyGunner.Game.Enemies;
 
-/// <summary>What a <see cref="Chaser"/> is doing.</summary>
-public enum ChaserState
-{
-    /// <summary>Catching up from behind.</summary>
-    Closing,
-
-    /// <summary>Sitting on the player's tail, out of sight behind the camera, shooting.</summary>
-    Tailing,
-
-    /// <summary>Flew past the player (they braked): exposed in front, trying to slip back behind.</summary>
-    Overshot,
-
-    /// <summary>Gave up: drops back and leaves.</summary>
-    BreakingOff,
-}
-
-/// <summary>One-step events from a chaser, for crew callouts.</summary>
+/// <summary>One-step events from a chaser, for crew callouts and sounds.</summary>
 [Flags]
 public enum ChaserEvents
 {
     None = 0,
 
-    /// <summary>Settled onto the player's tail (first time, or again after an overshoot).</summary>
+    /// <summary>Settled onto the player's tail (first time, or again after an overshoot or a veer).</summary>
     OnTail = 1,
 
-    /// <summary>Flew past the player.</summary>
+    /// <summary>Carried past the player by a brake.</summary>
     Overshot = 2,
 
     /// <summary>About to fire (the warning beep).</summary>
     Warning = 4,
+
+    /// <summary>Took a hit and broke away.</summary>
+    VeeredOff = 8,
 }
 
 /// <summary>
 /// Chaser: a fighter that comes up from behind and sits on the player's tail, out of sight, firing slow
-/// bolts forward at them (the HUD shows where it is, and flashes before each shot). It reacts slowly to
-/// speed changes: <b>brake</b> and it overshoots, ending up in front of you as an easy target while it tries
-/// to slip back behind; <b>boost</b> and you can leave it behind for good.
+/// bolts forward at them (the HUD shows where it is, and flashes before each shot). <b>Brake</b> and it's carried
+/// well forward into the middle of your sights for a few seconds; <b>boost</b> and you can leave it behind for good;
+/// <b>hit</b> it and it breaks away, then swings back round onto your tail. Steered by <see cref="TailBehaviour"/>.
 /// </summary>
 public sealed class Chaser : Enemy
 {
-    /// <summary>How far behind the player it likes to sit.</summary>
-    public const float TailDistance = 14f;
+    /// <summary>How far behind the player it likes to sit (the default tuning).</summary>
+    public static float TailDistance => DefaultTuning.TailDistance;
 
     /// <summary>Seconds of warning (HUD flash, beep) before each shot.</summary>
     public const float WarningSeconds = 0.6f;
 
-    private const float ClosingAcceleration = 14f;
-    private const float TailAcceleration = 4f;
-    private const float OvershotAcceleration = 10f;
-    private const float DistanceGain = 0.8f;
-    private const float MaxCorrection = 10f;
-    private const float ApproachSpeed = 12f;
-    private const float OvershootAhead = 1.5f;
-    private const float RecoverBehind = -7f;
-    private const float DriftBackSpeed = 3f;
-    private const float PassOverHeight = 3.5f;
-    private const float LateralSpeed = 7f;
     private const float FirstShotDelay = 1.6f;
     private const float FireInterval = 1.8f;
     private const float ShotSpeedScale = 0.6f;
-    private const float TailTime = 22f;
 
-    private readonly Vector2 _slot;
-    private float _speed = float.NaN;
+    private static readonly TailTuning DefaultTuning = new();
+
     private float _fireTimer;
-    private float _tailedFor;
 
     /// <summary>Creates a chaser behind the player.</summary>
     /// <param name="position">Rail-space start (behind the player).</param>
     /// <param name="slot">Box offset from the player it holds while tailing (pairs sit side by side).</param>
-    public Chaser(Vector3 position, Vector2 slot = default)
+    /// <param name="tuning">Behaviour numbers (defaults if null).</param>
+    public Chaser(Vector3 position, Vector2 slot = default, TailTuning? tuning = null)
         : base(EnemyKind.Chaser, position, health: 3, radius: 1.4f)
     {
-        _slot = slot + new Vector2(0f, 1.5f);
+        int seed = (int)(position.Z * 7f) ^ (int)(slot.X * 13f);
+        Behaviour = new TailBehaviour(slot, tuning ?? DefaultTuning, seed);
     }
 
+    /// <summary>The state machine steering it.</summary>
+    public TailBehaviour Behaviour { get; }
+
     /// <summary>What it's doing now.</summary>
-    public ChaserState State { get; private set; } = ChaserState.Closing;
+    public TailState State => Behaviour.State;
 
     /// <summary>What happened this step (cleared each update).</summary>
     public ChaserEvents Events { get; private set; }
 
     /// <summary>True while it's behind the player and a threat (for the HUD tail warning).</summary>
-    public bool IsBehind => State is ChaserState.Closing or ChaserState.Tailing;
+    public bool IsBehind => State is TailState.Approach or TailState.Tailing or TailState.Reacquire && Behind;
 
     /// <summary>True in the moment before a shot (the HUD flashes the warning).</summary>
-    public bool IsAboutToFire => State == ChaserState.Tailing && _fireTimer <= WarningSeconds;
+    public bool IsAboutToFire => State == TailState.Tailing && _fireTimer <= WarningSeconds;
+
+    /// <summary>True just after a hit, while it trails sparks.</summary>
+    public bool IsTrailingSparks => State == TailState.VeerOff && Behaviour.StateTime < 0.8f;
 
     /// <summary>Its own speed along the rail.</summary>
-    public float Speed => float.IsNaN(_speed) ? 0f : _speed;
+    public float Speed => Behaviour.Speed;
 
     /// <summary>Times it has been made to overshoot.</summary>
-    public int Overshoots { get; private set; }
+    public int Overshoots => Behaviour.Overshoots;
 
     /// <inheritdoc />
     public override float DespawnDistance => 60f;
@@ -109,101 +91,40 @@ public sealed class Chaser : Enemy
     /// <inheritdoc />
     public override (PickupKind Kind, float Chance)? Drop => (PickupKind.SmallShield, 0.5f);
 
+    private bool Behind { get; set; } = true;
+
     /// <inheritdoc />
     protected override void Think(float deltaSeconds, EnemyContext context)
     {
         Events = ChaserEvents.None;
-        if (float.IsNaN(_speed))
+
+        var input = new TailInput(Position, context.PlayerPosition, context.PlayerSpeed, context.PlayerBoost, WasHit);
+        float before = Behaviour.Speed;
+        TailOutput output = Behaviour.Update(deltaSeconds, input);
+        Behind = context.AheadOfPlayer(Position) < 0f;
+
+        switch (output.Entered)
         {
-            _speed = context.PlayerSpeed + ApproachSpeed;
-        }
-
-        float relative = context.AheadOfPlayer(Position);
-        float player = context.PlayerSpeed;
-        float tailError = -TailDistance - relative;
-        float desired;
-        float acceleration;
-
-        switch (State)
-        {
-            case ChaserState.Closing:
-                desired = player + Math.Clamp(tailError * DistanceGain, -MaxCorrection, ApproachSpeed);
-                acceleration = ClosingAcceleration;
-                if (relative > -TailDistance - 2f)
-                {
-                    StartTailing();
-                }
-
+            case TailState.Tailing:
+                _fireTimer = FirstShotDelay;
+                Events |= ChaserEvents.OnTail;
                 break;
-
-            case ChaserState.Tailing:
-                // Matches speed only sluggishly: a hard brake leaves it carrying too much speed.
-                desired = player + Math.Clamp(tailError * DistanceGain, -MaxCorrection, MaxCorrection);
-                acceleration = TailAcceleration;
-                _tailedFor += deltaSeconds;
-                UpdateGun(deltaSeconds, context);
-
-                if (relative > OvershootAhead)
-                {
-                    State = ChaserState.Overshot;
-                    Overshoots++;
-                    Events |= ChaserEvents.Overshot;
-                }
-                else if (_tailedFor > TailTime)
-                {
-                    State = ChaserState.BreakingOff;
-                }
-
+            case TailState.Overshot:
+                Events |= ChaserEvents.Overshot;
                 break;
-
-            case ChaserState.Overshot:
-                // Exposed: drift back slowly, jinking, to get behind again.
-                desired = player - DriftBackSpeed;
-                acceleration = OvershotAcceleration;
-                if (relative < RecoverBehind)
-                {
-                    StartTailing();
-                }
-
-                break;
-
-            default:
-                desired = player - 25f;
-                acceleration = TailAcceleration;
+            case TailState.VeerOff:
+                Events |= ChaserEvents.VeeredOff;
                 break;
         }
 
-        float change = Math.Clamp(desired - _speed, -acceleration * deltaSeconds, acceleration * deltaSeconds);
-        _speed += change;
-
-        // ---- Sideways: hold the slot behind, pass over the top when level, weave when exposed ----
-        Vector2 target = new Vector2(context.PlayerPosition.X, context.PlayerPosition.Y) + _slot;
-        if (MathF.Abs(relative) < 6f)
+        if (output.MayFire)
         {
-            target.Y = context.PlayerPosition.Y + PassOverHeight;
+            UpdateGun(deltaSeconds, context);
         }
 
-        if (State == ChaserState.Overshot)
-        {
-            target += new Vector2(6f * MathF.Sin(Age * 1.7f), 3f + (2f * MathF.Sin(Age * 2.3f)));
-        }
-
-        Vector2 lateral = (target - new Vector2(Position.X, Position.Y)) * 2f;
-        if (lateral.Length() > LateralSpeed)
-        {
-            lateral = Vector2.Normalize(lateral) * LateralSpeed;
-        }
-
-        Velocity = new Vector3(lateral.X, lateral.Y, _speed);
-        Roll = -Math.Clamp(lateral.X / LateralSpeed, -1f, 1f) * 0.8f;
-        Pitch = -change / (acceleration * deltaSeconds + 1e-3f) * 0.1f;
-    }
-
-    private void StartTailing()
-    {
-        State = ChaserState.Tailing;
-        _fireTimer = FirstShotDelay;
-        Events |= ChaserEvents.OnTail;
+        Velocity = output.Velocity;
+        Roll = -Math.Clamp(output.Velocity.X / Behaviour.Tuning.LateralSpeed, -1.2f, 1.2f) * 0.8f;
+        Pitch = Math.Clamp((output.Velocity.Y / Behaviour.Tuning.LateralSpeed * 0.3f) - ((Behaviour.Speed - before) * 0.5f), -0.6f, 0.6f);
     }
 
     /// <summary>A warning, then a slow bolt forward at the player.</summary>

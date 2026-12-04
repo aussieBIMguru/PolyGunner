@@ -110,7 +110,7 @@ public static class CombatHud
         {
             any = true;
             float x = (W / 2f) + Math.Clamp((chaser.Position.X - player.X) * TailPixelsPerUnit, -TailSpread, TailSpread);
-            Vector4 colour = chaser.State == ChaserState.Closing
+            Vector4 colour = chaser.State is TailState.Approach or TailState.Reacquire
                 ? _tailClosing
                 : chaser.IsAboutToFire ? (fastBlink ? _tailFire : _number) : _tail;
 

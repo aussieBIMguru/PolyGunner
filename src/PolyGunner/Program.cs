@@ -1,9 +1,16 @@
+using System.Globalization;
 using PolyGunner;
 using PolyGunner.Game.Data;
-using PolyGunner.Game.Scenes;
+using PolyGunner.Game.Flow;
 
 // Entry point. Any failure (no GL 3.3, shader error...) is logged to crash.log beside the
 // executable rather than vanishing with the console window.
+//
+// Launch modes:
+//   (no arguments)                          play the default campaign (the editor takes this over in R4 P3)
+//   --play [folder]                         play a campaign from the title screen
+//   --level <folder> <levelId> [--at <d>]   play one level on a loop, optionally from rail distance d
+//   --write-default-campaign <folder>       tooling: regenerate the shipped campaign from the code builders
 //
 // Run and Dispose are guarded separately: if the loop throws, Silk's window refuses to dispose
 // ("cannot call Reset inside of the render loop"), and with a plain `using` that second error would
@@ -13,7 +20,6 @@ PolyGunnerApp? app = null;
 
 if (args.Length >= 2 && args[0] == "--write-default-campaign")
 {
-    // Tooling: regenerate campaigns/Default from the code builders.
     IReadOnlyList<LoadError> saveErrors = CampaignStore.Save(DefaultCampaign.Create(), Path.GetFullPath(args[1]));
     foreach (LoadError error in saveErrors)
     {
@@ -24,11 +30,14 @@ if (args.Length >= 2 && args[0] == "--write-default-campaign")
     return saveErrors.Count == 0 ? 0 : 1;
 }
 
-LevelFile level = LoadStartLevel();
+LaunchOptions launch = LaunchOptions.Parse(args);
+Campaign campaign = LoadCampaign(launch.CampaignFolder);
 
 try
 {
-    app = new PolyGunnerApp(audio => new TestRangeScene(level, audio));
+    app = new PolyGunnerApp(audio => launch.LevelId is { } levelId
+        ? GameFlow.ForLevel(campaign, levelId, audio, launch.StartDistance)
+        : GameFlow.ForCampaign(campaign, audio));
     app.Run();
 }
 catch (Exception ex)
@@ -53,23 +62,23 @@ catch (Exception ex)
 
 return exitCode;
 
-static LevelFile LoadStartLevel()
+static Campaign LoadCampaign(string? folderOrName)
 {
-    string folder = CampaignLocator.DefaultCampaignFolder();
+    string folder = folderOrName is null ? CampaignLocator.DefaultCampaignFolder() : CampaignLocator.Resolve(folderOrName);
     Result<Campaign, LoadError> loaded = CampaignStore.Load(folder);
-    if (loaded.IsOk && loaded.Value!.Levels.TryGetValue(DefaultCampaign.TestRangeId, out LevelFile? level))
+    if (loaded.IsOk)
     {
         Console.WriteLine($"Campaign: {folder}");
-        return level;
+        return loaded.Value!;
     }
 
-    Console.Error.WriteLine($"Couldn't load {folder}; using the built-in test range.");
+    Console.Error.WriteLine($"Couldn't load {folder}; using the built-in default campaign.");
     foreach (LoadError error in loaded.Errors)
     {
         Console.Error.WriteLine($"  {error}");
     }
 
-    return DefaultCampaign.CreateTestRange();
+    return DefaultCampaign.Create();
 }
 
 static void Report(string title, Exception ex)
@@ -88,4 +97,31 @@ static void Report(string title, Exception ex)
 
     Console.Error.WriteLine(report);
     Console.Error.WriteLine($"Details written to {logPath}");
+}
+
+/// <summary>What the command line asked for.</summary>
+internal sealed record LaunchOptions(string? CampaignFolder, string? LevelId, float StartDistance)
+{
+    /// <summary>Reads the launch mode; anything unrecognised falls back to playing the default campaign.</summary>
+    public static LaunchOptions Parse(string[] args)
+    {
+        if (args.Length >= 1 && args[0] == "--play")
+        {
+            return new LaunchOptions(args.Length >= 2 ? args[1] : null, null, 0f);
+        }
+
+        if (args.Length >= 3 && args[0] == "--level")
+        {
+            float at = 0f;
+            int atIndex = Array.IndexOf(args, "--at");
+            if (atIndex >= 0 && atIndex + 1 < args.Length)
+            {
+                _ = float.TryParse(args[atIndex + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out at);
+            }
+
+            return new LaunchOptions(args[1], args[2], MathF.Max(0f, at));
+        }
+
+        return new LaunchOptions(null, null, 0f);
+    }
 }

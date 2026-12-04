@@ -20,7 +20,8 @@ public enum CrewEventKind
 /// <param name="At">Rail distance where it starts.</param>
 /// <param name="Kind">What happens.</param>
 /// <param name="Who">Which wingmate it's written for (another steps in if they're out).</param>
-public readonly record struct CrewEventCue(float At, CrewEventKind Kind, CrewMember Who = CrewMember.Lizzie);
+/// <param name="Anyone">For a scripted assist: any wingmate still flying will do.</param>
+public readonly record struct CrewEventCue(float At, CrewEventKind Kind, CrewMember Who = CrewMember.Lizzie, bool Anyone = false);
 
 /// <summary>Crew events for the test course: Wolf's intro, then a chase or rescue about every eighth of the level.</summary>
 public static class TestCourseCrewEvents

@@ -19,6 +19,9 @@ public sealed class Squadron
     /// <summary>A cue that can't start this far past its distance (an event overran it) is skipped.</summary>
     private const float CueLateLimit = 1200f;
 
+    /// <summary>A scripted assist with nothing to shoot lapses this far past its point.</summary>
+    private const float AssistLateLimit = 300f;
+
     /// <summary>Gap before the crew warn about another chaser on the player's tail.</summary>
     private const float TailCalloutCooldown = 10f;
 
@@ -117,14 +120,27 @@ public sealed class Squadron
         }
     }
 
-    /// <summary>New run: everyone back to full health and the cue list rewound to <paramref name="distance"/>.</summary>
-    public void Reset(float distance = 0f)
+    /// <summary>
+    /// Rewinds the cue list to <paramref name="distance"/> and restores the wingmates: to the given health
+    /// (a checkpoint or the run so far), or to full health when <paramref name="health"/> is null.
+    /// Kills are kept when restoring from a checkpoint.
+    /// </summary>
+    public void Reset(float distance = 0f, IReadOnlyDictionary<CrewMember, int>? health = null)
     {
         ActiveEvent?.Abort();
         ActiveEvent = null;
         foreach (Wingmate wingmate in _wingmates)
         {
-            wingmate.Reset();
+            if (health is not null && health.TryGetValue(wingmate.Member, out int hp))
+            {
+                int kills = wingmate.Kills;
+                wingmate.Restore(hp);
+                wingmate.Kills = kills;
+            }
+            else
+            {
+                wingmate.Reset();
+            }
         }
 
         Comms.Clear();
@@ -172,6 +188,25 @@ public sealed class Squadron
             if (cue.Kind == CrewEventKind.Intro)
             {
                 StartRollCall();
+                _nextCue++;
+                continue;
+            }
+
+            if (cue.Kind == CrewEventKind.Assist)
+            {
+                // A scripted assist waits briefly for something to shoot, then lapses.
+                if (ship.RailDistance - cue.At > AssistLateLimit || (cue.Anyone ? RandomAlive() is null : Get(cue.Who).IsOut))
+                {
+                    _nextCue++;
+                    continue;
+                }
+
+                if (ActiveEvent is not null || !ship.IsFlying || AssistEvent.ChooseTarget(combat.Enemies, ship) is null)
+                {
+                    return;
+                }
+
+                StartEvent(CrewEventKind.Assist, cue.Anyone ? RandomAlive()!.Member : cue.Who, ship, combat);
                 _nextCue++;
                 continue;
             }
@@ -322,7 +357,7 @@ public sealed class Squadron
             _overshotCalloutTimer = OvershotCalloutCooldown;
         }
 
-        bool tailed = combat.ChasersBehind.Any(c => c.State == ChaserState.Tailing);
+        bool tailed = combat.ChasersBehind.Any(c => c.State == TailState.Tailing);
         _tailedFor = tailed ? _tailedFor + deltaSeconds : 0f;
         if (_tailedFor > TailReminderAfter && RandomAlive() is { } nagger)
         {

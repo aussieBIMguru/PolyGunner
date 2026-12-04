@@ -10,6 +10,7 @@ using PolyGunner.Game.Crew;
 using PolyGunner.Game.Data;
 using PolyGunner.Game.Enemies;
 using PolyGunner.Game.Flight;
+using PolyGunner.Game.Flow;
 using PolyGunner.Game.Hud;
 using PolyGunner.Game.Meshes;
 using PolyGunner.Game.World;
@@ -18,16 +19,48 @@ using Silk.NET.OpenGL;
 
 namespace PolyGunner.Game.Scenes;
 
+/// <summary>How a level scene finished.</summary>
+public enum LevelOutcome
+{
+    /// <summary>Still flying.</summary>
+    Playing,
+
+    /// <summary>Flew through the goal.</summary>
+    Cleared,
+
+    /// <summary>Out of lives.</summary>
+    GameOver,
+
+    /// <summary>The player asked to leave (Esc in a play-test).</summary>
+    Exit,
+}
+
+/// <summary>How a level is being played.</summary>
+public sealed record LevelSessionOptions
+{
+    /// <summary>The run it belongs to (lives, laser tier, wingmate health). Null: a stand-alone run with default settings.</summary>
+    public RunState? Run { get; init; }
+
+    /// <summary>Rail distance to start from (play-testing from the editor's cursor).</summary>
+    public float StartDistance { get; init; }
+
+    /// <summary>True when launched from the editor: Esc leaves, and debug keys are on.</summary>
+    public bool Playtest { get; init; }
+
+    /// <summary>A sound board shared across scenes (the flow owns it). Null: the scene makes its own.</summary>
+    public SoundBoard? Sounds { get; init; }
+}
+
 /// <summary>
-/// The test course: a ~12 km weaving rail over a checkerboard planet, with towers to dodge,
-/// low blocks to clear and arches to thread (M1), plus scripted enemy waves, lasers, pickups and sound (M2),
-/// and the crew: wingmate chases and rescues, assists, comms chatter and the crash sequence.
+/// One rail level, built from a <see cref="LevelFile"/>: the rail and scenery, scripted enemy waves, lasers, pickups
+/// and sound, the crew (chases, rescues, assists, comms, the crash sequence), and the level flow: checkpoint rings,
+/// lives with respawn at the last checkpoint, boss-zone warnings and the goal.
 /// </summary>
 /// <remarks>
 /// Debug keys handled here: F7 god mode, F8 cycle laser tier, F9 toggle enemy spawns,
 /// F10 trigger a crew event (chase, rescue, assist in turn), F11 crash, Backspace restart from the start of the rail.
 /// </remarks>
-public sealed class TestRangeScene : IScene
+public sealed class LevelScene : IScene
 {
     private const float GroundTileSize = 20f;
     private const int GroundTilesPerSide = 20;
@@ -44,6 +77,11 @@ public sealed class TestRangeScene : IScene
     private const float TitleSeconds = 2.6f;
     private const float RespawnCoverSeconds = 0.45f;
     private const float RespawnRevealSeconds = 0.7f;
+    private const float GameOverDelay = 2.5f;
+    private const float ClearFlyOnSeconds = 1.2f;
+    private const float BannerSeconds = 3.2f;
+    private const float RingRadius = 9.5f;
+    private const float RingCentreY = 0.75f;
 
     private static readonly SceneLighting _lighting = new(new Vector3(-0.4f, -1f, -0.35f), 0.35f);
     private static readonly Vector4 _flashWhite = Palette.Glow(1f, 1f, 1f);
@@ -89,16 +127,36 @@ public sealed class TestRangeScene : IScene
     private Mesh? _largeRingMesh;
     private Mesh? _upgradeMesh;
 
+    private Mesh? _midwayRingMesh;
+    private Mesh? _preBossRingMesh;
+    private Mesh? _goalGateMesh;
+
     private float _time;
     private float _hitFlash;
     private ReticleScreen _reticles;
 
+    // ---- Level flow -------------------------------------------------------------------------------
+    private readonly LevelSessionOptions _options;
+    private readonly RunState _run;
+    private readonly LevelProgress _progress;
+    private Dictionary<CrewMember, int> _checkpointHealth = [];
+    private string? _banner;
+    private float _bannerTime;
+    private int _sirensLeft;
+    private float _sirenTimer;
+    private float _outcomeTimer;
+    private int _crashesCounted;
+
     /// <summary>Creates the scene for a level. With no audio player it runs silently.</summary>
-    public TestRangeScene(LevelFile level, AudioPlayer? audio = null)
+    public LevelScene(LevelFile level, AudioPlayer? audio = null, LevelSessionOptions? options = null)
     {
         _audio = audio;
+        _options = options ?? new LevelSessionOptions();
+        _run = _options.Run ?? new RunState(new CampaignFile());
         _level = LevelBuilder.Build(level);
         _rail = _level.Rail;
+        float start = Math.Clamp(_options.StartDistance, 0f, MathF.Max(0f, _level.Goal - 1f));
+        _progress = new LevelProgress(level.Placements.Checkpoints, level.Placements.BossZones, start);
 
         // Space levels have no ground to bounce on: a crash tumbles and blows up in mid-air.
         var tuning = new FlightTuning { CruiseSpeed = level.Rail.BaseSpeed };
@@ -116,8 +174,31 @@ public sealed class TestRangeScene : IScene
     /// <inheritdoc />
     public Vector3 ClearColour { get; }
 
-    /// <summary>Completed laps of the test rail.</summary>
-    public int Laps { get; private set; }
+    /// <summary>How the level has gone so far.</summary>
+    public LevelOutcome Outcome { get; private set; }
+
+    /// <summary>
+    /// True once the scene is ready to hand over: straight away for a game over or exit, after a short victory
+    /// fly-on past the goal for a clear.
+    /// </summary>
+    public bool IsFinished => Outcome switch
+    {
+        LevelOutcome.Playing => false,
+        LevelOutcome.Cleared => _outcomeTimer >= ClearFlyOnSeconds,
+        _ => true,
+    };
+
+    /// <summary>The level's results, once <see cref="Outcome"/> is Cleared.</summary>
+    public LevelResult? Result { get; private set; }
+
+    /// <summary>The level being played.</summary>
+    public LevelFile Level => _level.Level;
+
+    /// <summary>The run this level belongs to.</summary>
+    public RunState Run => _run;
+
+    /// <summary>The player's ship (tests and the editor's play-test read it).</summary>
+    public PlayerShip Ship => _ship;
 
     /// <inheritdoc />
     public void Load(GL gl)
@@ -125,7 +206,11 @@ public sealed class TestRangeScene : IScene
         _props = _level.Props;
         _combat = new CombatWorld(_rail, _props, _level.Waves) { HasGround = _level.HasGround };
         _squad = new Squadron(_level.CrewCues) { AssistsEnabled = _level.Level.RandomAssists };
-        if (_audio is not null)
+        if (_options.Sounds is not null)
+        {
+            _sounds = _options.Sounds;
+        }
+        else if (_audio is not null)
         {
             _sounds = new SoundBoard(_audio);
         }
@@ -184,7 +269,15 @@ public sealed class TestRangeScene : IScene
         _largeRingMesh = Upload(EffectMeshes.Ring(1.8f, 0.25f, 12, Palette.Hex(0xF0C040), Palette.Glow(1f, 0.85f, 0.3f)));
         _upgradeMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(0.3f, 0.5f, 1f), Palette.Glow(0.85f, 0.95f, 1f)));
 
-        _chase.Snap(_rail, _ship);
+        // ---- Level flow: checkpoint rings and the goal gate ----------------------------------------
+        _midwayRingMesh = Upload(EffectMeshes.Ring(RingRadius, 0.6f, 16, Palette.Hex(0xC0C8D8), Palette.Glow(0.4f, 0.8f, 1f)));
+        _preBossRingMesh = Upload(EffectMeshes.Ring(RingRadius, 0.6f, 16, Palette.Hex(0xD8B060), Palette.Glow(1f, 0.45f, 0.3f)));
+        _goalGateMesh = Upload(TerrainMeshes.CheckeredGate(Palette.Hex(0x101010), Palette.Glow(1f, 1f, 1f)));
+
+        // ---- Carry the run in: lives and laser from the run, wingmates as they were ---------------------
+        _ship.LaserTier = _run.LaserTier;
+        _checkpointHealth = RunWingmateHealth();
+        StartAt(_progress.CheckpointDistance);
         BeginLevel();
         Console.WriteLine($"{_level.Level.Name}: {_rail.Length:0} units, {_props.Props.Count} props, {_combat.Script.Waves.Count} enemy waves, {_squad.Cues.Count} crew cues");
         Console.WriteLine(_audio?.IsAvailable == true ? "Audio: OpenAL ready" : "Audio: silent");
@@ -216,13 +309,6 @@ public sealed class TestRangeScene : IScene
             _ship.ForceCrash();
         }
 
-        if (_ship.RailDistance >= _level.Goal)
-        {
-            Laps++;
-            Restart();
-            return;
-        }
-
         CombatStepResult combat = _combat.Update(deltaSeconds, _ship, input.IsHeld(GameAction.Fire));
         if (combat.PlayerHit)
         {
@@ -241,8 +327,20 @@ public sealed class TestRangeScene : IScene
         }
 
         // Ship events now hold this step's crash, bounce, explosion or respawn, wherever they came from.
+        if (_ship.Crashes > _crashesCounted)
+        {
+            _crashesCounted = _ship.Crashes;
+            OnCrashed();
+        }
+
         ShowCrashEffects(deltaSeconds, _ship.Events, _combat);
+        if (_ship.Events.HasFlag(ShipEvents.Respawned))
+        {
+            RespawnAtCheckpoint();
+        }
+
         UpdateTransitions(deltaSeconds, _ship.Events);
+        UpdateProgress(deltaSeconds, _combat);
 
         _squad.Update(deltaSeconds, _ship, _combat);
         _chase.Update(deltaSeconds, _rail, _ship);
@@ -300,6 +398,8 @@ public sealed class TestRangeScene : IScene
             flat.Draw(mesh, prop.Model);
         }
 
+        DrawCheckpoints(flat, distance - PropsBehind, drawLimit + 60f);
+
         Matrix4x4 viewProjection = camera.View * camera.Projection(context.Aspect);
 
         DrawEnemies(flat, drawLimit);
@@ -331,7 +431,10 @@ public sealed class TestRangeScene : IScene
     /// <inheritdoc />
     public void RenderHud(HudRenderer hud)
     {
-        FlightHud.Draw(hud, _ship, _ship.RailDistance / _rail.Length, _hitFlash, _time, _alarm.Level);
+        float goal = MathF.Max(1f, _level.Goal);
+        (float?, float?) rings = (_progress.Midway / goal, _progress.PreBoss / goal);
+        FlightHud.Draw(hud, _ship, _ship.RailDistance / goal, _hitFlash, _time, _alarm.Level, rings, _run.Lives);
+        DrawBanner(hud);
         if (_combat is not null && _ship.IsFlying)
         {
             CombatHud.Draw(hud, _reticles, _combat, _ship, _time);
@@ -611,7 +714,7 @@ public sealed class TestRangeScene : IScene
             _wipe.ShowLetterbox(true);
         }
 
-        bool respawnDue = _ship.State == ShipState.Wrecked &&
+        bool respawnDue = _ship.State == ShipState.Wrecked && !_ship.HoldRespawn &&
                           _ship.CrashTime >= _ship.Tuning.RespawnDelay - RespawnCoverSeconds - 0.1f;
         if (respawnDue && !_wipe.IsClosing)
         {
@@ -722,13 +825,205 @@ public sealed class TestRangeScene : IScene
 
     }
 
+    /// <summary>Debug restart (Backspace): back to where this session started, wingmates as they came in.</summary>
     private void Restart()
     {
         _ship.ResetToStart();
-        _combat?.Reset();
-        _squad?.Reset();
-        _chase.Snap(_rail, _ship);
+        _ship.HoldRespawn = false;
+        _crashesCounted = _ship.Crashes;
+        _checkpointHealth = RunWingmateHealth();
+        _progress.ResetTo(_options.StartDistance);
+        Outcome = LevelOutcome.Playing;
+        StartAt(_options.StartDistance);
         BeginLevel();
+    }
+
+    // ---- Level flow ---------------------------------------------------------------------------------
+
+    /// <summary>Leaves the level (Esc in a play-test).</summary>
+    public void RequestExit()
+    {
+        if (Outcome == LevelOutcome.Playing)
+        {
+            Outcome = LevelOutcome.Exit;
+        }
+    }
+
+    /// <summary>Wingmate health as the run brought them in.</summary>
+    private Dictionary<CrewMember, int> RunWingmateHealth()
+    {
+        var health = new Dictionary<CrewMember, int>();
+        foreach ((string pilot, int hp) in _run.WingmateHealth)
+        {
+            if (Roster.TryParse(pilot, out CrewMember member))
+            {
+                health[member] = hp;
+            }
+        }
+
+        return health;
+    }
+
+    /// <summary>Puts the ship, spawns and crew cues at <paramref name="distance"/>, with wingmates as at the checkpoint.</summary>
+    private void StartAt(float distance)
+    {
+        _ship.PlaceAt(distance);
+        _combat?.Reset(distance, keepHits: true);
+        _squad?.Reset(distance, _checkpointHealth);
+        _chase.Snap(_rail, _ship);
+    }
+
+    /// <summary>The shield gave out: a life goes. Out of lives, the wreck stays down and the game is over.</summary>
+    private void OnCrashed()
+    {
+        if (_run.LoseLife())
+        {
+            _ship.HoldRespawn = true;
+        }
+    }
+
+    /// <summary>Back in at the last checkpoint: spawns and crew cues after it run again; wingmates as they were there.</summary>
+    private void RespawnAtCheckpoint()
+    {
+        float checkpoint = _progress.CheckpointDistance;
+        _progress.ResetTo(checkpoint);
+        StartAt(checkpoint);
+        _banner = null;
+    }
+
+    /// <summary>Rings, boss zones, the goal, and the delay before a game over.</summary>
+    private void UpdateProgress(float deltaSeconds, CombatWorld combat)
+    {
+        _bannerTime += deltaSeconds;
+        UpdateSiren(deltaSeconds, combat.Sounds);
+
+        if (Outcome != LevelOutcome.Playing)
+        {
+            _outcomeTimer += deltaSeconds;
+            return;
+        }
+
+        if (_ship.State == ShipState.Wrecked && _ship.HoldRespawn && _ship.CrashTime >= GameOverDelay)
+        {
+            Outcome = LevelOutcome.GameOver;
+            return;
+        }
+
+        if (!_ship.IsFlying)
+        {
+            return;
+        }
+
+        ProgressEvents events = _progress.Update(_ship.RailDistance);
+
+        if (events.HasFlag(ProgressEvents.MidwayPassed) || events.HasFlag(ProgressEvents.PreBossPassed))
+        {
+            // Checkpoint: remember the wingmates as they are now, top up the shield, chime.
+            _checkpointHealth = _squad!.Wingmates.ToDictionary(w => w.Member, w => w.Health);
+            _ship.RestoreShield(combat.Tuning.SmallShieldAmount);
+            combat.Sounds.Play(Sfx.RingPass);
+            ShowBanner("CHECKPOINT");
+        }
+
+        if (events.HasFlag(ProgressEvents.BossZoneEntered))
+        {
+            ShowBanner("WARNING  BOSS ZONE");
+            _sirensLeft = 3;
+            _sirenTimer = 0f;
+        }
+
+        if (events.HasFlag(ProgressEvents.GoalReached))
+        {
+            combat.Sounds.Play(Sfx.RingPass, 1f, 0.75f);
+            _wipe.ShowLetterbox(true);
+            ShowBanner("GOAL");
+            Result = BuildResult(combat);
+            Outcome = LevelOutcome.Cleared;
+            _ship.GodMode = true; // nothing can spoil the victory lap while the screen wipes
+        }
+    }
+
+    private void UpdateSiren(float deltaSeconds, SoundQueue sounds)
+    {
+        if (_sirensLeft <= 0)
+        {
+            return;
+        }
+
+        _sirenTimer -= deltaSeconds;
+        if (_sirenTimer <= 0f)
+        {
+            sounds.Play(Sfx.BossWarning);
+            _sirensLeft--;
+            _sirenTimer = 1f;
+        }
+    }
+
+    private void ShowBanner(string text)
+    {
+        _banner = text;
+        _bannerTime = 0f;
+    }
+
+    private LevelResult BuildResult(CombatWorld combat) => new()
+    {
+        LevelId = _level.Level.Id,
+        LevelName = _level.Level.Name,
+        Hits = combat.Hits,
+        LaserTier = _ship.LaserTier,
+        Lives = _run.Lives,
+        Wingmates = [.. _squad!.Wingmates.Select(w => new WingmateResult(w.Member.ToString(), w.Health, w.Kills))],
+    };
+
+    /// <summary>Big centred banner text (checkpoint, boss zone, goal), blinking for a few seconds.</summary>
+    private void DrawBanner(HudRenderer hud)
+    {
+        if (_banner is null || _bannerTime > BannerSeconds || ((int)(_bannerTime * 6f) & 1) == 1 && _bannerTime < 1.2f)
+        {
+            return;
+        }
+
+        bool warning = _banner.StartsWith("WARNING", StringComparison.Ordinal);
+        var colour = warning ? new Vector4(1f, 0.3f, 0.25f, 1f) : new Vector4(1f, 0.9f, 0.4f, 1f);
+        var shadow = new Vector4(0f, 0f, 0f, 0.7f);
+        float x = (HudRenderer.CanvasWidth - PixelFont.Measure(_banner, 2)) / 2f;
+        PixelFont.Draw(hud, x, 60f, _banner, colour, 2, shadow);
+    }
+
+    /// <summary>The checkpoint rings and the chequered goal gate, when in draw range.</summary>
+    private void DrawCheckpoints(FlatRenderer flat, float from, float to)
+    {
+        void DrawRingAt(Mesh mesh, float at)
+        {
+            if (at < from || at > to)
+            {
+                return;
+            }
+
+            RailFrame frame = _rail.Evaluate(at);
+            Vector3 centre = frame.ToWorld(new Vector2(0f, RingCentreY));
+            Matrix4x4 spin = Matrix4x4.CreateRotationZ(_time * 0.6f);
+            flat.Draw(mesh, spin * RailSpace.Orient(centre, frame.Forward, frame.Up));
+        }
+
+        if (_progress.Midway is { } midway)
+        {
+            DrawRingAt(_midwayRingMesh!, midway);
+        }
+
+        if (_progress.PreBoss is { } preBoss)
+        {
+            DrawRingAt(_preBossRingMesh!, preBoss);
+        }
+
+        float goal = _level.Goal;
+        if (goal >= from && goal <= to)
+        {
+            RailFrame frame = _rail.Evaluate(goal);
+            Vector3 centre = frame.ToWorld(new Vector2(0f, RingCentreY));
+            Matrix4x4 scale = Matrix4x4.CreateScale(11.5f, 8.5f, 1f);
+            flat.Draw(_goalGateMesh!, scale * RailSpace.Orient(centre, frame.Forward, frame.Up));
+        }
     }
 
     /// <summary>Ground and prop collisions: push the ship out, knock it back, take damage.</summary>

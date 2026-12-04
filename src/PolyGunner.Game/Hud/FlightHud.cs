@@ -29,6 +29,28 @@ public static class FlightHud
     private static readonly Vector4 _deflect = new(0.4f, 1f, 1f, 0.9f);
     private static readonly Vector4 _divider = new(0f, 0f, 0f, 0.8f);
     private static readonly Vector4 _shadow = new(0f, 0f, 0f, 0.6f);
+    private static readonly Vector4 _preBossMarker = new(1f, 0.4f, 0.3f, 1f);
+    private static readonly Vector4 _lifeBody = new(0.85f, 0.88f, 0.95f, 1f);
+    private static readonly Vector4 _lifeWing = new(0.3f, 0.55f, 1f, 1f);
+
+    /// <summary>Lives as little fighters: a body, swept wings, and a count beyond five.</summary>
+    private static void DrawLives(HudRenderer hud, int lives, float x, float y)
+    {
+        int icons = Math.Min(lives, 5);
+        for (int i = 0; i < icons; i++)
+        {
+            float cx = x + 4f + (i * 11f);
+            hud.Rect(cx - 1, y, 2, 7, _lifeBody);          // fuselage
+            hud.Rect(cx - 4, y + 4, 8, 2, _lifeWing);       // wings
+            hud.Rect(cx - 5, y + 5, 2, 2, _lifeWing);       // wingtips
+            hud.Rect(cx + 3, y + 5, 2, 2, _lifeWing);
+        }
+
+        if (lives > 5)
+        {
+            PixelFont.Draw(hud, x + 4f + (5 * 11f), y + 1, $"X{lives}", _white, 1, _shadow);
+        }
+    }
 
     /// <summary>Queues the HUD for one frame.</summary>
     /// <param name="hud">Target renderer.</param>
@@ -37,7 +59,10 @@ public static class FlightHud
     /// <param name="hitFlash">Damage flash strength 0..1.</param>
     /// <param name="time">Scene time in seconds (for blinking).</param>
     /// <param name="alarm">Low-shield siren level (the gauge and screen edge pulse with it).</param>
-    public static void Draw(HudRenderer hud, PlayerShip ship, float progress, float hitFlash, float time, AlarmLevel alarm = AlarmLevel.None)
+    /// <param name="rings">Midway and pre-boss ring positions as fractions of the level (null where there is none).</param>
+    /// <param name="lives">Lives left (drawn as ship icons), or -1 to hide them.</param>
+    public static void Draw(HudRenderer hud, PlayerShip ship, float progress, float hitFlash, float time, AlarmLevel alarm = AlarmLevel.None,
+        (float? Midway, float? PreBoss) rings = default, int lives = -1)
     {
         bool blinkOn = ((int)(time * 12f) & 1) == 0;
 
@@ -71,9 +96,16 @@ public static class FlightHud
             hud.Rect(x, gaugeY + 1, 1, 6, _divider);
         }
 
-        for (int i = 0; i < Math.Min(ship.Crashes, 12); i++)
+        if (lives >= 0)
         {
-            hud.Rect(10 + (i * 6), H - 25, 4, 4, _crashPip);
+            DrawLives(hud, lives, gaugeX - 2f, H - 46f); // above the LASER label
+        }
+        else
+        {
+            for (int i = 0; i < Math.Min(ship.Crashes, 12); i++)
+            {
+                hud.Rect(10 + (i * 6), H - 25, 4, 4, _crashPip);
+            }
         }
 
         // ---- Boost / brake -------------------------------------------------------------
@@ -90,8 +122,15 @@ public static class FlightHud
         const float barX = 80f, barY = 8f, barWidth = 160f;
         hud.Rect(barX, barY, barWidth, 3, _back);
         hud.Rect(barX, barY, barWidth * Math.Clamp(progress, 0f, 1f), 3, new Vector4(1f, 1f, 1f, 0.7f));
-        hud.Rect(barX + (barWidth * 0.5f) - 1, barY - 2, 2, 7, _marker);
-        hud.Rect(barX + (barWidth * 0.9f) - 1, barY - 2, 2, 7, _marker);
+        if (rings.Midway is { } midway)
+        {
+            hud.Rect(barX + (barWidth * Math.Clamp(midway, 0f, 1f)) - 1, barY - 2, 2, 7, _marker);
+        }
+
+        if (rings.PreBoss is { } preBoss)
+        {
+            hud.Rect(barX + (barWidth * Math.Clamp(preBoss, 0f, 1f)) - 1, barY - 2, 2, 7, _preBossMarker);
+        }
 
         // ---- Barrel-roll deflect indicator: brackets either side of centre ----------------
         if (ship.IsDeflecting)

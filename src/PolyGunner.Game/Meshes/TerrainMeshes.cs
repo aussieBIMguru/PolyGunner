@@ -43,6 +43,46 @@ public static class TerrainMeshes
         new(new Vector3(-1f, -1.08f, -0.1f), new Vector3(1f, -1f, 0.1f)),
     ];
 
+    /// <summary>
+    /// The goal: a gate frame (same shape as <see cref="GateBoxes"/>) built from alternating dark and light blocks,
+    /// like a chequered flag.
+    /// </summary>
+    public static MeshData CheckeredGate(Vector4 dark, Vector4 light)
+    {
+        const int blocksPerSide = 10;
+        const float t = 0.08f;
+        var b = new MeshBuilder();
+        int n = 0;
+
+        // Uprights.
+        foreach (float x in new[] { -1f - t, 1f })
+        {
+            for (int i = 0; i < blocksPerSide; i++)
+            {
+                float y0 = -1f - t + ((2f + (2f * t)) * i / blocksPerSide);
+                float y1 = -1f - t + ((2f + (2f * t)) * (i + 1) / blocksPerSide);
+                b.AddBox(new Vector3(x, y0, -0.1f), new Vector3(x + t, y1, 0.1f), (n++ & 1) == 0 ? dark : light);
+            }
+
+            n++;
+        }
+
+        // Top and bottom bars.
+        foreach (float y in new[] { -1f - t, 1f })
+        {
+            for (int i = 0; i < blocksPerSide; i++)
+            {
+                float x0 = -1f + (2f * i / blocksPerSide);
+                float x1 = -1f + (2f * (i + 1) / blocksPerSide);
+                b.AddBox(new Vector3(x0, y, -0.1f), new Vector3(x1, y + t, 0.1f), (n++ & 1) == 0 ? dark : light);
+            }
+
+            n++;
+        }
+
+        return b.Build();
+    }
+
     /// <summary>Gate mesh: a frame with contrasting tops on each bar.</summary>
     public static MeshData Gate(Vector4 body, Vector4 cap) => FromBoxes(GateBoxes, body, cap);
 

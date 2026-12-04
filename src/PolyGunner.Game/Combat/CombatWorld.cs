@@ -99,6 +99,7 @@ public sealed class CombatWorld
         _context.PlayerSpeed = ship.Speed;
         _context.PlayerBoxVelocity = ship.IsFlying ? ship.Velocity : Vector2.Zero;
         _context.PlayerAim = AimDirection(ship);
+        _context.PlayerBoost = ship.IsFlying ? ship.BoostMode : BoostMode.Cruise;
 
         if (SpawningEnabled)
         {
@@ -126,6 +127,10 @@ public sealed class CombatWorld
             if (enemy is Chaser chaser)
             {
                 chaserEvents |= chaser.Events;
+                if (chaser.IsTrailingSparks && ((int)(chaser.Age * 60f) % 4) == 0)
+                {
+                    Explosions.Spark(chaser.Position, chaser.Velocity * 0.5f, 0.7f);
+                }
             }
         }
 
@@ -178,9 +183,10 @@ public sealed class CombatWorld
         Sounds.Play(Sfx.AllyLaser, 1f, 0.95f + (_random.NextSingle() * 0.1f));
     }
 
-    /// <summary>Clears the field and rewinds the spawn script (restart).</summary>
-    public void Reset(float playerDistance = 0f)
+    /// <summary>Clears the field and rewinds the spawn script (restart, or a checkpoint respawn with <paramref name="keepHits"/>).</summary>
+    public void Reset(float playerDistance = 0f, bool keepHits = false)
     {
+        int hits = Hits;
         _enemies.Clear();
         _pickups.Clear();
         Projectiles.Clear();
@@ -188,7 +194,7 @@ public sealed class CombatWorld
         Sounds.Clear();
         Gun.Reset();
         Script.Reset(playerDistance);
-        Hits = 0;
+        Hits = keepHits ? hits : 0;
         LastStep = default;
         _sinceLastShot = float.PositiveInfinity;
     }

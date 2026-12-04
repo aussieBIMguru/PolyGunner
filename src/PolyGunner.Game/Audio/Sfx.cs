@@ -40,6 +40,18 @@ public enum Sfx
     ShieldPickup,
     LaserUpgrade,
 
+    /// <summary>Flew through a checkpoint ring: a bright rising chime.</summary>
+    RingPass,
+
+    /// <summary>Entering a boss zone: a slow two-tone siren.</summary>
+    BossWarning,
+
+    /// <summary>Menu cursor move.</summary>
+    MenuMove,
+
+    /// <summary>Menu confirm.</summary>
+    MenuSelect,
+
     // ---- Crew ----------------------------------------------------------------------------
     AllyLaser,
     AllyHit,

@@ -42,6 +42,17 @@ public sealed class Bandit : Enemy
     /// <summary>True once it has broken off; it climbs away and leaves play.</summary>
     public bool IsFleeing { get; private set; }
 
+    /// <summary>
+    /// When true, a hit that doesn't kill it makes it break away hard (the same veer-off as a tail chaser), then
+    /// swing back into its goal. Rescue-event pursuers do this.
+    /// </summary>
+    public bool VeersWhenHit { get; init; }
+
+    /// <summary>True while it is breaking away after a hit.</summary>
+    public bool IsVeering => _veer is { State: TailState.VeerOff };
+
+    private TailBehaviour? _veer;
+
     /// <inheritdoc />
     public override bool FacesTravel => true;
 
@@ -72,6 +83,11 @@ public sealed class Bandit : Enemy
             }
         }
 
+        if (VeersWhenHit && !IsFleeing && UpdateVeer(deltaSeconds, context))
+        {
+            return; // breaking away: no goal steering, no shooting
+        }
+
         Vector3 desired = ((Goal - Position) * SteerGain) + GoalVelocity;
         Velocity += (desired - Velocity) * (1f - MathF.Exp(-SteerResponse * deltaSeconds));
 
@@ -79,6 +95,39 @@ public sealed class Bandit : Enemy
         float lateral = Velocity.X - GoalVelocity.X;
         Roll = -Math.Clamp(lateral / 15f, -1f, 1f) * 1.1f;
 
+        FireAtTarget(deltaSeconds, context);
+    }
+
+    /// <summary>Runs the veer-off after a hit. Returns true while it's in control of the bandit.</summary>
+    private bool UpdateVeer(float deltaSeconds, EnemyContext context)
+    {
+        if (WasHit && _veer is null)
+        {
+            _veer = new TailBehaviour(seed: (int)(Age * 100f));
+            _veer.SetSpeed(Velocity.Z);
+            _veer.ForceState(TailState.Tailing);
+        }
+
+        if (_veer is null)
+        {
+            return false;
+        }
+
+        var input = new TailInput(Position, context.PlayerPosition, context.PlayerSpeed, context.PlayerBoost, WasHit);
+        TailOutput output = _veer.Update(deltaSeconds, input);
+        if (_veer.State != TailState.VeerOff)
+        {
+            _veer = null; // re-acquire: back to chasing its goal
+            return false;
+        }
+
+        Velocity = new Vector3(output.Velocity.X, output.Velocity.Y, MathF.Max(output.Velocity.Z, GoalVelocity.Z * 0.8f));
+        Roll = -Math.Clamp(output.Velocity.X / 15f, -1f, 1f) * 1.2f;
+        return true;
+    }
+
+    private void FireAtTarget(float deltaSeconds, EnemyContext context)
+    {
         if (ShootAt is { } target)
         {
             _fireTimer -= deltaSeconds;

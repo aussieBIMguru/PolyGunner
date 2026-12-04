@@ -141,6 +141,19 @@ public sealed class PlayerShip
     /// <summary>Debug: take knockback but no damage.</summary>
     public bool GodMode { get; set; }
 
+    /// <summary>When true, a wreck stays wrecked instead of respawning (out of lives).</summary>
+    public bool HoldRespawn { get; set; }
+
+    /// <summary>Moves the ship to <paramref name="distance"/> along the rail (a checkpoint restart).</summary>
+    public void PlaceAt(float distance)
+    {
+        RailDistance = distance;
+        Offset = new Vector2(0f, 2f);
+        Velocity = Vector2.Zero;
+        Speed = Tuning.CruiseSpeed;
+        Boost.Reset();
+    }
+
     /// <summary>True while the barrel roll's deflect window is open.</summary>
     public bool IsDeflecting => BarrelRoll.IsRolling;
 
@@ -318,7 +331,7 @@ public sealed class PlayerShip
 
         if (State == ShipState.Wrecked)
         {
-            if (CrashTime >= t.RespawnDelay)
+            if (CrashTime >= t.RespawnDelay && !HoldRespawn)
             {
                 Respawn();
             }
