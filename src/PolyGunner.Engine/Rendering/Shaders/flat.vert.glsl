@@ -9,9 +9,11 @@ uniform mat4 uModel;
 uniform mat4 uModelViewProjection;
 uniform bool uSnap;
 uniform vec2 uSnapResolution;            // low-res target size in pixels
+uniform vec3 uCameraPosition;            // world space, for the distance fade
 
 flat out vec3 vNormal;
 flat out vec4 vColour;
+out float vDistance;
 
 void main()
 {
@@ -30,4 +32,5 @@ void main()
     gl_Position = clip;
     vNormal = mat3(uModel) * aNormal;
     vColour = aColour;
+    vDistance = length((uModel * vec4(aPosition, 1.0)).xyz - uCameraPosition);
 }

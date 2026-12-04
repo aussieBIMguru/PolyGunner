@@ -62,8 +62,6 @@ public sealed record LevelSessionOptions
 /// </remarks>
 public sealed class LevelScene : IScene
 {
-    private const float GroundTileSize = 20f;
-    private const int GroundTilesPerSide = 20;
     private const float PropsBehind = 15f;
     private const int MaxCollisionIterations = 12;
     private const float FaceOnThreshold = 0.35f;
@@ -109,7 +107,7 @@ public sealed class LevelScene : IScene
     private CrewEventKind _debugEvent = CrewEventKind.Chase;
 
     private Mesh? _shipMesh;
-    private Mesh? _groundMesh;
+    private readonly EnvironmentRenderer _environment;
     private Mesh? _pillarMesh;
     private Mesh? _blockMesh;
     private Mesh? _archMesh;
@@ -166,13 +164,11 @@ public sealed class LevelScene : IScene
         }
 
         _ship = new PlayerShip(tuning);
-        ClearColour = level.Environment.Sky.Mode == SkyMode.Off
-            ? Vector3.Zero
-            : HexColour.ParseOrMagenta(level.Environment.Sky.Top);
+        _environment = new EnvironmentRenderer(level.Environment, _rail);
     }
 
     /// <inheritdoc />
-    public Vector3 ClearColour { get; }
+    public Vector3 ClearColour => _environment.ClearColour;
 
     /// <summary>How the level has gone so far.</summary>
     public LevelOutcome Outcome { get; private set; }
@@ -224,11 +220,7 @@ public sealed class LevelScene : IScene
 
         // ---- World -----------------------------------------------------------------------
         _shipMesh = Upload(ShipMeshes.PlayerFighter());
-        List<string> groundColours = _level.Level.Environment.Ground.Colours;
-        _groundMesh = Upload(TerrainMeshes.CheckerPatch(
-            GroundTilesPerSide, GroundTileSize,
-            HexColour.Lit(groundColours.ElementAtOrDefault(0)),
-            HexColour.Lit(groundColours.ElementAtOrDefault(1) ?? groundColours.ElementAtOrDefault(0))));
+        _environment.Load(gl, _progress.CheckpointDistance);
         _pillarMesh = Upload(TerrainMeshes.Pillar(Palette.Hex(0x9AA3B5), Palette.Hex(0xE0A030)));
         _blockMesh = Upload(TerrainMeshes.Pillar(Palette.Hex(0x8A5A44), Palette.Hex(0xD04030)));
         _archMesh = Upload(TerrainMeshes.Arch(Palette.Hex(0xB5874F), Palette.Hex(0xD9D9D9)));
@@ -344,6 +336,7 @@ public sealed class LevelScene : IScene
 
         _squad.Update(deltaSeconds, _ship, _combat);
         _chase.Update(deltaSeconds, _rail, _ship);
+        _environment.Update(deltaSeconds, _ship.RailDistance, _ship.BoostMode);
 
         PlayFlightSounds(_combat.Sounds, boostBefore, rollingBefore, rechargingBefore);
         _alarm.Update(deltaSeconds, _ship, _combat.Sounds);
@@ -363,7 +356,7 @@ public sealed class LevelScene : IScene
     /// <inheritdoc />
     public void Render(RenderContext context)
     {
-        if (_combat is null || _shipMesh is null || _groundMesh is null || _pillarMesh is null ||
+        if (_combat is null || _shipMesh is null || _pillarMesh is null ||
             _blockMesh is null || _archMesh is null)
         {
             return;
@@ -371,19 +364,14 @@ public sealed class LevelScene : IScene
 
         FlatRenderer flat = context.Flat;
         Camera camera = _chase.Camera;
-        flat.Begin(camera, context.Aspect, context.TargetSize, _lighting, context.Settings);
+        flat.Begin(camera, context.Aspect, context.TargetSize, _lighting, context.Settings, _environment.Fade);
 
-        // Ground patch follows the camera, snapped to two tiles so the checker stays fixed to the world.
-        if (_level.HasGround)
-        {
-            float snap = GroundTileSize * 2f;
-            float groundX = MathF.Floor(camera.Position.X / snap) * snap;
-            float groundZ = MathF.Floor(camera.Position.Z / snap) * snap;
-            flat.Draw(_groundMesh, Matrix4x4.CreateTranslation(groundX, 0f, groundZ));
-        }
+        // Sky and backdrop first, then the ground, clouds and stars around the player.
+        float distance = _ship.RailDistance;
+        _environment.DrawBackground(flat, camera.Position);
+        _environment.DrawForeground(flat, camera.Position, distance);
 
         // Props from just behind the camera out to the pop-in distance.
-        float distance = _ship.RailDistance;
         float drawLimit = distance + _level.Level.Environment.CullDistance;
         foreach (Prop prop in _props.Range(distance - PropsBehind, drawLimit))
         {
@@ -1138,5 +1126,6 @@ public sealed class LevelScene : IScene
         _meshes.Clear();
         _enemyMeshes.Clear();
         _wingmateMeshes.Clear();
+        _environment.Dispose();
     }
 }

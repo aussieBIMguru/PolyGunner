@@ -9,6 +9,9 @@
     <PackageVersion Include="Silk.NET.OpenGL" Version="2.22.0" />
     <PackageVersion Include="Silk.NET.Input" Version="2.22.0" />
 
+    <!-- Editor UI: Dear ImGui via ImGui.NET (MIT) and Silk's ImGui controller (MIT). -->
+    <PackageVersion Include="Silk.NET.OpenGL.Extensions.ImGui" Version="2.22.0" />
+
     <!-- Audio: OpenAL bindings (MIT) + OpenAL Soft native (LGPL, dynamically linked). -->
     <PackageVersion Include="Silk.NET.OpenAL" Version="2.22.0" />
     <PackageVersion Include="Silk.NET.OpenAL.Soft.Native" Version="1.23.1" />

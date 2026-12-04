@@ -13,6 +13,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Silk.NET.OpenGL.Extensions.ImGui" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\PolyGunner.Engine\PolyGunner.Engine.csproj" />
     <ProjectReference Include="..\PolyGunner.Game\PolyGunner.Game.csproj" />
   </ItemGroup>
