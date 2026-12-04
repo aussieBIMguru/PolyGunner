@@ -43,6 +43,19 @@ public sealed record FlightTuning
     public float MaxYaw { get; init; } = 0.15f;
     public float AttitudeResponse { get; init; } = 8f;
 
+    // ---- Edge aim ---------------------------------------------------------------------
+    // Pinned against the edge of the box and still pushing outward, the nose keeps turning that way, so you can aim
+    // (and shoot) past the box: at a boss's head, or a gun off to the side.
+
+    /// <summary>Pitch (radians) beyond <see cref="MaxPitch"/> reached when held against the top or bottom of the box.</summary>
+    public float EdgeAimPitch { get; init; } = 0.4f;
+
+    /// <summary>Yaw (radians) beyond <see cref="MaxYaw"/> reached when held against either side of the box.</summary>
+    public float EdgeAimYaw { get; init; } = 0.45f;
+
+    /// <summary>How fast the edge aim builds and lets go (per second).</summary>
+    public float EdgeAimResponse { get; init; } = 3f;
+
     // ---- Damage ------------------------------------------------------------------------
     public float MaxShield { get; init; } = 100f;
 

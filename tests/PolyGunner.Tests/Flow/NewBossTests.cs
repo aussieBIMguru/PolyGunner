@@ -268,6 +268,45 @@ public class NewBossTests
         var resumed = (Battlecruiser)fight.Boss.Boss!;
         Assert.InRange(resumed.MouthZ - fight.Ship.RailDistance, 0f, 400f);
     }
+    [Fact]
+    public void HeldAgainstTheTopOfTheBox_TheAimKeepsClimbing_AndLetsGoAfter()
+    {
+        var ship = new PlayerShip();
+        CombatWorld world = Arena.World();
+        var up = new FlightControls(new Vector2(0f, 1f), false, false, false, false, false, false);
+        for (int i = 0; i < 60 * 3; i++)
+        {
+            ship.Update(Arena.Step, up);
+        }
+
+        Assert.Equal(ship.Tuning.BoxMax.Y, ship.Offset.Y, 2);
+        Assert.True(ship.EdgeAim.Y > 0.9f);
+        Assert.True(ship.Pitch > ship.Tuning.MaxPitch + 0.3f, "the nose goes past the normal limit");
+        Vector3 aim = world.AimDirection(ship);
+        Assert.True(aim.Y / aim.Z > 0.3f, "aim rises more than 0.3 per unit ahead");
+
+        for (int i = 0; i < 60 * 3; i++)
+        {
+            ship.Update(Arena.Step, FlightControls.None);
+        }
+
+        Assert.True(ship.EdgeAim.Y < 0.05f);
+        Assert.True(MathF.Abs(ship.Pitch) < 0.05f);
+    }
+
+    [Fact]
+    public void HeldAgainstASide_TheAimTurnsOutThatWay()
+    {
+        var ship = new PlayerShip();
+        CombatWorld world = Arena.World();
+        var right = new FlightControls(new Vector2(1f, 0f), false, false, false, false, false, false);
+        for (int i = 0; i < 60 * 3; i++)
+        {
+            ship.Update(Arena.Step, right);
+        }
+
+        Assert.True(world.AimDirection(ship).X > 0.2f);
+    }
 }
 
 /// <summary>Once a mission is won nothing can bring the squad down.</summary>

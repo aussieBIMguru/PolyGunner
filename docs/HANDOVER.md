@@ -38,6 +38,8 @@ doesn't hitch. Nobody has listened to them yet.
 **Tidecrest Sea** (`tidecrest-sea`): an ocean level after Fang Ambush, now the campaign's last stop, ending with the Robo
 Warrior. It's a blue Continents planet ("Tidecrest") on the map, uses the action theme, and has a Hale / Kragg / lead briefing.
 
+**Aiming past the box edge** (asked at the end of the round): held against an edge of the flight box and still pushing outward, the nose keeps turning that way over about a third of a second (`PlayerShip.EdgeAim`; `FlightTuning.EdgeAimPitch` 0.4 and `EdgeAimYaw` 0.45 on top of the normal limits). Pitch goes up to 0.75 rad instead of 0.35, and yaw up to 0.6 instead of 0.15. The shots and reticles follow, so you can hit the Robo Warrior's head or guns off to the side of the Battlecruiser. Let go or move off the edge and it eases back. Before, the movement that sets the nose's angle was zeroed at the edge, so the aim flattened out exactly when you needed it.
+
 **Title screen** (`Scenes/TitleScene.cs`, `Hud/TitleLogo.cs`, `Meshes/TitleMeshes.cs`): a chrome-and-fire italic
 "POLYGUNNER" logo that slides in, flashes and gets a laser underline; a star vortex swirling toward the camera over
 glowing spiral arms; Corsairs and Interceptors dogfighting Bandits and Chasers across it (bolts, kills, warp-ins); a

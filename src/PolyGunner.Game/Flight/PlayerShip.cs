@@ -105,6 +105,12 @@ public sealed class PlayerShip
 
     public float Yaw { get; private set; }
 
+    /// <summary>
+    /// How far the nose is turned past the box (-1..1 each way): builds while the ship is held against an edge and
+    /// still pushed outward, and lets go when it isn't. Adds to <see cref="Pitch"/> and <see cref="Yaw"/>, and so to the aim.
+    /// </summary>
+    public Vector2 EdgeAim { get; private set; }
+
     /// <summary>-1 holding bank left, +1 holding bank right, 0 neither.</summary>
     public int BankHold { get; private set; }
 
@@ -157,6 +163,7 @@ public sealed class PlayerShip
         RailDistance = distance;
         Offset = new Vector2(0f, 2f);
         Velocity = Vector2.Zero;
+        EdgeAim = Vector2.Zero;
         Speed = Tuning.CruiseSpeed;
         Boost.Reset();
     }
@@ -220,9 +227,15 @@ public sealed class PlayerShip
         float targetRoll = BankHold != 0 ? -BankHold * t.BankHoldRoll : -lateral * t.MaxMoveRoll;
         float attitudeEase = Ease(t.AttitudeResponse, deltaSeconds);
 
+        // Held against an edge and pushing on: keep turning the nose that way (velocity is zero there).
+        var edgeTarget = new Vector2(
+            (Offset.X >= t.BoxMax.X - 0.01f && controls.Move.X > 0f) || (Offset.X <= t.BoxMin.X + 0.01f && controls.Move.X < 0f) ? Math.Clamp(controls.Move.X, -1f, 1f) : 0f,
+            (Offset.Y >= t.BoxMax.Y - 0.01f && controls.Move.Y > 0f) || (Offset.Y <= t.BoxMin.Y + 0.01f && controls.Move.Y < 0f) ? Math.Clamp(controls.Move.Y, -1f, 1f) : 0f);
+        EdgeAim += (edgeTarget - EdgeAim) * Ease(t.EdgeAimResponse, deltaSeconds);
+
         BankRoll += (targetRoll - BankRoll) * attitudeEase;
-        Pitch += ((Math.Clamp(vertical, -1f, 1f) * t.MaxPitch) - Pitch) * attitudeEase;
-        Yaw += ((-Math.Clamp(lateral, -1f, 1f) * t.MaxYaw) - Yaw) * attitudeEase;
+        Pitch += ((Math.Clamp(vertical, -1f, 1f) * t.MaxPitch) + (EdgeAim.Y * (t.MaxPitch + t.EdgeAimPitch)) - Pitch) * attitudeEase;
+        Yaw += ((-Math.Clamp(lateral, -1f, 1f) * t.MaxYaw) - (EdgeAim.X * (t.MaxYaw + t.EdgeAimYaw)) - Yaw) * attitudeEase;
 
         if (InvulnerableTime > 0f)
         {
@@ -313,6 +326,7 @@ public sealed class PlayerShip
         RailDistance = 0f;
         Offset = Vector2.Zero;
         Velocity = Vector2.Zero;
+        EdgeAim = Vector2.Zero;
         Speed = Tuning.CruiseSpeed;
         Boost.Reset();
         State = ShipState.Flying;
@@ -419,6 +433,7 @@ public sealed class PlayerShip
         BankRoll = 0f;
         Pitch = 0f;
         Yaw = 0f;
+        EdgeAim = Vector2.Zero;
         Shield = Tuning.MaxShield;
         InvulnerableTime = Tuning.RespawnInvulnerableSeconds;
         Events |= ShipEvents.Respawned;
