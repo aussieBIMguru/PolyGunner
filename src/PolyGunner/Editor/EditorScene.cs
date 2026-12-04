@@ -68,6 +68,10 @@ internal sealed partial class EditorScene : IGuiScene
     private string _saveAsName = "MyCampaign";
     private string _newLevelName = "New Level";
     private bool _openNewLevel;
+    private bool _openExport;
+    private string _exportTitle = string.Empty;
+    private string _exportFolder = string.Empty;
+    private ExportResult? _exportResult;
 
     public EditorScene(EditorDocument document, AudioPlayer? audio)
     {
@@ -288,10 +292,14 @@ internal sealed partial class EditorScene : IGuiScene
             }
 
             ImGui.Separator();
-            ImGui.MenuItem("Export...", null, false, false);
-            if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+            if (ImGui.MenuItem("Export Game..."))
             {
-                ImGui.SetTooltip("Export a standalone game (coming in R4 P7).");
+                OpenExport();
+            }
+
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.SetTooltip("Build a standalone, play-only copy of this campaign.");
             }
 
             ImGui.Separator();
@@ -815,6 +823,14 @@ internal sealed partial class EditorScene : IGuiScene
             ImGui.OpenPopup("New level");
             _openNewLevel = false;
         }
+
+        if (_openExport)
+        {
+            ImGui.OpenPopup("Export game");
+            _openExport = false;
+        }
+
+        DrawExportModal();
 
         bool open = true;
         if (ImGui.BeginPopupModal("Unsaved changes", ref open, ImGuiWindowFlags.AlwaysAutoResize))

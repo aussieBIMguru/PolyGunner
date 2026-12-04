@@ -49,6 +49,9 @@ public sealed record LevelSessionOptions
 
     /// <summary>A sound board shared across scenes (the flow owns it). Null: the scene makes its own.</summary>
     public SoundBoard? Sounds { get; init; }
+
+    /// <summary>False in an exported game: the debug keys (End, F7–F12, Backspace) do nothing.</summary>
+    public bool DebugKeys { get; init; } = true;
 }
 
 /// <summary>
@@ -282,7 +285,10 @@ public sealed class LevelScene : IScene
             return;
         }
 
-        HandleDebugKeys(input, _combat, _squad);
+        if (_options.DebugKeys)
+        {
+            HandleDebugKeys(input, _combat, _squad);
+        }
 
         _time += deltaSeconds;
         _hitFlash = MathF.Max(0f, _hitFlash - (deltaSeconds * 4f));

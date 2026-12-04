@@ -13,6 +13,10 @@ using PolyGunner.Game.Flow;
 //   --play [folder]                         play a campaign from the title screen
 //   --level <folder> <levelId> [--at <d>]   play one level on a loop, optionally from rail distance d
 //   --write-default-campaign <folder>       tooling: regenerate the shipped campaign from the code builders
+//   --export <campaign> <output> [title]    tooling: export a play-only game, as File > Export Game does
+//
+// An exported game has a game.json beside the exe; with the editor disabled there, it ignores the arguments,
+// plays its own campaign from the title, shows only the game's title and has no debug keys.
 //
 // Run and Dispose are guarded separately: if the loop throws, Silk's window refuses to dispose
 // ("cannot call Reset inside of the render loop"), and with a plain `using` that second error would
@@ -32,17 +36,51 @@ if (args.Length >= 2 && args[0] == "--write-default-campaign")
     return saveErrors.Count == 0 ? 0 : 1;
 }
 
-LaunchOptions launch = LaunchOptions.Parse(args);
+// An exported game has a game.json beside the exe: with the editor off it plays its own campaign from the title
+// (whatever the arguments), under the game's own name.
+GameManifest? manifest = GameExporter.ReadManifest(AppContext.BaseDirectory);
+bool exported = manifest is { EditorEnabled: false };
+
+if (args.Length >= 3 && args[0] == "--export" && !exported)
+{
+    // Tooling: the editor's File > Export Game without the editor.
+    Campaign toExport = LoadCampaign(CampaignLocator.Resolve(args[1]));
+    ExportResult result = GameExporter.Export(toExport, AppContext.BaseDirectory, Path.GetFullPath(args[2]),
+        args.Length >= 4 ? args[3] : toExport.Info.Title);
+    foreach (string problem in result.Problems)
+    {
+        Console.Error.WriteLine(problem);
+    }
+
+    Console.WriteLine(result.Ok ? $"Exported to {Path.GetFullPath(args[2])} ({result.FilesCopied} build files)" : "Export failed.");
+    return result.Ok ? 0 : 1;
+}
+
+LaunchOptions launch = exported
+    ? new LaunchOptions(Path.Combine(AppContext.BaseDirectory, manifest!.CampaignPath), null, 0f)
+    : LaunchOptions.Parse(args);
 string campaignFolder = launch.Editor ? EditorFolder() : launch.CampaignFolder is null ? CampaignLocator.DefaultCampaignFolder() : CampaignLocator.Resolve(launch.CampaignFolder);
 Campaign campaign = LoadCampaign(campaignFolder);
 
 try
 {
-    app = new PolyGunnerApp(audio => launch.Editor
-        ? new EditorScene(new EditorDocument(campaign, campaignFolder), audio)
-        : launch.LevelId is { } levelId
+    app = new PolyGunnerApp(audio =>
+    {
+        if (launch.Editor)
+        {
+            return new EditorScene(new EditorDocument(campaign, campaignFolder), audio);
+        }
+
+        GameFlow flow = launch.LevelId is { } levelId
             ? GameFlow.ForLevel(campaign, levelId, audio, launch.StartDistance)
-            : GameFlow.ForCampaign(campaign, audio));
+            : GameFlow.ForCampaign(campaign, audio);
+        flow.ReleaseMode = exported;
+        flow.GameTitle = exported ? manifest!.Title : null;
+        return flow;
+    })
+    {
+        GameTitle = exported ? manifest!.Title : null,
+    };
     app.Run();
 }
 catch (Exception ex)

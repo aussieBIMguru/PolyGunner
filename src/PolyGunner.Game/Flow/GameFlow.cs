@@ -59,6 +59,12 @@ public sealed class GameFlow : IScene
     public static GameFlow ForLevel(Campaign campaign, string levelId, AudioPlayer? audio, float startDistance = 0f, bool playtest = true) =>
         new(campaign, audio, levelId, startDistance, playtest);
 
+    /// <summary>True in an exported game: levels ignore the debug keys.</summary>
+    public bool ReleaseMode { get; set; }
+
+    /// <summary>The game's name on the title screen (an exported game's title); null shows "POLYGUNNER".</summary>
+    public string? GameTitle { get; set; }
+
     /// <summary>A sound board owned by the caller (the editor keeps one across play-tests). Null: the flow makes its own.</summary>
     public SoundBoard? SharedSounds { get; set; }
 
@@ -247,17 +253,18 @@ public sealed class GameFlow : IScene
     private IScene CreateTitle()
     {
         _run = null;
+        string gameTitle = (GameTitle ?? "PolyGunner").ToUpperInvariant();
         string campaignTitle = _campaign.Info.Title.ToUpperInvariant();
         List<MenuLine> lines =
         [
             MenuLine.Gap,
-            campaignTitle == "POLYGUNNER" ? MenuLine.Gap : new(campaignTitle, MenuLine.Blue, 2),
+            campaignTitle == gameTitle ? MenuLine.Gap : new(campaignTitle, MenuLine.Blue, 2),
             MenuLine.Gap,
             MenuLine.Gap,
             new("ARROWS / STICK  FLY    SPACE  FIRE    K  BOMB", MenuLine.Grey),
             new("SHIFT  BOOST    CTRL  BRAKE    Q / E  BANK", MenuLine.Grey),
         ];
-        return Menu("POLYGUNNER", lines, _ =>
+        return Menu(gameTitle, lines, _ =>
         {
             _run = new RunState(_campaign.Info);
             return CreateMap;
@@ -303,7 +310,7 @@ public sealed class GameFlow : IScene
             return CreateMissingLevel();
         }
 
-        return new LevelScene(level, _audio, new LevelSessionOptions { Run = _run, Sounds = _sounds });
+        return new LevelScene(level, _audio, new LevelSessionOptions { Run = _run, Sounds = _sounds, DebugKeys = !ReleaseMode });
     }
 
     private IScene CreateSingleLevel()

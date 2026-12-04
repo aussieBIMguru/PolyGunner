@@ -98,4 +98,14 @@ Git: `C:\Users\Gavin\AppData\Local\GitHubDesktop\app-3.7.1\resources\app\git\cmd
   up/down/delete, add, zoom time, planet name override, Preview.
 - 310 tests. Smoke: runtime briefing (Hale portrait, planet zoom, typed lines, Fire advances), editor tab and preview round trip.
 
-## P7 Export: next
+## P7 Export: done
+- `Data/GameExporter.cs` (validate, copy build minus pdb/xml/dev files/campaigns, save campaign to `campaign/`, write
+  `game.json`; refuses non-empty non-export folders and folders inside the build; `ReadManifest`, `IsSkipped`).
+- Editor: File → Export Game... modal (`EditorScene.Export.cs`): title, folder, problems list, Open folder.
+- Program: `game.json` with the editor off → play-only campaign from the title, window and title screen use the game's
+  title, no debug keys (`PolyGunnerApp.GameTitle`, `GameFlow.ReleaseMode`/`GameTitle`, `LevelSessionOptions.DebugKeys`).
+  `--export <campaign> <output> [title]` tooling.
+- 316 tests. Smoke: exported the default campaign to the scratchpad, launched the exported exe: "STAR RUN" title → map →
+  briefing → level; End ignored. Editor modal opens with defaults.
+
+## P8 Docs: next

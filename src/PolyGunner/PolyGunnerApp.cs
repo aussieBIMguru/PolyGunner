@@ -68,8 +68,21 @@ public sealed class PolyGunnerApp : IDisposable
         _window.Closing += OnClosing;
     }
 
+    /// <summary>
+    /// An exported game's title: when set, the window shows just this (no frame stats) and the debug keys are off.
+    /// </summary>
+    public string? GameTitle { get; init; }
+
     /// <summary>Runs the main loop until the window closes.</summary>
-    public void Run() => _window.Run();
+    public void Run()
+    {
+        if (GameTitle is not null)
+        {
+            _window.Title = GameTitle;
+        }
+
+        _window.Run();
+    }
 
     private void OnLoad()
     {
@@ -90,7 +103,10 @@ public sealed class PolyGunnerApp : IDisposable
         _scene.Load(_gl);
 
         Console.WriteLine($"OpenGL {_gl.GetStringS(StringName.Version)} on {_gl.GetStringS(StringName.Renderer)}");
-        Console.WriteLine("F1 res | F2 scene Hz | F3 snap | F4 light bands | F5 15-bit | F6 wireframe | F7 god mode | F8 laser tier | F9 spawns | F10 crew event | F11 crash | F12 music | Backspace restart | Esc quit");
+        if (GameTitle is null)
+        {
+            Console.WriteLine("F1 res | F2 scene Hz | F3 snap | F4 light bands | F5 15-bit | F6 wireframe | F7 god mode | F8 laser tier | F9 spawns | F10 crew event | F11 crash | F12 music | End clear level | Backspace restart | Esc quit");
+        }
     }
 
     private void OnRender(double deltaSeconds)
@@ -230,9 +246,9 @@ public sealed class PolyGunnerApp : IDisposable
             return;
         }
 
-        if (_scene is IGuiScene { AllowsDebugKeys: false })
+        if (_scene is IGuiScene { AllowsDebugKeys: false } || GameTitle is not null)
         {
-            return; // the editor uses the function keys itself
+            return; // the editor uses the function keys itself; an exported game has no debug keys
         }
 
         if (input.ConsumePress(Key.F1)) { _settings.CycleResolution(); changed = true; }
@@ -262,7 +278,7 @@ public sealed class PolyGunnerApp : IDisposable
 
         double fps = _framesSinceTitle / _titleTimer;
         double sceneFps = _sceneRedrawsSinceTitle / _titleTimer;
-        _window.Title = _scene is IGuiScene { ShowsGui: true } gui
+        _window.Title = GameTitle is not null ? GameTitle : _scene is IGuiScene { ShowsGui: true } gui
             ? $"{gui.WindowTitle} | {fps:0} fps"
             : $"PolyGunner — {_settings.Describe()} | {fps:0} fps, scene {sceneFps:0} | {_lastTriangleCount} tris";
 
