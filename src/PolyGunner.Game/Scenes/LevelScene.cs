@@ -63,7 +63,7 @@ public sealed record LevelSessionOptions
 /// Debug keys handled here: End clear the level now, F7 god mode, F8 cycle laser tier, F9 toggle enemy spawns,
 /// F10 trigger a crew event (chase, rescue, assist in turn), F11 crash, Backspace restart from the start of the rail.
 /// </remarks>
-public sealed class LevelScene : IScene
+public sealed class LevelScene : ILevelSession
 {
     private const float PropsBehind = 15f;
     private const int MaxCollisionIterations = 12;

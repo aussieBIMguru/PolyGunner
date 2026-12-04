@@ -62,7 +62,14 @@ public static class CampaignValidator
 
         if (level.Mode == LevelMode.Dogfight)
         {
-            Add(IssueSeverity.Error, "mode", "Dogfight levels are not yet supported.");
+            // A dogfight is free flight: the rail, checkpoints and placements are unused.
+            if (level.Placements.Waves.Count + level.Placements.Tails.Count + level.Placements.CrewEvents.Count + level.Placements.Assists.Count > 0)
+            {
+                Add(IssueSeverity.Warning, "placements", "Dogfight levels ignore waves, tails, crew events and assists.");
+            }
+
+            ValidateSurroundings(level, settings, Add);
+            return;
         }
 
         // ---- Rail ------------------------------------------------------------------------------------
@@ -173,6 +180,24 @@ public static class CampaignValidator
             CheckAt(p.BossZones[i].At, $"placements.bossZones[{i}]");
         }
 
+        ValidateSurroundings(level, settings, Add);
+
+        void CheckAt(float at, string path)
+        {
+            if (at < 0f || at > length)
+            {
+                Add(IssueSeverity.Warning, path, $"At {at:0} is off the rail (0 to {length:0}).");
+            }
+        }
+    }
+
+    /// <summary>The checks every level gets, however it plays: its environment and its briefing.</summary>
+    private static void ValidateSurroundings(LevelFile level, CampaignSettings settings, Action<IssueSeverity, string, string> report)
+    {
+        void Add(IssueSeverity severity, string path, string message) => report(severity, path, message);
+
+        HashSet<string> wingmates = new(settings.Wingmates, StringComparer.Ordinal);
+
         // ---- Environment ----------------------------------------------------------------------------------
         EnvironmentData env = level.Environment;
         if (env.Ground.Mode == GroundMode.None && env.Stars is null && env.Backdrop.Count == 0)
@@ -214,14 +239,6 @@ public static class CampaignValidator
             if (!speakerOk)
             {
                 Add(IssueSeverity.Error, $"briefing.lines[{i}]", $"'{line.Speaker}' isn't a commander or in the squad.");
-            }
-        }
-
-        void CheckAt(float at, string path)
-        {
-            if (at < 0f || at > length)
-            {
-                Add(IssueSeverity.Warning, path, $"At {at:0} is off the rail (0 to {length:0}).");
             }
         }
     }
