@@ -35,4 +35,27 @@ Git: `C:\Users\Gavin\AppData\Local\GitHubDesktop\app-3.7.1\resources\app\git\cmd
   `Properties/launchSettings.json`: Editor, Play Default, Test Range.
 - 233 tests pass. Smoke: title, map, briefing, level, checkpoint banner, ring, boss warning, goal, level clear, lives, game over.
 
-## P3 Editor + environments: next
+## P3 Editor + environments: done
+- Environment runtime: `World/EnvironmentRenderer` (sky dome, backdrop sun/moon/planet/nebula, patterned ground patch,
+  clouds, parallax stars with boost streaks, banded distance fade in the flat shader). Meshes in `Meshes/GroundMeshes`,
+  `SkyMeshes`, `PlanetMeshes` (the last is reused by the galaxy map in P5).
+- Pure editing layer `PolyGunner.Game/Editing/`: `Placements` (typed refs to every placeable item), `EditorDocument`
+  (snapshot undo/redo with gesture coalescing, dirty flag, selection, commands, level add/duplicate/delete, save),
+  `StraightView` (oblique straightened-rail projection, rulers, mm:ss).
+- Engine: `RenderTexture` (FBO), `IGuiScene`. The app hosts Silk's ImGuiController when the scene is an IGuiScene.
+- Editor `src/PolyGunner/Editor/`: `EditorScene` (menus, fixed layout, shortcuts, unsaved-changes / Save As / Open / New level
+  modals, validation with click-to-jump, status bar, F5 / Shift+F5 / campaign play-test), `LevelViewport` (3D straight view
+  into an FBO, box tunnel, markers, rulers, cursor, pick / box select / drag / palette placement with a 10-unit snap (Alt: free),
+  overview strip, plan inset with control-point editing, front inset for X/Y, pilot's-eye preview), `InspectorPanel`
+  (per-kind fields, multi-select, Level tab, Environment tab with presets), `Widgets` (undoable ImGui fields), `EditorMeshes`,
+  `EditorPreferencesStore`.
+- No args opens the editor.
+- 280 tests pass. Smoke: editor shell, overview navigation, palette placement, F5 play-test and Esc back, Ctrl+Z / Ctrl+Y,
+  space level Environment tab, pilot's-eye preview.
+
+## Queued after P8 (Gavin, mid-round)
+- About 4 more music tracks.
+- A music selector on the world (galaxy map) screen and on the level itself (the level's `environment.music` already exists in
+  the Environment tab as free text; make it a dropdown of the tracks).
+
+## P4 Pilots and ships: next

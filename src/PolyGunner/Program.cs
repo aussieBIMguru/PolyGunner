@@ -1,13 +1,15 @@
 using System.Globalization;
 using PolyGunner;
+using PolyGunner.Editor;
 using PolyGunner.Game.Data;
+using PolyGunner.Game.Editing;
 using PolyGunner.Game.Flow;
 
 // Entry point. Any failure (no GL 3.3, shader error...) is logged to crash.log beside the
 // executable rather than vanishing with the console window.
 //
 // Launch modes:
-//   (no arguments)                          play the default campaign (the editor takes this over in R4 P3)
+//   (no arguments)                          open the editor on the last campaign, or campaigns/Default
 //   --play [folder]                         play a campaign from the title screen
 //   --level <folder> <levelId> [--at <d>]   play one level on a loop, optionally from rail distance d
 //   --write-default-campaign <folder>       tooling: regenerate the shipped campaign from the code builders
@@ -31,13 +33,16 @@ if (args.Length >= 2 && args[0] == "--write-default-campaign")
 }
 
 LaunchOptions launch = LaunchOptions.Parse(args);
-Campaign campaign = LoadCampaign(launch.CampaignFolder);
+string campaignFolder = launch.Editor ? EditorFolder() : launch.CampaignFolder is null ? CampaignLocator.DefaultCampaignFolder() : CampaignLocator.Resolve(launch.CampaignFolder);
+Campaign campaign = LoadCampaign(campaignFolder);
 
 try
 {
-    app = new PolyGunnerApp(audio => launch.LevelId is { } levelId
-        ? GameFlow.ForLevel(campaign, levelId, audio, launch.StartDistance)
-        : GameFlow.ForCampaign(campaign, audio));
+    app = new PolyGunnerApp(audio => launch.Editor
+        ? new EditorScene(new EditorDocument(campaign, campaignFolder), audio)
+        : launch.LevelId is { } levelId
+            ? GameFlow.ForLevel(campaign, levelId, audio, launch.StartDistance)
+            : GameFlow.ForCampaign(campaign, audio));
     app.Run();
 }
 catch (Exception ex)
@@ -62,9 +67,15 @@ catch (Exception ex)
 
 return exitCode;
 
-static Campaign LoadCampaign(string? folderOrName)
+// The editor opens the campaign it last saved or opened, if that's still there; otherwise campaigns/Default.
+static string EditorFolder()
 {
-    string folder = folderOrName is null ? CampaignLocator.DefaultCampaignFolder() : CampaignLocator.Resolve(folderOrName);
+    string? last = EditorPreferencesStore.Load().LastCampaign;
+    return last is not null && File.Exists(Path.Combine(last, "campaign.json")) ? last : CampaignLocator.DefaultCampaignFolder();
+}
+
+static Campaign LoadCampaign(string folder)
+{
     Result<Campaign, LoadError> loaded = CampaignStore.Load(folder);
     if (loaded.IsOk)
     {
@@ -100,9 +111,9 @@ static void Report(string title, Exception ex)
 }
 
 /// <summary>What the command line asked for.</summary>
-internal sealed record LaunchOptions(string? CampaignFolder, string? LevelId, float StartDistance)
+internal sealed record LaunchOptions(string? CampaignFolder, string? LevelId, float StartDistance, bool Editor = false)
 {
-    /// <summary>Reads the launch mode; anything unrecognised falls back to playing the default campaign.</summary>
+    /// <summary>Reads the launch mode; no arguments (or anything unrecognised) opens the editor.</summary>
     public static LaunchOptions Parse(string[] args)
     {
         if (args.Length >= 1 && args[0] == "--play")
@@ -122,6 +133,6 @@ internal sealed record LaunchOptions(string? CampaignFolder, string? LevelId, fl
             return new LaunchOptions(args[1], args[2], MathF.Max(0f, at));
         }
 
-        return new LaunchOptions(null, null, 0f);
+        return new LaunchOptions(null, null, 0f, Editor: true);
     }
 }

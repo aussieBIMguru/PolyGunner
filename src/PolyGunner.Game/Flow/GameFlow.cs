@@ -53,6 +53,15 @@ public sealed class GameFlow : IScene
     public static GameFlow ForLevel(Campaign campaign, string levelId, AudioPlayer? audio, float startDistance = 0f, bool playtest = true) =>
         new(campaign, audio, levelId, startDistance, playtest);
 
+    /// <summary>A sound board owned by the caller (the editor keeps one across play-tests). Null: the flow makes its own.</summary>
+    public SoundBoard? SharedSounds { get; set; }
+
+    /// <summary>
+    /// True once a play-test session is over (after the level-clear screen, or a game over). Only play-tests finish;
+    /// a campaign or <c>--level</c> session runs until the window closes.
+    /// </summary>
+    public bool IsFinished { get; private set; }
+
     /// <summary>The screen showing now.</summary>
     public IScene? Current => _current;
 
@@ -66,7 +75,11 @@ public sealed class GameFlow : IScene
     public void Load(GL gl)
     {
         _gl = gl;
-        if (_audio is not null)
+        if (SharedSounds is not null)
+        {
+            _sounds = SharedSounds;
+        }
+        else if (_audio is not null)
         {
             _sounds = new SoundBoard(_audio);
         }
@@ -132,6 +145,17 @@ public sealed class GameFlow : IScene
         _sounds?.Silence();
     }
 
+    /// <summary>Esc in a play-test: leave the level straight away.</summary>
+    public void RequestExit()
+    {
+        if (_current is LevelScene level)
+        {
+            level.RequestExit();
+        }
+
+        IsFinished = true;
+    }
+
     // ---- Transitions ------------------------------------------------------------------------------
 
     private void Show(Func<IScene> create)
@@ -170,9 +194,16 @@ public sealed class GameFlow : IScene
     {
         if (_singleLevelId is not null)
         {
-            return level.Outcome == LevelOutcome.Cleared && level.Result is { } result
-                ? () => CreateLevelClear(result, CreateSingleLevel)
-                : CreateSingleLevel;
+            // A play-test goes back to the editor afterwards; a --level session replays.
+            Func<IScene> then = _playtest ? CreateFinished : CreateSingleLevel;
+            if (level.Outcome == LevelOutcome.Cleared && level.Result is { } result)
+            {
+                return () => CreateLevelClear(result, then);
+            }
+
+            return level.Outcome == LevelOutcome.GameOver && _playtest
+                ? () => Menu("GAME OVER", [], _ => then)
+                : then;
         }
 
         RunState run = _run!;
@@ -330,6 +361,13 @@ public sealed class GameFlow : IScene
         }
 
         return Menu("LEVEL CLEAR", lines, _ => then);
+    }
+
+    /// <summary>The end of a play-test: a blank screen while the editor takes over.</summary>
+    private IScene CreateFinished()
+    {
+        IsFinished = true;
+        return new MenuScreen(string.Empty, [], sounds: null, prompt: string.Empty);
     }
 
     private IScene CreateGameOver() =>

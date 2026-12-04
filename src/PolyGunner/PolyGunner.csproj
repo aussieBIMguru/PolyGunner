@@ -5,6 +5,8 @@
     <OutputType>Exe</OutputType>
     <RootNamespace>PolyGunner</RootNamespace>
     <AssemblyName>PolyGunner</AssemblyName>
+    <!-- ImGui.NET's native pointers (turning off imgui.ini). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
