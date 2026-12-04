@@ -42,6 +42,7 @@ public sealed class RunState
 {
     private readonly HashSet<string> _cleared = new(StringComparer.Ordinal);
     private readonly Dictionary<string, int> _wingmateHealth = new(StringComparer.Ordinal);
+    private readonly List<LinkData> _travelled = [];
 
     /// <summary>Starts a run with the campaign's settings, at its start node.</summary>
     public RunState(CampaignFile campaign, int wingmateHealth = Crew.Wingmate.MaxHealth)
@@ -134,7 +135,15 @@ public sealed class RunState
             return false;
         }
 
+        _travelled.Add(new LinkData { FromNodeId = CurrentNodeId, ToNodeId = nodeId });
         CurrentNodeId = nodeId;
         return true;
     }
+
+    /// <summary>The routes flown so far this run, in order (the map draws them bright).</summary>
+    public IReadOnlyList<LinkData> Travelled => _travelled;
+
+    /// <summary>True if the run has flown from <paramref name="fromNodeId"/> to <paramref name="toNodeId"/>.</summary>
+    public bool HasTravelled(string fromNodeId, string toNodeId) =>
+        _travelled.Any(l => l.FromNodeId == fromNodeId && l.ToNodeId == toNodeId);
 }

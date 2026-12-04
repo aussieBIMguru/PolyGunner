@@ -17,7 +17,7 @@ namespace PolyGunner.Game.Flow;
 /// Campaign complete → Title. A single-level session (play-testing) just replays its level.
 /// </summary>
 /// <remarks>
-/// The galaxy map and briefing are text stand-ins until their real screens land (R4 P5 and P6).
+/// The briefing is a text stand-in until its real screen lands (R4 P6).
 /// </remarks>
 public sealed class GameFlow : IScene
 {
@@ -180,6 +180,9 @@ public sealed class GameFlow : IScene
             case LevelScene level when level.IsFinished:
                 return AfterLevel(level);
 
+            case GalaxyMapScene map when map.IsDone:
+                return AfterMap(map);
+
             case MenuScreen menu when menu.IsDone:
                 return _menuNext?.Invoke(menu);
 
@@ -248,45 +251,20 @@ public sealed class GameFlow : IScene
         }, prompt: "PRESS START");
     }
 
-    /// <summary>Stand-in galaxy map (R4 P5 replaces it): pick the next route as a list.</summary>
-    private IScene CreateMap()
+    /// <summary>The galaxy map: launch the first level, or choose and fly the next route.</summary>
+    private IScene CreateMap() => new GalaxyMapScene(_campaign, _run!, _sounds);
+
+    /// <summary>Where the map leads once the player has committed.</summary>
+    private Func<IScene> AfterMap(GalaxyMapScene map)
     {
         RunState run = _run!;
-        GalaxyFile galaxy = _campaign.Galaxy;
-        string here = NodeName(run.CurrentNodeId);
-
-        if (run.NeedsToPlayCurrent)
+        if (map.Chosen is { } route)
         {
-            List<MenuLine> start =
-            [
-                new($"LIVES {run.Lives}    HITS {run.TotalHits}", MenuLine.Grey),
-                MenuLine.Gap,
-                new("FIRST STOP", MenuLine.Grey),
-                new(here, MenuLine.White, 2),
-            ];
-            return Menu("GALAXY MAP", start, _ => CreateBriefing, ["LAUNCH"]);
+            run.MoveTo(_campaign.Galaxy, route.ToNodeId);
+            return CreateBriefing;
         }
 
-        IReadOnlyList<LinkData> links = run.AvailableLinks(galaxy);
-        List<MenuLine> lines =
-        [
-            new($"LIVES {run.Lives}    HITS {run.TotalHits}", MenuLine.Grey),
-            MenuLine.Gap,
-            new($"CLEARED: {here}", MenuLine.Green),
-            MenuLine.Gap,
-            new("CHOOSE YOUR ROUTE", MenuLine.Grey),
-        ];
-        List<string> options = [.. links.Select(l => NodeName(l.ToNodeId))];
-        return Menu("GALAXY MAP", lines, menu =>
-        {
-            if (links.Count == 0)
-            {
-                return CreateCampaignComplete;
-            }
-
-            run.MoveTo(galaxy, links[Math.Clamp(menu.Choice, 0, links.Count - 1)].ToNodeId);
-            return CreateBriefing;
-        }, options.Count > 0 ? options : ["CONTINUE"]);
+        return run.NeedsToPlayCurrent ? CreateBriefing : CreateCampaignComplete;
     }
 
     /// <summary>Stand-in briefing (R4 P6 replaces it): the lines as text.</summary>
@@ -388,18 +366,5 @@ public sealed class GameFlow : IScene
     {
         NodeData? node = _campaign.Galaxy.Nodes.FirstOrDefault(n => n.Id == _run?.CurrentNodeId);
         return node is not null && _campaign.Levels.TryGetValue(node.LevelId, out LevelFile? level) ? level : null;
-    }
-
-    private string NodeName(string nodeId)
-    {
-        NodeData? node = _campaign.Galaxy.Nodes.FirstOrDefault(n => n.Id == nodeId);
-        if (node is null)
-        {
-            return nodeId.ToUpperInvariant();
-        }
-
-        return _campaign.Levels.TryGetValue(node.LevelId, out LevelFile? level)
-            ? level.Name.ToUpperInvariant()
-            : node.LevelId.ToUpperInvariant();
     }
 }

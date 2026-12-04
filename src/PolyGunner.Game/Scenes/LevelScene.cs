@@ -57,7 +57,7 @@ public sealed record LevelSessionOptions
 /// lives with respawn at the last checkpoint, boss-zone warnings and the goal.
 /// </summary>
 /// <remarks>
-/// Debug keys handled here: F7 god mode, F8 cycle laser tier, F9 toggle enemy spawns,
+/// Debug keys handled here: End clear the level now, F7 god mode, F8 cycle laser tier, F9 toggle enemy spawns,
 /// F10 trigger a crew event (chase, rescue, assist in turn), F11 crash, Backspace restart from the start of the rail.
 /// </remarks>
 public sealed class LevelScene : IScene
@@ -104,6 +104,7 @@ public sealed class LevelScene : IScene
     private Mesh? _allyLaserMesh;
     private float _trailTimer;
     private bool _crashRequested;
+    private bool _debugClear;
     private CrewEventKind _debugEvent = CrewEventKind.Chase;
 
     private Mesh? _shipMesh;
@@ -641,6 +642,11 @@ public sealed class LevelScene : IScene
             };
         }
 
+        if (input.ConsumePress(Key.End) && Outcome == LevelOutcome.Playing)
+        {
+            _debugClear = true; // clear the level now, as if the goal had been reached
+        }
+
         if (input.ConsumePress(Key.F11))
         {
             _crashRequested = true; // applied after the ship's update, so this step's events include it
@@ -907,8 +913,9 @@ public sealed class LevelScene : IScene
             _sirenTimer = 0f;
         }
 
-        if (events.HasFlag(ProgressEvents.GoalReached))
+        if (events.HasFlag(ProgressEvents.GoalReached) || _debugClear)
         {
+            _debugClear = false;
             combat.Sounds.Play(Sfx.RingPass, 1f, 0.75f);
             _wipe.ShowLetterbox(true);
             ShowBanner("GOAL");

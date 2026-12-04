@@ -141,7 +141,7 @@ public static class DefaultCampaign
             new AsteroidBeltBody
             {
                 Id = "ironhold", Name = "Ironhold Belt", Position = new Vec3(34f, 0f, 0f),
-                Shape = BeltShape.Ring, Radius = 10f, Width = 4f, RockCount = 48, Seed = 5,
+                Shape = BeltShape.Ring, Radius = 10f, Width = 4f, RockCount = 48, RockSizeMin = 0.5f, RockSizeMax = 1.3f, Colour = "#A09080", Seed = 5,
             },
             new ArmadaBody
             {
@@ -150,7 +150,7 @@ public static class DefaultCampaign
             },
             new PlanetBody
             {
-                Id = "ringed-giant", Name = "Thule", Position = new Vec3(10f, -8f, -45f),
+                Id = "ringed-giant", Name = "Thule", Position = new Vec3(40f, -14f, -64f),
                 Planet = new PlanetParams { Radius = 9f, SpinSpeed = 6f, AxialTilt = 25f, Primary = "#C8A070", Secondary = "#A07850", Tertiary = "#E8D0A0", Pattern = PlanetPattern.Gas, Rings = new PlanetRings() },
             },
         ],

@@ -82,9 +82,9 @@
       "width": 4,
       "thickness": 1.5,
       "rockCount": 48,
-      "rockSizeMin": 0.3,
-      "rockSizeMax": 0.9,
-      "colour": "#8A8070",
+      "rockSizeMin": 0.5,
+      "rockSizeMax": 1.3,
+      "colour": "#A09080",
       "drift": 3,
       "seed": 5,
       "id": "ironhold",
@@ -135,9 +135,9 @@
       "id": "ringed-giant",
       "name": "Thule",
       "position": {
-        "x": 10,
-        "y": -8,
-        "z": -45
+        "x": 40,
+        "y": -14,
+        "z": -64
       }
     }
   ],
