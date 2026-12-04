@@ -273,6 +273,8 @@ internal sealed class LevelViewport : IDisposable
 
         FlatRenderer flat = context.Flat;
         flat.Begin(View.View, View.Projection, Vector3.Zero, size, _lighting, 0, false);
+        ShipClass shipClass = doc.Campaign.Info.Settings.ShipClass;
+        Mesh leadShip = _meshes.Ship(shipClass, new PilotId(doc.Campaign.Info.Settings.LeadPilot));
 
         if (_groundStrip is not null)
         {
@@ -316,7 +318,7 @@ internal sealed class LevelViewport : IDisposable
 
         foreach (CrewEventPlacement crew in p.CrewEvents.Where(c => c.At >= from && c.At <= to))
         {
-            Mesh mesh = Roster.TryParse(crew.Who, out CrewMember member) ? _meshes.Wingmate(member) : _meshes.Player;
+            Mesh mesh = _meshes.Ship(shipClass, new PilotId(crew.Who ?? string.Empty));
             flat.Draw(mesh, Matrix4x4.CreateScale(2.2f) * StraightView.FacingAlongRail * Matrix4x4.CreateTranslation(crew.At, CrewY, 0f));
         }
 
@@ -338,7 +340,7 @@ internal sealed class LevelViewport : IDisposable
         }
 
         // The player at the cursor, so the scale of everything reads at a glance.
-        flat.Draw(_meshes.Player, Matrix4x4.CreateScale(1.5f) * StraightView.FacingAlongRail * Matrix4x4.CreateTranslation(doc.Cursor, 2f, 0f));
+        flat.Draw(leadShip, Matrix4x4.CreateScale(1.5f) * StraightView.FacingAlongRail * Matrix4x4.CreateTranslation(doc.Cursor, 2f, 0f));
 
         _target.End((int)context.TargetSize.X, (int)context.TargetSize.Y);
     }
@@ -1066,7 +1068,8 @@ internal sealed class LevelViewport : IDisposable
 
         RailFrame frame = _rail.Evaluate(at);
         RailFrame shipFrame = frame with { Position = frame.ToWorld(ship.Offset) };
-        flat.Draw(_meshes.Player, shipFrame.ToMatrix());
+        CampaignSettings settings = doc.Campaign.Info.Settings;
+        flat.Draw(_meshes.Ship(settings.ShipClass, new PilotId(settings.LeadPilot)), shipFrame.ToMatrix());
         _preview.End((int)context.TargetSize.X, (int)context.TargetSize.Y);
 
         Vector2 max = min + size;

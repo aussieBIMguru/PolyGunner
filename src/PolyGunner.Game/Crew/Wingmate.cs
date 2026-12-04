@@ -16,13 +16,13 @@ public sealed class Wingmate
     private const float SteerResponse = 4f;
 
     /// <summary>Creates a wingmate at full health, off-screen.</summary>
-    public Wingmate(CrewMember member)
+    public Wingmate(PilotId member)
     {
         Member = member;
         Health = MaxHealth;
     }
 
-    public CrewMember Member { get; }
+    public PilotId Member { get; }
 
     /// <summary>Hidden health, drained by unanswered calls for help.</summary>
     public int Health { get; private set; }

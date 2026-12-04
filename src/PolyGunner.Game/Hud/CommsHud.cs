@@ -7,7 +7,7 @@ namespace PolyGunner.Game.Hud;
 /// <summary>Where an on-screen wingmate landed on the HUD canvas at the last scene redraw.</summary>
 /// <param name="Member">Who.</param>
 /// <param name="Screen">Canvas position.</param>
-public readonly record struct CrewMarker(CrewMember Member, Vector2 Screen);
+public readonly record struct CrewMarker(PilotId Member, Vector2 Screen);
 
 /// <summary>
 /// Crew HUD: the comms window (portrait, name, typewriter text) that slides in above the gauges,
@@ -40,13 +40,7 @@ public static class CommsHud
     private static readonly Vector4 _trouble = new(1f, 0.3f, 0.25f, 1f);
 
     /// <summary>Name colour for each crew member (window frame, name tag, status letter).</summary>
-    public static Vector4 Colour(CrewMember member) => member switch
-    {
-        CrewMember.Lizzie => new Vector4(0.4f, 0.95f, 0.45f, 1f),
-        CrewMember.Pedro => new Vector4(1f, 0.65f, 0.7f, 1f),
-        CrewMember.Maive => new Vector4(1f, 0.65f, 0.3f, 1f),
-        _ => new Vector4(0.85f, 0.88f, 0.95f, 1f),
-    };
+    public static Vector4 Colour(PilotId member) => Roster.Profile(member).MarkerColour;
 
     /// <summary>Queues the crew HUD for one frame.</summary>
     public static void Draw(HudRenderer hud, Squadron squadron, IReadOnlyList<CrewMarker> markers, float time)

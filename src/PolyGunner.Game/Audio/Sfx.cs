@@ -63,6 +63,10 @@ public enum Sfx
     VoiceLizzie,
     VoicePedro,
     VoiceMaive,
+    VoiceSable,
+    VoiceRook,
+    VoiceBrock,
+    VoiceRivet,
 }
 
 /// <summary>A queued request to play a sound.</summary>

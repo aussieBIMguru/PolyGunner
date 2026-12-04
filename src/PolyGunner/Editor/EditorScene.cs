@@ -13,6 +13,13 @@ using Silk.NET.OpenGL;
 
 namespace PolyGunner.Editor;
 
+/// <summary>What the centre view and Inspector are showing.</summary>
+internal enum EditorPage
+{
+    Level,
+    Squad,
+}
+
 /// <summary>
 /// The Game Maker: an ImGui shell over the engine with a main menu, the Campaign tree, Palette, level Viewport,
 /// Inspector and Validation panels in a fixed tiled layout, and play-testing straight from the cursor with the
@@ -31,6 +38,8 @@ internal sealed partial class EditorScene : IGuiScene
     private GL? _gl;
     private EditorMeshes? _meshes;
     private LevelViewport? _viewport;
+    private SquadPanel? _squadPanel;
+    private EditorPage _page = EditorPage.Level;
     private SoundBoard? _sounds;
     private GameFlow? _playtest;
 
@@ -86,6 +95,7 @@ internal sealed partial class EditorScene : IGuiScene
         _gl = gl;
         _meshes = new EditorMeshes(gl);
         _viewport = new LevelViewport(gl, _meshes);
+        _squadPanel = new SquadPanel(gl, _meshes);
         if (_audio is not null)
         {
             _sounds = new SoundBoard(_audio);
@@ -150,6 +160,7 @@ internal sealed partial class EditorScene : IGuiScene
         _playtest?.Dispose();
         _playtest = null;
         _viewport?.Dispose();
+        _squadPanel?.Dispose();
         _meshes?.Dispose();
         _sounds?.Silence();
     }
@@ -177,7 +188,18 @@ internal sealed partial class EditorScene : IGuiScene
         float campaignHeight = MathF.Floor(bodyHeight * 0.42f);
         Panel("Campaign", new Vector2(0f, bodyTop), new Vector2(LeftWidth, campaignHeight), fixedFlags, DrawCampaignTree);
         Panel("Palette", new Vector2(0f, bodyTop + campaignHeight), new Vector2(LeftWidth, bodyHeight - campaignHeight), fixedFlags, DrawPalette);
-        Panel("Inspector", new Vector2(display.X - RightWidth, bodyTop), new Vector2(RightWidth, bodyHeight), fixedFlags, () => InspectorPanel.Draw(_doc, _viewport));
+        Panel("Inspector", new Vector2(display.X - RightWidth, bodyTop), new Vector2(RightWidth, bodyHeight), fixedFlags, () =>
+        {
+            switch (_page)
+            {
+                case EditorPage.Squad:
+                    SquadPanel.DrawSettings(_doc);
+                    break;
+                default:
+                    InspectorPanel.Draw(_doc, _viewport);
+                    break;
+            }
+        });
         Panel("Validation", new Vector2(LeftWidth, bodyTop + bodyHeight - BottomHeight), new Vector2(centreWidth, BottomHeight), fixedFlags, DrawValidation);
 
         ImGui.SetNextWindowPos(new Vector2(LeftWidth, bodyTop));
@@ -185,7 +207,15 @@ internal sealed partial class EditorScene : IGuiScene
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(2f, 2f));
         if (ImGui.Begin(ViewportTitle(), fixedFlags | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse))
         {
-            _viewport.Draw(_doc, context, deltaSeconds);
+            switch (_page)
+            {
+                case EditorPage.Squad:
+                    _squadPanel?.DrawPreview(_doc, context, deltaSeconds);
+                    break;
+                default:
+                    _viewport.Draw(_doc, context, deltaSeconds);
+                    break;
+            }
         }
 
         ImGui.End();
@@ -196,8 +226,11 @@ internal sealed partial class EditorScene : IGuiScene
         DrawModals();
     }
 
-    private string ViewportTitle() =>
-        _doc.Level is { } level ? $"Level: {level.Name} [{level.Id}]###Viewport" : "Level###Viewport";
+    private string ViewportTitle() => _page switch
+    {
+        EditorPage.Squad => "Squad and ship###Viewport",
+        _ => _doc.Level is { } level ? $"Level: {level.Name} [{level.Id}]###Viewport" : "Level###Viewport",
+    };
 
     private static void Panel(string title, Vector2 position, Vector2 size, ImGuiWindowFlags flags, Action body)
     {
@@ -340,14 +373,23 @@ internal sealed partial class EditorScene : IGuiScene
     {
         ImGui.TextColored(new Vector4(0.6f, 0.8f, 1f, 1f), _doc.Campaign.Info.Title);
         ImGui.Separator();
+        if (ImGui.Selectable("Squad and ship", _page == EditorPage.Squad))
+        {
+            _page = EditorPage.Squad;
+        }
+
         if (ImGui.TreeNodeEx("Levels", ImGuiTreeNodeFlags.DefaultOpen))
         {
             foreach ((string id, LevelFile level) in _doc.Campaign.Levels)
             {
-                bool selected = id == _doc.LevelId;
+                bool selected = _page == EditorPage.Level && id == _doc.LevelId;
                 if (ImGui.Selectable($"{level.Name}##{id}", selected))
                 {
-                    _doc.OpenLevel(id);
+                    _page = EditorPage.Level;
+                    if (id != _doc.LevelId)
+                    {
+                        _doc.OpenLevel(id);
+                    }
                 }
 
                 if (ImGui.IsItemHovered())
@@ -390,7 +432,6 @@ internal sealed partial class EditorScene : IGuiScene
 
         ImGui.Spacing();
         ImGui.TextDisabled("Galaxy map (R4 P5)");
-        ImGui.TextDisabled("Squad and ship (R4 P4)");
     }
 
     private void DrawPalette()

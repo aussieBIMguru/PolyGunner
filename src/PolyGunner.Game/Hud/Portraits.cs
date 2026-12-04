@@ -168,17 +168,134 @@ public static class Portraits
             [6] = "kfsskksssskkssfk",
         });
 
-    /// <summary>The portrait for a crew member.</summary>
-    public static Portrait For(CrewMember member) => member switch
-    {
-        CrewMember.Lizzie => Lizzie,
-        CrewMember.Pedro => Pedro,
-        CrewMember.Maive => Maive,
-        _ => Wolf,
-    };
+    /// <summary>Sable: grey-gold lynx with black ear tufts, a cream muzzle and a navy jacket.</summary>
+    public static Portrait Sable { get; } = new(
+        [
+            ".k............k.",
+            ".kk..........kk.",
+            ".kgk........kgk.",
+            ".kggkkkkkkkkggk.",
+            "kggggggggggggggk",
+            "kggggggggggggggk",
+            "kggkekggggkekggk",
+            "kggggggggggggggk",
+            "kgggwwwwwwwwgggk",
+            "kggwwwwkkwwwwggk",
+            ".kgwwwwwwwwwwgk.",
+            ".kgwwkkkkkkwwgk.",
+            "..kgwwwwwwwwgk..",
+            "...kkggggggkk...",
+            "..nnnyynnyynnn..",
+            ".nnnnnnnnnnnnnn.",
+        ],
+        Colours(('k', 0x18181C), ('g', 0xB8A070), ('w', 0xF0E6CC), ('e', 0x60C060), ('n', 0x1C2A5A), ('y', 0xE0B040), ('m', 0x601818)),
+        new Dictionary<int, string>
+        {
+            [11] = ".kgwwkmmmmkwwgk.",
+            [12] = "..kgwwkmmkwwgk..",
+        },
+        new Dictionary<int, string>
+        {
+            [6] = "kggkkkggggkkkggk",
+        });
+
+    /// <summary>Rook: dark-brown otter with a white chin, red goggles pushed up and a scarf.</summary>
+    public static Portrait Rook { get; } = new(
+        [
+            "................",
+            "....kkkkkkkk....",
+            "...kRRRkkRRRk...",
+            "..kbRrRbbRrRbk..",
+            ".kbbbbbbbbbbbbk.",
+            "kbbbbbbbbbbbbbbk",
+            "kbbekbbbbbbkebbk",
+            "kbbbbbbbbbbbbbbk",
+            "kbbbwwwkkwwwbbbk",
+            "kbbwwwwwwwwwwbbk",
+            ".kbwwkkkkkkwwbk.",
+            ".kbwwwwwwwwwwbk.",
+            "..kbwwwwwwwwbk..",
+            "...kkbbbbbbkk...",
+            "..ssssssssssss..",
+            ".ccssccccccccccc",
+        ],
+        Colours(('k', 0x140E0A), ('b', 0x5A3A22), ('w', 0xF0F0F0), ('e', 0xD0D0E0), ('R', 0xD02020), ('r', 0xFF8080), ('s', 0xE0D0A0), ('m', 0x601818)),
+        new Dictionary<int, string>
+        {
+            [10] = ".kbwwkmmmmkwwbk.",
+            [11] = ".kbwwwkmmkwwwbk.",
+        },
+        new Dictionary<int, string>
+        {
+            [6] = "kbbkkbbbbbbkkbbk",
+        });
+
+    /// <summary>Brock: badger with a white face stripe, a grizzled muzzle and an olive cap with a squadron pin.</summary>
+    public static Portrait Brock { get; } = new(
+        [
+            "....oooooooo....",
+            "...oooooYooooo..",
+            "..oooooooooooooo",
+            ".kkkkkkkkkkkkk..",
+            "kwwddddwwddddwwk",
+            "kwwddddwwddddwwk",
+            "kwwdeddwwddedwwk",
+            "kwwddddwwddddwwk",
+            "kwwwddwwwwddwwwk",
+            ".kwwwwwkkwwwwwk.",
+            ".kwgwgwwwwgwgwk.",
+            "..kwgkkkkkkgwk..",
+            "..kwwgwwwwgwwk..",
+            "...kkwwwwwwkk...",
+            "..cccccccccccc..",
+            ".cccccccccccccc.",
+        ],
+        Colours(('o', 0x5A6A2A), ('Y', 0xE0C040), ('k', 0x101010), ('d', 0x2A2A2E), ('w', 0xF0F0EC), ('e', 0xE8E8E8), ('g', 0x9A9A9A), ('m', 0x601818)),
+        new Dictionary<int, string>
+        {
+            [11] = "..kwgkmmmmkgwk..",
+            [12] = "..kwwgkmmkgwwk..",
+        },
+        new Dictionary<int, string>
+        {
+            [6] = "kwwddddwwddddwwk",
+        });
+
+    /// <summary>Rivet: stocky beaver with big front teeth, welding goggles and an orange jumpsuit.</summary>
+    public static Portrait Rivet { get; } = new(
+        [
+            "....kkkkkkkk....",
+            "...kGGGkkGGGk...",
+            "..kbGgGbbGgGbk..",
+            ".kbbbbbbbbbbbbk.",
+            "kbbbbbbbbbbbbbbk",
+            "kbbekbbbbbbkebbk",
+            "kbbbbbbbbbbbbbbk",
+            "kbbbllllllllbbbk",
+            "kbblllkkkklllbbk",
+            ".kbllllllllllbk.",
+            ".kblllkkkklllbk.",
+            "..kblllwwlllbk..",
+            "...kblwwwwlbk...",
+            "....kkbbbbkk....",
+            "..oooooooooooo..",
+            ".ooootoooootooo.",
+        ],
+        Colours(('k', 0x1A100A), ('G', 0x1E4A3A), ('g', 0x60C0A0), ('b', 0x8A5A30), ('l', 0xC8A070), ('e', 0xF0F0F0), ('w', 0xFFF8E0), ('o', 0xE87A20), ('t', 0x20B0A8), ('m', 0x601818)),
+        new Dictionary<int, string>
+        {
+            [10] = ".kbllkmmmmkllbk.",
+        },
+        new Dictionary<int, string>
+        {
+            [5] = "kbbkkbbbbbbkkbbk",
+        });
+
+    /// <summary>The portrait for a pilot (the lead's for an unknown id).</summary>
+    public static Portrait For(PilotId pilot) => Roster.Profile(pilot).Portrait;
 
     /// <summary>Every portrait (for tests).</summary>
-    public static IEnumerable<Portrait> All => [Wolf, Lizzie, Pedro, Maive];
+    public static IEnumerable<Portrait> All => [Wolf, Lizzie, Pedro, Maive, Sable, Rook, Brock, Rivet];
 
     /// <summary>Queues a portrait with its top-left at (x, y), each pixel <paramref name="scale"/> HUD pixels.</summary>
     public static void Draw(HudRenderer hud, Portrait portrait, float x, float y, int scale, bool mouthOpen, bool blinking)

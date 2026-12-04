@@ -266,6 +266,34 @@ public static class GameSounds
             new SynthVoice { Wave = Waveform.Sine, Frequency = 290f, Sweep = 1.7f, Attack = 0.01f, Decay = 0.03f, Sustain = 0.8f, Hold = 0.05f, Release = 0.04f, Volume = 0.8f, VibratoRate = 7f, VibratoDepth = 0.03f },
             new SynthVoice { Wave = Waveform.Triangle, Frequency = 580f, Sweep = 1.7f, Attack = 0.01f, Decay = 0.03f, Sustain = 0.6f, Hold = 0.05f, Release = 0.04f, Volume = 0.35f },
         ]) { Volume = 0.45f },
+
+        // Sable: low-middle and smooth, an even purr under each syllable.
+        [Sfx.VoiceSable] = new("voice-sable",
+        [
+            new SynthVoice { Wave = Waveform.Triangle, Frequency = 210f, Sweep = 0.95f, Attack = 0.008f, Decay = 0.03f, Sustain = 0.75f, Hold = 0.05f, Release = 0.04f, Volume = 0.8f, Lowpass = 1600f, VibratoRate = 32f, VibratoDepth = 0.02f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 420f, Sweep = 0.95f, Attack = 0.008f, Decay = 0.03f, Sustain = 0.6f, Hold = 0.05f, Release = 0.04f, Volume = 0.3f },
+        ]) { Volume = 0.5f },
+
+        // Rook: bright, clipped and fast, a cocky upward chirp.
+        [Sfx.VoiceRook] = new("voice-rook",
+        [
+            new SynthVoice { Wave = Waveform.Square, Frequency = 440f, Sweep = 1.35f, Duty = 0.25f, Attack = 0.002f, Decay = 0.015f, Sustain = 0.6f, Hold = 0.025f, Release = 0.015f, Volume = 0.65f, Lowpass = 3000f },
+            new SynthVoice { Wave = Waveform.Saw, Frequency = 880f, Sweep = 1.35f, Attack = 0.002f, Decay = 0.015f, Sustain = 0.4f, Hold = 0.025f, Release = 0.015f, Volume = 0.15f, Lowpass = 2600f },
+        ]) { Volume = 0.33f },
+
+        // Brock: very low and slow, a gravelly rumble that settles downward.
+        [Sfx.VoiceBrock] = new("voice-brock",
+        [
+            new SynthVoice { Wave = Waveform.Saw, Frequency = 78f, Sweep = 0.8f, Attack = 0.012f, Decay = 0.05f, Sustain = 0.75f, Hold = 0.06f, Release = 0.05f, Volume = 0.75f, Lowpass = 700f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 400f, Attack = 0.01f, Decay = 0.05f, Sustain = 0.5f, Hold = 0.05f, Release = 0.04f, Volume = 0.2f, Lowpass = 600f },
+        ]) { Volume = 0.6f, BitDepth = 8 },
+
+        // Rivet: high and jittery, a wobbling buzz.
+        [Sfx.VoiceRivet] = new("voice-rivet",
+        [
+            new SynthVoice { Wave = Waveform.Square, Frequency = 520f, Sweep = 0.9f, Duty = 0.4f, Attack = 0.003f, Decay = 0.02f, Sustain = 0.6f, Hold = 0.03f, Release = 0.02f, Volume = 0.6f, Lowpass = 2400f, VibratoRate = 14f, VibratoDepth = 0.08f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 2200f, Attack = 0.002f, Decay = 0.015f, Sustain = 0.3f, Hold = 0.02f, Release = 0.01f, Volume = 0.12f, Lowpass = 3000f },
+        ]) { Volume = 0.32f },
     };
 
     /// <summary>

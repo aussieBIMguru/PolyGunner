@@ -91,7 +91,7 @@ public sealed class LevelScene : IScene
     private readonly AudioPlayer? _audio;
     private readonly List<Mesh> _meshes = [];
     private readonly Dictionary<EnemyKind, (Mesh Normal, Mesh Flash)> _enemyMeshes = [];
-    private readonly Dictionary<CrewMember, (Mesh Normal, Mesh Flash)> _wingmateMeshes = [];
+    private readonly Dictionary<PilotId, (Mesh Normal, Mesh Flash)> _wingmateMeshes = [];
     private readonly List<CrewMarker> _crewMarkers = [];
     private readonly ScreenWipe _wipe = new();
     private readonly ShieldAlarm _alarm = new();
@@ -137,7 +137,8 @@ public sealed class LevelScene : IScene
     private readonly LevelSessionOptions _options;
     private readonly RunState _run;
     private readonly LevelProgress _progress;
-    private Dictionary<CrewMember, int> _checkpointHealth = [];
+    private Dictionary<PilotId, int> _checkpointHealth = [];
+    private readonly SquadSetup _squadSetup;
     private string? _banner;
     private float _bannerTime;
     private int _sirensLeft;
@@ -156,8 +157,11 @@ public sealed class LevelScene : IScene
         float start = Math.Clamp(_options.StartDistance, 0f, MathF.Max(0f, _level.Goal - 1f));
         _progress = new LevelProgress(level.Placements.Checkpoints, level.Placements.BossZones, start);
 
+        // The squad and ship class come from the run's campaign settings.
+        _squadSetup = SquadSetup.From(_run.Settings);
+
         // Space levels have no ground to bounce on: a crash tumbles and blows up in mid-air.
-        var tuning = new FlightTuning { CruiseSpeed = level.Rail.BaseSpeed };
+        FlightTuning tuning = ShipClasses.Flight(_squadSetup.ShipClass) with { CruiseSpeed = level.Rail.BaseSpeed };
         if (!_level.HasGround)
         {
             tuning = tuning with { CrashMaxSeconds = 1.5f };
@@ -200,8 +204,8 @@ public sealed class LevelScene : IScene
     public void Load(GL gl)
     {
         _props = _level.Props;
-        _combat = new CombatWorld(_rail, _props, _level.Waves) { HasGround = _level.HasGround };
-        _squad = new Squadron(_level.CrewCues) { AssistsEnabled = _level.Level.RandomAssists };
+        _combat = new CombatWorld(_rail, _props, _level.Waves, ShipClasses.Weapons(_squadSetup.ShipClass)) { HasGround = _level.HasGround };
+        _squad = new Squadron(_level.CrewCues, squad: _squadSetup) { AssistsEnabled = _level.Level.RandomAssists };
         if (_options.Sounds is not null)
         {
             _sounds = _options.Sounds;
@@ -219,7 +223,7 @@ public sealed class LevelScene : IScene
         }
 
         // ---- World -----------------------------------------------------------------------
-        _shipMesh = Upload(ShipMeshes.PlayerFighter());
+        _shipMesh = Upload(ShipMeshes.ForClass(_squadSetup.ShipClass, Roster.Profile(_squadSetup.Lead).Livery));
         _environment.Load(gl, _progress.CheckpointDistance);
         _pillarMesh = Upload(TerrainMeshes.Pillar(Palette.Hex(0x9AA3B5), Palette.Hex(0xE0A030)));
         _blockMesh = Upload(TerrainMeshes.Pillar(Palette.Hex(0x8A5A44), Palette.Hex(0xD04030)));
@@ -234,16 +238,10 @@ public sealed class LevelScene : IScene
             _enemyMeshes[kind] = (Upload(data), Upload(data.Recoloured(_flashWhite)));
         }
 
-        // ---- Wingmates: the squad's fighter in each pilot's colours ------------------------------
-        foreach (CrewMember member in Roster.Wingmates)
+        // ---- Wingmates: the squad's ship class in each pilot's colours ----------------------------
+        foreach (PilotId member in _squadSetup.Wingmates)
         {
-            ShipMeshes.Livery livery = member switch
-            {
-                CrewMember.Lizzie => ShipMeshes.LizzieLivery,
-                CrewMember.Pedro => ShipMeshes.PedroLivery,
-                _ => ShipMeshes.MaiveLivery,
-            };
-            MeshData data = ShipMeshes.PlayerFighter(livery);
+            MeshData data = ShipMeshes.ForClass(_squadSetup.ShipClass, Roster.Profile(member).Livery);
             _wingmateMeshes[member] = (Upload(data), Upload(data.Recoloured(_flashWhite)));
         }
 
@@ -838,19 +836,8 @@ public sealed class LevelScene : IScene
     }
 
     /// <summary>Wingmate health as the run brought them in.</summary>
-    private Dictionary<CrewMember, int> RunWingmateHealth()
-    {
-        var health = new Dictionary<CrewMember, int>();
-        foreach ((string pilot, int hp) in _run.WingmateHealth)
-        {
-            if (Roster.TryParse(pilot, out CrewMember member))
-            {
-                health[member] = hp;
-            }
-        }
-
-        return health;
-    }
+    private Dictionary<PilotId, int> RunWingmateHealth() =>
+        _run.WingmateHealth.ToDictionary(p => new PilotId(p.Key), p => p.Value);
 
     /// <summary>Puts the ship, spawns and crew cues at <paramref name="distance"/>, with wingmates as at the checkpoint.</summary>
     private void StartAt(float distance)

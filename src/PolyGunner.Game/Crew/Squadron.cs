@@ -33,7 +33,7 @@ public sealed class Squadron
     private readonly List<CrewEventCue> _cues;
     private readonly List<Wingmate> _wingmates;
     private readonly Random _random;
-    private readonly Queue<(CrewMember Member, CrewCue Cue)> _rollCall = new();
+    private readonly Queue<(PilotId Member, CrewCue Cue)> _rollCall = new();
     private int _nextCue;
     private float _assistTimer = FirstAssistDelay;
     private float _tailCalloutTimer;
@@ -41,12 +41,22 @@ public sealed class Squadron
     private float _tailedFor;
 
     /// <summary>Creates the squad with a cue list for the level.</summary>
-    public Squadron(IEnumerable<CrewEventCue> cues, int seed = 7)
+    /// <param name="cues">The level's crew cues.</param>
+    /// <param name="seed">Random seed.</param>
+    /// <param name="squad">Who is flying (the default squad if null).</param>
+    public Squadron(IEnumerable<CrewEventCue> cues, int seed = 7, SquadSetup? squad = null)
     {
+        Squad = squad ?? SquadSetup.Default;
         _cues = cues.OrderBy(c => c.At).ToList();
-        _wingmates = Roster.Wingmates.Select(m => new Wingmate(m)).ToList();
+        _wingmates = Squad.Wingmates.Select(m => new Wingmate(m)).ToList();
         _random = new Random(seed);
     }
+
+    /// <summary>Who is flying.</summary>
+    public SquadSetup Squad { get; }
+
+    /// <summary>The player's pilot.</summary>
+    public PilotId Lead => Squad.Lead;
 
     public IReadOnlyList<Wingmate> Wingmates => _wingmates;
 
@@ -65,10 +75,10 @@ public sealed class Squadron
     public bool AssistsEnabled { get; set; } = true;
 
     /// <summary>The wingmate who needs help right now, if any (the HUD marks them).</summary>
-    public CrewMember? InTrouble => ActiveEvent is { WingmateInTrouble: true } e ? e.Wingmate.Member : null;
+    public PilotId? InTrouble => ActiveEvent is { WingmateInTrouble: true } e ? e.Wingmate.Member : null;
 
     /// <summary>A wingmate by name.</summary>
-    public Wingmate Get(CrewMember member) => _wingmates.First(w => w.Member == member);
+    public Wingmate Get(PilotId member) => _wingmates.First(w => w.Member == member);
 
     /// <summary>Advances the crew one step. Call after the ship and combat have updated.</summary>
     public void Update(float deltaSeconds, PlayerShip ship, CombatWorld combat)
@@ -104,17 +114,17 @@ public sealed class Squadron
     /// Starts an event now (debug keys, tests). Ends any event in progress first. Returns false if no
     /// wingmate is left to take part, or an assist has no target.
     /// </summary>
-    public bool Trigger(CrewEventKind kind, PlayerShip ship, CombatWorld combat, CrewMember? who = null)
+    public bool Trigger(CrewEventKind kind, PlayerShip ship, CombatWorld combat, PilotId? who = null)
     {
         ActiveEvent?.Abort();
         ActiveEvent = null;
-        return StartEvent(kind, who ?? Roster.Wingmates[_random.Next(Roster.Wingmates.Count)], ship, combat);
+        return StartEvent(kind, who ?? Squad.Wingmates[_random.Next(Squad.Wingmates.Count)], ship, combat);
     }
 
     /// <summary>Puts a line from <paramref name="member"/> on the radio, if they have one for <paramref name="cue"/>.</summary>
-    public void Say(CrewMember member, CrewCue cue, CommsPriority priority)
+    public void Say(PilotId member, CrewCue cue, CommsPriority priority)
     {
-        if (CrewLines.Pick(member, cue, _random) is { } text)
+        if (CrewLines.Pick(member, cue, _random, Roster.Profile(Lead).SpokenName) is { } text)
         {
             Comms.Say(new CommsLine(member, cue, text, priority));
         }
@@ -125,7 +135,7 @@ public sealed class Squadron
     /// (a checkpoint or the run so far), or to full health when <paramref name="health"/> is null.
     /// Kills are kept when restoring from a checkpoint.
     /// </summary>
-    public void Reset(float distance = 0f, IReadOnlyDictionary<CrewMember, int>? health = null)
+    public void Reset(float distance = 0f, IReadOnlyDictionary<PilotId, int>? health = null)
     {
         ActiveEvent?.Abort();
         ActiveEvent = null;
@@ -173,7 +183,7 @@ public sealed class Squadron
 
         if (ship.Events.HasFlag(ShipEvents.Respawned))
         {
-            Say(CrewMember.Wolf, CrewCue.Respawned, CommsPriority.Reaction);
+            Say(Lead, CrewCue.Respawned, CommsPriority.Reaction);
         }
     }
 
@@ -195,7 +205,7 @@ public sealed class Squadron
             if (cue.Kind == CrewEventKind.Assist)
             {
                 // A scripted assist waits briefly for something to shoot, then lapses.
-                if (ship.RailDistance - cue.At > AssistLateLimit || (cue.Anyone ? RandomAlive() is null : Get(cue.Who).IsOut))
+                if (ship.RailDistance - cue.At > AssistLateLimit || (cue.Anyone || !Squad.Wingmates.Contains(cue.Who) ? RandomAlive() is null : Get(cue.Who).IsOut))
                 {
                     _nextCue++;
                     continue;
@@ -255,7 +265,7 @@ public sealed class Squadron
 
     // ---- Helpers ---------------------------------------------------------------------------------
 
-    private bool StartEvent(CrewEventKind kind, CrewMember preferred, PlayerShip ship, CombatWorld combat)
+    private bool StartEvent(CrewEventKind kind, PilotId preferred, PlayerShip ship, CombatWorld combat)
     {
         Wingmate? wingmate = _wingmates.FirstOrDefault(w => w.Member == preferred && !w.IsOut) ?? RandomAlive();
         if (wingmate is null)
@@ -294,21 +304,21 @@ public sealed class Squadron
     public bool IsRollCallActive => _rollCall.Count > 0;
 
     /// <summary>
-    /// Wolf asks the wings to check in; each wingmate still flying answers in a random order, in character,
-    /// then Wolf signs off. The lines are fed to the radio one at a time (see <see cref="ContinueRollCall"/>)
+    /// The lead asks the wings to check in; each wingmate still flying answers in a random order, in character,
+    /// then the lead signs off. The lines are fed to the radio one at a time (see <see cref="ContinueRollCall"/>)
     /// so they never go stale in the queue, and anything urgent still gets through in between.
     /// </summary>
     private void StartRollCall()
     {
         _rollCall.Clear();
-        Say(CrewMember.Wolf, CrewCue.Intro, CommsPriority.Reaction);
+        Say(Lead, CrewCue.Intro, CommsPriority.Reaction);
 
         foreach (Wingmate wingmate in _wingmates.Where(w => !w.IsOut).OrderBy(_ => _random.Next()))
         {
             _rollCall.Enqueue((wingmate.Member, CrewCue.CheckIn));
         }
 
-        _rollCall.Enqueue((CrewMember.Wolf, CrewCue.FormUp));
+        _rollCall.Enqueue((Lead, CrewCue.FormUp));
     }
 
     /// <summary>Queues the next check-in once the line on air has finished typing and nothing else is waiting.</summary>
@@ -319,8 +329,8 @@ public sealed class Squadron
             return;
         }
 
-        (CrewMember member, CrewCue cue) = _rollCall.Dequeue();
-        if (member == CrewMember.Wolf || !Get(member).IsOut)
+        (PilotId member, CrewCue cue) = _rollCall.Dequeue();
+        if (member == Lead || !Get(member).IsOut)
         {
             Say(member, cue, CommsPriority.Reaction);
         }

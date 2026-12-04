@@ -148,7 +148,10 @@ public static class LevelBuilder
         };
     }
 
-    /// <summary>Crew cues. An unknown pilot falls back to the first wingmate (the validator reports it).</summary>
+    /// <summary>
+    /// Crew cues. A pilot who isn't flying in this squad is stood in for by another wingmate at run time
+    /// (the validator reports it).
+    /// </summary>
     public static List<CrewEventCue> BuildCrewCues(LevelFile level) =>
     [
         .. level.Placements.CrewEvents.Select(e =>
@@ -159,14 +162,11 @@ public static class LevelBuilder
                 CrewEventPlacementKind.Rescue => CrewEventKind.Rescue,
                 _ => CrewEventKind.Chase,
             };
-            CrewMember who = Roster.TryParse(e.Who, out CrewMember member) ? member : Roster.Wingmates[0];
-            return new CrewEventCue(e.At, kind, who);
+            return new CrewEventCue(e.At, kind, new PilotId(e.Who ?? string.Empty));
         }),
-        .. level.Placements.Assists.Select(a =>
-        {
-            bool named = Roster.TryParse(a.Who, out CrewMember member);
-            return new CrewEventCue(a.At, CrewEventKind.Assist, named ? member : Roster.Wingmates[0], Anyone: !named);
-        }),
+        .. level.Placements.Assists.Select(a => a.Who is { Length: > 0 } who
+            ? new CrewEventCue(a.At, CrewEventKind.Assist, new PilotId(who))
+            : new CrewEventCue(a.At, CrewEventKind.Assist, default, Anyone: true)),
     ];
 
     private static PropKind ToPropKind(PropPlacementKind kind) => kind switch

@@ -50,11 +50,12 @@ public sealed class PlayerShip
         Tuning = tuning ?? new FlightTuning();
         Shield = Tuning.MaxShield;
         Speed = Tuning.CruiseSpeed;
+        Boost = new BoostMeter { RechargeSeconds = Tuning.BoostRechargeSeconds };
     }
 
     public FlightTuning Tuning { get; }
 
-    public BoostMeter Boost { get; } = new();
+    public BoostMeter Boost { get; }
 
     public BarrelRoll BarrelRoll { get; } = new();
 

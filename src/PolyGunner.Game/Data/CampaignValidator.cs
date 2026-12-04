@@ -146,12 +146,11 @@ public static class CampaignValidator
         {
             CrewEventPlacement crew = p.CrewEvents[i];
             CheckAt(crew.At, $"placements.crewEvents[{i}]");
-            bool ok = crew.Kind == CrewEventPlacementKind.Intro
-                ? crew.Who == settings.LeadPilot || wingmates.Contains(crew.Who)
-                : wingmates.Contains(crew.Who);
-            if (!ok)
+            // The lead always gives the intro, whoever is named. Other events written for a pilot who isn't flying
+            // still play, with another wingmate standing in: worth a warning, not a block.
+            if (crew.Kind != CrewEventPlacementKind.Intro && !wingmates.Contains(crew.Who))
             {
-                Add(IssueSeverity.Error, $"placements.crewEvents[{i}]", $"'{crew.Who}' isn't in the squad.");
+                Add(IssueSeverity.Warning, $"placements.crewEvents[{i}]", $"'{crew.Who}' isn't one of the wingmates; another will stand in.");
             }
         }
 
@@ -160,7 +159,7 @@ public static class CampaignValidator
             CheckAt(p.Assists[i].At, $"placements.assists[{i}]");
             if (p.Assists[i].Who is { } who && !wingmates.Contains(who))
             {
-                Add(IssueSeverity.Error, $"placements.assists[{i}]", $"'{who}' isn't one of the wingmates.");
+                Add(IssueSeverity.Warning, $"placements.assists[{i}]", $"'{who}' isn't one of the wingmates; any wingmate will do.");
             }
         }
 
@@ -205,7 +204,8 @@ public static class CampaignValidator
                 Add(IssueSeverity.Error, $"briefing.lines[{i}]", $"Line is {line.Text.Length} characters; the most is {BriefingLine.MaxLength}.");
             }
 
-            bool speakerOk = Commanders.Contains(line.Speaker) || line.Speaker == settings.LeadPilot || wingmates.Contains(line.Speaker);
+            bool speakerOk = Commanders.Contains(line.Speaker) || line.Speaker == BriefingLine.LeadSpeaker ||
+                             line.Speaker == settings.LeadPilot || wingmates.Contains(line.Speaker);
             if (!speakerOk)
             {
                 Add(IssueSeverity.Error, $"briefing.lines[{i}]", $"'{line.Speaker}' isn't a commander or in the squad.");

@@ -58,4 +58,20 @@ Git: `C:\Users\Gavin\AppData\Local\GitHubDesktop\app-3.7.1\resources\app\git\cmd
 - A music selector on the world (galaxy map) screen and on the level itself (the level's `environment.music` already exists in
   the Environment tab as free text; make it a dropdown of the tracks).
 
-## P4 Pilots and ships: next
+## P4 Pilots and ships: done
+- `Crew/Pilots.cs` (was CrewMember.cs): `PilotId` (record struct, 8 built-ins), `PilotProfile` (name, species, personality,
+  voice, typing speed, pitch range, livery, portrait, marker colour), `Roster` (All, Profile, TryParse), `SquadSetup`
+  (lead, 3 wingmates, ship class; `From(CampaignSettings)` repairs bad files).
+- New pilots Sable, Rook, Brock, Rivet: portraits, liveries, garble voices (`Sfx.VoiceSable` etc.).
+- `CrewLines`: every cue for every pilot, as lead and as wingmate, at least two variants each; `{lead}` token.
+- Squadron takes the squad (lead does Intro/FormUp/Respawned); LevelScene builds the squad from `RunState.Settings`
+  (ship class mesh and tuning, lead livery, wingmate liveries).
+- `ShipMeshes.Corsair` (forward-swept wings, twin booms, canted fins, raised black canopy; red/white with pilot fin accent),
+  `ShipMeshes.ForClass`, `Flight/ShipClasses` (per-class FlightTuning/WeaponTuning).
+- Validator: intro `who` ignored; out-of-squad crew/assist pilots are warnings; briefing speaker "Lead".
+- Editor: "Squad and ship" page (`SquadPanel`): class, lead, 3 wingmate slots with clash highlighting, lives, bombs,
+  turning ship preview and portraits.
+- 286 tests pass. Smoke: squad page, Corsair + Sable lead preview, play-test with Sable's roll call in a Corsair.
+- Known: HUD life icons are still the Interceptor silhouette.
+
+## P5 Galaxy map: next

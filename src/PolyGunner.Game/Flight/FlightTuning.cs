@@ -16,6 +16,9 @@ public sealed record FlightTuning
     /// <summary>How quickly speed eases toward its target (per second).</summary>
     public float SpeedResponse { get; init; } = 3f;
 
+    /// <summary>Seconds for an empty boost meter to refill.</summary>
+    public float BoostRechargeSeconds { get; init; } = 2.4f;
+
     // ---- Screen-box movement -----------------------------------------------------------
     public float MaxLateralSpeed { get; init; } = 13f;
 

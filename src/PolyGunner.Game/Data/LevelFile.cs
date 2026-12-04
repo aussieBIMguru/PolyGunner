@@ -237,8 +237,11 @@ public sealed record BriefingData
 /// <summary>One line of a briefing.</summary>
 public sealed record BriefingLine
 {
-    /// <summary>"Hale", "Kragg" or a pilot id.</summary>
+    /// <summary>"Hale", "Kragg", a pilot id, or <see cref="LeadSpeaker"/> for whoever leads the squad.</summary>
     public string Speaker { get; set; } = "Hale";
+
+    /// <summary>The speaker that stands for the campaign's lead pilot, so briefings survive a change of lead.</summary>
+    public const string LeadSpeaker = "Lead";
 
     /// <summary>At most <see cref="MaxLength"/> characters.</summary>
     public string Text { get; set; } = string.Empty;

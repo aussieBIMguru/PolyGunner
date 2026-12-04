@@ -12,7 +12,7 @@ internal sealed class EditorMeshes : IDisposable
 {
     private readonly List<Mesh> _all = [];
     private readonly Dictionary<EnemyKind, Mesh> _enemies = [];
-    private readonly Dictionary<CrewMember, Mesh> _wingmates = [];
+    private readonly Dictionary<(ShipClass, PilotId), Mesh> _ships = [];
     private readonly Dictionary<PropPlacementKind, Mesh> _props = [];
 
     public EditorMeshes(GL gl)
@@ -29,10 +29,15 @@ internal sealed class EditorMeshes : IDisposable
             _enemies[kind] = Upload(EnemyMeshes.For(kind));
         }
 
-        _wingmates[CrewMember.Lizzie] = Upload(ShipMeshes.PlayerFighter(ShipMeshes.LizzieLivery));
-        _wingmates[CrewMember.Pedro] = Upload(ShipMeshes.PlayerFighter(ShipMeshes.PedroLivery));
-        _wingmates[CrewMember.Maive] = Upload(ShipMeshes.PlayerFighter(ShipMeshes.MaiveLivery));
-        Player = Upload(ShipMeshes.PlayerFighter());
+        foreach (ShipClass shipClass in Enum.GetValues<ShipClass>())
+        {
+            foreach (PilotId pilot in Roster.All)
+            {
+                _ships[(shipClass, pilot)] = Upload(ShipMeshes.ForClass(shipClass, Roster.Profile(pilot).Livery));
+            }
+        }
+
+        Player = _ships[(ShipClass.Interceptor, PilotId.Wolf)];
 
         _props[PropPlacementKind.Pillar] = Upload(TerrainMeshes.Pillar(Palette.Hex(0x9AA3B5), Palette.Hex(0xE0A030)));
         _props[PropPlacementKind.Block] = Upload(TerrainMeshes.Pillar(Palette.Hex(0x8A5A44), Palette.Hex(0xD04030)));
@@ -55,7 +60,9 @@ internal sealed class EditorMeshes : IDisposable
 
     public Mesh Enemy(EnemyKind kind) => _enemies[kind];
 
-    public Mesh Wingmate(CrewMember member) => _wingmates.TryGetValue(member, out Mesh? mesh) ? mesh : Player;
+    /// <summary>A pilot's ship of the given class (the default ship for an unknown pilot).</summary>
+    public Mesh Ship(ShipClass shipClass, PilotId pilot) =>
+        _ships.TryGetValue((shipClass, pilot), out Mesh? mesh) ? mesh : _ships[(shipClass, PilotId.Wolf)];
 
     public Mesh Prop(PropPlacementKind kind) => _props[kind];
 

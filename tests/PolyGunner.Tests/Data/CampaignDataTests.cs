@@ -300,19 +300,33 @@ public class CampaignValidatorTests
     }
 
     [Fact]
-    public void CrewEventForSomeoneNotInTheSquad_IsAnError()
+    public void CrewEventForSomeoneNotInTheSquad_IsAWarning()
     {
+        // It still plays (another wingmate stands in), so it warns rather than blocks.
         Campaign campaign = DefaultCampaign.Create();
         TestRange(campaign).Placements.CrewEvents.Add(new CrewEventPlacement { At = 500f, Who = "Nobody" });
-        Assert.Contains(Errors(campaign), e => e.Target.LevelId == DefaultCampaign.TestRangeId && e.Target.Path.StartsWith("placements.crewEvents"));
+        List<ValidationIssue> issues = CampaignValidator.Validate(campaign);
+        Assert.Contains(issues, e => e.Severity == IssueSeverity.Warning && e.Target.LevelId == DefaultCampaign.TestRangeId && e.Target.Path.StartsWith("placements.crewEvents"));
+        Assert.DoesNotContain(Errors(campaign), e => e.Target.Path.StartsWith("placements.crewEvents"));
     }
 
     [Fact]
-    public void CrewEventForTheLead_IsAnError()
+    public void ChaseForTheLead_IsAWarning()
     {
         Campaign campaign = DefaultCampaign.Create();
         TestRange(campaign).Placements.CrewEvents.Add(new CrewEventPlacement { At = 500f, Kind = CrewEventPlacementKind.Chase, Who = "Wolf" });
-        Assert.Contains(Errors(campaign), e => e.Target.Path.StartsWith("placements.crewEvents"));
+        Assert.Contains(CampaignValidator.Validate(campaign), e => e.Severity == IssueSeverity.Warning && e.Target.Path.StartsWith("placements.crewEvents"));
+    }
+
+    [Fact]
+    public void ChangingTheLead_LeavesTheDefaultCampaignWithoutErrors()
+    {
+        // Intros are the lead's whoever is named, and briefings use the "Lead" speaker. (Lizzie stays: she has
+        // a briefing line, and a line from a pilot who isn't flying is a real error.)
+        Campaign campaign = DefaultCampaign.Create();
+        campaign.Info.Settings.LeadPilot = "Sable";
+        campaign.Info.Settings.Wingmates = ["Lizzie", "Rook", "Rivet"];
+        Assert.Empty(Errors(campaign));
     }
 
     [Fact]
@@ -438,11 +452,14 @@ public class RailSpacePlacementTests
     }
 
     [Fact]
-    public void UnknownCrewPilot_FallsBackToAWingmate()
+    public void CrewCuesKeepThePilotIdForTheSquadToResolve()
     {
         var level = new LevelFile();
         level.Placements.CrewEvents.Add(new CrewEventPlacement { At = 10f, Who = "Nobody" });
-        Assert.Equal(Roster.Wingmates[0], LevelBuilder.BuildCrewCues(level)[0].Who);
+        level.Placements.Assists.Add(new AssistPlacement { At = 20f });
+        List<CrewEventCue> cues = LevelBuilder.BuildCrewCues(level);
+        Assert.Equal(new PilotId("Nobody"), cues[0].Who);
+        Assert.True(cues[1].Anyone);
     }
 }
 

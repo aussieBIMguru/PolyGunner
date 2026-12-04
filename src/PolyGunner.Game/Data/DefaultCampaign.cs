@@ -111,7 +111,7 @@ public static class DefaultCampaign
             [
                 new BriefingLine { Speaker = "Hale", Text = "Morning, squad. The range on Verdance is set up for live fire. Targets are real.", Hold = 2.5f },
                 new BriefingLine { Speaker = "Hale", Text = "Watch your six out there. If something sits on your tail, brake and let it pass.", Hold = 2.5f },
-                new BriefingLine { Speaker = "Wolf", Text = "Copy, Admiral. Wings, keep it tight and try not to embarrass me.", Hold = 2f },
+                new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Copy, Admiral. Wings, keep it tight and try not to embarrass me.", Hold = 2f },
             ],
         };
 
@@ -196,7 +196,7 @@ public static class DefaultCampaign
         [
             new BriefingLine { Speaker = "Hale", Text = "Kragg's armada is massing at Ironhold. Punch through the belt and break them up.", Hold = 2.5f },
             new BriefingLine { Speaker = "Kragg", Text = "Come, then. My fleet has been so bored waiting for you.", Hold = 2f },
-            new BriefingLine { Speaker = "Wolf", Text = "Let's not keep him waiting. Wings, on me.", Hold = 2f },
+            new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Let's not keep him waiting. Wings, on me.", Hold = 2f },
         ];
 
         return [cinder, veil, ironhold];

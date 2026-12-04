@@ -175,7 +175,7 @@ public class ScriptedAssistTests
         CrewEventCue assist = Assert.Single(LevelBuilder.Build(level).CrewCues, c => c.Kind == CrewEventKind.Assist);
 
         Assert.False(assist.Anyone);
-        Assert.Equal(CrewMember.Pedro, assist.Who);
+        Assert.Equal(PilotId.Pedro, assist.Who);
     }
 
     [Fact]
@@ -194,13 +194,13 @@ public class ScriptedAssistTests
     public void RestoringTheSquad_KeepsKills_AndLeavesTheLostOut()
     {
         var squad = new Squadron([]);
-        squad.Get(CrewMember.Pedro).Kills = 4;
+        squad.Get(PilotId.Pedro).Kills = 4;
 
-        squad.Reset(0f, new Dictionary<CrewMember, int> { [CrewMember.Lizzie] = 0, [CrewMember.Pedro] = 3 });
+        squad.Reset(0f, new Dictionary<PilotId, int> { [PilotId.Lizzie] = 0, [PilotId.Pedro] = 3 });
 
-        Assert.True(squad.Get(CrewMember.Lizzie).IsOut);
-        Assert.Equal(3, squad.Get(CrewMember.Pedro).Health);
-        Assert.Equal(4, squad.Get(CrewMember.Pedro).Kills);
-        Assert.Equal(Wingmate.MaxHealth, squad.Get(CrewMember.Maive).Health);
+        Assert.True(squad.Get(PilotId.Lizzie).IsOut);
+        Assert.Equal(3, squad.Get(PilotId.Pedro).Health);
+        Assert.Equal(4, squad.Get(PilotId.Pedro).Kills);
+        Assert.Equal(Wingmate.MaxHealth, squad.Get(PilotId.Maive).Health);
     }
 }

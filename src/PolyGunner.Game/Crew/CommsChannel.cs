@@ -23,7 +23,7 @@ public enum CommsPriority
 /// <param name="Cue">What prompted it.</param>
 /// <param name="Text">What they say.</param>
 /// <param name="Priority">How it queues.</param>
-public sealed record CommsLine(CrewMember Speaker, CrewCue Cue, string Text, CommsPriority Priority);
+public sealed record CommsLine(PilotId Speaker, CrewCue Cue, string Text, CommsPriority Priority);
 
 /// <summary>
 /// The radio: plays one line at a time in the comms window. A line slides in, types out with a garble-voice
@@ -119,7 +119,7 @@ public sealed class CommsChannel
         }
 
         LineTime += deltaSeconds;
-        CrewProfile profile = Roster.Profile(Current.Speaker);
+        PilotProfile profile = Roster.Profile(Current.Speaker);
 
         if (LineTime < SlideSeconds)
         {
@@ -188,7 +188,7 @@ public sealed class CommsChannel
     /// Syllable pitch: steady per letter (so a word sounds the same each time), a lift on question marks
     /// and exclamations near the end of a sentence, and a slow fall across the line like speech.
     /// </summary>
-    internal static float SyllablePitch(CrewProfile profile, string text, int index)
+    internal static float SyllablePitch(PilotProfile profile, string text, int index)
     {
         char c = char.ToUpperInvariant(text[index]);
         float t = ((c * 7) % 11) / 10f;
