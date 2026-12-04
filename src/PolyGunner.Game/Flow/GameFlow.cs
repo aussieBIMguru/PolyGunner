@@ -166,7 +166,7 @@ public sealed class GameFlow : IScene
     /// <summary>Esc in a play-test: leave the level straight away.</summary>
     public void RequestExit()
     {
-        if (_current is LevelScene level)
+        if (_current is ILevelSession level)
         {
             level.RequestExit();
         }
@@ -210,7 +210,7 @@ public sealed class GameFlow : IScene
     {
         switch (scene)
         {
-            case LevelScene level when level.IsFinished:
+            case ILevelSession level when level.IsFinished:
                 return AfterLevel(level);
 
             case GalaxyMapScene map when map.IsDone:
@@ -229,7 +229,7 @@ public sealed class GameFlow : IScene
 
     private Func<MenuScreen, Func<IScene>?>? _menuNext;
 
-    private Func<IScene> AfterLevel(LevelScene level)
+    private Func<IScene> AfterLevel(ILevelSession level)
     {
         if (_singleLevelId is not null)
         {
@@ -327,8 +327,13 @@ public sealed class GameFlow : IScene
             return CreateMissingLevel();
         }
 
-        return new LevelScene(level, _audio, new LevelSessionOptions { Run = _run, Sounds = _sounds, DebugKeys = !ReleaseMode });
+        return CreateLevelSession(level, new LevelSessionOptions { Run = _run, Sounds = _sounds, DebugKeys = !ReleaseMode });
     }
+
+    /// <summary>The scene for a level, by how it plays: on the rail, or a free-flight dogfight.</summary>
+    private ILevelSession CreateLevelSession(LevelFile level, LevelSessionOptions options) => level.Mode == LevelMode.Dogfight
+        ? new DogfightScene(level, _audio, options)
+        : new LevelScene(level, _audio, options);
 
     private IScene CreateSingleLevel()
     {
@@ -338,7 +343,7 @@ public sealed class GameFlow : IScene
         }
 
         _run = new RunState(_campaign.Info);
-        return new LevelScene(level, _audio, new LevelSessionOptions
+        return CreateLevelSession(level, new LevelSessionOptions
         {
             Run = _run,
             StartDistance = _singleLevelStart,

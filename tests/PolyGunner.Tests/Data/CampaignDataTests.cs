@@ -424,11 +424,15 @@ public class CampaignValidatorTests
     }
 
     [Fact]
-    public void DogfightMode_IsRefused()
+    public void DogfightMode_IsAccepted_AndItsRailIsNotChecked()
     {
         Campaign campaign = DefaultCampaign.Create();
-        TestRange(campaign).Mode = LevelMode.Dogfight;
-        Assert.Contains(Errors(campaign), e => e.Message.Contains("not yet supported"));
+        LevelFile level = TestRange(campaign);
+        level.Mode = LevelMode.Dogfight;
+        level.Rail.ControlPoints.RemoveRange(1, level.Rail.ControlPoints.Count - 1); // a broken rail doesn't matter now
+
+        Assert.Empty(Errors(campaign));
+        Assert.Contains(Warnings(campaign), w => w.Target.LevelId == level.Id && w.Message.Contains("ignore"));
     }
 
     [Fact]
