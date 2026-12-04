@@ -13,7 +13,7 @@ namespace PolyGunner.Editor;
 /// </summary>
 internal static class InspectorPanel
 {
-    public static void Draw(EditorDocument doc, LevelViewport viewport)
+    public static void Draw(EditorDocument doc, LevelViewport viewport, Action previewBriefing)
     {
         if (doc.Level is not { } level)
         {
@@ -45,6 +45,12 @@ internal static class InspectorPanel
             if (ImGui.BeginTabItem("Environment"))
             {
                 DrawEnvironment(doc, level);
+                ImGui.EndTabItem();
+            }
+
+            if (ImGui.BeginTabItem("Briefing"))
+            {
+                BriefingPanel.Draw(doc, level, previewBriefing);
                 ImGui.EndTabItem();
             }
 

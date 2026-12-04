@@ -294,6 +294,20 @@ public static class GameSounds
             new SynthVoice { Wave = Waveform.Square, Frequency = 520f, Sweep = 0.9f, Duty = 0.4f, Attack = 0.003f, Decay = 0.02f, Sustain = 0.6f, Hold = 0.03f, Release = 0.02f, Volume = 0.6f, Lowpass = 2400f, VibratoRate = 14f, VibratoDepth = 0.08f },
             new SynthVoice { Wave = Waveform.Noise, Frequency = 2200f, Attack = 0.002f, Decay = 0.015f, Sustain = 0.3f, Hold = 0.02f, Release = 0.01f, Volume = 0.12f, Lowpass = 3000f },
         ]) { Volume = 0.32f },
+
+        // Admiral Hale: low, warm and round, a slow brassy harrumph with a little wobble in it.
+        [Sfx.VoiceHale] = new("voice-hale",
+        [
+            new SynthVoice { Wave = Waveform.Triangle, Frequency = 110f, Sweep = 0.92f, Attack = 0.015f, Decay = 0.06f, Sustain = 0.8f, Hold = 0.07f, Release = 0.06f, Volume = 0.85f, Lowpass = 900f, VibratoRate = 6f, VibratoDepth = 0.04f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 220f, Sweep = 0.92f, Duty = 0.3f, Attack = 0.015f, Decay = 0.05f, Sustain = 0.5f, Hold = 0.06f, Release = 0.05f, Volume = 0.25f, Lowpass = 1100f },
+        ]) { Volume = 0.55f },
+
+        // Warlord Kragg: a deep, grinding hiss that snaps off at the end of each syllable.
+        [Sfx.VoiceKragg] = new("voice-kragg",
+        [
+            new SynthVoice { Wave = Waveform.Saw, Frequency = 70f, Sweep = 1.15f, Attack = 0.004f, Decay = 0.04f, Sustain = 0.7f, Hold = 0.05f, Release = 0.02f, Volume = 0.8f, Lowpass = 800f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1200f, Attack = 0.004f, Decay = 0.04f, Sustain = 0.6f, Hold = 0.05f, Release = 0.02f, Volume = 0.35f, Lowpass = 1800f },
+        ]) { Volume = 0.55f, BitDepth = 8 },
     };
 
     /// <summary>

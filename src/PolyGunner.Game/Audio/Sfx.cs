@@ -67,6 +67,8 @@ public enum Sfx
     VoiceRook,
     VoiceBrock,
     VoiceRivet,
+    VoiceHale,
+    VoiceKragg,
 }
 
 /// <summary>A queued request to play a sound.</summary>

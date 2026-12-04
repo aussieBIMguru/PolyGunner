@@ -18,8 +18,17 @@ public sealed record Portrait(
     IReadOnlyDictionary<int, string> MouthOpen,
     IReadOnlyDictionary<int, string> Blink)
 {
-    /// <summary>Portrait width and height in pixels.</summary>
+    /// <summary>Crew portrait width and height in pixels (commanders are <see cref="CommanderSize"/>).</summary>
     public const int Size = 16;
+
+    /// <summary>Commander portrait width and height in pixels.</summary>
+    public const int CommanderSize = 32;
+
+    /// <summary>Width in pixels (the length of a row).</summary>
+    public int Width => Rows.Length > 0 ? Rows[0].Length : 0;
+
+    /// <summary>Height in pixels (the number of rows).</summary>
+    public int Height => Rows.Length;
 
     /// <summary>The row to draw, given mouth and eye state.</summary>
     public string Row(int row, bool mouthOpen, bool blinking)
@@ -300,17 +309,17 @@ public static class Portraits
     /// <summary>Queues a portrait with its top-left at (x, y), each pixel <paramref name="scale"/> HUD pixels.</summary>
     public static void Draw(HudRenderer hud, Portrait portrait, float x, float y, int scale, bool mouthOpen, bool blinking)
     {
-        for (int row = 0; row < Portrait.Size; row++)
+        for (int row = 0; row < portrait.Height; row++)
         {
             string pixels = portrait.Row(row, mouthOpen, blinking);
 
             // Merge runs of the same colour into one rectangle.
             int column = 0;
-            while (column < Portrait.Size)
+            while (column < pixels.Length)
             {
                 char key = pixels[column];
                 int start = column;
-                while (column < Portrait.Size && pixels[column] == key)
+                while (column < pixels.Length && pixels[column] == key)
                 {
                     column++;
                 }
@@ -322,6 +331,109 @@ public static class Portraits
             }
         }
     }
+
+    /// <summary>
+    /// Admiral Hale: an old walrus with big white tusks and whiskers, a navy greatcoat with gold epaulettes and a
+    /// peaked cap. 32×32.
+    /// </summary>
+    public static Portrait Hale { get; } = new(
+        [
+            "..........kkkkkkkkkkkk..........",
+            "........kkNNNNNNNNNNNNkk........",
+            ".......kNNNNNNNNNNNNNNNNk.......",
+            "......kNNNNNNNNggNNNNNNNNk......",
+            "......kNNNNNNNggggNNNNNNNk......",
+            "......knnnnnnnnggnnnnnnnnk......",
+            ".....kggggggggggggggggggggk.....",
+            "....khhhhhhhhhhhhhhhhhhhhhhk....",
+            "...khhhhhhhhhhhhhhhhhhhhhhhhk...",
+            "....kkbbbbbbbbbbbbbbbbbbbbkk....",
+            "....kbbbbbbbbbbbbbbbbbbbbbbk....",
+            "...kbbbbbbbbbbbbbbbbbbbbbbbbk...",
+            "...kbbbbbekbbbbbbbbbbkebbbbbk...",
+            "...kbbbbbbbbbbbbbbbbbbbbbbbbk...",
+            "..kbbbbbbllllllllllllllbbbbbbk..",
+            "..kbbbbbllllllrrrrllllllbbbbbk..",
+            "..kbbbbllllllllrrllllllllbbbbk..",
+            ".kbbbbblwlllwllllllwlllwlbbbbbk.",
+            ".kbbbbbllllllllllllllllllbbbbbk.",
+            ".kbbbbbbllllllkkkkllllllbbbbbbk.",
+            ".kbbbbbbbwwbllllllllbwwbbbbbbbk.",
+            "..kkbbbbbwwbbbbbbbbbbwwbbbbbkk..",
+            "...kknnnnwwkbbbbbbbbkwwnnnnkk...",
+            "..kgggnnnwwknnnnnnnnkwwnnngggk..",
+            ".kggggnnnwwnnnnggnnnnwwnnnggggk.",
+            ".kgggnnnnkwnnnnnnnnnnwknnnngggk.",
+            "knnnnnnnnnnnnnnggnnnnnnnnnnnnnnk",
+            "knnnnnnnnnnnnnnNNnnnnnnnnnnnnnnk",
+            "knnnnnnnnnnnnnnggnnnnnnnnnnnnnnk",
+            "knnnnnnnnnnnnnnNNnnnnnnnnnnnnnnk",
+            "knnnnnnnnnnnnnnggnnnnnnnnnnnnnnk",
+            "knnnnnnnnnnnnnnnnnnnnnnnnnnnnnnk",
+        ],
+        Colours(('k', 0x1A1A22), ('N', 0x2E4482), ('n', 0x1E2E5A), ('g', 0xE8C040), ('h', 0x15151C), ('b', 0x8A5A3A),
+            ('l', 0xB07A50), ('r', 0x4A2A1A), ('w', 0xF0F0E8), ('e', 0x101010), ('m', 0x6A1A1A)),
+        new Dictionary<int, string>
+        {
+            [19] = ".kbbbbbbllllllkmmkllllllbbbbbbk.",
+            [20] = ".kbbbbbbbwwbllkmmkllbwwbbbbbbbk.",
+        },
+        new Dictionary<int, string>
+        {
+            [12] = "...kbbbbbkkbbbbbbbbbbkkbbbbbk...",
+        });
+
+    /// <summary>
+    /// Warlord Kragg: a crocodile in black and crimson plate armour with a tall spiked collar and one cybernetic
+    /// red eye (which never blinks). 32×32.
+    /// </summary>
+    public static Portrait Kragg { get; } = new(
+        [
+            "................................",
+            "......kkkk............kkkk......",
+            ".....kgeepk..........kxRRxk.....",
+            "....kgggggggggggggggggxxxxgk....",
+            "...kgggggggggggggggggggxxxggk...",
+            "...kgGgggGgggggggggGgggGxxggk...",
+            "...kggggggggggggggggggggggggk...",
+            "....kggggggggggggggggggggggk....",
+            "....kggkggggggggggggggggkggk....",
+            "....kggggggggggggggggggggggk....",
+            "....ktgtgtgtgtgtgtgtgtgtgtgk....",
+            "....kkkkkkkkkkkkkkkkkkkkkkkk....",
+            "....kgtgtgtgtgtgtgtgtgtgtgtk....",
+            "....kyyyyyyyyyyyyyyyyyyyyyyk....",
+            ".....kyyyyyyyyyyyyyyyyyyyyk.....",
+            "..s...kkyyyyyyyyyyyyyyyykk...s..",
+            ".sss..kakkkkkkkkkkkkkkkkak..sss.",
+            ".sasskk" + "aarrrrrrrrrrrrrraa" + "kkssas.",
+            "ksaaaak" + "aarrrrrrrrrrrrrraa" + "kaaaask",
+            "kaaaaaa" + "akrrrrrrrrrrrrrrka" + "aaaaaak",
+            "kaarraa" + "aakrrrrrrrrrrrrkaa" + "aarraak",
+            "karrrra" + "aaakrrrrrrrrrrkaaa" + "arrrrak",
+            "karrrra" + "aaaakrrrrrrrrkaaaa" + "arrrrak",
+            "kaarraa" + "aaaaakrrrrrrkaaaaa" + "aarraak",
+            "kaaaaaa" + "aaaaaakrrrrkaaaaaa" + "aaaaaak",
+            "kaaaaaa" + "aaaaaaakrrkaaaaaaa" + "aaaaaak",
+            "kaaaaaa" + "aaaaaaaarraaaaaaaa" + "aaaaaak",
+            "kaaaaaaaaaaaaaaaaaaaaaaaaaaaaaak",
+            "kaaaaaaaaaaaaaaaaaaaaaaaaaaaaaak",
+            "kaaaaaaaaaaaaaaaaaaaaaaaaaaaaaak",
+            "kaaaaaaaaaaaaaaaaaaaaaaaaaaaaaak",
+            "kaaaaaaaaaaaaaaaaaaaaaaaaaaaaaak",
+        ],
+        Colours(('k', 0x101014), ('G', 0x2E5A2A), ('g', 0x4A8A3A), ('y', 0xA8B870), ('e', 0xE8D040), ('p', 0x101010),
+            ('x', 0x8A8E96), ('R', 0xFF2020), ('t', 0xF0F0E0), ('a', 0x26262C), ('r', 0x9A1A24), ('s', 0xB0B0B8),
+            ('m', 0x5A1010)),
+        new Dictionary<int, string>
+        {
+            [11] = "....kmmmmmmmmmmmmmmmmmmmmmmk....",
+            [12] = "....ktmmmmmmmmmmmmmmmmmmmmtk....",
+        },
+        new Dictionary<int, string>
+        {
+            [2] = ".....kgGGGk..........kxRRxk.....",
+        });
 
     private static Dictionary<char, Vector4> Colours(params (char Key, int Hex)[] entries)
     {

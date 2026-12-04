@@ -17,7 +17,7 @@ namespace PolyGunner.Game.Flow;
 /// Campaign complete → Title. A single-level session (play-testing) just replays its level.
 /// </summary>
 /// <remarks>
-/// The briefing is a text stand-in until its real screen lands (R4 P6).
+/// The editor also uses it to preview one level's briefing (<see cref="ForBriefing"/>).
 /// </remarks>
 public sealed class GameFlow : IScene
 {
@@ -30,6 +30,7 @@ public sealed class GameFlow : IScene
     private readonly string? _singleLevelId;
     private readonly float _singleLevelStart;
     private readonly bool _playtest;
+    private readonly bool _briefingOnly;
 
     private GL? _gl;
     private SoundBoard? _sounds;
@@ -37,14 +38,19 @@ public sealed class GameFlow : IScene
     private Func<IScene>? _pending;
     private RunState? _run;
 
-    private GameFlow(Campaign campaign, AudioPlayer? audio, string? singleLevelId, float singleLevelStart, bool playtest)
+    private GameFlow(Campaign campaign, AudioPlayer? audio, string? singleLevelId, float singleLevelStart, bool playtest, bool briefingOnly = false)
     {
         _campaign = campaign;
         _audio = audio;
         _singleLevelId = singleLevelId;
         _singleLevelStart = singleLevelStart;
         _playtest = playtest;
+        _briefingOnly = briefingOnly;
     }
+
+    /// <summary>The editor's briefing preview: one level's briefing, then finished.</summary>
+    public static GameFlow ForBriefing(Campaign campaign, string levelId, AudioPlayer? audio) =>
+        new(campaign, audio, levelId, 0f, true, briefingOnly: true);
 
     /// <summary>A full play-through of <paramref name="campaign"/>, starting at the title.</summary>
     public static GameFlow ForCampaign(Campaign campaign, AudioPlayer? audio) => new(campaign, audio, null, 0f, false);
@@ -84,7 +90,11 @@ public sealed class GameFlow : IScene
             _sounds = new SoundBoard(_audio);
         }
 
-        if (_singleLevelId is not null)
+        if (_briefingOnly)
+        {
+            Show(CreateBriefingPreview);
+        }
+        else if (_singleLevelId is not null)
         {
             Show(CreateSingleLevel);
         }
@@ -183,6 +193,9 @@ public sealed class GameFlow : IScene
             case GalaxyMapScene map when map.IsDone:
                 return AfterMap(map);
 
+            case BriefingScene briefing when briefing.IsDone:
+                return _briefingOnly ? CreateFinished : CreateLevel;
+
             case MenuScreen menu when menu.IsDone:
                 return _menuNext?.Invoke(menu);
 
@@ -267,24 +280,20 @@ public sealed class GameFlow : IScene
         return run.NeedsToPlayCurrent ? CreateBriefing : CreateCampaignComplete;
     }
 
-    /// <summary>Stand-in briefing (R4 P6 replaces it): the lines as text.</summary>
+    /// <summary>The briefing for the level at the current node.</summary>
     private IScene CreateBriefing()
     {
         LevelFile? level = CurrentLevel();
-        if (level is null)
-        {
-            return CreateMissingLevel();
-        }
-
-        List<MenuLine> lines = [new(_campaign.PlanetNameFor(level).ToUpperInvariant(), MenuLine.Blue), MenuLine.Gap];
-        foreach (BriefingLine line in level.Briefing.Lines)
-        {
-            lines.Add(new($"{line.Speaker.ToUpperInvariant()}: {line.Text}", MenuLine.White));
-            lines.Add(MenuLine.Gap);
-        }
-
-        return Menu(level.Name.ToUpperInvariant(), lines, _ => CreateLevel);
+        return level is null
+            ? CreateMissingLevel()
+            : new BriefingScene(_campaign, level, _run?.Settings ?? _campaign.Info.Settings, _sounds);
     }
+
+    /// <summary>The editor's briefing preview: just the briefing for one level.</summary>
+    private IScene CreateBriefingPreview() =>
+        _campaign.Levels.TryGetValue(_singleLevelId!, out LevelFile? level)
+            ? new BriefingScene(_campaign, level, _campaign.Info.Settings, _sounds)
+            : CreateFinished();
 
     private IScene CreateLevel()
     {

@@ -88,4 +88,14 @@ Git: `C:\Users\Gavin\AppData\Local\GitHubDesktop\app-3.7.1\resources\app\git\cmd
 - Default galaxy: Thule moved clear of Cinder Reach; Ironhold rocks larger.
 - 302 tests. Smoke: map at start, End-clear, route switch, flight, galaxy editor drag + undo.
 
-## P6 Briefings: next
+## P6 Briefings: done
+- `Crew/Commanders.cs` (`BriefingSpeaker`, Hale and Kragg, `Resolve` for commanders, "Lead" and pilots), 32×32 portraits
+  `Portraits.Hale` and `Kragg`, voices `Sfx.VoiceHale` and `VoiceKragg`. `Portrait.Width/Height`, `CommanderSize`.
+- `Briefing/BriefingPlayer.cs` (pure), `Scenes/BriefingScene.cs` (starfield, the body growing via
+  `GalaxyRenderer.DrawBodies(world)`, typed level and planet names, speaker panel with static, text window, prompts).
+- GameFlow: map → `BriefingScene` → level; `GameFlow.ForBriefing` for the editor preview.
+- Editor: Inspector "Briefing" tab (`BriefingPanel`): speaker combo, multiline text with count (red past 90), hold,
+  up/down/delete, add, zoom time, planet name override, Preview.
+- 310 tests. Smoke: runtime briefing (Hale portrait, planet zoom, typed lines, Fire advances), editor tab and preview round trip.
+
+## P7 Export: next

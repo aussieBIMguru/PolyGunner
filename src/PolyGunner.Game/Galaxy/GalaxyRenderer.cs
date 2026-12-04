@@ -82,12 +82,24 @@ public sealed class GalaxyRenderer : IDisposable
     }
 
     /// <summary>Every body at <paramref name="time"/>, seen from <paramref name="cameraPosition"/>.</summary>
-    public void DrawBodies(FlatRenderer flat, Vector3 cameraPosition, float time)
+    public void DrawBodies(FlatRenderer flat, Vector3 cameraPosition, float time) => DrawBodies(flat, cameraPosition, time, Matrix4x4.Identity);
+
+    /// <summary>
+    /// Every body with <paramref name="world"/> applied after its own placement (the briefing grows a lone planet
+    /// from a dot by scaling about the origin).
+    /// </summary>
+    public void DrawBodies(FlatRenderer flat, Vector3 cameraPosition, float time, Matrix4x4 world)
     {
         foreach (BodyDraw body in _bodies)
         {
-            body.Draw(flat, cameraPosition, time);
+            body.Draw(new WorldFlat(flat, world), cameraPosition, time);
         }
+    }
+
+    /// <summary>Passes draws through with an extra world transform.</summary>
+    private readonly record struct WorldFlat(FlatRenderer Flat, Matrix4x4 World)
+    {
+        public void Draw(Mesh mesh, Matrix4x4 model) => Flat.Draw(mesh, model * World);
     }
 
     /// <inheritdoc />
@@ -188,18 +200,18 @@ public sealed class GalaxyRenderer : IDisposable
 
     private abstract class BodyDraw
     {
-        public abstract void Draw(FlatRenderer flat, Vector3 cameraPosition, float time);
+        public abstract void Draw(WorldFlat flat, Vector3 cameraPosition, float time);
     }
 
     private sealed class SimpleDraw(Mesh mesh, Func<float, Matrix4x4> model) : BodyDraw
     {
-        public override void Draw(FlatRenderer flat, Vector3 cameraPosition, float time) => flat.Draw(mesh, model(time));
+        public override void Draw(WorldFlat flat, Vector3 cameraPosition, float time) => flat.Draw(mesh, model(time));
     }
 
     private sealed class PlanetDraw(Vector3 at, PlanetParams planet, Mesh body, Mesh? rings, Mesh? atmosphere,
         List<(Mesh Mesh, MoonData Moon)> moons) : BodyDraw
     {
-        public override void Draw(FlatRenderer flat, Vector3 cameraPosition, float time)
+        public override void Draw(WorldFlat flat, Vector3 cameraPosition, float time)
         {
             float radius = MathF.Max(0.2f, planet.Radius);
             Matrix4x4 scale = Matrix4x4.CreateScale(radius);

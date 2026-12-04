@@ -204,7 +204,7 @@ internal sealed partial class EditorScene : IGuiScene
                     _galaxy?.DrawInspector(_doc);
                     break;
                 default:
-                    InspectorPanel.Draw(_doc, _viewport);
+                    InspectorPanel.Draw(_doc, _viewport, StartBriefingPreview);
                     break;
             }
         });
@@ -951,6 +951,16 @@ internal sealed partial class EditorScene : IGuiScene
         }
 
         Begin(GameFlow.ForLevel(_doc.Copy(), levelId, _audio, at, playtest: true));
+    }
+
+    private void StartBriefingPreview()
+    {
+        if (_gl is null || _doc.LevelId is not { } levelId)
+        {
+            return;
+        }
+
+        Begin(GameFlow.ForBriefing(_doc.Copy(), levelId, _audio));
     }
 
     private void StartCampaign()

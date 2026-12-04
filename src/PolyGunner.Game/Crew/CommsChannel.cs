@@ -141,7 +141,7 @@ public sealed class CommsChannel
 
             if (_lettersVoiced % profile.CharactersPerSyllable == 0)
             {
-                sounds.Play(profile.Voice, 1f, SyllablePitch(profile, Current.Text, i));
+                sounds.Play(profile.Voice, 1f, SyllablePitch(profile.PitchLow, profile.PitchHigh, Current.Text, i));
             }
 
             _lettersVoiced++;
@@ -188,11 +188,11 @@ public sealed class CommsChannel
     /// Syllable pitch: steady per letter (so a word sounds the same each time), a lift on question marks
     /// and exclamations near the end of a sentence, and a slow fall across the line like speech.
     /// </summary>
-    internal static float SyllablePitch(PilotProfile profile, string text, int index)
+    internal static float SyllablePitch(float pitchLow, float pitchHigh, string text, int index)
     {
         char c = char.ToUpperInvariant(text[index]);
         float t = ((c * 7) % 11) / 10f;
-        float pitch = profile.PitchLow + ((profile.PitchHigh - profile.PitchLow) * t);
+        float pitch = pitchLow + ((pitchHigh - pitchLow) * t);
 
         float fall = 1f - (0.08f * index / Math.Max(1, text.Length));
         int sentenceEnd = text.IndexOfAny(['?', '!'], index);

@@ -37,7 +37,7 @@ public sealed record ValidationIssue(IssueSeverity Severity, IssueTarget Target,
 public static class CampaignValidator
 {
     /// <summary>Speakers who aren't pilots but can appear in briefings.</summary>
-    public static IReadOnlyList<string> Commanders { get; } = ["Hale", "Kragg"];
+    public static IReadOnlyList<string> Commanders { get; } = [.. Crew.Commanders.All.Select(c => c.Id)];
 
     /// <summary>Validates the whole campaign.</summary>
     public static List<ValidationIssue> Validate(Campaign campaign)
