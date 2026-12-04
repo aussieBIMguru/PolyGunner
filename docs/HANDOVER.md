@@ -6,7 +6,7 @@ design), `docs/EDITOR_BRIEF.md` (the editor's) and `docs/DECISIONS.md` (every ju
 
 ## Round 4: where things stand
 
-Every phase ends green: `dotnet build` with 0 warnings, **316/316 tests**, and a smoke run of anything visual. Each phase is
+Every phase ends green: `dotnet build` with 0 warnings, **336/336 tests** (after the music work), and a smoke run of anything visual. Each phase is
 a local commit on `develop`; nothing has been pushed.
 
 | Phase | Status | Smoke-tested on screen |

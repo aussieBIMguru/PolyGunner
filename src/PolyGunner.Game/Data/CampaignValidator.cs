@@ -185,6 +185,11 @@ public static class CampaignValidator
             Add(IssueSeverity.Error, "environment.backdrop", $"At most {EnvironmentData.MaxBackdrop} backdrop items.");
         }
 
+        if (!Audio.MusicTracks.IsKnown(env.Music))
+        {
+            Add(IssueSeverity.Warning, "environment.music", $"Unknown music track '{env.Music}'; the level will be silent.");
+        }
+
         if (env.Ground.Colours.Count is < 2 or > 4)
         {
             Add(IssueSeverity.Error, "environment.ground.colours", "The ground needs 2 to 4 colours.");
@@ -269,6 +274,11 @@ public static class CampaignValidator
             issues.Add(new ValidationIssue(severity, new IssueTarget(IssueArea.Galaxy, null, path), message));
 
         GalaxyFile galaxy = campaign.Galaxy;
+        if (!Audio.MusicTracks.IsKnown(galaxy.Music))
+        {
+            Add(IssueSeverity.Warning, "music", $"Unknown music track '{galaxy.Music}'; the map will be silent.");
+        }
+
         var nodes = new Dictionary<string, NodeData>(StringComparer.Ordinal);
         foreach (NodeData node in galaxy.Nodes)
         {

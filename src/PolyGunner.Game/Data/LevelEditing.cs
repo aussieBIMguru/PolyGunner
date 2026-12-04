@@ -101,8 +101,13 @@ public static class LevelEditing
     }
 
     /// <summary>Replaces the level's environment with a fresh copy of a preset.</summary>
-    public static void ApplyPreset(LevelFile level, EnvironmentPreset preset) =>
+    public static void ApplyPreset(LevelFile level, EnvironmentPreset preset)
+    {
+        // The music isn't part of the look: keep the level's track.
+        string music = level.Environment.Music;
         level.Environment = EnvironmentPresets.Create(preset);
+        level.Environment.Music = music;
+    }
 
     /// <summary>
     /// Reshapes the rail. Placements live in rail space, so they stay at the same distance and box offset;

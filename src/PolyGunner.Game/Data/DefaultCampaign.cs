@@ -176,6 +176,7 @@ public static class DefaultCampaign
         // ---- Cinder Reach: lava world with two suns ------------------------------------------------
         LevelFile cinder = LevelEditing.CreateVariation(CreateTestRange(), CinderReachId, "Cinder Reach", seed: 2, pointCount: 34, EnvironmentPreset.LavaWorld);
         cinder.Environment.Backdrop.Add(new SunBackdrop { Azimuth = 35f, Elevation = 12f, Size = 5f, Colour = "#FFF0D0", GlowColour = "#FF9040", GlowSize = 1.8f });
+        cinder.Environment.Music = "inferno";
         cinder.Briefing.Lines =
         [
             new BriefingLine { Speaker = "Hale", Text = "Cinder Reach. Kragg's foundries sit in the lava fields. Knock out their turrets.", Hold = 2.5f },
@@ -184,6 +185,7 @@ public static class DefaultCampaign
 
         // ---- Veil Nebula: open space, stars streaming past ----------------------------------------------
         LevelFile veil = LevelEditing.CreateVariation(CreateTestRange(), VeilNebulaId, "Veil Nebula", seed: 3, pointCount: 30, EnvironmentPreset.DeepSpaceNebula);
+        veil.Environment.Music = "nebula";
         veil.Briefing.Lines =
         [
             new BriefingLine { Speaker = "Hale", Text = "The Veil hides a supply route. No ground out there, so nothing to hide behind.", Hold = 2.5f },
@@ -192,6 +194,7 @@ public static class DefaultCampaign
 
         // ---- Ironhold Belt: asteroid field with a moon backdrop -------------------------------------------
         LevelFile ironhold = LevelEditing.CreateVariation(CreateTestRange(), IronholdBeltId, "Ironhold Belt", seed: 4, pointCount: 38, EnvironmentPreset.AsteroidField);
+        ironhold.Environment.Music = "siege";
         ironhold.Briefing.Lines =
         [
             new BriefingLine { Speaker = "Hale", Text = "Kragg's armada is massing at Ironhold. Punch through the belt and break them up.", Hold = 2.5f },

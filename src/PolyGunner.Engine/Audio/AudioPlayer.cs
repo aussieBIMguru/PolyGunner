@@ -158,6 +158,20 @@ public sealed unsafe class AudioPlayer : IDisposable
         _al.SetSourceProperty(source, SourceFloat.Pitch, Math.Clamp(pitch, 0.25f, 4f));
     }
 
+    /// <summary>Switches a loop to another loaded sound and plays it from the start (changing the music track).</summary>
+    public void SetLoopSound(int loop, int sound)
+    {
+        if (_al is null || (uint)loop >= (uint)_loops.Count || (uint)sound >= (uint)_buffers.Count)
+        {
+            return;
+        }
+
+        uint source = _loops[loop];
+        _al.SourceStop(source);
+        _al.SetSourceProperty(source, SourceInteger.Buffer, (int)_buffers[sound]);
+        _al.SourcePlay(source);
+    }
+
     /// <summary>Plays a loop again from its start (music on a level restart).</summary>
     public void RestartLoop(int loop)
     {

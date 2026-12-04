@@ -41,11 +41,73 @@ public sealed class SoundBoard
         }
 
         _engineLoop = player.StartLoop(player.Load(GameSounds.EngineLoop), volume: 0f);
-        _musicLoop = player.StartLoop(player.Load(MusicTracks.ActionTheme), volume: 0f);
+        int action = player.Load(MusicTracks.ActionTheme);
+        _trackSounds[MusicTracks.Action] = action;
+        _musicLoop = player.StartLoop(action, volume: 0f);
+        _track = MusicTracks.Action;
     }
 
     /// <summary>When true the music is silent (the rest of the sound carries on).</summary>
     public bool MusicMuted { get; set; }
+
+    /// <summary>The track loaded on the music loop ("none" when silent by choice).</summary>
+    public string Track => _track;
+
+    private readonly Dictionary<string, int> _trackSounds = new(StringComparer.OrdinalIgnoreCase);
+    private string _track;
+    private bool _trackSilent;
+
+    /// <summary>
+    /// Puts <paramref name="trackId"/> on the music loop, rendering it the first time (a second or so). Restarts it from
+    /// the top with a fade-in if it changed, or if <paramref name="restart"/>; "none" or an unknown id is silence.
+    /// </summary>
+    public void SelectTrack(string? trackId, bool restart = false)
+    {
+        SfxPreset? preset = MusicTracks.Preset(trackId);
+        if (preset is null)
+        {
+            _trackSilent = true;
+            _track = MusicTracks.None;
+            return;
+        }
+
+        string id = MusicTracks.Find(trackId)!.Id;
+        bool changed = _trackSilent || !string.Equals(id, _track, StringComparison.OrdinalIgnoreCase);
+        _trackSilent = false;
+        if (!changed && !restart)
+        {
+            return;
+        }
+
+        if (!_trackSounds.TryGetValue(id, out int sound))
+        {
+            sound = _player.Load(preset);
+            _trackSounds[id] = sound;
+        }
+
+        _musicFade = 0f;
+        _musicVolume = 0f;
+        _player.SetLoop(_musicLoop, 0f, 1f);
+        if (string.Equals(id, _track, StringComparison.OrdinalIgnoreCase))
+        {
+            _player.RestartLoop(_musicLoop);
+        }
+        else
+        {
+            _player.SetLoopSound(_musicLoop, sound);
+        }
+
+        _track = id;
+    }
+
+    /// <summary>Fades the music in and holds it at the normal level (the map, briefings and editor previews).</summary>
+    public void UpdateCalmMusic(float deltaSeconds)
+    {
+        _musicFade = MathF.Min(1f, _musicFade + (deltaSeconds / MusicFadeInSeconds));
+        float target = MusicMuted || _trackSilent ? 0f : MusicVolume * _musicFade;
+        _musicVolume += (target - _musicVolume) * (1f - MathF.Exp(-MusicVolumeResponse * deltaSeconds));
+        _player.SetLoop(_musicLoop, _musicVolume, 1f);
+    }
 
     /// <summary>Plays and clears everything in <paramref name="queue"/>.</summary>
     public void Flush(SoundQueue queue)
@@ -81,21 +143,15 @@ public sealed class SoundBoard
         _player.SetLoop(_engineLoop, volume, pitch);
     }
 
-    /// <summary>Starts the music from the top, fading in (level start, restart).</summary>
-    public void StartMusic()
-    {
-        _musicFade = 0f;
-        _musicVolume = 0f;
-        _player.SetLoop(_musicLoop, 0f, 1f);
-        _player.RestartLoop(_musicLoop);
-    }
+    /// <summary>Starts a level's track from the top, fading in (level start, restart).</summary>
+    public void StartMusic(string? trackId = MusicTracks.Action) => SelectTrack(trackId, restart: true);
 
     /// <summary>Fades the music in after a start, and ducks it while the ship is crashing or wrecked.</summary>
     public void UpdateMusic(float deltaSeconds, PlayerShip ship)
     {
         _musicFade = MathF.Min(1f, _musicFade + (deltaSeconds / MusicFadeInSeconds));
 
-        float target = MusicMuted ? 0f : (ship.IsFlying ? MusicVolume : MusicDuckedVolume) * _musicFade;
+        float target = MusicMuted || _trackSilent ? 0f : (ship.IsFlying ? MusicVolume : MusicDuckedVolume) * _musicFade;
         _musicVolume += (target - _musicVolume) * (1f - MathF.Exp(-MusicVolumeResponse * deltaSeconds));
         _player.SetLoop(_musicLoop, _musicVolume, 1f);
     }

@@ -126,6 +126,7 @@ public sealed class GameFlow : IScene
 
             // Keep the outgoing scene animating under the shutters.
             _current?.Update(deltaSeconds, input);
+            UpdateCalmMusic(deltaSeconds);
             return;
         }
 
@@ -135,6 +136,7 @@ public sealed class GameFlow : IScene
         }
 
         _current.Update(deltaSeconds, input);
+        UpdateCalmMusic(deltaSeconds);
         Func<IScene>? next = NextAfter(_current);
         if (next is not null)
         {
@@ -170,6 +172,21 @@ public sealed class GameFlow : IScene
         }
 
         IsFinished = true;
+    }
+
+    /// <summary>
+    /// The map and the briefings play the galaxy's track (chosen on the editor's Galaxy page). It carries on from the map
+    /// into the briefing; levels start their own track.
+    /// </summary>
+    private void UpdateCalmMusic(float deltaSeconds)
+    {
+        if (_sounds is null || _current is not (GalaxyMapScene or BriefingScene))
+        {
+            return;
+        }
+
+        _sounds.SelectTrack(_campaign.Galaxy.Music);
+        _sounds.UpdateCalmMusic(deltaSeconds);
     }
 
     // ---- Transitions ------------------------------------------------------------------------------

@@ -43,6 +43,7 @@ internal sealed partial class EditorScene : IGuiScene
     private GalaxyView? _galaxy;
     private EditorPage _page = EditorPage.Level;
     private SoundBoard? _sounds;
+    private MusicPicker _music = new(null);
     private GameFlow? _playtest;
 
     private int _issuesRevision = -1;
@@ -108,6 +109,8 @@ internal sealed partial class EditorScene : IGuiScene
             _sounds = new SoundBoard(_audio);
             _sounds.Silence();
         }
+
+        _music = new MusicPicker(_sounds);
     }
 
     /// <inheritdoc />
@@ -115,6 +118,7 @@ internal sealed partial class EditorScene : IGuiScene
     {
         if (_playtest is null)
         {
+            _music.Update(deltaSeconds);
             return;
         }
 
@@ -208,7 +212,7 @@ internal sealed partial class EditorScene : IGuiScene
                     _galaxy?.DrawInspector(_doc);
                     break;
                 default:
-                    InspectorPanel.Draw(_doc, _viewport, StartBriefingPreview);
+                    InspectorPanel.Draw(_doc, _viewport, StartBriefingPreview, _music);
                     break;
             }
         });
@@ -524,6 +528,13 @@ internal sealed partial class EditorScene : IGuiScene
         {
             galaxy.DeleteSelected(_doc);
         }
+
+        ImGui.SeparatorText("Map music");
+        ImGui.PushItemWidth(-1f);
+        GalaxyFile galaxyFile = _doc.Campaign.Galaxy;
+        _music.Draw(_doc, "##mapMusic", galaxyFile.Music, v => _doc.Campaign.Galaxy.Music = v);
+        ImGui.PopItemWidth();
+        Widgets.Help("Plays on the galaxy map and carries on through the briefings.");
 
         ImGui.SeparatorText("View");
         if (ImGui.Selectable("Frame all"))
@@ -992,6 +1003,7 @@ internal sealed partial class EditorScene : IGuiScene
     private void Begin(GameFlow flow)
     {
         // One sound board for the editor's lifetime: OpenAL sources are created once, not per play-test.
+        _music.Stop();
         flow.SharedSounds = _sounds;
         try
         {

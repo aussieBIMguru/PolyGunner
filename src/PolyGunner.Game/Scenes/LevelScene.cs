@@ -737,7 +737,7 @@ public sealed class LevelScene : IScene
         _wipe.SnapLetterbox(true);
         _alarm.Reset();
         _hitFlash = 0f;
-        _sounds?.StartMusic();
+        _sounds?.StartMusic(_level.Level.Environment.Music);
     }
 
     /// <summary>

@@ -13,7 +13,7 @@ namespace PolyGunner.Editor;
 /// </summary>
 internal static class InspectorPanel
 {
-    public static void Draw(EditorDocument doc, LevelViewport viewport, Action previewBriefing)
+    public static void Draw(EditorDocument doc, LevelViewport viewport, Action previewBriefing, MusicPicker music)
     {
         if (doc.Level is not { } level)
         {
@@ -44,7 +44,7 @@ internal static class InspectorPanel
 
             if (ImGui.BeginTabItem("Environment"))
             {
-                DrawEnvironment(doc, level);
+                DrawEnvironment(doc, level, music);
                 ImGui.EndTabItem();
             }
 
@@ -295,7 +295,7 @@ internal static class InspectorPanel
 
     // ---- Environment ------------------------------------------------------------------------------------
 
-    private static void DrawEnvironment(EditorDocument doc, LevelFile level)
+    private static void DrawEnvironment(EditorDocument doc, LevelFile level, MusicPicker music)
     {
         EnvironmentData env = level.Environment;
 
@@ -311,7 +311,8 @@ internal static class InspectorPanel
 
         Widgets.Help("Fills in every field below. You can still change any of them.");
         Widgets.Float(doc, "Cull distance##env", env.CullDistance, v => env.CullDistance = v, 1f, 60f, 400f, "%.0f");
-        Widgets.Text(doc, "Music##env", env.Music, v => env.Music = v);
+        music.Draw(doc, "Music##env", env.Music, v => env.Music = v);
+        Widgets.Help("The level's track; it starts from the top at the level start and on every restart. Play listens to it.");
 
         if (ImGui.CollapsingHeader("Ground", ImGuiTreeNodeFlags.DefaultOpen))
         {

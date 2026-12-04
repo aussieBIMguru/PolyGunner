@@ -49,6 +49,9 @@ public sealed record CampaignSettings
 /// <summary><c>galaxy.json</c>: the map of bodies, level nodes and the routes between them.</summary>
 public sealed record GalaxyFile
 {
+    /// <summary>Music track id for the map and the briefings (see <c>MusicTracks</c>; "none" for silence).</summary>
+    public string Music { get; set; } = "map";
+
     public List<BodyData> Bodies { get; set; } = [];
 
     public List<NodeData> Nodes { get; set; } = [];

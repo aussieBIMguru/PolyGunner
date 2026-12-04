@@ -64,7 +64,7 @@ public sealed record EnvironmentData
     /// <summary>Props and enemies further than this ahead aren't drawn (pop-in).</summary>
     public float CullDistance { get; set; } = 140f;
 
-    /// <summary>Music track id ("action", or "none").</summary>
+    /// <summary>Music track id (see <c>MusicTracks.All</c>: action, inferno, nebula, siege, map; or "none").</summary>
     public string Music { get; set; } = "action";
 
     /// <summary>Most backdrop items allowed.</summary>

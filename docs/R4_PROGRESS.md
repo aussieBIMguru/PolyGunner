@@ -112,4 +112,12 @@ Git: `C:\Users\Gavin\AppData\Local\GitHubDesktop\app-3.7.1\resources\app\git\cmd
 - HANDOVER: R4 status table, launch modes, keys and editor shortcuts, code map, things to tune, known issues, screenshot
   list (`docs/screenshots/r4/`), queue. README: launch modes, editor quick start, controls, debug keys, layout.
 
-## Music (queued after P8): next
+## Music (queued after P8): done
+- `Audio/MusicTracks`: `MusicTrack` data (chords, lead, Bass/Drum styles, arp, pad, lead duty) and one builder; tracks
+  Strike Wing `action` (unchanged), Furnace `inferno`, Drift `nebula`, Siege `siege`, Starlanes `map`. `Find`, `IsKnown`,
+  `Preset`.
+- `AudioPlayer.SetLoopSound`; `SoundBoard.SelectTrack` (lazy render, switch, restart/fade), `UpdateCalmMusic`,
+  `StartMusic(trackId)`. LevelScene plays `environment.music`; GameFlow plays `galaxy.music` on the map and briefings.
+- `GalaxyFile.Music`; validator warnings for unknown ids; `ApplyPreset` keeps the music; default campaign has a track per world.
+- Editor `MusicPicker` (dropdown + Play/Stop audition): Environment tab Music, Galaxy palette Map music.
+- 336 tests. Smoke: both pickers, audition and dropdown, campaign flow through map → briefing → level → map.
