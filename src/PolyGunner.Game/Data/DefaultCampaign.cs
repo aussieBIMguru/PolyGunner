@@ -24,6 +24,9 @@ public static class DefaultCampaign
     public const string IronholdBeltId = "ironhold-belt";
     public const string FangAmbushId = "fang-ambush";
     public const string TidecrestSeaId = "tidecrest-sea";
+    public const string NeonRainId = "neon-rain";
+    public const string FrostfangMoonId = "frostfang-moon";
+    public const string AshfallCraterId = "ashfall-crater";
 
     /// <summary>The whole default campaign.</summary>
     public static Campaign Create()
@@ -194,6 +197,21 @@ public static class DefaultCampaign
                 Id = "tidecrest", Name = "Tidecrest", Position = new Vec3(70f, -4f, 26f),
                 Planet = new PlanetParams { Radius = 6.5f, SpinSpeed = 9f, AxialTilt = 12f, Primary = "#1A5AB0", Secondary = "#2A9AC8", Tertiary = "#F0F6FF", Pattern = PlanetPattern.Continents, PatternSeed = 11, Atmosphere = "#70C0FF", Moons = [new MoonData { Radius = 0.7f, Distance = 10f, Speed = 22f, Colour = "#C8D0D8" }] },
             },
+            new PlanetBody
+            {
+                Id = "neon-spire", Name = "Neon Spire", Position = new Vec3(96f, 6f, 6f),
+                Planet = new PlanetParams { Radius = 5.5f, SpinSpeed = 10f, Primary = "#1A1E2A", Secondary = "#30E0FF", Tertiary = "#FF40C0", Pattern = PlanetPattern.Bands, PatternSeed = 13, Atmosphere = "#6040C0" },
+            },
+            new PlanetBody
+            {
+                Id = "frostfang", Name = "Frostfang", Position = new Vec3(98f, -8f, 44f),
+                Planet = new PlanetParams { Radius = 4.5f, SpinSpeed = 7f, AxialTilt = 20f, Primary = "#D0DCE8", Secondary = "#8AA8C8", Tertiary = "#F4F8FF", Pattern = PlanetPattern.Ice, PatternSeed = 17, Atmosphere = "#A0C8FF" },
+            },
+            new PlanetBody
+            {
+                Id = "ashfall", Name = "Ashfall", Position = new Vec3(124f, 0f, 24f),
+                Planet = new PlanetParams { Radius = 6f, SpinSpeed = 12f, Primary = "#2E2422", Secondary = "#E05A10", Tertiary = "#5A4A44", Pattern = PlanetPattern.Lava, PatternSeed = 19, Atmosphere = "#C04010", Moons = [new MoonData { Radius = 0.6f, Distance = 9f, Speed = 26f, Colour = "#605048" }] },
+            },
         ],
         Nodes =
         [
@@ -203,6 +221,9 @@ public static class DefaultCampaign
             new NodeData { Id = "node-ironhold", BodyId = "ironhold", LevelId = IronholdBeltId },
             new NodeData { Id = "node-fang", BodyId = "fang-nest", LevelId = FangAmbushId },
             new NodeData { Id = "node-tidecrest", BodyId = "tidecrest", LevelId = TidecrestSeaId },
+            new NodeData { Id = "node-neon", BodyId = "neon-spire", LevelId = NeonRainId },
+            new NodeData { Id = "node-frostfang", BodyId = "frostfang", LevelId = FrostfangMoonId },
+            new NodeData { Id = "node-ashfall", BodyId = "ashfall", LevelId = AshfallCraterId },
         ],
         Links =
         [
@@ -212,6 +233,10 @@ public static class DefaultCampaign
             new LinkData { FromNodeId = "node-veil", ToNodeId = "node-ironhold" },
             new LinkData { FromNodeId = "node-ironhold", ToNodeId = "node-fang" },
             new LinkData { FromNodeId = "node-fang", ToNodeId = "node-tidecrest" },
+            new LinkData { FromNodeId = "node-tidecrest", ToNodeId = "node-neon" },
+            new LinkData { FromNodeId = "node-tidecrest", ToNodeId = "node-frostfang" },
+            new LinkData { FromNodeId = "node-neon", ToNodeId = "node-ashfall" },
+            new LinkData { FromNodeId = "node-frostfang", ToNodeId = "node-ashfall" },
         ],
     };
 
@@ -276,7 +301,158 @@ public static class DefaultCampaign
             new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Everything's got a weak spot. Find it. Wings, on me, one last time.", Hold = 2f },
         ];
 
-        return [cinder, veil, ironhold, CreateFangAmbush(), tidecrest];
+        return [cinder, veil, ironhold, CreateFangAmbush(), tidecrest, CreateNeonRain(), CreateFrostfangMoon(), CreateAshfallCrater()];
+    }
+
+    /// <summary>A distance <paramref name="share"/> of the way to <paramref name="goal"/>, on a 10-unit grid.</summary>
+    private static float At(float goal, float share) => MathF.Round(goal * share / 10f) * 10f;
+
+    /// <summary>
+    /// The base for the after-Tidecrest levels: a fresh rail and environment with the test range's crew events and
+    /// tail-chasers kept, everything else cleared to be laid out by hand.
+    /// </summary>
+    private static LevelFile CreateRound7Base(string id, string name, int seed, int points, EnvironmentPreset preset, string boss, string music)
+    {
+        LevelFile level = LevelEditing.CreateVariation(CreateTestRange(), id, name, seed, points, preset);
+        level.Boss = boss;
+        level.Environment.Music = music;
+        level.Placements.Waves.Clear();
+        level.Placements.Props.Clear();
+        level.Placements.ScatterZones.Clear();
+        level.Placements.Assists.Clear();
+        return level;
+    }
+
+    private static WavePlacement W(EnemyKind kind, float at, int count = 1, float x = 0f, float y = 0f, float stepX = 8f, float stepY = 0f, float ahead = 140f, float aheadStep = 0f) =>
+        new() { Kind = kind, At = at, Count = count, Offset = new Vec2(x, y), Step = new Vec2(stepX, stepY), Ahead = ahead, AheadStep = aheadStep };
+
+    private static PropPlacement P(PropPlacementKind kind, float at, float x = 0f, float y = 0f, int variant = 0, float scaleZ = 1f) =>
+        new() { Kind = kind, At = at, X = x, Y = y, Variant = variant, Scale = new Vec3(1f, 1f, scaleZ) };
+
+    /// <summary>Neon Rain: a storm-lashed city at night - skyscrapers, gates and shutters - and the Ultra Tank.</summary>
+    public static LevelFile CreateNeonRain()
+    {
+        LevelFile level = CreateRound7Base(NeonRainId, "Neon Rain", 6, 30, EnvironmentPreset.StormCity, UltraTank.Id, "siege");
+        float g = level.Placements.Checkpoints.Goal;
+        PlacementsData p = level.Placements;
+        p.ScatterZones.Add(new ScatterZone { WholeLevel = true, Seed = 71, Density = 1f, Kinds = [ScatterKind.Skyscrapers] });
+        p.Props.AddRange(
+        [
+            P(PropPlacementKind.ShootGate, At(g, 0.12f), y: 0.75f),
+            P(PropPlacementKind.Shutter, At(g, 0.2f), y: 0.75f, variant: 0),
+            P(PropPlacementKind.Shutter, At(g, 0.27f), y: 0.75f, variant: 2),
+            P(PropPlacementKind.CycleGate, At(g, 0.4f), y: 0.75f),
+            P(PropPlacementKind.Shutter, At(g, 0.53f), y: 0.75f, variant: 3),
+            P(PropPlacementKind.ShootGate, At(g, 0.62f), y: 0.75f),
+            P(PropPlacementKind.CycleGate, At(g, 0.71f), y: 0.75f),
+            P(PropPlacementKind.Shutter, At(g, 0.78f), y: 0.75f, variant: 1),
+        ]);
+        p.Waves.AddRange(
+        [
+            W(EnemyKind.StealthShip, At(g, 0.06f), y: 2f),
+            W(EnemyKind.Dart, At(g, 0.09f), 3, -8f, 2f, 8f, 0f, 130f, 10f),
+            W(EnemyKind.Helicopter, At(g, 0.16f)),
+            W(EnemyKind.Butterfly, At(g, 0.23f), 2, -6f, 2f, 12f),
+            W(EnemyKind.BombTank, At(g, 0.3f), x: 3f),
+            W(EnemyKind.StealthShip, At(g, 0.34f), 2, -6f, 2f, 12f, 0f, 140f, 10f),
+            W(EnemyKind.MissileTank, At(g, 0.45f), 3, -8f, 0f, 8f, 0f, 150f, 6f),
+            W(EnemyKind.Helicopter, At(g, 0.57f), x: -3f),
+            W(EnemyKind.BombTank, At(g, 0.66f), x: -4f),
+            W(EnemyKind.Butterfly, At(g, 0.68f), y: 3f),
+            W(EnemyKind.StealthShip, At(g, 0.74f), y: 1f),
+            W(EnemyKind.Kamikaze, At(g, 0.81f), 3, -7f, 0f, 7f, 2f, 130f, 15f),
+        ]);
+        level.Briefing.Lines =
+        [
+            new BriefingLine { Speaker = "Hale", Text = "Kragg's backers run their war from Neon Spire. A storm's rolling in; you go in at night.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Hale", Text = "The streets are gated. Shoot the locks, and watch the arrows on those shutters.", Hold = 2.5f },
+            new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Lights on, wings. Stay off the towers and keep your eyes on the scanner.", Hold = 2f },
+        ];
+        return level;
+    }
+
+    /// <summary>Frostfang Moon: a snowbound moon at night - boulders, hills and hangars - and the Astro Spider.</summary>
+    public static LevelFile CreateFrostfangMoon()
+    {
+        LevelFile level = CreateRound7Base(FrostfangMoonId, "Frostfang Moon", 7, 32, EnvironmentPreset.SnowMoon, AstroSpider.Id, "nebula");
+        float g = level.Placements.Checkpoints.Goal;
+        PlacementsData p = level.Placements;
+        p.ScatterZones.Add(new ScatterZone { WholeLevel = true, Seed = 81, Density = 1f, Kinds = [ScatterKind.Boulders] });
+        p.Props.AddRange(
+        [
+            P(PropPlacementKind.Hangar, At(g, 0.15f), scaleZ: 0.7f),
+            P(PropPlacementKind.ShootGate, At(g, 0.26f), y: 0.75f),
+            P(PropPlacementKind.HangarDoor, At(g, 0.36f), scaleZ: 0.7f),
+            P(PropPlacementKind.Shutter, At(g, 0.47f), y: 0.75f, variant: 1),
+            P(PropPlacementKind.HangarDoor, At(g, 0.6f), scaleZ: 0.7f),
+            P(PropPlacementKind.CycleGate, At(g, 0.7f), y: 0.75f),
+            P(PropPlacementKind.Hangar, At(g, 0.79f), scaleZ: 0.7f),
+        ]);
+        p.Waves.AddRange(
+        [
+            W(EnemyKind.Butterfly, At(g, 0.07f), 2, -6f, 2f, 12f),
+            W(EnemyKind.MissileTank, At(g, 0.11f), 2, -5f, 0f, 10f, 0f, 150f, 6f),
+            W(EnemyKind.MissileAsteroid, At(g, 0.21f), x: 4f, y: 3f),
+            W(EnemyKind.BombTank, At(g, 0.3f), x: -3f),
+            W(EnemyKind.Helicopter, At(g, 0.33f)),
+            W(EnemyKind.StealthShip, At(g, 0.42f), y: 2f),
+            W(EnemyKind.Robot, At(g, 0.52f), ahead: 140f),
+            W(EnemyKind.MissileAsteroid, At(g, 0.56f), 2, -8f, 2f, 16f, 1f, 150f, 20f),
+            W(EnemyKind.BombTank, At(g, 0.65f), x: 4f),
+            W(EnemyKind.Butterfly, At(g, 0.67f), y: 3f),
+            W(EnemyKind.MissileTank, At(g, 0.74f), 3, -8f, 0f, 8f, 0f, 150f, 6f),
+            W(EnemyKind.Helicopter, At(g, 0.82f), x: 3f),
+        ]);
+        level.Briefing.Lines =
+        [
+            new BriefingLine { Speaker = "Hale", Text = "Frostfang Moon. Their walker labs are buried under the ice; the hangars are the way in.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Hale", Text = "Something big nests down there. Eight legs, from the scans. Shoot them out from under it.", Hold = 2.5f },
+            new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Spiders. Of course it's spiders. Wings, tight through the tunnels.", Hold = 2f },
+        ];
+        return level;
+    }
+
+    /// <summary>Ashfall Crater: a volcanic world under falling ash - lava plumes and hills - and the Hydra.</summary>
+    public static LevelFile CreateAshfallCrater()
+    {
+        LevelFile level = CreateRound7Base(AshfallCraterId, "Ashfall Crater", 8, 34, EnvironmentPreset.AshWastes, Hydra.Id, "inferno");
+        float g = level.Placements.Checkpoints.Goal;
+        PlacementsData p = level.Placements;
+        p.ScatterZones.Add(new ScatterZone { WholeLevel = true, Seed = 91, Density = 0.7f, Kinds = [ScatterKind.Boulders] });
+        p.ScatterZones.Add(new ScatterZone { At = At(g, 0.17f), Length = At(g, 0.12f), Seed = 92, Kinds = [ScatterKind.LavaPlumes] });
+        p.ScatterZones.Add(new ScatterZone { At = At(g, 0.55f), Length = At(g, 0.13f), Seed = 93, Density = 1.3f, Kinds = [ScatterKind.LavaPlumes] });
+        p.Props.AddRange(
+        [
+            P(PropPlacementKind.Hill, At(g, 0.1f), x: -32f),
+            P(PropPlacementKind.ShootGate, At(g, 0.34f), y: 0.75f),
+            P(PropPlacementKind.Hill, At(g, 0.4f), x: 30f),
+            P(PropPlacementKind.Shutter, At(g, 0.47f), y: 0.75f, variant: 3),
+            P(PropPlacementKind.LavaPlume, At(g, 0.5f), x: 0f, variant: 2),
+            P(PropPlacementKind.HangarDoor, At(g, 0.74f), scaleZ: 0.7f),
+            P(PropPlacementKind.CycleGate, At(g, 0.81f), y: 0.75f),
+        ]);
+        p.Waves.AddRange(
+        [
+            W(EnemyKind.Dino, At(g, 0.06f), x: 4f),
+            W(EnemyKind.Helicopter, At(g, 0.13f)),
+            W(EnemyKind.BombTank, At(g, 0.2f), x: -4f),
+            W(EnemyKind.Butterfly, At(g, 0.25f), 2, -6f, 2f, 12f),
+            W(EnemyKind.Dino, At(g, 0.31f), 2, -6f, 0f, 12f, 0f, 150f, 25f),
+            W(EnemyKind.StealthShip, At(g, 0.38f), y: 2f),
+            W(EnemyKind.MissileAsteroid, At(g, 0.44f), x: -4f, y: 4f),
+            W(EnemyKind.BombTank, At(g, 0.52f), x: 4f),
+            W(EnemyKind.Helicopter, At(g, 0.62f), x: -3f),
+            W(EnemyKind.Dino, At(g, 0.7f), x: -4f),
+            W(EnemyKind.MissileTank, At(g, 0.77f), 3, -8f, 0f, 8f, 0f, 150f, 6f),
+            W(EnemyKind.StealthShip, At(g, 0.83f), 2, -6f, 2f, 12f, 0f, 140f, 10f),
+        ]);
+        level.Briefing.Lines =
+        [
+            new BriefingLine { Speaker = "Hale", Text = "Ashfall Crater. The vents blow on a rhythm - count them, then go.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Hale", Text = "Their last beast lives in the caldera: three heads, spits lava. Hit it from behind.", Hold = 2.5f },
+            new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "One more, wings. Keep your heads down - all three of theirs are coming for us.", Hold = 2f },
+        ];
+        return level;
     }
 
     /// <summary>

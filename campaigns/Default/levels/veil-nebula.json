@@ -54,7 +54,9 @@
       "streak": 1
     },
     "cullDistance": 140,
-    "music": "nebula"
+    "music": "nebula",
+    "darkness": 0,
+    "weather": null
   },
   "rail": {
     "controlPoints": [
@@ -226,7 +228,8 @@
           "x": 1,
           "y": 1,
           "z": 1
-        }
+        },
+        "variant": 0
       },
       {
         "kind": "Gate",
@@ -238,7 +241,8 @@
           "x": 1,
           "y": 1,
           "z": 1
-        }
+        },
+        "variant": 0
       },
       {
         "kind": "Gate",
@@ -250,7 +254,8 @@
           "x": 1,
           "y": 1,
           "z": 1
-        }
+        },
+        "variant": 0
       },
       {
         "kind": "Gate",
@@ -262,7 +267,8 @@
           "x": 1,
           "y": 1,
           "z": 1
-        }
+        },
+        "variant": 0
       },
       {
         "kind": "Gate",
@@ -274,7 +280,8 @@
           "x": 1,
           "y": 1,
           "z": 1
-        }
+        },
+        "variant": 0
       },
       {
         "kind": "Gate",
@@ -286,7 +293,8 @@
           "x": 1,
           "y": 1,
           "z": 1
-        }
+        },
+        "variant": 0
       }
     ],
     "waves": [

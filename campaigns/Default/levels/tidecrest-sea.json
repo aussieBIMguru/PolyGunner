@@ -48,7 +48,9 @@
     ],
     "stars": null,
     "cullDistance": 140,
-    "music": "action"
+    "music": "action",
+    "darkness": 0,
+    "weather": null
   },
   "rail": {
     "controlPoints": [

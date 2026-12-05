@@ -169,6 +169,8 @@ public static class LevelBuilder
             }
         }
 
+        ClearRoundPlacements(props, level.Placements.Props, rail);
+
         // Interactive obstacles run as enemies (see BuildWaves); a hangar door still brings its tunnel as scenery.
         foreach (PropPlacement placement in level.Placements.Props)
         {
@@ -183,6 +185,44 @@ public static class LevelBuilder
         }
 
         return props;
+    }
+
+    /// <summary>
+    /// Takes scattered landmarks (boulders, hills, skyscrapers) out of the flight path round anything placed to fly
+    /// through - gates, shutters, hangars - so a scattered rock never blocks an opening.
+    /// </summary>
+    private static void ClearRoundPlacements(List<Prop> props, IEnumerable<PropPlacement> placements, RailPath rail)
+    {
+        List<(float From, float To)> clear = [];
+        foreach (PropPlacement placement in placements)
+        {
+            if (placement.Kind is PropPlacementKind.Gate or PropPlacementKind.ShootGate or PropPlacementKind.CycleGate
+                or PropPlacementKind.Shutter or PropPlacementKind.Hangar or PropPlacementKind.HangarDoor)
+            {
+                float half = placement.Kind is PropPlacementKind.Hangar or PropPlacementKind.HangarDoor
+                    ? DefaultSize(placement.Kind).Z * placement.Scale.Z * 0.5f
+                    : 0f;
+                clear.Add((placement.At - half - 45f, placement.At + half + 45f));
+            }
+        }
+
+        if (clear.Count == 0)
+        {
+            return;
+        }
+
+        props.RemoveAll(prop =>
+        {
+            if (prop.Kind is not (PropKind.Boulder or PropKind.Hill or PropKind.Skyscraper) ||
+                !clear.Any(c => prop.RailDistance >= c.From && prop.RailDistance <= c.To))
+            {
+                return false;
+            }
+
+            RailFrame frame = rail.Evaluate(prop.RailDistance);
+            float lateral = MathF.Abs(Vector3.Dot(prop.Position - frame.Position, frame.Right));
+            return lateral - (MathF.Max(prop.Scale.X, prop.Scale.Z) * 0.5f) < 16f;
+        });
     }
 
     /// <summary>

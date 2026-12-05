@@ -45,7 +45,9 @@
       "streak": 1
     },
     "cullDistance": 140,
-    "music": "siege"
+    "music": "siege",
+    "darkness": 0,
+    "weather": null
   },
   "rail": {
     "controlPoints": [
