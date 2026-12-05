@@ -296,7 +296,7 @@ public static class DefaultCampaign
 
         // ---- Ironhold Belt: asteroid field with a moon backdrop -------------------------------------------
         LevelFile ironhold = LevelEditing.CreateVariation(CreateTestRange(), IronholdBeltId, "Ironhold Belt", seed: 4, pointCount: 38, EnvironmentPreset.AsteroidField);
-        ironhold.Environment.Music = "siege";
+        ironhold.Environment.Music = MusicTracks.Armada;
         ironhold.Boss = AsteroidHarvester.Id;
         float ironholdGoal = ironhold.Placements.Checkpoints.Goal;
         ironhold.Placements.ScatterZones.Add(new ScatterZone { WholeLevel = true, Seed = 41, Density = 0.8f, Kinds = [ScatterKind.Asteroids] });
@@ -405,7 +405,7 @@ public static class DefaultCampaign
     /// <summary>Frostfang Moon: a snowbound moon at night - boulders, hills and hangars - and the Astro Spider.</summary>
     public static LevelFile CreateFrostfangMoon()
     {
-        LevelFile level = CreateRound7Base(FrostfangMoonId, "Frostfang Moon", 7, 32, EnvironmentPreset.SnowMoon, AstroSpider.Id, "nebula");
+        LevelFile level = CreateRound7Base(FrostfangMoonId, "Frostfang Moon", 7, 32, EnvironmentPreset.SnowMoon, AstroSpider.Id, MusicTracks.Frontier);
         float g = level.Placements.Checkpoints.Goal;
         PlacementsData p = level.Placements;
         p.ScatterZones.Add(new ScatterZone { WholeLevel = true, Seed = 81, Density = 1f, Kinds = [ScatterKind.Boulders] });
@@ -449,10 +449,13 @@ public static class DefaultCampaign
         return level;
     }
 
-    /// <summary>Ashfall Crater: a volcanic world under falling ash - lava plumes and hills - and the Hydra.</summary>
+    /// <summary>
+    /// Ashfall Crater, the last stop: a volcanic world under falling ash - lava plumes and hills - where the Fangs have
+    /// bred their final bioweapon, the Hydra.
+    /// </summary>
     public static LevelFile CreateAshfallCrater()
     {
-        LevelFile level = CreateRound7Base(AshfallCraterId, "Ashfall Crater", 8, 34, EnvironmentPreset.AshWastes, Hydra.Id, "inferno");
+        LevelFile level = CreateRound7Base(AshfallCraterId, "Ashfall Crater", 8, 34, EnvironmentPreset.AshWastes, Hydra.Id, MusicTracks.LastStand);
         float g = level.Placements.Checkpoints.Goal;
         PlacementsData p = level.Placements;
         p.ScatterZones.Add(new ScatterZone { WholeLevel = true, Seed = 91, Density = 0.7f, Kinds = [ScatterKind.Boulders] });
@@ -491,9 +494,11 @@ public static class DefaultCampaign
         ]);
         level.Briefing.Lines =
         [
-            new BriefingLine { Speaker = "Hale", Text = "Ashfall Crater. The vents blow on a rhythm - count them, then go.", Hold = 2.5f },
-            new BriefingLine { Speaker = "Hale", Text = "Their last beast lives in the caldera: three heads, spits lava. Hit it from behind.", Hold = 2.5f },
-            new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "One more, wings. Keep your heads down - all three of theirs are coming for us.", Hold = 2f },
+            new BriefingLine { Speaker = "Hale", Text = "This is it. The Fangs have been breeding a bioweapon in the Ashfall caldera.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Hale", Text = "The Hydra. Three heads, lava for blood. If it gets off-world, every colony falls.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Hale", Text = "The vents blow on a rhythm - count them, then go. Hit the beast from behind.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Kragg", Text = "Too late, Admiral. My Hydra wakes today, and your little squad burns with it.", Hold = 2.5f },
+            new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Last run, wings. No second chances. We end their weapon right here.", Hold = 2f },
         ];
         return level;
     }

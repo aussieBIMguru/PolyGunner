@@ -40,7 +40,7 @@
     ],
     "stars": null,
     "cullDistance": 140,
-    "music": "inferno",
+    "music": "last-stand",
     "darkness": 0.5,
     "weather": {
       "kind": "Ash",
@@ -725,17 +725,27 @@
     "lines": [
       {
         "speaker": "Hale",
-        "text": "Ashfall Crater. The vents blow on a rhythm - count them, then go.",
+        "text": "This is it. The Fangs have been breeding a bioweapon in the Ashfall caldera.",
         "hold": 2.5
       },
       {
         "speaker": "Hale",
-        "text": "Their last beast lives in the caldera: three heads, spits lava. Hit it from behind.",
+        "text": "The Hydra. Three heads, lava for blood. If it gets off-world, every colony falls.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Hale",
+        "text": "The vents blow on a rhythm - count them, then go. Hit the beast from behind.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Kragg",
+        "text": "Too late, Admiral. My Hydra wakes today, and your little squad burns with it.",
         "hold": 2.5
       },
       {
         "speaker": "Lead",
-        "text": "One more, wings. Keep your heads down - all three of theirs are coming for us.",
+        "text": "Last run, wings. No second chances. We end their weapon right here.",
         "hold": 2
       }
     ],

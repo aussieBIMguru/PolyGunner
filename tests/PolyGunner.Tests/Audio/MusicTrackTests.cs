@@ -32,10 +32,17 @@ public class MusicTrackTests
 
     private static readonly Lazy<double> _actionRms = new(() => Rms(Synth.Render(MusicTracks.ActionTheme)));
 
-    [Fact]
-    public void ThereAreThirteenTracks_WithUniqueIdsAndNames()
+    public static TheoryData<string, string> TenseLevelTracks() => new()
     {
-        Assert.Equal(13, MusicTracks.All.Count);
+        { MusicTracks.Armada, "Dreadnought" },
+        { MusicTracks.Frontier, "Frontier" },
+        { MusicTracks.LastStand, "Last Stand" },
+    };
+
+    [Fact]
+    public void ThereAreSixteenTracks_WithUniqueIdsAndNames()
+    {
+        Assert.Equal(16, MusicTracks.All.Count);
         Assert.Equal(MusicTracks.All.Count, MusicTracks.All.Select(t => t.Id.ToLowerInvariant()).Distinct().Count());
         Assert.Equal(MusicTracks.All.Count, MusicTracks.All.Select(t => t.Name).Distinct().Count());
         Assert.DoesNotContain(MusicTracks.All, t => t.Id == MusicTracks.None);
@@ -91,6 +98,31 @@ public class MusicTrackTests
         double ratio = rms / _actionRms.Value;
 
         Assert.True(ratio is > 0.8 and < 1.2, $"{id} RMS is {ratio:F2}x the action theme");
+    }
+
+    [Theory]
+    [MemberData(nameof(TenseLevelTracks))]
+    public void TheTenseLevelTracks_AreKnown_LoopFor20To35Seconds_AndAreAsLoudAsTheActionTheme(string id, string name)
+    {
+        MusicTrack track = MusicTracks.Find(id)!;
+
+        Assert.Equal(id, track.Id);
+        Assert.Equal(name, track.Name);
+        Assert.True(MusicTracks.IsKnown(id));
+        Assert.InRange(track.LoopSeconds, 20f, 35f);
+
+        double ratio = Rms(Synth.Render(MusicTracks.Preset(id)!)) / _actionRms.Value;
+        Assert.True(ratio is > 0.8 and < 1.2, $"{id} RMS is {ratio:F2}x the action theme");
+    }
+
+    [Fact]
+    public void LastStand_IsTheFastestOfTheTenseLevelTracks_AtBossTempo()
+    {
+        float lastStand = MusicTracks.Find(MusicTracks.LastStand)!.Bpm;
+
+        Assert.InRange(lastStand, 170f, 180f);
+        Assert.True(lastStand > MusicTracks.Find(MusicTracks.Armada)!.Bpm);
+        Assert.True(lastStand > MusicTracks.Find(MusicTracks.Frontier)!.Bpm);
     }
 
     [Theory]
@@ -153,7 +185,9 @@ public class MusicTrackTests
 
         Assert.Equal(MusicTracks.Map, campaign.Galaxy.Music);
         Assert.All(campaign.Levels.Values, l => Assert.True(MusicTracks.IsKnown(l.Environment.Music)));
-        Assert.Equal(4, campaign.Levels.Values.Select(l => l.Environment.Music).Distinct().Count());
+        Assert.Equal(7, campaign.Levels.Values.Select(l => l.Environment.Music).Distinct().Count());
+        Assert.Equal(MusicTracks.Armada, campaign.Levels[DefaultCampaign.IronholdBeltId].Environment.Music);
+        Assert.Equal(MusicTracks.LastStand, campaign.Levels[DefaultCampaign.AshfallCraterId].Environment.Music);
     }
 
     [Fact]

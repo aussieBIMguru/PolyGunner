@@ -4,6 +4,34 @@
 design), `docs/EDITOR_BRIEF.md` (the editor's) and `docs/DECISIONS.md` (every judgement call made while you were away).
 `docs/R4_PROGRESS.md` is the phase-by-phase log.*
 
+## After Round 7: rebalancing, the hangar scramble, three tense tracks, the bioweapon finale (5 Dec 2026)
+
+`dotnet build` 0 warnings, **591/591 tests**. Not watched in-game yet (you were running the game, so no smoke runs that would steal focus): run `--launch` to see the scramble.
+
+**Rebalancing**
+- **Rocks and skyscrapers in the path** (`ZoneScatter.Boulders` / `Skyscrapers`) are smaller (7.5–10.5 wide) and sit 4.5–7 off-centre, so one side always has more than half the box clear. In-path rocks come every fourth row (was third). Side rocks and towers keep their inner face outside the box. Hills sit 6 further out, so only their low base reaches in (go over).
+- **Dino:** its jaw stays open about 3.5 s per attack (a longer roar, then panting after the lava stream). The mouth takes 5 hits (was 8) and is bigger. It attacks every 3.5 s.
+- **Battlecruiser deck run:** guns on every other section for the first third, one per section to 70%, two per section only for the last stretch to the trench.
+- **Wingmates** who make it home are fully repaired for the next mission (`RunState.ClearLevel`). The clear screen says REPAIRED. Shot-down ones still sit one out.
+- **Chased wingmates** are safe for 2.5 s. In the rescue event the bandits hold fire until then (`RescueEvent.GraceSeconds`). In the dogfight, hits on a squad wingmate don't land until a rival has sat on its tail for `DogfightTuning.ChaseGraceSeconds`.
+- **Test Range** ends at 78% of the old goal (`DefaultCampaign.ShortenToGoal`); waves past the new goal are dropped.
+- **Training Bot:** 54 core hits (was 36), a 4.5 s window (was 5), drops every 1.3 s, 12-ball rings. Every 3.8 s it hurls a crate back at you (`ThrownCrate`: 2 hits to smash, 14 damage if it hits); from half health it throws two, aimed either side of you.
+
+**Hangar scramble** (`Scenes/LaunchScene.cs`, meshes `Meshes/HangarBayMeshes.cs`). Before the first mission of a run, after the briefing:
+- A klaxon sounds and "SCRAMBLE!" flashes. The squad lifts off the deck of the carrier's launch bay and taxis in formation, the lead at the back. The camera circles them while the blast doors part.
+- At 7.2 s the camera swings in behind the lead. The wingmates boost out 0.6 s apart, then the lead boosts last and the camera chases it out of the mouth into a white flash.
+- The level opens out of that flash (`LevelSessionOptions.LaunchArrival`) on a boost, with the three wingmates streaking ahead and climbing away. The roll call follows.
+- Radio lines run in the comms window. Fire skips to the flash.
+- It's on by default: campaign setting `launchSequence`, Squad and ship page → "Hangar launch before the first mission". `--launch [folder]` jumps straight to it.
+
+**Music** (`Audio/MusicTracks.cs`, new bass and drum styles `Hammer` and `Surge`):
+- **Dreadnought** (`armada`, 156 BPM, E minor with heroic major lifts): now Ironhold Belt, the armada level.
+- **Frontier** (`frontier`, 144 BPM, B minor): Frostfang Moon.
+- **Last Stand** (`last-stand`, 176 BPM, F minor; three 8-bar sections that each build): Ashfall Crater, the finale.
+- Nobody has listened to them yet.
+
+**Story:** Ashfall Crater is now the Fangs' final bioweapon. Hale's briefing says the Hydra was bred in the caldera and every colony falls if it gets off-world, and Kragg gloats. The lead closes with "No second chances."
+
 ## Round 7: obstacles, night and weather, smart bombs, a ship voice, six enemies, three bosses (5 Dec 2026, done while Gavin was away)
 
 `dotnet build` 0 warnings, **566/566 tests**. Smoke runs done (you OK'd them for this round): each new level and each new

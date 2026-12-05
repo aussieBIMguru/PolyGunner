@@ -80,6 +80,7 @@ internal sealed class SquadPanel : IDisposable
         ImGui.SeparatorText("Run");
         Widgets.Int(doc, "Starting lives##run", s.StartingLives, v => s.StartingLives = v, 1, 9);
         Widgets.Int(doc, "Starting bombs##run", s.StartingBombs, v => s.StartingBombs = v, 0, 9);
+        Widgets.Check(doc, "Hangar launch before the first mission##run", s.LaunchSequence, v => s.LaunchSequence = v);
     }
 
     /// <summary>Draws the preview: the lead's ship turning, and the four portraits.</summary>

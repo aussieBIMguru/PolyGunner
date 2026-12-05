@@ -52,6 +52,12 @@ public sealed record LevelSessionOptions
 
     /// <summary>False in an exported game: the debug keys (End, F7–F12, Backspace) do nothing.</summary>
     public bool DebugKeys { get; init; } = true;
+
+    /// <summary>
+    /// True when the level follows the hangar scramble (<see cref="LaunchScene"/>): it opens out of a white flash on a
+    /// boost, with the wingmates streaking ahead and peeling away before the roll call.
+    /// </summary>
+    public bool LaunchArrival { get; init; }
 }
 
 /// <summary>
@@ -164,6 +170,12 @@ public sealed class LevelScene : ILevelSession
     private float _sirenTimer;
     private float _outcomeTimer;
     private int _crashesCounted;
+
+    // ---- Out of the hangar scramble: the level opens on a white flash and a boost ------------------
+    private const float ArrivalSeconds = 2.6f;
+    private const float ArrivalFlashSeconds = 0.7f;
+    private static readonly Vector3[] _arrivalSlots = [new(-5f, 1.5f, 10f), new(5f, 1.5f, 13f), new(0f, 3f, 18f)];
+    private float _arrivalTime = -1f;
 
     // ---- The end: a boss fight (if the level has one), then the squad forms up and blasts off ------
     private readonly BossFight? _boss;
@@ -320,6 +332,10 @@ public sealed class LevelScene : ILevelSession
         _checkpointHealth = RunWingmateHealth();
         StartAt(_progress.CheckpointDistance);
         BeginLevel();
+        if (_options.LaunchArrival && _progress.CheckpointDistance <= 0f)
+        {
+            _arrivalTime = 0f;
+        }
         Console.WriteLine($"{_level.Level.Name}: {_rail.Length:0} units, {_props.Props.Count} props, {_combat.Script.Waves.Count} enemy waves, {_squad.Cues.Count} crew cues");
         Console.WriteLine(_audio?.IsAvailable == true ? "Audio: OpenAL ready" : "Audio: silent");
     }
@@ -339,6 +355,15 @@ public sealed class LevelScene : ILevelSession
 
         _time += deltaSeconds;
         _hitFlash = MathF.Max(0f, _hitFlash - (deltaSeconds * 4f));
+        if (_arrivalTime >= 0f)
+        {
+            if (_arrivalTime == 0f)
+            {
+                _combat.Sounds.Play(Sfx.Boost, 1f, 0.95f);
+            }
+
+            _arrivalTime += deltaSeconds;
+        }
 
         // Remember the state edges that trigger sounds.
         BoostMode boostBefore = _ship.BoostMode;
@@ -413,7 +438,8 @@ public sealed class LevelScene : ILevelSession
         }
 
         _chase.Update(deltaSeconds, _rail, _ship);
-        _environment.Update(deltaSeconds, _ship.RailDistance, _ship.BoostMode);
+        bool arrivalBoost = _arrivalTime is >= 0f and < 1.4f;
+        _environment.Update(deltaSeconds, _ship.RailDistance, arrivalBoost ? BoostMode.Boost : _ship.BoostMode);
         _weather.Update(deltaSeconds);
         if (_weather.ThunderNow)
         {
@@ -492,6 +518,7 @@ public sealed class LevelScene : ILevelSession
 
         DrawEnemies(flat, drawLimit);
         DrawWingmates(flat, drawLimit, viewProjection);
+        DrawLaunchArrival(flat);
         DrawPickups(flat, drawLimit);
         DrawProjectiles(flat, drawLimit);
         DrawExplosions(flat);
@@ -544,6 +571,44 @@ public sealed class LevelScene : ILevelSession
 
         _wipe.Draw(hud);
         DrawTitleCard(hud);
+
+        // Out of the hangar: the launch flash fades off the screen.
+        if (_arrivalTime is >= 0f and < ArrivalFlashSeconds)
+        {
+            float fade = 1f - (_arrivalTime / ArrivalFlashSeconds);
+            hud.Rect(0, 0, HudRenderer.CanvasWidth, HudRenderer.CanvasHeight, new Vector4(1f, 1f, 1f, fade * fade));
+        }
+    }
+
+    /// <summary>
+    /// Straight after the hangar scramble: the wingmates who launched first streak away ahead of the player on their
+    /// burners, spreading and climbing out of view before the roll call.
+    /// </summary>
+    private void DrawLaunchArrival(FlatRenderer flat)
+    {
+        if (_arrivalTime is < 0f or >= ArrivalSeconds || _squad is null)
+        {
+            return;
+        }
+
+        float t = _arrivalTime;
+        int slot = 0;
+        foreach (Wingmate wingmate in _squad.Wingmates)
+        {
+            if (wingmate.IsOut || slot >= _arrivalSlots.Length)
+            {
+                continue;
+            }
+
+            Vector3 s = _arrivalSlots[slot++];
+            float ahead = s.Z + (22f * t) + (26f * t * t);
+            var offset = new Vector2(_ship.Offset.X + (s.X * (1f + (0.8f * t))), _ship.Offset.Y + s.Y + (3.5f * t * t));
+            float at = _ship.RailDistance + ahead;
+            RailFrame frame = _rail.Evaluate(MathF.Min(at, _rail.Length));
+            Vector3 world = frame.ToWorld(offset);
+            Matrix4x4 model = Matrix4x4.CreateRotationX(0.12f + (0.08f * t)) * RailSpace.Orient(world, frame.Forward, frame.Up);
+            flat.Draw(_wingmateMeshes[wingmate.Member].Normal, model);
+        }
     }
 
     /// <summary>The boss's name over a health bar across the top of the screen, while the fight is on.</summary>

@@ -4,6 +4,7 @@ using PolyGunner.Engine.Core;
 using PolyGunner.Engine.Input;
 using PolyGunner.Engine.Rendering;
 using PolyGunner.Game.Audio;
+using PolyGunner.Game.Crew;
 using PolyGunner.Game.Data;
 using PolyGunner.Game.Hud;
 using PolyGunner.Game.Scenes;
@@ -59,6 +60,11 @@ public sealed class GameFlow : IScene
     public static GameFlow ForLevel(Campaign campaign, string levelId, AudioPlayer? audio, float startDistance = 0f, bool playtest = true) =>
         new(campaign, audio, levelId, startDistance, playtest);
 
+    /// <summary>A campaign run that skips the title, map and briefing and opens on the hangar scramble (the <c>--launch</c> launch).</summary>
+    public static GameFlow ForLaunch(Campaign campaign, AudioPlayer? audio) => new(campaign, audio, null, 0f, false) { _startWithLaunch = true };
+
+    private bool _startWithLaunch;
+
     /// <summary>True in an exported game: levels ignore the debug keys.</summary>
     public bool ReleaseMode { get; set; }
 
@@ -104,6 +110,11 @@ public sealed class GameFlow : IScene
         {
             Show(CreateSingleLevel);
         }
+        else if (_startWithLaunch)
+        {
+            _run = new RunState(_campaign.Info);
+            Show(CreateLaunch);
+        }
         else
         {
             Show(CreateTitle);
@@ -137,6 +148,15 @@ public sealed class GameFlow : IScene
 
         _current.Update(deltaSeconds, input);
         UpdateCalmMusic(deltaSeconds);
+
+        // The scramble ends on a white flash and the level opens out of it: no shutters in between.
+        if (_current is LaunchScene { IsDone: true })
+        {
+            Swap(CreateLaunchedLevel);
+            _wipe.SetClear();
+            return;
+        }
+
         Func<IScene>? next = NextAfter(_current);
         if (next is not null)
         {
@@ -217,7 +237,7 @@ public sealed class GameFlow : IScene
                 return AfterMap(map);
 
             case BriefingScene briefing when briefing.IsDone:
-                return _briefingOnly ? CreateFinished : CreateLevel;
+                return _briefingOnly ? CreateFinished : ShouldLaunch() ? CreateLaunch : CreateLevel;
 
             case TitleScene title when title.IsDone:
                 return StartRun;
@@ -317,7 +337,11 @@ public sealed class GameFlow : IScene
             ? new BriefingScene(_campaign, level, _campaign.Info.Settings, _sounds)
             : CreateFinished();
 
-    private IScene CreateLevel()
+    private IScene CreateLevel() => CreateLevel(launched: false);
+
+    private IScene CreateLaunchedLevel() => CreateLevel(launched: true);
+
+    private IScene CreateLevel(bool launched)
     {
         LevelFile? level = CurrentLevel();
         if (level is null)
@@ -325,8 +349,18 @@ public sealed class GameFlow : IScene
             return CreateMissingLevel();
         }
 
-        return CreateLevelSession(level, new LevelSessionOptions { Run = _run, Sounds = _sounds, DebugKeys = !ReleaseMode });
+        return CreateLevelSession(level, new LevelSessionOptions { Run = _run, Sounds = _sounds, DebugKeys = !ReleaseMode, LaunchArrival = launched });
     }
+
+    /// <summary>
+    /// True when the hangar scramble plays before this level: the first mission of a run, a rail level, and the
+    /// campaign has it switched on.
+    /// </summary>
+    private bool ShouldLaunch() =>
+        _run is { ClearedNodes.Count: 0 } run && run.Settings.LaunchSequence && CurrentLevel() is { Mode: LevelMode.Rail };
+
+    /// <summary>The squad scrambling out of the carrier's launch bay.</summary>
+    private IScene CreateLaunch() => new LaunchScene(SquadSetup.From(_run!.Settings), _sounds);
 
     /// <summary>The scene for a level, by how it plays: on the rail, or a free-flight dogfight.</summary>
     private ILevelSession CreateLevelSession(LevelFile level, LevelSessionOptions options) => level.Mode == LevelMode.Dogfight

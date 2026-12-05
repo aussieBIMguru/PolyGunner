@@ -22,6 +22,7 @@ Command line: `dotnet run --project src/PolyGunner [-- args]`. Tests: `dotnet te
 | *(none)* | The editor, on the last campaign you opened or `campaigns/Default` |
 | `--play [folder]` | A campaign from the title screen |
 | `--level <folder> <levelId> [--at d]` | One level on a loop, optionally from rail distance `d` |
+| `--launch [folder]` | A campaign run straight from the hangar scramble into the first mission |
 | `--export <campaign> <output> [title]` | Export a play-only game without opening the editor |
 | `--write-default-campaign <folder>` | Regenerate the shipped campaign from code |
 

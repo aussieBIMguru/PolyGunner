@@ -73,7 +73,7 @@ try
 
         GameFlow flow = launch.LevelId is { } levelId
             ? GameFlow.ForLevel(campaign, levelId, audio, launch.StartDistance)
-            : GameFlow.ForCampaign(campaign, audio);
+            : launch.Launch ? GameFlow.ForLaunch(campaign, audio) : GameFlow.ForCampaign(campaign, audio);
         flow.ReleaseMode = exported;
         flow.GameTitle = exported ? manifest!.Title : null;
         return flow;
@@ -149,7 +149,7 @@ static void Report(string title, Exception ex)
 }
 
 /// <summary>What the command line asked for.</summary>
-internal sealed record LaunchOptions(string? CampaignFolder, string? LevelId, float StartDistance, bool Editor = false)
+internal sealed record LaunchOptions(string? CampaignFolder, string? LevelId, float StartDistance, bool Editor = false, bool Launch = false)
 {
     /// <summary>Reads the launch mode; no arguments (or anything unrecognised) opens the editor.</summary>
     public static LaunchOptions Parse(string[] args)
@@ -157,6 +157,11 @@ internal sealed record LaunchOptions(string? CampaignFolder, string? LevelId, fl
         if (args.Length >= 1 && args[0] == "--play")
         {
             return new LaunchOptions(args.Length >= 2 ? args[1] : null, null, 0f);
+        }
+
+        if (args.Length >= 1 && args[0] == "--launch")
+        {
+            return new LaunchOptions(args.Length >= 2 ? args[1] : null, null, 0f, Launch: true);
         }
 
         if (args.Length >= 3 && args[0] == "--level")
