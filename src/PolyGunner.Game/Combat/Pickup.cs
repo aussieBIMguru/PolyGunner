@@ -13,6 +13,9 @@ public enum PickupKind
 
     /// <summary>Blue crystal: one laser tier up.</summary>
     LaserUpgrade,
+
+    /// <summary>Flashing red canister: one more smart bomb.</summary>
+    Bomb,
 }
 
 /// <summary>A pickup hanging in rail space, waiting to be flown through.</summary>

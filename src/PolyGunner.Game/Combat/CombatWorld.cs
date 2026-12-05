@@ -184,6 +184,75 @@ public sealed class CombatWorld
     /// <summary>Adds an enemy directly (tests, debugging, scripted events, bosses).</summary>
     public void Add(Enemy enemy) => _enemies.Add(enemy);
 
+    /// <summary>Damage a smart bomb does to everything in its reach.</summary>
+    public const int SmartBombDamage = 12;
+
+    /// <summary>Damage a smart bomb does to a boss or a big boss part (a dent, not a kill).</summary>
+    public const int SmartBombBossDamage = 5;
+
+    /// <summary>How far ahead of the player a smart bomb reaches (and this far behind).</summary>
+    public const float SmartBombReach = 220f, SmartBombBehind = 40f;
+
+    /// <summary>Smart bombs picked up since the scene last took them (<see cref="TakeBombsCollected"/>).</summary>
+    public int BombsCollected { get; private set; }
+
+    /// <summary>Hands over the smart bombs picked up since the last call (the run keeps the count).</summary>
+    public int TakeBombsCollected()
+    {
+        int bombs = BombsCollected;
+        BombsCollected = 0;
+        return bombs;
+    }
+
+    /// <summary>
+    /// Sets off a smart bomb: every enemy shot in the air fizzles, and every enemy in reach takes
+    /// <see cref="SmartBombDamage"/> (bosses and their tough parts <see cref="SmartBombBossDamage"/>, and only where they
+    /// can be hurt). Scenery obstacles are left alone. Returns how many enemies it destroyed.
+    /// </summary>
+    public int DetonateSmartBomb(PlayerShip ship)
+    {
+        Vector3 player = RailSpace.Of(ship);
+        for (int i = Projectiles.Count - 1; i >= 0; i--)
+        {
+            if (Projectiles[i].Owner == ProjectileOwner.Enemy)
+            {
+                Explosions.Spark(Projectiles[i].Position, Projectiles[i].Velocity * 0.3f, 0.8f);
+                Projectiles.RemoveAt(i);
+            }
+        }
+
+        int destroyed = 0;
+        foreach (Enemy enemy in _enemies)
+        {
+            float ahead = enemy.Position.Z - player.Z;
+            if (!enemy.IsHittable || EnemyKinds.IsObstacle(enemy.Kind) || ahead > SmartBombReach || ahead < -SmartBombBehind)
+            {
+                continue;
+            }
+
+            int damage = enemy is BossEnemy || enemy.IsTough ? SmartBombBossDamage : SmartBombDamage;
+            if (enemy.TakeDamage(damage))
+            {
+                destroyed++;
+            }
+            else if (!enemy.IsShielded && enemy.StopsShots)
+            {
+                Explosions.Spark(enemy.Position, enemy.Velocity, 1.2f);
+            }
+        }
+
+        // A ring of blasts sweeping out ahead of the ship.
+        for (int i = 0; i < 10; i++)
+        {
+            float angle = i * MathF.Tau / 10f;
+            var at = player + new Vector3(MathF.Cos(angle) * 9f, MathF.Sin(angle) * 6f, 30f + (i * 6f));
+            Explosions.Explode(at, new Vector3(0f, 0f, ship.Speed), 2.5f);
+        }
+
+        Sounds.Play(Sfx.SmartBomb);
+        return destroyed;
+    }
+
     /// <summary>
     /// Finds the deepest overlap between a sphere (the player) and anything solid in the fight: capital ship hulls,
     /// landed crates. Everything is in rail space; the normal points from the obstacle toward the sphere.
@@ -276,6 +345,7 @@ public sealed class CombatWorld
         Gun.Reset();
         Script.Reset(playerDistance);
         Hits = keepHits ? hits : 0;
+        BombsCollected = 0;
         if (!keepHits)
         {
             ShotsFired = 0;
@@ -749,9 +819,20 @@ public sealed class CombatWorld
                 ship.RestoreShield(Tuning.LargeShieldAmount);
                 Sounds.Play(Sfx.ShieldPickup, 1f, 0.8f);
                 break;
+            case PickupKind.Bomb:
+                BombsCollected++;
+                Sounds.Play(Sfx.BombPickup);
+                break;
             default:
+                LaserTier before = ship.LaserTier;
                 ship.UpgradeLaser();
                 Sounds.Play(Sfx.LaserUpgrade);
+                if (ship.LaserTier != before)
+                {
+                    // The ship's computer announces the new guns.
+                    Sounds.Play(ship.LaserTier == LaserTier.Hyper ? Sfx.VoiceHyperLasers : Sfx.VoiceTwinLasers);
+                }
+
                 break;
         }
     }

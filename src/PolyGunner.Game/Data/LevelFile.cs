@@ -39,6 +39,57 @@ public enum PropPlacementKind
 
     /// <summary>A tumbling rock hanging in the flight path (uniform scale).</summary>
     Asteroid,
+
+    /// <summary>A big rock on the ground to fly round (scale = width, height, depth).</summary>
+    Boulder,
+
+    /// <summary>A wide mound to fly round or over (scale = width, height, depth).</summary>
+    Hill,
+
+    /// <summary>A wide tower block whose windows light up at night (scale = width, height, depth).</summary>
+    Skyscraper,
+
+    /// <summary>A tunnel straddling the rail to fly through (scale = half-width, height, length).</summary>
+    Hangar,
+
+    /// <summary>A hangar tunnel with a door across its mouth that has to be shot open (scale as Hangar).</summary>
+    HangarDoor,
+
+    /// <summary>A gate across the path whose doors have to be shot open (scale = opening half-width, half-height).</summary>
+    ShootGate,
+
+    /// <summary>A gate that, once shot, opens and shuts on a rhythm (scale as ShootGate).</summary>
+    CycleGate,
+
+    /// <summary>A shutter wall that slides 75% in its arrow's direction as you near it; shoot to flip the arrow (scale as ShootGate).</summary>
+    Shutter,
+
+    /// <summary>A ground vent that blasts a column of lava up on a cycle (scale = column radius, height).</summary>
+    LavaPlume,
+}
+
+/// <summary>Facts about prop placement kinds.</summary>
+public static class PropPlacementKinds
+{
+    /// <summary>True for the obstacles that move or can be shot: they run as enemies, not scenery.</summary>
+    public static bool IsInteractive(PropPlacementKind kind) =>
+        kind is PropPlacementKind.HangarDoor or PropPlacementKind.ShootGate or PropPlacementKind.CycleGate
+            or PropPlacementKind.Shutter or PropPlacementKind.LavaPlume;
+
+    /// <summary>True for kinds centred on a box offset (X, Y) rather than standing on the ground.</summary>
+    public static bool IsBoxCentred(PropPlacementKind kind) =>
+        kind is PropPlacementKind.Gate or PropPlacementKind.CrossBar or PropPlacementKind.Asteroid
+            or PropPlacementKind.ShootGate or PropPlacementKind.CycleGate or PropPlacementKind.Shutter;
+
+    /// <summary>The enemy kind an interactive placement runs as.</summary>
+    public static EnemyKind ObstacleKind(PropPlacementKind kind) => kind switch
+    {
+        PropPlacementKind.HangarDoor => EnemyKind.HangarDoor,
+        PropPlacementKind.CycleGate => EnemyKind.CycleGate,
+        PropPlacementKind.Shutter => EnemyKind.Shutter,
+        PropPlacementKind.LavaPlume => EnemyKind.LavaPlume,
+        _ => EnemyKind.ShootGate,
+    };
 }
 
 /// <summary>What a procedural zone may put down.</summary>
@@ -64,6 +115,15 @@ public enum ScatterKind
 
     /// <summary>Capital ships lining the route, with guns, launchers and windows to shoot out.</summary>
     Armada,
+
+    /// <summary>Big boulders and hills, some in the flight path, to fly round.</summary>
+    Boulders,
+
+    /// <summary>A city: wide skyscrapers either side and now and then in the way (windows lit at night).</summary>
+    Skyscrapers,
+
+    /// <summary>Lava vents across the path that blast columns of lava up in turn.</summary>
+    LavaPlumes,
 }
 
 /// <summary>Kinds of scripted crew moment that can be placed.</summary>
@@ -200,6 +260,9 @@ public sealed record PropPlacement
 
     /// <summary>Per-axis scale; the meaning depends on the kind (see <see cref="PropPlacementKind"/>).</summary>
     public Vec3 Scale { get; set; } = new(1f, 1f, 1f);
+
+    /// <summary>A kind-specific option: a shutter's arrow (0 up, 1 down, 2 left, 3 right), a lava vent's timing offset.</summary>
+    public int Variant { get; set; }
 }
 
 /// <summary>An enemy wave: mirrors <see cref="Wave"/>.</summary>
@@ -290,6 +353,9 @@ public static class BossCatalog
         (AsteroidHarvester.Id, "Asteroid Harvester"),
         (Battlecruiser.Id, "Battlecruiser"),
         (RoboWarrior.Id, "Robo Warrior"),
+        (AstroSpider.Id, "Astro Spider"),
+        (UltraTank.Id, "Ultra Tank"),
+        (Hydra.Id, "Hydra"),
     ];
 
     /// <summary>The enemy kind whose mesh stands for a boss in the editor.</summary>
@@ -299,6 +365,9 @@ public static class BossCatalog
         AsteroidHarvester.Id => EnemyKind.Harvester,
         Battlecruiser.Id => EnemyKind.CruiserCore,
         RoboWarrior.Id => EnemyKind.RoboWarrior,
+        AstroSpider.Id => EnemyKind.AstroSpider,
+        UltraTank.Id => EnemyKind.UltraTank,
+        Hydra.Id => EnemyKind.Hydra,
         _ => EnemyKind.BossCore,
     };
 

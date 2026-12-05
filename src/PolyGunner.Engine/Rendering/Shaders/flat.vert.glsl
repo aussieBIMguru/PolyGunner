@@ -14,6 +14,7 @@ uniform vec3 uCameraPosition;            // world space, for the distance fade
 flat out vec3 vNormal;
 flat out vec4 vColour;
 out float vDistance;
+out vec3 vWorld;
 
 void main()
 {
@@ -32,5 +33,6 @@ void main()
     gl_Position = clip;
     vNormal = mat3(uModel) * aNormal;
     vColour = aColour;
-    vDistance = length((uModel * vec4(aPosition, 1.0)).xyz - uCameraPosition);
+    vWorld = (uModel * vec4(aPosition, 1.0)).xyz;
+    vDistance = length(vWorld - uCameraPosition);
 }

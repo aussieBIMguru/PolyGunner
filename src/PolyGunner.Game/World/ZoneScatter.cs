@@ -121,6 +121,86 @@ public static class ZoneScatter
         return props;
     }
 
+    /// <summary>
+    /// Big boulders off to either side, every third row one in the flight path tall enough that you go round it, and
+    /// now and then a wide hill to one side reaching into the path (round it or over it).
+    /// </summary>
+    public static List<Prop> Boulders(RailPath rail, float from, float to, int seed, float density, bool hasGround)
+    {
+        var props = new List<Prop>();
+        float spacing = 48f / Math.Clamp(density, 0.1f, 10f);
+        int row = 0;
+        for (float d = MathF.Max(from, 140f); d < MathF.Min(to, rail.Length - 60f); d += spacing, row++)
+        {
+            RailFrame frame = rail.Evaluate(d);
+            float yaw = PropField.YawFacing(frame) + (Hash.Unit(row, seed, 700) * MathF.Tau);
+            Vector3 foot = hasGround ? new Vector3(frame.Position.X, 0f, frame.Position.Z) : frame.Position - new Vector3(0f, 14f, 0f);
+
+            for (int i = 0; i < 2; i++)
+            {
+                float side = i == 0 ? -1f : 1f;
+                float lateral = side * (16f + (Hash.Unit(row, seed, 710 + i) * 30f));
+                float width = 9f + (Hash.Unit(row, seed, 720 + i) * 10f);
+                float height = width * (0.8f + (Hash.Unit(row, seed, 730 + i) * 0.6f));
+                props.Add(new Prop(PropKind.Boulder, d, foot + (frame.Right * lateral), yaw, new Vector3(width, height, width)));
+            }
+
+            if (row % 3 == 2)
+            {
+                float lateral = (Hash.Unit(row, seed, 740) - 0.5f) * 14f;
+                float width = 10f + (Hash.Unit(row, seed, 741) * 5f);
+                props.Add(new Prop(PropKind.Boulder, d + (spacing * 0.5f), foot + (frame.Right * lateral), yaw, new Vector3(width, 24f + (width * 0.4f), width)));
+            }
+
+            if (Hash.Unit(row, seed, 750) < 0.18f)
+            {
+                float side = Hash.Unit(row, seed, 751) < 0.5f ? -1f : 1f;
+                float width = 42f + (Hash.Unit(row, seed, 752) * 20f);
+                props.Add(new Prop(PropKind.Hill, d, foot + (frame.Right * side * (width * 0.42f)), PropField.YawFacing(frame),
+                    new Vector3(width, 13f + (Hash.Unit(row, seed, 753) * 9f), width * 0.7f)));
+            }
+        }
+
+        return props;
+    }
+
+    /// <summary>
+    /// A city: rows of wide skyscrapers of mixed heights either side, and every fourth row one standing in the flight
+    /// path to swing round. (Windows light up in a dark level.)
+    /// </summary>
+    public static List<Prop> Skyscrapers(RailPath rail, float from, float to, int seed, float density, bool hasGround)
+    {
+        var props = new List<Prop>();
+        float spacing = 34f / Math.Clamp(density, 0.1f, 10f);
+        int row = 0;
+        for (float d = MathF.Max(from, 140f); d < MathF.Min(to, rail.Length - 60f); d += spacing, row++)
+        {
+            RailFrame frame = rail.Evaluate(d);
+            float yaw = PropField.YawFacing(frame);
+            Vector3 foot = hasGround ? new Vector3(frame.Position.X, 0f, frame.Position.Z) : frame.Position - new Vector3(0f, 30f, 0f);
+
+            for (int i = 0; i < 4; i++)
+            {
+                float side = (i & 1) == 0 ? -1f : 1f;
+                float lateral = side * (19f + ((i >> 1) * 22f) + (Hash.Unit(row, seed, 800 + i) * 8f));
+                float width = 10f + (Hash.Unit(row, seed, 810 + i) * 9f);
+                float height = 28f + (Hash.Unit(row, seed, 820 + i) * 70f);
+                props.Add(new Prop(PropKind.Skyscraper, d + (Hash.Unit(row, seed, 830 + i) * spacing * 0.5f), foot + (frame.Right * lateral), yaw,
+                    new Vector3(width, height, width)) { Phase = Hash.Unit(row, seed, 840 + i) });
+            }
+
+            if (row % 4 == 3)
+            {
+                float lateral = (Hash.Unit(row, seed, 850) - 0.5f) * 12f;
+                float width = 10f + (Hash.Unit(row, seed, 851) * 4f);
+                props.Add(new Prop(PropKind.Skyscraper, d + (spacing * 0.5f), foot + (frame.Right * lateral), yaw,
+                    new Vector3(width, 60f + (Hash.Unit(row, seed, 852) * 30f), width)) { Phase = Hash.Unit(row, seed, 853) });
+            }
+        }
+
+        return props;
+    }
+
     private static Prop Rock(float at, Vector3 position, float size, int cluster, int seed, int i) =>
         new(PropKind.Asteroid, at, position, 0f, new Vector3(size))
         {

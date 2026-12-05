@@ -12,4 +12,9 @@
     <InternalsVisibleTo Include="PolyGunner.Tests" />
   </ItemGroup>
 
+  <!-- The ship computer's voice clips (made by tools/voicegen), embedded so exports need no extra files. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Audio\Voice\*.wav" LogicalName="Voice.%(Filename).wav" />
+  </ItemGroup>
+
 </Project>

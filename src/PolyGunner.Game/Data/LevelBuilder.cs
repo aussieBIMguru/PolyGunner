@@ -1,5 +1,7 @@
 using System.Numerics;
+using PolyGunner.Game.Combat;
 using PolyGunner.Game.Crew;
+using PolyGunner.Game.Meshes;
 using PolyGunner.Game.Enemies;
 using PolyGunner.Game.Flight;
 using PolyGunner.Game.World;
@@ -48,6 +50,12 @@ public static class LevelBuilder
         PropPlacementKind.RiseTower => new Vector3(5f, 18f, 5f),
         PropPlacementKind.CrossBar => new Vector3(26f, 1.8f, 1.6f),
         PropPlacementKind.Asteroid => new Vector3(5f),
+        PropPlacementKind.Boulder => new Vector3(14f, 20f, 14f),
+        PropPlacementKind.Hill => new Vector3(54f, 20f, 40f),
+        PropPlacementKind.Skyscraper => new Vector3(16f, 64f, 16f),
+        PropPlacementKind.Hangar or PropPlacementKind.HangarDoor => new Vector3(15f, 22f, 90f),
+        PropPlacementKind.ShootGate or PropPlacementKind.CycleGate or PropPlacementKind.Shutter => new Vector3(9f, 6.5f, 1f),
+        PropPlacementKind.LavaPlume => new Vector3(3.5f, 30f, 1f),
         _ => new Vector3(11f, 8f, 1f), // gate: half-size of an opening a little bigger than the screen box
     };
 
@@ -149,10 +157,60 @@ public static class LevelBuilder
             {
                 props.AddRange(ZoneScatter.Asteroids(rail, from, to, zone.Seed, zone.Density));
             }
+
+            if (zone.Kinds.Contains(ScatterKind.Boulders))
+            {
+                props.AddRange(ZoneScatter.Boulders(rail, from, to, zone.Seed, zone.Density, hasGround));
+            }
+
+            if (zone.Kinds.Contains(ScatterKind.Skyscrapers))
+            {
+                props.AddRange(ZoneScatter.Skyscrapers(rail, from, to, zone.Seed, zone.Density, hasGround));
+            }
         }
 
-        props.AddRange(level.Placements.Props.Select(p => ToProp(p, rail, hasGround)));
+        // Interactive obstacles run as enemies (see BuildWaves); a hangar door still brings its tunnel as scenery.
+        foreach (PropPlacement placement in level.Placements.Props)
+        {
+            if (placement.Kind == PropPlacementKind.HangarDoor)
+            {
+                props.Add(ToProp(placement with { Kind = PropPlacementKind.Hangar }, rail, hasGround));
+            }
+            else if (!PropPlacementKinds.IsInteractive(placement.Kind))
+            {
+                props.Add(ToProp(placement, rail, hasGround));
+            }
+        }
+
         return props;
+    }
+
+    /// <summary>
+    /// The enemy wave that puts an interactive obstacle in place: it triggers <see cref="Obstacles.SpawnAhead"/> before
+    /// the obstacle's spot, so it's standing there before it comes into view.
+    /// </summary>
+    public static Wave ObstacleWave(PropPlacement placement, RailPath rail)
+    {
+        float at = Math.Clamp(placement.At, 0f, rail.Length);
+        Vector3 size = DefaultSize(placement.Kind) * placement.Scale.ToVector3();
+        Vector2 offset = new(placement.X, placement.Y);
+        float spawnAt = at;
+        if (placement.Kind == PropPlacementKind.HangarDoor)
+        {
+            // The door fills the tunnel's mouth, at the near end, standing on the ground.
+            spawnAt = Math.Max(0f, at - (size.Z * 0.5f));
+            float halfHeight = size.Y * LandmarkMeshes.HangarOpeningHeight * 0.5f;
+            offset = new Vector2(placement.X, RailSpace.GroundY(rail, spawnAt) + placement.Y + halfHeight);
+            size = new Vector3(size.X * LandmarkMeshes.HangarOpeningWidth, halfHeight, 1f);
+        }
+
+        return new Wave(spawnAt - Obstacles.SpawnAhead, PropPlacementKinds.ObstacleKind(placement.Kind))
+        {
+            Offset = offset,
+            Ahead = Obstacles.SpawnAhead,
+            Size = size,
+            Variant = placement.Variant,
+        };
     }
 
     /// <summary>Places one prop in the world from its rail-space placement.</summary>
@@ -164,7 +222,7 @@ public static class LevelBuilder
         Vector3 scale = DefaultSize(placement.Kind) * placement.Scale.ToVector3();
 
         Vector3 position;
-        if (placement.Kind is PropPlacementKind.Gate or PropPlacementKind.CrossBar or PropPlacementKind.Asteroid)
+        if (PropPlacementKinds.IsBoxCentred(placement.Kind))
         {
             position = frame.ToWorld(new Vector2(placement.X, placement.Y));
         }
@@ -204,6 +262,42 @@ public static class LevelBuilder
         {
             (float from, float to) = zone.Span(limit);
             waves.AddRange(ArmadaWaves(from, to, zone.Seed, zone.Density));
+        }
+
+        foreach (ScatterZone zone in level.Placements.ScatterZones.Where(z => z.Kinds.Contains(ScatterKind.LavaPlumes)))
+        {
+            (float from, float to) = zone.Span(limit);
+            waves.AddRange(LavaPlumeWaves(from, to, zone.Seed, zone.Density));
+        }
+
+        waves.AddRange(level.Placements.Props.Where(p => PropPlacementKinds.IsInteractive(p.Kind)).Select(p => ObstacleWave(p, rail)));
+        return waves;
+    }
+
+    /// <summary>
+    /// A lava-plume zone's vents, as waves: a row of two or three across the path every 90 units (divided by density),
+    /// each vent out of step with its neighbours so there's always a way through.
+    /// </summary>
+    public static List<Wave> LavaPlumeWaves(float from, float to, int seed, float density)
+    {
+        var waves = new List<Wave>();
+        float spacing = 90f / Math.Clamp(density, 0.1f, 10f);
+        int row = 0;
+        for (float d = MathF.Max(from, Obstacles.SpawnAhead) + (spacing * 0.5f); d < to; d += spacing, row++)
+        {
+            int vents = 2 + (int)(Hash.Unit(row, seed, 600) * 2f);
+            float shift = (Hash.Unit(row, seed, 601) - 0.5f) * 6f;
+            for (int i = 0; i < vents; i++)
+            {
+                float x = ((i - ((vents - 1) * 0.5f)) * 8f) + shift;
+                waves.Add(new Wave(d - Obstacles.SpawnAhead, EnemyKind.LavaPlume)
+                {
+                    Offset = new Vector2(x, 0f),
+                    Ahead = Obstacles.SpawnAhead + (i * 4f),
+                    Size = new Vector3(3.2f + (Hash.Unit(row, seed, 610 + i) * 1.2f), 30f, 1f),
+                    Variant = (row * 3) + (i * 2) + 1,
+                });
+            }
         }
 
         return waves;
@@ -290,6 +384,10 @@ public static class LevelBuilder
         PropPlacementKind.RiseTower => PropKind.RiseTower,
         PropPlacementKind.CrossBar => PropKind.CrossBar,
         PropPlacementKind.Asteroid => PropKind.Asteroid,
+        PropPlacementKind.Boulder => PropKind.Boulder,
+        PropPlacementKind.Hill => PropKind.Hill,
+        PropPlacementKind.Skyscraper => PropKind.Skyscraper,
+        PropPlacementKind.Hangar or PropPlacementKind.HangarDoor => PropKind.Hangar,
         _ => PropKind.Pillar,
     };
 }

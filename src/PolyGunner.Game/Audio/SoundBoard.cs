@@ -37,7 +37,10 @@ public sealed class SoundBoard
 
         foreach ((Sfx sound, SfxPreset preset) in GameSounds.Presets)
         {
-            _ids[sound] = player.Load(preset);
+            // The ship computer speaks with its recorded voice when the clip is there, else the synth chirp stands in.
+            _ids[sound] = GameSounds.VoiceClips.TryGetValue(sound, out string? clipName) && VoiceClips.Load(clipName) is { } clip
+                ? player.Load(clip.Samples, clip.SampleRate)
+                : player.Load(preset);
         }
 
         _engineLoop = player.StartLoop(player.Load(GameSounds.EngineLoop), volume: 0f);

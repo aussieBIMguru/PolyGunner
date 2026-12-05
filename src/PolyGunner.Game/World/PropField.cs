@@ -31,6 +31,18 @@ public enum PropKind
 
     /// <summary>A tumbling rock centred on its position.</summary>
     Asteroid,
+
+    /// <summary>A big rock on the ground - fly round it.</summary>
+    Boulder,
+
+    /// <summary>A wide mound - round it or over it.</summary>
+    Hill,
+
+    /// <summary>A wide tower block with windows (lit at night).</summary>
+    Skyscraper,
+
+    /// <summary>A tunnel straddling the rail - fly through it.</summary>
+    Hangar,
 }
 
 /// <summary>
@@ -64,7 +76,18 @@ public readonly record struct Prop(PropKind Kind, float RailDistance, Vector3 Po
         PropKind.Gate => TerrainMeshes.GateBoxes,
         PropKind.CrossBar => TerrainMeshes.CentredBoxes,
         PropKind.Asteroid => TerrainMeshes.AsteroidBoxes,
+        PropKind.Boulder => LandmarkMeshes.BoulderBoxes,
+        PropKind.Hill => LandmarkMeshes.HillBoxes,
+        PropKind.Hangar => LandmarkMeshes.HangarBoxes,
         _ => TerrainMeshes.PillarBoxes,
+    };
+
+    /// <summary>How far along the rail the prop reaches either side of <see cref="RailDistance"/> (a rough bound).</summary>
+    public float Reach => Kind switch
+    {
+        PropKind.Hangar => (Scale.Z * 0.5f) + 2f,
+        PropKind.Hill or PropKind.Boulder or PropKind.Skyscraper => (MathF.Max(Scale.X, Scale.Z) * 0.75f) + 2f,
+        _ => 0f,
     };
 
     /// <summary>Model matrix for rendering (still props, or a moving one at time 0).</summary>
@@ -137,10 +160,17 @@ public sealed class PropField
     public PropField(IEnumerable<Prop> props)
     {
         _props = [.. props.OrderBy(p => p.RailDistance)];
+        MaxReach = _props.Length == 0 ? 0f : _props.Max(p => p.Reach);
     }
 
     /// <summary>All props in rail order.</summary>
     public IReadOnlyList<Prop> Props => _props;
+
+    /// <summary>
+    /// The furthest any prop reaches along the rail from where it's filed (a long hangar), so draw and collision ranges
+    /// can widen to catch it.
+    /// </summary>
+    public float MaxReach { get; }
 
     /// <summary>
     /// Props whose rail distance lies in [<paramref name="from"/>, <paramref name="to"/>].
@@ -165,13 +195,13 @@ public sealed class PropField
     public bool TryCollide(Vector3 centre, float radius, float railDistance, out CollisionHit deepest, out Prop prop, float time = 0f)
     {
         // Props can be wide (arches are ~25 units across) but are only a few units deep along the rail.
-        const float BroadPhase = 20f;
+        float broadPhase = MathF.Max(20f, MaxReach);
 
         deepest = default;
         prop = default;
         bool found = false;
 
-        foreach (Prop unposed in Range(railDistance - BroadPhase, railDistance + BroadPhase))
+        foreach (Prop unposed in Range(railDistance - broadPhase, railDistance + broadPhase))
         {
             Prop candidate = unposed.At(time);
             foreach (Box3 box in candidate.Boxes)

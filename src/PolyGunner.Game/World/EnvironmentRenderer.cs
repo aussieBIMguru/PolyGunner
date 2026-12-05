@@ -52,11 +52,11 @@ public sealed class EnvironmentRenderer : IDisposable
     public bool HasGround => _environment.Ground.Mode == GroundMode.Planet;
 
     /// <summary>What to clear the frame to behind the dome.</summary>
-    public Vector3 ClearColour => SkyMeshes.SkyColourAt(_environment.Sky, 0f);
+    public Vector3 ClearColour => SkyMeshes.SkyColourAt(_environment.EffectiveSky(), 0f);
 
     /// <summary>The distance fade for this environment, or null.</summary>
     public DistanceFade? Fade =>
-        HexColour.TryParse(_environment.Sky.FadeColour, out Vector3 colour)
+        HexColour.TryParse(_environment.EffectiveSky().FadeColour, out Vector3 colour)
             ? new DistanceFade(colour, _environment.CullDistance * Math.Clamp(_environment.Sky.FadeStart, 0f, 0.98f), _environment.CullDistance)
             : null;
 
@@ -153,9 +153,10 @@ public sealed class EnvironmentRenderer : IDisposable
             _groundShimmer = _groundPatch.Shimmer is { } shimmer ? Upload(shimmer) : null;
         }
 
-        if (env.Sky.Mode != SkyMode.Off)
+        SkyData sky = env.EffectiveSky();
+        if (sky.Mode != SkyMode.Off)
         {
-            _dome = Upload(SkyMeshes.Dome(env.Sky));
+            _dome = Upload(SkyMeshes.Dome(sky));
         }
 
         if (env.Stars is { } stars)
@@ -176,7 +177,7 @@ public sealed class EnvironmentRenderer : IDisposable
         Vector3 right = Vector3.Normalize(Vector3.Cross(forward, Vector3.UnitY));
         foreach (BackdropItem item in env.Backdrop.Take(EnvironmentData.MaxBackdrop))
         {
-            BackdropDraw? draw = BackdropDraw.Create(item, forward, right, env.Sky, Upload);
+            BackdropDraw? draw = BackdropDraw.Create(item, forward, right, sky, Upload);
             if (draw is not null)
             {
                 _backdrop.Add(draw);

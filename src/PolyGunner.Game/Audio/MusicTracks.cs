@@ -159,6 +159,15 @@ public static class MusicTracks
     /// <summary>"Steel Ronin": the Robo Warrior boss theme (the campaign finale).</summary>
     public const string BossWarrior = "boss-warrior";
 
+    /// <summary>"Silk Trap": the Astro Spider boss theme.</summary>
+    public const string BossSpider = "boss-spider";
+
+    /// <summary>"Iron Treads": the Ultra Tank boss theme.</summary>
+    public const string BossTank = "boss-tank";
+
+    /// <summary>"Three Heads": the Hydra boss theme.</summary>
+    public const string BossHydra = "boss-hydra";
+
     private static readonly Dictionary<string, Lazy<SfxPreset>> _presets;
 
     static MusicTracks()
@@ -175,6 +184,9 @@ public static class MusicTracks
             GrinderTrack(),
             TrenchRunTrack(),
             SteelRoninTrack(),
+            SilkTrapTrack(),
+            IronTreadsTrack(),
+            ThreeHeadsTrack(),
         ];
         _presets = All.ToDictionary(t => t.Id, t => new Lazy<SfxPreset>(() => Build(t)), StringComparer.OrdinalIgnoreCase);
     }
@@ -208,6 +220,9 @@ public static class MusicTracks
         "asteroid-harvester" => BossHarvester,
         "battlecruiser" => BossCruiser,
         "robo-warrior" => BossWarrior,
+        "astro-spider" => BossSpider,
+        "ultra-tank" => BossTank,
+        "hydra" => BossHydra,
         _ => null,
     };
 
@@ -654,6 +669,156 @@ public static class MusicTracks
             ArpVolume = 0.07f,
             Stabs = [0, 3, 6, 10],
             StabVolume = 0.05f,
+            LeadDuty = 0.25f,
+            LeadVolume = 0.27f,
+        };
+    }
+
+    /// <summary>
+    /// "Silk Trap": 168 BPM in D minor with a flat second (Dm–Eb), 16 bars. Grinding detuned bass and robotic
+    /// syncopated drums under a skittering lead that keeps snapping back to the root. The Astro Spider.
+    /// </summary>
+    private static MusicTrack SilkTrapTrack()
+    {
+        string[] dm = ["D3", "F3", "A3", "D4"];
+        string[] eb = ["Eb3", "G3", "Bb3", "Eb4"];
+        string[] c = ["C3", "E3", "G3", "C4"];
+        string[] bb = ["D3", "F3", "Bb3", "D4"];
+        string[] a = ["E3", "A3", "C#4", "E4"];
+        string[] gm = ["D3", "G3", "Bb3", "D4"];
+        return new MusicTrack(
+            BossSpider, "Silk Trap", "168 BPM, D minor with a flat second. Creepy, skittering and mechanical; the Astro Spider boss.", 168f,
+            [
+                ("D2", dm), ("Eb2", eb), ("D2", dm), ("C2", c), ("Bb1", bb), ("Bb1", bb), ("A1", a), ("A1", a),
+                ("D2", dm), ("D2", dm), ("Eb2", eb), ("D2", dm), ("Bb1", bb), ("G1", gm), ("A1", a), ("A1", a),
+            ],
+            [
+                "D5:2 F5:2 A5:2 D6:2 C#6:2 D6:2 A5:4",
+                "Eb6:4 D6:2 A5:2 F5:4 E5:4",
+                "D5:2 F5:2 A5:2 D6:2 Eb6:2 D6:2 A5:4",
+                "C6:4 Bb5:2 A5:2 G5:4 E5:4",
+                "F5:3 A5:3 D6:2 F6:6 E6:2",
+                "D6:4 C6:2 A5:2 Bb5:8",
+                "A5:2 R:2 A5:2 R:2 C#6:2 E6:2 G6:4",
+                "F6:2 E6:2 D6:2 C#6:2 A5:8",
+                "D6:1 E6:1 F6:1 A6:1 D6:4 R:2 D6:2 Eb6:4",
+                "D6:4 A5:2 F5:2 D5:8",
+                "Eb6:2 D6:2 Bb5:2 G5:2 Bb5:4 Eb6:4",
+                "D6:6 C6:2 A5:8",
+                "Bb5:2 D6:2 F6:2 Bb6:2 A6:4 F6:4",
+                "G6:4 F6:2 D6:2 Bb5:4 G5:4",
+                "A5:2 C#6:2 E6:2 A6:2 G6:2 F6:2 E6:2 C#6:2",
+                "D6:2 R:2 A5:2 R:2 F5:2 E5:2 C#5:2 A4:2",
+            ])
+        {
+            Bass = BassStyle.Grind,
+            Drums = DrumStyle.Machine,
+            ArpStep = 1,
+            ArpVolume = 0.07f,
+            ArpPattern = [0, 2, 1, 3, 0, 2, 1, 3, 3, 1, 2, 0, 3, 1, 2, 0],
+            LeadDuty = 0.125f,
+            LeadVolume = 0.27f,
+        };
+    }
+
+    /// <summary>
+    /// "Iron Treads": 132 BPM in E minor, 16 bars. Slow and crushing: a galloping bass, industrial clanks and a
+    /// marching lead that stomps up the chord. The Ultra Tank.
+    /// </summary>
+    private static MusicTrack IronTreadsTrack()
+    {
+        string[] em = ["E3", "G3", "B3", "E4"];
+        string[] c = ["C3", "E3", "G3", "C4"];
+        string[] d = ["D3", "F#3", "A3", "D4"];
+        string[] b = ["B2", "D#3", "F#3", "B3"];
+        string[] am = ["A3", "C4", "E4", "A4"];
+        return new MusicTrack(
+            BossTank, "Iron Treads", "132 BPM, E minor. Heavy, grinding and unstoppable; the Ultra Tank boss.", 132f,
+            [
+                ("E1", em), ("E1", em), ("C2", c), ("D2", d), ("E1", em), ("E1", em), ("C2", c), ("B1", b),
+                ("A1", am), ("A1", am), ("E1", em), ("E1", em), ("C2", c), ("D2", d), ("B1", b), ("B1", b),
+            ],
+            [
+                "E5:4 R:2 E5:2 G5:4 B5:4",
+                "A5:2 G5:2 F#5:4 E5:8",
+                "C6:4 R:2 C6:2 B5:4 G5:4",
+                "A5:4 F#5:4 D5:8",
+                "E5:2 E5:2 G5:2 B5:2 E6:6 D6:2",
+                "B5:4 G5:2 E5:2 B4:8",
+                "C6:4 E6:4 G6:4 E6:4",
+                "F#6:4 D#6:4 B5:8",
+                "A5:6 C6:2 E6:4 A6:4",
+                "G6:4 E6:4 C6:8",
+                "B5:6 G5:2 E5:4 B5:4",
+                "E6:8 D6:4 B5:4",
+                "C6:2 E6:2 G6:2 C6:2 E6:4 G6:4",
+                "F#6:2 A6:2 D6:2 F#6:2 A6:8",
+                "B6:4 A6:2 F#6:2 D#6:4 B5:4",
+                "B5:2 R:2 B5:2 R:2 D#6:2 F#6:2 A6:2 B6:2",
+            ])
+        {
+            Bass = BassStyle.Gallop,
+            Drums = DrumStyle.Industrial,
+            ArpStep = 2,
+            ArpVolume = 0.05f,
+            PadVolume = 0.04f,
+            Stabs = [0, 6, 12],
+            StabVolume = 0.06f,
+            LeadDuty = 0.5f,
+            LeadVolume = 0.28f,
+        };
+    }
+
+    /// <summary>
+    /// "Three Heads": 176 BPM in C minor, 16 bars. Octave bass, boss drums and stabs, the lead answering itself in
+    /// a harmony line a third up, like heads snapping in turn. The Hydra.
+    /// </summary>
+    private static MusicTrack ThreeHeadsTrack()
+    {
+        string[] cm = ["C3", "Eb3", "G3", "C4"];
+        string[] ab = ["Eb3", "Ab3", "C4", "Eb4"];
+        string[] bb = ["D3", "F3", "Bb3", "D4"];
+        string[] g = ["D3", "G3", "B3", "D4"];
+        string[] fm = ["C3", "F3", "Ab3", "C4"];
+        return new MusicTrack(
+            BossHydra, "Three Heads", "176 BPM, C minor. Savage and lunging; the Hydra boss.", 176f,
+            [
+                ("C2", cm), ("C2", cm), ("Ab1", ab), ("Bb1", bb), ("C2", cm), ("C2", cm), ("Ab1", ab), ("G1", g),
+                ("F1", fm), ("F1", fm), ("C2", cm), ("C2", cm), ("Ab1", ab), ("Bb1", bb), ("G1", g), ("G1", g),
+            ],
+            [
+                "C5:2 Eb5:2 G5:2 C6:2 Bb5:4 G5:4",
+                "Ab5:4 G5:2 Eb5:2 C5:8",
+                "Ab5:2 C6:2 Eb6:2 Ab6:2 G6:4 Eb6:4",
+                "F6:4 D6:4 Bb5:8",
+                "C6:3 G5:3 C6:2 Eb6:6 D6:2",
+                "C6:4 Bb5:2 G5:2 Eb5:8",
+                "Ab5:2 Bb5:2 C6:2 Eb6:2 F6:4 Eb6:4",
+                "D6:2 B5:2 G5:2 B5:2 D6:2 F6:2 G6:4",
+                "Ab6:6 G6:2 F6:4 C6:4",
+                "Ab5:2 C6:2 F6:2 Ab6:2 G6:8",
+                "G6:4 Eb6:2 C6:2 G5:4 C6:4",
+                "Eb6:2 D6:2 C6:2 Bb5:2 C6:8",
+                "Eb6:4 Ab6:4 C7:4 Ab6:4",
+                "Bb6:4 F6:4 D6:8",
+                "B5:2 D6:2 G6:2 B6:2 Ab6:2 G6:2 F6:2 D6:2",
+                "G6:2 R:2 G6:2 R:2 B5:2 D6:2 F6:2 G6:2",
+            ])
+        {
+            Bass = BassStyle.Octave,
+            Drums = DrumStyle.Boss,
+            ArpStep = 1,
+            ArpVolume = 0.06f,
+            Stabs = [0, 3, 8, 11],
+            StabVolume = 0.05f,
+            Harmony =
+            [
+                "R:8 Eb5:4 Bb4:4", "C5:4 Bb4:2 G4:2 Eb4:8", "R:8 Bb5:4 G5:4", "Ab5:4 F5:4 D5:8",
+                "R:8 G5:6 F5:2", "Eb5:4 D5:2 Bb4:2 G4:8", "R:8 Ab5:4 G5:4", "F5:2 D5:2 B4:2 D5:2 F5:2 Ab5:2 B5:4",
+                "C6:6 Bb5:2 Ab5:4 F5:4", "R:8 Bb5:8", "Bb5:4 G5:2 Eb5:2 Eb5:4 G5:4", "G5:2 F5:2 Eb5:2 D5:2 Eb5:8",
+                "C6:4 Eb6:4 Ab6:4 Eb6:4", "F6:4 D6:4 Bb5:8", "R:8 F6:2 Eb6:2 D6:2 B5:2", "B5:2 R:2 B5:2 R:2 G5:2 B5:2 D6:2 B5:2",
+            ],
+            HarmonyVolume = 0.13f,
             LeadDuty = 0.25f,
             LeadVolume = 0.27f,
         };

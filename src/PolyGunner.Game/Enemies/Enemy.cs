@@ -125,6 +125,101 @@ public enum EnemyKind
 
     /// <summary>A katana slash: a line of energy flying at the player at the blade's angle.</summary>
     SlashWave,
+
+    // ---- Round 7 enemies (placeable) ------------------------------------------------------------
+
+    /// <summary>A quick stealth fighter that keeps pace, phasing in and out of sight and firing while visible.</summary>
+    StealthShip,
+
+    /// <summary>A ground tank that keeps pace in formation and fires missiles; a weak point on its back shows now and then.</summary>
+    MissileTank,
+
+    /// <summary>A butterfly-winged fighter that throws plasma rings.</summary>
+    Butterfly,
+
+    /// <summary>A tumbling asteroid with a missile installation bolted on.</summary>
+    MissileAsteroid,
+
+    /// <summary>A heavy helicopter with a wide rotor that lunges at the player to cut them with it.</summary>
+    Helicopter,
+
+    /// <summary>A hopping robot dinosaur that spits lava streams; its mouth is the weak point when open.</summary>
+    Dino,
+
+    /// <summary>A flashing armoured ground tank that takes a few hits and always drops a smart bomb.</summary>
+    BombTank,
+
+    // ---- Round 7 enemy pieces (spawned, never placed) -------------------------------------------
+
+    /// <summary>The missile tank's rear weak point.</summary>
+    TankWeakPoint,
+
+    /// <summary>The missile installation on a missile asteroid.</summary>
+    AsteroidLauncher,
+
+    /// <summary>The dinosaur's mouth: its weak point, open only now and then.</summary>
+    DinoMouth,
+
+    /// <summary>A spare kind for a piece of a Round 7 enemy.</summary>
+    EnemyPart,
+
+    // ---- Round 7 interactive obstacles (placed as props, run as enemies) ------------------------
+
+    /// <summary>A gate whose door must be shot open (it stays open).</summary>
+    ShootGate,
+
+    /// <summary>A gate that, once shot, cycles open and closed.</summary>
+    CycleGate,
+
+    /// <summary>The door at the mouth of a hangar tunnel: shoot it open.</summary>
+    HangarDoor,
+
+    /// <summary>A shutter wall with an arrow; it opens about 75% in the arrow's direction as you near it. Shoot to reverse.</summary>
+    Shutter,
+
+    /// <summary>A vent in the ground that blasts a column of lava up on a cycle.</summary>
+    LavaPlume,
+
+    // ---- Round 7 bosses and their pieces ---------------------------------------------------------
+
+    /// <summary>The Astro Spider boss's body.</summary>
+    AstroSpider,
+
+    /// <summary>One of the Astro Spider's eight legs.</summary>
+    SpiderLeg,
+
+    /// <summary>The Astro Spider's core (hurt only once it has fallen).</summary>
+    SpiderCore,
+
+    /// <summary>A spare kind for another piece of the Astro Spider.</summary>
+    SpiderPart,
+
+    /// <summary>The Ultra Tank boss's hull.</summary>
+    UltraTank,
+
+    /// <summary>One of the Ultra Tank's three conic ships.</summary>
+    TankCone,
+
+    /// <summary>One of the Ultra Tank's three plasma/missile launchers under the cones.</summary>
+    TankLauncher,
+
+    /// <summary>A spare kind for another piece of the Ultra Tank.</summary>
+    TankPart,
+
+    /// <summary>The Hydra boss's body.</summary>
+    Hydra,
+
+    /// <summary>One of the Hydra's three heads.</summary>
+    HydraHead,
+
+    /// <summary>The Hydra's tail (a sweeping hazard).</summary>
+    HydraTail,
+
+    /// <summary>A spare kind for another piece of the Hydra (its back weak point).</summary>
+    HydraPart,
+
+    /// <summary>The shootable lock or arrow on a gate, hangar door or shutter.</summary>
+    ObstacleLock,
 }
 
 /// <summary>Facts about enemy kinds the editor and validator need.</summary>
@@ -132,13 +227,19 @@ public static class EnemyKinds
 {
     /// <summary>True if the kind can be placed as a wave (not a puppet, a test target or a piece of something else).</summary>
     public static bool IsPlaceable(EnemyKind kind) =>
-        kind < EnemyKind.TrainingBot &&
-        kind is not (EnemyKind.Bandit or EnemyKind.Dummy or EnemyKind.Missile or EnemyKind.SplitterShard or EnemyKind.Crate
-            or EnemyKind.KamikazeWreck or EnemyKind.Window or EnemyKind.MountedTurret or EnemyKind.MountedLauncher
-            or EnemyKind.BossCore or EnemyKind.BossGenerator or EnemyKind.BossHangar or EnemyKind.Wreckage);
+        (kind < EnemyKind.TrainingBot &&
+         kind is not (EnemyKind.Bandit or EnemyKind.Dummy or EnemyKind.Missile or EnemyKind.SplitterShard or EnemyKind.Crate
+             or EnemyKind.KamikazeWreck or EnemyKind.Window or EnemyKind.MountedTurret or EnemyKind.MountedLauncher
+             or EnemyKind.BossCore or EnemyKind.BossGenerator or EnemyKind.BossHangar or EnemyKind.Wreckage)) ||
+        kind is >= EnemyKind.StealthShip and <= EnemyKind.BombTank;
+
+    /// <summary>True for the interactive obstacles (gates, shutters, lava plumes): placed as props, run as enemies.</summary>
+    public static bool IsObstacle(EnemyKind kind) => kind is (>= EnemyKind.ShootGate and <= EnemyKind.LavaPlume) or EnemyKind.ObstacleLock;
 
     /// <summary>True if the kind sits on the ground (warned about in levels with none).</summary>
-    public static bool NeedsGround(EnemyKind kind) => kind is EnemyKind.Turret or EnemyKind.MissileLauncher or EnemyKind.Robot;
+    public static bool NeedsGround(EnemyKind kind) =>
+        kind is EnemyKind.Turret or EnemyKind.MissileLauncher or EnemyKind.Robot or EnemyKind.MissileTank or EnemyKind.BombTank
+            or EnemyKind.Dino;
 }
 
 /// <summary>
@@ -250,6 +351,38 @@ public sealed class EnemyContext
             FirePlasma(centre, velocity, playSound: i == 0);
         }
     }
+
+    /// <summary>
+    /// Lobs one blob of a lava stream from <paramref name="from"/> so that, falling under
+    /// <see cref="ProjectilePool.LavaGravity"/>, it arrives at <paramref name="target"/> (a rail-space point given as
+    /// where it is now: the player's forward motion is allowed for) after <paramref name="flightSeconds"/>. Call it
+    /// every few hundredths of a second for a stream.
+    /// </summary>
+    public void FireLava(Vector3 from, Vector3 target, float flightSeconds = 1.1f, bool playSound = true)
+    {
+        float time = MathF.Max(0.2f, flightSeconds);
+        Vector3 relative = (target - from) / time;
+        relative.Y += 0.5f * ProjectilePool.LavaGravity * time;
+        Shots.Spawn(new Projectile
+        {
+            Kind = ProjectileKind.EnemyLava,
+            Owner = ProjectileOwner.Enemy,
+            Position = from,
+            Velocity = relative + new Vector3(0f, 0f, PlayerSpeed),
+            Radius = Tuning.PlasmaRadius * 0.8f,
+            ShieldDamage = Tuning.PlasmaDamage,
+            Life = time + 1.5f,
+        });
+
+        if (playSound)
+        {
+            Sounds.Play(Sfx.LavaSpit);
+        }
+    }
+
+    /// <summary>Lobs a lava blob at the player (offset by <paramref name="spread"/> in the screen box).</summary>
+    public void FireLavaAtPlayer(Vector3 from, float flightSeconds = 1.1f, Vector2 spread = default, bool playSound = true) =>
+        FireLava(from, PlayerPosition + new Vector3(spread.X, spread.Y, 0f), flightSeconds, playSound);
 
     public WeaponTuning Tuning { get; }
 
@@ -460,6 +593,15 @@ public abstract class Enemy
 
     /// <summary>False for things with no body of their own (a boss's controller): never drawn.</summary>
     public virtual bool IsVisible => true;
+
+    /// <summary>
+    /// A glow it casts on its surroundings in dark (night) levels: rgb colour and radius in units, centred on
+    /// <see cref="Position"/> plus <see cref="LightOffset"/>; null for none. Only drawn when the level is dark.
+    /// </summary>
+    public virtual Vector4? Light => null;
+
+    /// <summary>Rail-space offset of <see cref="Light"/> from <see cref="Position"/>.</summary>
+    public virtual Vector3 LightOffset => Vector3.Zero;
 
     // ---- Combat rules ---------------------------------------------------------------------------------
 

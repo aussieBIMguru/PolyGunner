@@ -33,9 +33,9 @@ public class MusicTrackTests
     private static readonly Lazy<double> _actionRms = new(() => Rms(Synth.Render(MusicTracks.ActionTheme)));
 
     [Fact]
-    public void ThereAreTenTracks_WithUniqueIdsAndNames()
+    public void ThereAreThirteenTracks_WithUniqueIdsAndNames()
     {
-        Assert.Equal(10, MusicTracks.All.Count);
+        Assert.Equal(13, MusicTracks.All.Count);
         Assert.Equal(MusicTracks.All.Count, MusicTracks.All.Select(t => t.Id.ToLowerInvariant()).Distinct().Count());
         Assert.Equal(MusicTracks.All.Count, MusicTracks.All.Select(t => t.Name).Distinct().Count());
         Assert.DoesNotContain(MusicTracks.All, t => t.Id == MusicTracks.None);

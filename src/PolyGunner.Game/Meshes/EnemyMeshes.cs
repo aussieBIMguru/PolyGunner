@@ -55,7 +55,8 @@ public static partial class EnemyMeshes
         EnemyKind.RoboWarrior => RoboWarriorFrames(),
         EnemyKind.WarriorVisor => [WarriorVisor(0), WarriorVisor(1), WarriorVisor(2)],
         EnemyKind.SlashWave => [SlashWave(0), SlashWave(1)],
-        _ => [EffectMeshes.Octahedron(Palette.Hex(0xB0B0B0), Palette.Hex(0x707070))],
+        _ => Round7EnemyFrames(kind) ?? ObstacleFrames(kind) ?? AstroSpiderKindFrames(kind) ?? UltraTankKindFrames(kind) ?? HydraKindFrames(kind)
+             ?? [EffectMeshes.Octahedron(Palette.Hex(0xB0B0B0), Palette.Hex(0x707070))],
     };
 
     /// <summary>

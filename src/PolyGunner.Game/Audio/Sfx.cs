@@ -91,6 +91,44 @@ public enum Sfx
 
     /// <summary>A katana slash tearing the air: a hissing swish with a ringing edge.</summary>
     Slash,
+
+    // ---- Round 7 --------------------------------------------------------------------------------
+    /// <summary>A blob of lava spat out: a thick gurgling hiss.</summary>
+    LavaSpit,
+
+    /// <summary>A lava plume erupting: a deep rumbling roar.</summary>
+    LavaEruption,
+
+    /// <summary>A smart bomb going off: a huge white-out boom.</summary>
+    SmartBomb,
+
+    /// <summary>A smart bomb picked up.</summary>
+    BombPickup,
+
+    /// <summary>A gate or door sliding open.</summary>
+    DoorOpen,
+
+    /// <summary>A heavy rotor thudding as a helicopter lunges.</summary>
+    Rotor,
+
+    /// <summary>A stealth ship phasing in or out: a shimmering sweep.</summary>
+    Phase,
+
+    /// <summary>A roar (the dinosaur, the Hydra).</summary>
+    Roar,
+
+    /// <summary>A heavy laser beam firing (the Ultra Tank's cones).</summary>
+    BeamFire,
+
+    /// <summary>Thunder after a lightning flash in a storm.</summary>
+    Thunder,
+
+    // ---- Ship computer voice (baked WAVs, see Audio/Voice) -----------------------------------
+    VoiceTwinLasers,
+    VoiceHyperLasers,
+    VoiceCriticalDamage,
+    VoiceCheckpoint,
+    VoiceBossApproaching,
 }
 
 /// <summary>A queued request to play a sound.</summary>

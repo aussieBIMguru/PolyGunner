@@ -98,6 +98,9 @@ public sealed class BossFight
         AsteroidHarvester.Id => new AsteroidHarvester(playerPosition),
         Battlecruiser.Id => new Battlecruiser(playerPosition, stage),
         RoboWarrior.Id => new RoboWarrior(playerPosition),
+        AstroSpider.Id => new AstroSpider(playerPosition),
+        UltraTank.Id => new UltraTank(playerPosition),
+        Hydra.Id => new Hydra(playerPosition),
         _ => new PirateStation(playerPosition),
     };
 
