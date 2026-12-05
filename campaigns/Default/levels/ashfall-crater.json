@@ -525,6 +525,108 @@
         "aheadStep": 10,
         "direction": 1,
         "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 200,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 2
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 8,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Turret",
+        "at": 1050,
+        "count": 2,
+        "offset": {
+          "x": -12,
+          "y": 0
+        },
+        "step": {
+          "x": 24,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Phoenix",
+        "at": 2760,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 3
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Weaver",
+        "at": 3800,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 3
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 12,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "PlasmaBomb",
+        "at": 4330,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": -1
+        },
+        "step": {
+          "x": 6,
+          "y": 2.5
+        },
+        "ahead": 150,
+        "aheadStep": 35,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Gunship",
+        "at": 5710,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 3
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
       }
     ],
     "tails": [

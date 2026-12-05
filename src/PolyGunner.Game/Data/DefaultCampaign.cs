@@ -361,6 +361,12 @@ public static class DefaultCampaign
             W(EnemyKind.Butterfly, At(g, 0.68f), y: 3f),
             W(EnemyKind.StealthShip, At(g, 0.74f), y: 1f),
             W(EnemyKind.Kamikaze, At(g, 0.81f), 3, -7f, 0f, 7f, 2f, 130f, 15f),
+            W(EnemyKind.Weaver, At(g, 0.13f), 3, -6f, 3f, 6f, 0f, 130f, 12f),
+            W(EnemyKind.Gunship, At(g, 0.37f), y: 3f),
+            W(EnemyKind.Dart, At(g, 0.5f), 4, -9f, 1f, 6f, 1f, 130f, 8f),
+            W(EnemyKind.Turret, At(g, 0.6f), 2, -10f, 0f, 20f),
+            W(EnemyKind.PlasmaBaller, At(g, 0.76f), y: 3f),
+            W(EnemyKind.Weaver, At(g, 0.86f), 3, -6f, 2f, 6f, 0f, 130f, 12f),
         ]);
         level.Briefing.Lines =
         [
@@ -402,6 +408,12 @@ public static class DefaultCampaign
             W(EnemyKind.Butterfly, At(g, 0.67f), y: 3f),
             W(EnemyKind.MissileTank, At(g, 0.74f), 3, -8f, 0f, 8f, 0f, 150f, 6f),
             W(EnemyKind.Helicopter, At(g, 0.82f), x: 3f),
+            W(EnemyKind.Dart, At(g, 0.04f), 3, -6f, 2f, 6f, 0f, 130f, 8f),
+            W(EnemyKind.Turret, At(g, 0.24f), 2, -12f, 0f, 24f),
+            W(EnemyKind.Weaver, At(g, 0.45f), 3, -6f, 3f, 6f, 0f, 130f, 12f),
+            W(EnemyKind.Splitter, At(g, 0.62f), y: 2f),
+            W(EnemyKind.Gunship, At(g, 0.77f), y: 3f),
+            W(EnemyKind.Kamikaze, At(g, 0.86f), 3, -7f, 0f, 7f, 2f, 130f, 15f),
         ]);
         level.Briefing.Lines =
         [
@@ -445,6 +457,12 @@ public static class DefaultCampaign
             W(EnemyKind.Dino, At(g, 0.7f), x: -4f),
             W(EnemyKind.MissileTank, At(g, 0.77f), 3, -8f, 0f, 8f, 0f, 150f, 6f),
             W(EnemyKind.StealthShip, At(g, 0.83f), 2, -6f, 2f, 12f, 0f, 140f, 10f),
+            W(EnemyKind.Dart, At(g, 0.03f), 3, -6f, 2f, 6f, 0f, 130f, 8f),
+            W(EnemyKind.Turret, At(g, 0.16f), 2, -12f, 0f, 24f),
+            W(EnemyKind.Phoenix, At(g, 0.42f), y: 3f),
+            W(EnemyKind.Weaver, At(g, 0.58f), 3, -6f, 3f, 6f, 0f, 130f, 12f),
+            W(EnemyKind.PlasmaBomb, At(g, 0.66f), 3, -6f, -1f, 6f, 2.5f, 150f, 35f),
+            W(EnemyKind.Gunship, At(g, 0.87f), y: 3f),
         ]);
         level.Briefing.Lines =
         [

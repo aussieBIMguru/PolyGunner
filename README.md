@@ -63,7 +63,10 @@ On the galaxy map, Left / Right choose a route and Fire flies it. In a briefing,
 The boost meter only works from full. A barrel roll deflects enemy shots. When a chaser sits on your tail, **brake** to make
 it overshoot, or boost twice to lose it.
 
-Rail levels end in a boss fight, each with its own theme: the Training Bot (shoot its core when it turns round; brake to let it pass when it gets behind you), the Pirate Station (shoot the generators and the hangar while they're open, then the exposed core), the Asteroid Harvester (weave through the rocks it spits, then shoot an arm while they flash), the Battlecruiser (a deck run, a trench run to its core, then escape) and the Robo Warrior (dodge the katana slash lines, then shoot the glowing visor). The boss bar flashes orange when the boss can be hurt. Fang
+Rail levels end in a boss fight, each with its own theme: the Training Bot (shoot its core when it turns round; brake to let it pass when it gets behind you), the Pirate Station (shoot the generators and the hangar while they're open, then the exposed core), the Asteroid Harvester (weave through the rocks it spits, then shoot an arm while they flash), the Battlecruiser (a deck run, a trench run to its core, then escape) the Robo Warrior (dodge the katana slash lines, then shoot the glowing visor), the Ultra Tank (shoot each cone's core while it's raised, and the launcher under it), the Astro Spider (shoot the legs off one side to bring it down, then hit the core) and the Hydra (dodge the lunging heads and go over or under the tail; hit the weak point on its back when it runs). The boss bar flashes orange when the boss can be hurt.
+
+Some levels are dark or stormy (rain, snow, ash). Shoot the lock to open a gate or hangar door; a shutter slides 75% toward
+its arrow as you near it, and a shot flips the arrow. Flashing tanks on the ground drop smart bombs. Fang
 Ambush is a free-flight 4-on-4 dogfight: it's won when all four of Kragg's aces are down. A wingmate shot down sits out
 the next mission.
 

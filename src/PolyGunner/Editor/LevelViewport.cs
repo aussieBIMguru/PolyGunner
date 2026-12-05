@@ -289,7 +289,7 @@ internal sealed class LevelViewport : IDisposable
         {
             if (prop.At >= from && prop.At <= to)
             {
-                flat.Draw(_meshes.Prop(prop.Kind), PropModel(prop, hasGround));
+                flat.Draw(_meshes.Prop(prop), PropModel(prop, hasGround));
             }
         }
 
@@ -349,6 +349,11 @@ internal sealed class LevelViewport : IDisposable
     private Matrix4x4 PropModel(PropPlacement prop, bool hasGround)
     {
         Vector3 size = LevelBuilder.DefaultSize(prop.Kind) * prop.Scale.ToVector3();
+        if (prop.Kind == PropPlacementKind.LavaPlume)
+        {
+            size.Z = size.X; // a round column: its size is (radius, height)
+        }
+
         Vector3 position = PropBase(prop, hasGround);
         return Matrix4x4.CreateScale(size) * Matrix4x4.CreateRotationY(prop.Yaw * MathF.PI / 180f) * StraightView.FacingAlongRail * Matrix4x4.CreateTranslation(position);
     }
@@ -356,7 +361,7 @@ internal sealed class LevelViewport : IDisposable
     /// <summary>Where a prop's origin sits in straight space (matches <see cref="LevelBuilder.ToProp"/>).</summary>
     private Vector3 PropBase(PropPlacement prop, bool hasGround)
     {
-        bool centred = prop.Kind is PropPlacementKind.Gate or PropPlacementKind.CrossBar or PropPlacementKind.Asteroid;
+        bool centred = PropPlacementKinds.IsBoxCentred(prop.Kind);
         float y = !centred && hasGround && _rail is not null
             ? RailSpace.GroundY(_rail, prop.At) + prop.Y
             : prop.Y;
@@ -381,7 +386,7 @@ internal sealed class LevelViewport : IDisposable
             {
                 PropPlacement prop = p.Props[item.Index];
                 Vector3 basePosition = PropBase(prop, hasGround);
-                float half = prop.Kind is PropPlacementKind.Gate or PropPlacementKind.CrossBar or PropPlacementKind.Asteroid
+                float half = PropPlacementKinds.IsBoxCentred(prop.Kind)
                     ? 0f
                     : LevelBuilder.DefaultSize(prop.Kind).Y * prop.Scale.Y * 0.5f;
                 return basePosition + new Vector3(0f, half, 0f);
@@ -1075,6 +1080,10 @@ internal sealed class LevelViewport : IDisposable
                     PropKind.RiseTower => _meshes.Prop(PropPlacementKind.RiseTower),
                     PropKind.CrossBar => _meshes.Prop(PropPlacementKind.CrossBar),
                     PropKind.Asteroid => _meshes.Prop(PropPlacementKind.Asteroid),
+                    PropKind.Boulder => _meshes.Prop(PropPlacementKind.Boulder),
+                    PropKind.Hill => _meshes.Prop(PropPlacementKind.Hill),
+                    PropKind.Skyscraper => _meshes.Prop(PropPlacementKind.Skyscraper),
+                    PropKind.Hangar => _meshes.Prop(PropPlacementKind.Hangar),
                     _ => _meshes.Prop(PropPlacementKind.Pillar),
                 };
                 flat.Draw(mesh, prop.ModelAt(_time));

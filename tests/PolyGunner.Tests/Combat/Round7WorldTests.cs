@@ -411,6 +411,24 @@ public class Round7WorldTests
         Assert.Contains(sounds.Requests, r => r.Sound == Sfx.AlarmCritical);
     }
 
+    // ---- Validation -----------------------------------------------------------------------------------
+
+    [Fact]
+    public void Validator_CatchesBadArrows_DarknessAndGroundlessObstacles()
+    {
+        Campaign campaign = DefaultCampaign.Create();
+        LevelFile neon = campaign.Levels[DefaultCampaign.NeonRainId];
+        neon.Placements.Props.Add(new PropPlacement { Kind = PropPlacementKind.Shutter, At = 1000f, Variant = 7 });
+        neon.Environment.Darkness = 1.5f;
+        LevelFile veil = campaign.Levels[DefaultCampaign.VeilNebulaId];
+        veil.Placements.Props.Add(new PropPlacement { Kind = PropPlacementKind.LavaPlume, At = 1000f });
+
+        List<ValidationIssue> issues = CampaignValidator.Validate(campaign);
+        Assert.Contains(issues, i => i.Severity == IssueSeverity.Error && i.Target.LevelId == neon.Id && i.Message.Contains("arrow"));
+        Assert.Contains(issues, i => i.Severity == IssueSeverity.Error && i.Target.LevelId == neon.Id && i.Message.Contains("Darkness"));
+        Assert.Contains(issues, i => i.Severity == IssueSeverity.Warning && i.Target.LevelId == veil.Id && i.Message.Contains("ground"));
+    }
+
     // ---- The new levels, flown end to end ----------------------------------------------------------------
 
     [Theory]
