@@ -193,13 +193,13 @@ public class CrewBenchTests
     }
 
     [Fact]
-    public void Damage_CarriesOver()
+    public void Damage_IsRepairedAfterAMission()
     {
         var run = new RunState(new CampaignFile());
         string pilot = run.WingmateHealth.Keys.First();
         run.ClearLevel(Result(new WingmateResult(pilot, 2, 1, WingmateResult.StatusFor(Wingmate.MaxHealth, 2))));
 
-        Assert.Equal(2, run.WingmateHealth[pilot]);
+        Assert.Equal(Wingmate.MaxHealth, run.WingmateHealth[pilot]);
         Assert.Equal(WingmateStatus.Damaged, WingmateResult.StatusFor(Wingmate.MaxHealth, 2));
         Assert.Equal(WingmateStatus.Ok, WingmateResult.StatusFor(2, Wingmate.MaxHealth));
     }

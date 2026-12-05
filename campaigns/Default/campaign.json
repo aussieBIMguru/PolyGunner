@@ -11,7 +11,8 @@
       "Rivet"
     ],
     "startingLives": 3,
-    "startingBombs": 3
+    "startingBombs": 3,
+    "launchSequence": true
   },
   "startNodeId": "node-test-range"
 }

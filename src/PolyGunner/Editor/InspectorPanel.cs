@@ -77,9 +77,28 @@ internal static class InspectorPanel
                 Widgets.Enum(doc, "Kind##prop", prop.Kind, v => prop.Kind = v);
                 Widgets.Float(doc, "X##prop", prop.X, v => prop.X = v, 0.1f);
                 Widgets.Float(doc, "Y##prop", prop.Y, v => prop.Y = v, 0.1f);
-                Widgets.Help(prop.Kind == PropPlacementKind.Gate ? "Gates are centred on (X, Y) in the screen box." : "Height above the ground (or box height in space).");
+                Widgets.Help(PropPlacementKinds.IsBoxCentred(prop.Kind) ? "Centred on (X, Y) in the screen box." : "Height above the ground (or box height in space).");
                 Widgets.Float(doc, "Yaw##prop", prop.Yaw, v => prop.Yaw = v, 1f, -180f, 180f, "%.0f deg");
                 Widgets.Vector3Field(doc, "Scale##prop", prop.Scale.ToVector3(), v => prop.Scale = Vec3.From(Vector3.Max(v, new Vector3(0.05f))));
+                if (prop.Kind == PropPlacementKind.Shutter)
+                {
+                    Widgets.Enum(doc, "Arrow##prop", (ShutterArrow)Math.Clamp(prop.Variant, 0, 3), v => prop.Variant = (int)v);
+                    Widgets.Help("Which way it slides (75%) as the player nears. Shooting it flips the arrow.");
+                }
+                else if (prop.Kind == PropPlacementKind.LavaPlume)
+                {
+                    Widgets.Int(doc, "Timing##prop", prop.Variant, v => prop.Variant = v, 0, 6);
+                    Widgets.Help("Shifts the vent's place in its 4.2 s cycle (0-6), so neighbours blow in turn.");
+                }
+                else if (PropPlacementKinds.IsInteractive(prop.Kind))
+                {
+                    Widgets.Help(prop.Kind switch
+                    {
+                        PropPlacementKind.HangarDoor => "A tunnel with a door across its mouth; six hits on the lock roll it up.",
+                        PropPlacementKind.CycleGate => "One hit on the lock starts the doors opening and shutting on a rhythm.",
+                        _ => "Four hits on the lock open the doors for good.",
+                    });
+                }
                 break;
             }
 
@@ -416,6 +435,30 @@ internal static class InspectorPanel
             {
                 Widgets.Float(doc, "Fade start##sky", sky.FadeStart, v => sky.FadeStart = v, 0.01f, 0f, 0.95f, "%.2f");
                 Widgets.Help("Fraction of the cull distance where distant things start fading.");
+            }
+        }
+
+        if (ImGui.CollapsingHeader("Night and weather"))
+        {
+            Widgets.Float(doc, "Darkness##env", env.Darkness, v => env.Darkness = Math.Clamp(v, 0f, 1f), 0.01f, 0f, 1f, "%.2f");
+            Widgets.Help("0 is daylight. Higher dims the sun and sky; shots, lava and enemies light their surroundings, and skyscraper windows light up.");
+
+            bool weatherOn = env.Weather is not null;
+            if (ImGui.Checkbox("Weather on##weather", ref weatherOn))
+            {
+                bool enabled = weatherOn;
+                doc.Edit("weather.on", false, _ => env.Weather = enabled ? new WeatherData() : null);
+            }
+
+            if (env.Weather is { } weather)
+            {
+                Widgets.Enum(doc, "Kind##weather", weather.Kind, v => weather.Kind = v);
+                Widgets.Float(doc, "Intensity##weather", weather.Intensity, v => weather.Intensity = Math.Clamp(v, 0f, 1f), 0.01f, 0f, 1f, "%.2f");
+                Widgets.Float(doc, "Wind##weather", weather.Wind, v => weather.Wind = v, 0.1f, -20f, 20f);
+                if (weather.Kind == WeatherKind.Rain)
+                {
+                    Widgets.Check(doc, "Lightning##weather", weather.Lightning, v => weather.Lightning = v);
+                }
             }
         }
 

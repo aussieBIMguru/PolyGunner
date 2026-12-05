@@ -51,6 +51,8 @@ public sealed class FlatRenderer : IDisposable
         _shader.Use();
         _shader.Set("uLightDirection", Vector3.Normalize(lighting.Direction));
         _shader.Set("uAmbient", lighting.Ambient);
+        _shader.Set("uBrightness", lighting.Brightness);
+        _shader.Set("uPointCount", 0);
         _shader.Set("uLightLevels", (float)lightLevels);
         _shader.Set("uSnap", snap);
         _shader.Set("uSnapResolution", targetSize);
@@ -74,6 +76,33 @@ public sealed class FlatRenderer : IDisposable
         }
     }
 
+    /// <summary>Most point lights a frame can use (the shader's array size).</summary>
+    public const int MaxPointLights = 24;
+
+    private readonly Vector4[] _pointPositions = new Vector4[MaxPointLights];
+    private readonly Vector3[] _pointColours = new Vector3[MaxPointLights];
+
+    /// <summary>
+    /// Sets the point lights for what's drawn next (up to <see cref="MaxPointLights"/>; extra ones are dropped). Pass an
+    /// empty span to switch them off (the sky and backdrop shouldn't catch them).
+    /// </summary>
+    public void SetPointLights(ReadOnlySpan<PointLight> lights)
+    {
+        int count = Math.Min(lights.Length, MaxPointLights);
+        for (int i = 0; i < count; i++)
+        {
+            _pointPositions[i] = new Vector4(lights[i].Position, MathF.Max(0.1f, lights[i].Radius));
+            _pointColours[i] = lights[i].Colour;
+        }
+
+        _shader.Set("uPointCount", count);
+        if (count > 0)
+        {
+            _shader.Set("uPointPosition", _pointPositions.AsSpan(0, count));
+            _shader.Set("uPointColour", _pointColours.AsSpan(0, count));
+        }
+    }
+
     /// <summary>Draws a mesh with the given model (object-to-world) matrix.</summary>
     /// <remarks>
     /// Normals are transformed by the model's upper 3x3. That is exact for rotation + uniform scale,
@@ -94,7 +123,14 @@ public sealed class FlatRenderer : IDisposable
 /// <summary>A single directional light plus ambient.</summary>
 /// <param name="Direction">Direction the light travels (from the sun toward the ground).</param>
 /// <param name="Ambient">Minimum brightness on faces turned away from the light (0..1).</param>
-public readonly record struct SceneLighting(Vector3 Direction, float Ambient);
+/// <param name="Brightness">Scales sun and ambient together: 1 by day, lower at night. Glowing faces are unaffected.</param>
+public readonly record struct SceneLighting(Vector3 Direction, float Ambient, float Brightness = 1f);
+
+/// <summary>A point of light (a shot, an explosion, a glowing part) for dark scenes.</summary>
+/// <param name="Position">World position.</param>
+/// <param name="Colour">Colour times intensity (1 = full brightness at the centre).</param>
+/// <param name="Radius">How far it reaches.</param>
+public readonly record struct PointLight(Vector3 Position, Vector3 Colour, float Radius);
 
 /// <summary>Distant geometry fades toward a colour, in hard bands.</summary>
 /// <param name="Colour">The colour things fade to (usually the horizon).</param>

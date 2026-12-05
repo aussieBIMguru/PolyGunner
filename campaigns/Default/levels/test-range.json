@@ -28,7 +28,9 @@
     "backdrop": [],
     "stars": null,
     "cullDistance": 140,
-    "music": "action"
+    "music": "action",
+    "darkness": 0,
+    "weather": null
   },
   "rail": {
     "controlPoints": [
@@ -658,108 +660,6 @@
         "bonus": null
       },
       {
-        "kind": "Gunship",
-        "at": 9600,
-        "count": 1,
-        "offset": {
-          "x": 4,
-          "y": 4
-        },
-        "step": {
-          "x": 0,
-          "y": 0
-        },
-        "ahead": 160,
-        "aheadStep": 0,
-        "direction": 1,
-        "bonus": null
-      },
-      {
-        "kind": "Dart",
-        "at": 10200,
-        "count": 6,
-        "offset": {
-          "x": 30,
-          "y": 0
-        },
-        "step": {
-          "x": 3.5,
-          "y": 1
-        },
-        "ahead": 130,
-        "aheadStep": 2,
-        "direction": -1,
-        "bonus": "SmallShield"
-      },
-      {
-        "kind": "Turret",
-        "at": 10250,
-        "count": 3,
-        "offset": {
-          "x": -6,
-          "y": 0
-        },
-        "step": {
-          "x": 6,
-          "y": 0
-        },
-        "ahead": 160,
-        "aheadStep": 25,
-        "direction": 1,
-        "bonus": null
-      },
-      {
-        "kind": "Spinner",
-        "at": 10800,
-        "count": 3,
-        "offset": {
-          "x": -6,
-          "y": 2
-        },
-        "step": {
-          "x": 6,
-          "y": 0
-        },
-        "ahead": 150,
-        "aheadStep": 15,
-        "direction": 1,
-        "bonus": null
-      },
-      {
-        "kind": "Weaver",
-        "at": 10850,
-        "count": 3,
-        "offset": {
-          "x": -8,
-          "y": -2
-        },
-        "step": {
-          "x": 8,
-          "y": 2
-        },
-        "ahead": 130,
-        "aheadStep": 12,
-        "direction": 1,
-        "bonus": null
-      },
-      {
-        "kind": "Gunship",
-        "at": 11300,
-        "count": 2,
-        "offset": {
-          "x": -8,
-          "y": 3
-        },
-        "step": {
-          "x": 16,
-          "y": 0
-        },
-        "ahead": 160,
-        "aheadStep": 20,
-        "direction": 1,
-        "bonus": null
-      },
-      {
         "kind": "PlasmaBaller",
         "at": 1100,
         "count": 2,
@@ -945,23 +845,6 @@
         "aheadStep": 0,
         "direction": 1,
         "bonus": null
-      },
-      {
-        "kind": "Phoenix",
-        "at": 9900,
-        "count": 1,
-        "offset": {
-          "x": 0,
-          "y": 2
-        },
-        "step": {
-          "x": 0,
-          "y": 0
-        },
-        "ahead": 140,
-        "aheadStep": 0,
-        "direction": 1,
-        "bonus": null
       }
     ],
     "tails": [
@@ -1000,18 +883,6 @@
           "x": 6,
           "y": 0
         }
-      },
-      {
-        "at": 10500,
-        "count": 2,
-        "offset": {
-          "x": 3,
-          "y": 0
-        },
-        "step": {
-          "x": -6,
-          "y": 1
-        }
       }
     ],
     "crewEvents": [
@@ -1049,23 +920,13 @@
         "at": 7998.947,
         "kind": "Rescue",
         "who": "Pedro"
-      },
-      {
-        "at": 9440.198,
-        "kind": "Chase",
-        "who": "Maive"
-      },
-      {
-        "at": 10881.45,
-        "kind": "Rescue",
-        "who": "Lizzie"
       }
     ],
     "assists": [],
     "checkpoints": {
-      "midway": 6100,
-      "preBoss": 10730,
-      "goal": 12190
+      "midway": 4750,
+      "preBoss": 8360,
+      "goal": 9500
     },
     "scatterZones": [
       {

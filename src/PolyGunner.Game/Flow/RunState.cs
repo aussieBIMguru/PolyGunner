@@ -9,7 +9,7 @@ public enum WingmateStatus
     /// <summary>Flew it and came home unhurt.</summary>
     Ok,
 
-    /// <summary>Came home with damage (it carries into the next level).</summary>
+    /// <summary>Came home with damage (repaired in full before the next level).</summary>
     Damaged,
 
     /// <summary>Shot down this level: sits out the next mission, then comes back repaired.</summary>
@@ -131,8 +131,8 @@ public sealed class RunState
     public void AddLife() => Lives++;
 
     /// <summary>
-    /// Records a cleared level at the current node and carries its state forward. Damage carries over; a wingmate
-    /// shot down sits out the next mission (health 0), and one who sat this mission out comes back fully repaired.
+    /// Records a cleared level at the current node and carries its state forward. A wingmate who made it home is fully
+    /// repaired; one shot down sits out the next mission (health 0), and one who sat this mission out comes back fully repaired.
     /// </summary>
     public void ClearLevel(LevelResult result)
     {
@@ -142,9 +142,9 @@ public sealed class RunState
         Lives = result.Lives;
         foreach (WingmateResult wingmate in result.Wingmates)
         {
-            _wingmateHealth[wingmate.PilotId] = wingmate.Status == WingmateStatus.Resting
-                ? Crew.Wingmate.MaxHealth
-                : Math.Max(0, wingmate.Health);
+            _wingmateHealth[wingmate.PilotId] = wingmate.Status != WingmateStatus.Resting && wingmate.Health <= 0
+                ? 0
+                : Crew.Wingmate.MaxHealth;
         }
     }
 

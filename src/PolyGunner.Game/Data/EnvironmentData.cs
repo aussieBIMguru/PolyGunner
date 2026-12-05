@@ -67,8 +67,73 @@ public sealed record EnvironmentData
     /// <summary>Music track id (see <c>MusicTracks.All</c>: action, inferno, nebula, siege, map; or "none").</summary>
     public string Music { get; set; } = "action";
 
+    /// <summary>
+    /// How dark the level is: 0 = full daylight, 1 = pitch night. Darkness dims the sun and ambient light on the
+    /// scenery; glowing parts (enemy lights, windows, lava) stay bright, and shots and explosions light their
+    /// surroundings.
+    /// </summary>
+    public float Darkness { get; set; }
+
+    /// <summary>Rain, snow or ash falling through the level, or null for clear weather.</summary>
+    public WeatherData? Weather { get; set; }
+
     /// <summary>Most backdrop items allowed.</summary>
     public const int MaxBackdrop = 6;
+
+    /// <summary>True when the level is dark enough for lights to matter.</summary>
+    [JsonIgnore]
+    public bool IsDark => Darkness > 0.05f;
+
+    /// <summary>The sun-and-ambient multiplier for <see cref="Darkness"/> (1 by day, about 0.22 at full night).</summary>
+    [JsonIgnore]
+    public float LightBrightness => 1f - (0.78f * Math.Clamp(Darkness, 0f, 1f));
+
+    /// <summary>The sky as drawn: its colours dimmed by <see cref="Darkness"/> so a darkened day level gets a dusky sky.</summary>
+    public SkyData EffectiveSky()
+    {
+        float scale = 1f - (0.7f * Math.Clamp(Darkness, 0f, 1f));
+        if (scale >= 0.999f)
+        {
+            return Sky;
+        }
+
+        string? Dim(string? hex) => HexColour.TryParse(hex, out System.Numerics.Vector3 rgb) ? HexColour.Format(rgb * scale) : hex;
+        return Sky with
+        {
+            Top = Dim(Sky.Top) ?? Sky.Top,
+            Bottom = Dim(Sky.Bottom) ?? Sky.Bottom,
+            HorizonHaze = Dim(Sky.HorizonHaze),
+            FadeColour = Dim(Sky.FadeColour),
+        };
+    }
+}
+
+/// <summary>What falls from the sky.</summary>
+public enum WeatherKind
+{
+    /// <summary>Fast blue-grey streaks.</summary>
+    Rain,
+
+    /// <summary>Slow, drifting white flakes.</summary>
+    Snow,
+
+    /// <summary>Slow grey flakes with the odd glowing ember.</summary>
+    Ash,
+}
+
+/// <summary>Falling weather drawn around the camera. It doesn't collide.</summary>
+public sealed record WeatherData
+{
+    public WeatherKind Kind { get; set; } = WeatherKind.Rain;
+
+    /// <summary>0..1: how heavy.</summary>
+    public float Intensity { get; set; } = 0.6f;
+
+    /// <summary>Sideways drift in units per second (positive = to the right).</summary>
+    public float Wind { get; set; } = 2f;
+
+    /// <summary>Rain only: lightning flashes now and then, with thunder.</summary>
+    public bool Lightning { get; set; }
 }
 
 /// <summary>The ground plane.</summary>

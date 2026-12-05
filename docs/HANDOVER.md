@@ -1,8 +1,130 @@
 # PolyGunner: Handover
 
-*Updated 5 Dec 2026 (Round 6 below); first written after Round 4 ("the Game Maker", `docs/EDITOR_BRIEF.md`). Read it with `docs/BRIEF.md` (the game's
+*Updated 5 Dec 2026 (Round 7 below); first written after Round 4 ("the Game Maker", `docs/EDITOR_BRIEF.md`). Read it with `docs/BRIEF.md` (the game's
 design), `docs/EDITOR_BRIEF.md` (the editor's) and `docs/DECISIONS.md` (every judgement call made while you were away).
 `docs/R4_PROGRESS.md` is the phase-by-phase log.*
+
+## After Round 7: rebalancing, the hangar scramble, three tense tracks, the bioweapon finale (5 Dec 2026)
+
+`dotnet build` 0 warnings, **591/591 tests**. Not watched in-game yet (you were running the game, so no smoke runs that would steal focus): run `--launch` to see the scramble.
+
+**Rebalancing**
+- **Rocks and skyscrapers in the path** (`ZoneScatter.Boulders` / `Skyscrapers`) are smaller (7.5–10.5 wide) and sit 4.5–7 off-centre, so one side always has more than half the box clear. In-path rocks come every fourth row (was third). Side rocks and towers keep their inner face outside the box. Hills sit 6 further out, so only their low base reaches in (go over).
+- **Dino:** its jaw stays open about 3.5 s per attack (a longer roar, then panting after the lava stream). The mouth takes 5 hits (was 8) and is bigger. It attacks every 3.5 s.
+- **Battlecruiser deck run:** guns on every other section for the first third, one per section to 70%, two per section only for the last stretch to the trench.
+- **Wingmates** who make it home are fully repaired for the next mission (`RunState.ClearLevel`). The clear screen says REPAIRED. Shot-down ones still sit one out.
+- **Chased wingmates** are safe for 2.5 s. In the rescue event the bandits hold fire until then (`RescueEvent.GraceSeconds`). In the dogfight, hits on a squad wingmate don't land until a rival has sat on its tail for `DogfightTuning.ChaseGraceSeconds`.
+- **Test Range** ends at 78% of the old goal (`DefaultCampaign.ShortenToGoal`); waves past the new goal are dropped.
+- **Training Bot:** 54 core hits (was 36), a 4.5 s window (was 5), drops every 1.3 s, 12-ball rings. Every 3.8 s it hurls a crate back at you (`ThrownCrate`: 2 hits to smash, 14 damage if it hits); from half health it throws two, aimed either side of you.
+
+**Hangar scramble** (`Scenes/LaunchScene.cs`, meshes `Meshes/HangarBayMeshes.cs`). Before the first mission of a run, after the briefing:
+- A klaxon sounds and "SCRAMBLE!" flashes. The squad lifts off the deck of the carrier's launch bay and taxis in formation, the lead at the back. The camera circles them while the blast doors part.
+- At 7.2 s the camera swings in behind the lead. The wingmates boost out 0.6 s apart, then the lead boosts last and the camera chases it out of the mouth into a white flash.
+- The level opens out of that flash (`LevelSessionOptions.LaunchArrival`) on a boost, with the three wingmates streaking ahead and climbing away. The roll call follows.
+- Radio lines run in the comms window. Fire skips to the flash.
+- It's on by default: campaign setting `launchSequence`, Squad and ship page → "Hangar launch before the first mission". `--launch [folder]` jumps straight to it.
+
+**Music** (`Audio/MusicTracks.cs`, new bass and drum styles `Hammer` and `Surge`):
+- **Dreadnought** (`armada`, 156 BPM, E minor with heroic major lifts): now Ironhold Belt, the armada level.
+- **Frontier** (`frontier`, 144 BPM, B minor): Frostfang Moon.
+- **Last Stand** (`last-stand`, 176 BPM, F minor; three 8-bar sections that each build): Ashfall Crater, the finale.
+- Nobody has listened to them yet.
+
+**Story:** Ashfall Crater is now the Fangs' final bioweapon. Hale's briefing says the Hydra was bred in the caldera and every colony falls if it gets off-world, and Kragg gloats. The lead closes with "No second chances."
+
+## Round 7: obstacles, night and weather, smart bombs, a ship voice, six enemies, three bosses (5 Dec 2026, done while Gavin was away)
+
+`dotnet build` 0 warnings, **566/566 tests**. Smoke runs done (you OK'd them for this round): each new level and each new
+boss was watched in-game; see "Seen on screen". Every number is a first guess. Committed locally on `develop` (not pushed).
+
+**Obstacles you shoot or time** (`Enemies/Obstacles.cs`, meshes `Meshes/ObstacleMeshes.cs`). They are enemies with solid
+boxes (`Enemy.Solids`), placed as props in the editor and turned into waves by `LevelBuilder.ObstacleWave`, spawned 260
+ahead (`Obstacles.SpawnAhead`) so they're standing before they come into view. Walls reach 3.6× the opening out, past the box.
+
+| Placement kind | What it does |
+|---|---|
+| `ShootGate` | Two doors across the path; 4 hits on the red lock in the middle and they slide into the walls for good. |
+| `CycleGate` | Orange doors; one hit on the lock (on the lintel, it never breaks) starts them opening 2.2 s / shut 1.5 s. Time your way through. |
+| `HangarDoor` | A hangar tunnel (scenery) with a slatted door across its near mouth; 6 hits on its lock roll it up into the roof. |
+| `Shutter` | A wall with a big glowing arrow (`variant` 0 up, 1 down, 2 left, 3 right). 55 ahead it slides 75% that way, so you dip under, climb over or swing round what's left. Shoot it before then to flip the arrow. |
+| `LavaPlume` | A vent that bubbles, spurts a warning, then blasts a 30-high lava column for a moment every 4.2 s (`variant` shifts its timing). Touching the column hurts (18); shots go through. A `LavaPlumes` scatter zone lays rows of 2–3 vents out of step. |
+
+**Big scenery** (`Meshes/LandmarkMeshes.cs`, `World/PropField.cs`): `Boulder` (craggy rock), `Hill` (wide mound, round or
+over), `Skyscraper` (wider than a pillar, rows of windows: dark glass by day, most lit warm at night) and `Hangar` (a tunnel
+over the rail). Scatter kinds `Boulders` (rocks either side, one in the path every third row, the odd hill) and
+`Skyscrapers` (a city either side, one in the path every fourth row). Scattered landmarks are cleared out of the path within
+45 of any gate, shutter or hangar so a rock never blocks an opening. Long props widen the prop field's collision and draw
+range (`PropField.MaxReach`).
+
+**Night** (`EnvironmentData.Darkness`, 0–1): dims the sun (`LightBrightness`) and the sky (`EffectiveSky()`). In a dark level
+the shader takes up to 24 point lights (`flat.frag.glsl`; nearest the camera win): a glow ahead of the ship, every shot,
+lava blob and fireball, and lights enemies carry (`Enemy.Light` / `LightOffset`: eyes, cores, engines, weak points); any
+other enemy gets dim running lights so nothing is a black hole. Glow surfaces are full-bright already.
+
+**Weather** (`EnvironmentData.Weather`: Rain / Snow / Ash, intensity, wind, lightning; `World/WeatherRenderer.cs`): one
+particle block tiled round the camera, sliding down and with the wind. Rain is thin slanted streaks, snow and ash are
+flakes (ash has glowing embers). Lightning (rain only) flashes the scene and the screen, then thunder rolls a moment later.
+New presets: **Storm City** (night, rain, lightning), **Snow Moon** (night, snow), **Ash Wastes** (dark, ash).
+
+**Smart bombs** (bomb key, K / X / pad B): the run's bombs (`RunState.Bombs`, campaign setting `startingBombs`, 3) as red
+gems over the boost gauge. A bomb flashes the screen white, wipes out every enemy shot, does 12 damage to every enemy from
+40 behind to 220 ahead (5 to bosses and tough parts, only where they can be hurt; scenery obstacles untouched) and sets off a
+ring of blasts. **Bomb tanks** (`BombTank`) flash red and white on the ground, take 5 hits, never shoot, and always drop a bomb.
+
+**Ship computer voice** (`Audio/Voice/*.wav`, embedded; `Audio/VoiceClips.cs`): TWIN LASERS ACTIVATED / HYPER LASERS
+ACTIVATED on a laser upgrade, CRITICAL DAMAGE LEVELS on dropping to the last shield bar (at most every 10 s; the siren
+ducks under it), CHECKPOINT ACTIVATED at the midway ring, BOSS APPROACHING as the fight starts. Made with Windows' built-in
+TTS voice put through a vocoder, ring modulator and bit crusher (`tools/voicegen`, see its README to remake or add lines).
+If a clip is missing, a synth chirp stands in.
+
+**New enemies** (`Enemies/Round7*.cs`, meshes `Meshes/Round7EnemyMeshes.cs`):
+
+| Enemy | How it plays |
+|---|---|
+| **Stealth ship** | Keeps pace 40–60 ahead, cloaked (invisible, shots pass through) while it darts to a new spot; shimmers in, solid for 1.8 s firing 3 aimed bolts, shimmers out. 6 hits. |
+| **Missile tank** | On the ground, in formation, keeping pace; a homing missile every 3.4 s. Armoured all over. After every 2 launches it turns round and raises a mast: the weak point (4 hits) is open for 2.5 s, never before the first two launches. |
+| **Butterfly** | Flutters and weaves about 50 ahead, dodges when fired at, throws 8-ball plasma rings. 5 hits. |
+| **Missile asteroid** | An armoured rock drifting and rolling in the path, with a missile pod riding round it. Shoot the pod (3 hits) and the rock crumbles. |
+| **Helicopter** | Hovers ahead with its wide rotor level with you, then winds up and lunges rotor-first: go over or under the disc (or well to the side). 10 hits. |
+| **Dino** | Hops along the ground keeping pace; roars, opens its jaws and sweeps a stream of 6 lava blobs across you. Armoured; its mouth (8 hits) is only open around each attack. |
+
+Lava is a new enemy shot (`ProjectileKind.EnemyLava`): a molten glob on a ballistic arc that falls under gravity
+(`EnemyContext.FireLava` / `FireLavaAtPlayer`).
+
+**New bosses** (each with its own theme: Silk Trap, Iron Treads, Three Heads):
+
+| Boss | Level | How it plays |
+|---|---|---|
+| **Ultra Tank** (`UltraTank.cs`) | Neon Rain | 33 wide on conveyor tracks, keeping pace low enough to fly over. Three launchers on the deck, each with a cone ship on top. Cones rise, aim (warning glow), then fire streams of laser bolts at where you were; while up, a cone's mid-band (16 hits) and its launcher (12 hits, firing missile pairs) can be hurt. Kill a cone and its launcher stays exposed for good, firing missiles and plasma fans. All six parts down wins. |
+| **Astro Spider** (`AstroSpider.cs`) | Frostfang Moon | Blue with black tops, eight legs, scuttling in twitchy dashes, bolts from its eyes and missile salvos. Legs (12 hits) splay at half and break off at none. Leave one side on a single leg and it falls: the core opens for 10 s and a third of its health can be taken, then it regrows its legs and stands. From cycle 2 it spits sweeping lava streams. Three falls wins. |
+| **Hydra** (`Hydra.cs`) | Ashfall Crater | Gunmetal three-headed beast with molten seams. Hops, skitters, bolts off ahead now and then. Attack cycle: head lunges (one, then two, then three heads; 5 hits on a rearing head staggers it), lava streams from a head, a slow tail sweep across the screen at your height (go over or under it), and twice per ten attacks it turns and runs with its back weak point open (45 health; each third knocked off ends the run and enrages it). |
+
+**Three new levels after Tidecrest** (branching again: Tidecrest → Neon Rain or Frostfang Moon → Ashfall Crater, the new
+last stop), each with a Hale / lead briefing:
+
+- **Neon Rain** (Storm City): skyscrapers, shoot gates, shutters (all four arrows) and cycling gates; stealth ships, helicopters, butterflies, missile tanks. Ultra Tank.
+- **Frostfang Moon** (Snow Moon): boulders and hills, plain hangars and hangar doors, a shutter and gates; missile asteroids, missile tanks, butterflies. Astro Spider.
+- **Ashfall Crater** (Ash Wastes): two lava-plume fields, hills, a shutter, a hangar door; dinos, helicopters, missile asteroids. Hydra.
+
+All three have bomb tanks. The old levels are unchanged except that their JSON now carries the new fields.
+
+**Editor:** every new prop kind is in the palette with its mesh (a shutter shows its arrow). The Inspector shows a shutter's
+**Arrow** and a lava vent's **Timing**, and the Environment tab has **Night and weather** (Darkness slider, weather on/off,
+kind, intensity, wind, lightning). Validation: bad shutter arrows, darkness or intensity out of range (errors); ground
+scenery or vents in a level without ground, obstacles within 260 of the start (warnings).
+
+**Also fixed:** centred HUD text (the boss name and objective line, banners, title card) was landing on half pixels and
+tearing; `PixelFont.Draw` now snaps to whole canvas pixels. It was the same on the old bosses.
+
+**Seen on screen** (`docs/screenshots/r7/`): Neon Rain's city at night with lit windows and rain, a shoot gate's opening;
+Frostfang's boulders in the snow; an Ashfall lava column; the Ultra Tank with its three cones up on the deck; the Astro
+Spider standing; the Hydra's tail sweeping across. **Not seen:** a boss beaten by hand (the tests do that), a smart bomb
+going off, a lightning flash, the voice lines being heard (the clips decode and load; nobody listened), any shutter
+mid-slide.
+
+**Assumptions to check:** all the numbers; the voice's sound (remake it with `tools/voicegen` if it's too harsh or too
+soft); the Spider falling when one side is down to one leg; the Hydra's tail height being locked to yours when it starts;
+darkness 0.5–0.7 being dark enough; how often lightning strikes (every 7–16 s).
 
 ## Round 6: four new bosses, boss themes, the Tidecrest finale, a title screen (5 Dec 2026, done while Gavin was away)
 

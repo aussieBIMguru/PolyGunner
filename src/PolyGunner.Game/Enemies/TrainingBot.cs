@@ -41,7 +41,7 @@ public sealed class TrainingBot : BossEnemy
     public const string Id = "training-bot";
 
     /// <summary>Hits on the open core to finish it.</summary>
-    public const int CoreHealth = 36;
+    public const int CoreHealth = 54;
 
     /// <summary>How far ahead it runs.</summary>
     public const float RunDistance = 70f;
@@ -54,11 +54,12 @@ public sealed class TrainingBot : BossEnemy
 
     private const float ArrivalDistance = 200f;
     private const float RunSeconds = 9f;
-    private const float ExposedSeconds = 5f;
+    private const float ExposedSeconds = 4.5f;
     private const float TurnSeconds = 0.5f;
     private const float ChargeSpeed = 55f;
-    private const float DropInterval = 1.6f;
-    private const float RingInterval = 3.6f;
+    private const float DropInterval = 1.3f;
+    private const float RingInterval = 3f;
+    private const float ThrowInterval = 3.8f;
     private const float BehindFireInterval = 2.2f;
     private const float BehindGiveUpSeconds = 14f;
     private const float RunHeight = 4f;
@@ -66,6 +67,8 @@ public sealed class TrainingBot : BossEnemy
     private float _stateTime;
     private float _dropTimer = 1f;
     private float _ringTimer = 2.5f;
+    private float _throwTimer = 3f;
+    private int _throwCount;
     private float _fireTimer = 1.5f;
     private int _dropCount;
     private Vector2 _chargeLane;
@@ -128,6 +131,7 @@ public sealed class TrainingBot : BossEnemy
                 _yawTarget = MathF.PI;
                 UpdateDrops(deltaSeconds, context);
                 UpdateRings(deltaSeconds, context);
+                UpdateThrows(deltaSeconds, context);
                 if (_stateTime >= RunSeconds)
                 {
                     Enter(TrainingBotState.Exposed);
@@ -308,7 +312,88 @@ public sealed class TrainingBot : BossEnemy
         }
 
         _ringTimer = RingInterval;
-        context.FirePlasmaRing(Position + new Vector3(0f, 0f, -3f), count: 10, spreadSpeed: 6f, closingSpeed: 24f, phase: Age);
+        context.FirePlasmaRing(Position + new Vector3(0f, 0f, -3f), count: 12, spreadSpeed: 6f, closingSpeed: 26f, phase: Age);
+    }
+
+    /// <summary>
+    /// Now and then it turns its head and hurls a crate back at the player: one at first, two (aimed either side of
+    /// them) once it's lost half its health.
+    /// </summary>
+    private void UpdateThrows(float deltaSeconds, EnemyContext context)
+    {
+        _throwTimer -= deltaSeconds;
+        if (_throwTimer > 0f)
+        {
+            return;
+        }
+
+        _throwTimer = ThrowInterval;
+        Vector3 hands = Position + new Vector3(0f, 2f, -2.5f);
+        int crates = HealthFraction <= 0.5f ? 2 : 1;
+        for (int i = 0; i < crates; i++)
+        {
+            float miss = crates == 1 ? 0f : (i == 0 ? -3.5f : 3.5f);
+            var target = new Vector3(context.PlayerPosition.X + miss, context.PlayerPosition.Y, context.PlayerPosition.Z);
+            context.Spawn(ThrownCrate.Toward(hands, target, context.PlayerSpeed, seed: _throwCount++));
+        }
+
+        context.Play(Sfx.Boost, 0.6f, 1.6f);
+    }
+}
+
+/// <summary>
+/// A crate hurled back at the player by the Training Bot: it tumbles toward where they were on a shallow arc. Two shots
+/// smash it; touching it hurts. Gone once it's behind the player.
+/// </summary>
+public sealed class ThrownCrate : Enemy
+{
+    /// <summary>How fast it closes on the player.</summary>
+    public const float ClosingSpeed = 42f;
+
+    /// <summary>Hits to smash it.</summary>
+    public const int CrateHealth = 2;
+
+    private const float Gravity = 12f;
+
+    private readonly Vector3 _spin;
+
+    private ThrownCrate(Vector3 position, Vector3 velocity, Vector3 spin)
+        : base(EnemyKind.Crate, position, CrateHealth, radius: 1.7f)
+    {
+        Velocity = velocity;
+        _spin = spin;
+        VisualScale = new Vector3(0.8f);
+    }
+
+    /// <summary>A crate thrown from <paramref name="from"/> so it reaches <paramref name="target"/> (where the player is now).</summary>
+    public static ThrownCrate Toward(Vector3 from, Vector3 target, float playerSpeed, int seed = 0)
+    {
+        float time = Math.Clamp((from.Z - target.Z) / ClosingSpeed, 0.6f, 3f);
+        var velocity = new Vector3(
+            (target.X - from.X) / time,
+            ((target.Y - from.Y) / time) + (0.5f * Gravity * time),
+            playerSpeed - ClosingSpeed);
+        float sign = (seed & 1) == 0 ? 1f : -1f;
+        return new ThrownCrate(from, velocity, new Vector3(3.1f, 1.7f * sign, 2.3f));
+    }
+
+    /// <inheritdoc />
+    public override float ContactDamage => 14f;
+
+    /// <inheritdoc />
+    public override bool CountsAsHit => false;
+
+    /// <inheritdoc />
+    protected override void Think(float deltaSeconds, EnemyContext context)
+    {
+        Velocity = Velocity with { Y = Velocity.Y - (Gravity * deltaSeconds) };
+        Pitch += _spin.X * deltaSeconds;
+        Yaw += _spin.Y * deltaSeconds;
+        Roll += _spin.Z * deltaSeconds;
+        if (context.AheadOfPlayer(Position) < -20f || (context.HasGround && Position.Y < context.GroundY(Position.Z)))
+        {
+            Leave();
+        }
     }
 }
 

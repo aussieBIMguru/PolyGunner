@@ -14,6 +14,7 @@ internal sealed class EditorMeshes : IDisposable
     private readonly Dictionary<EnemyKind, Mesh> _enemies = [];
     private readonly Dictionary<(ShipClass, PilotId), Mesh> _ships = [];
     private readonly Dictionary<PropPlacementKind, Mesh> _props = [];
+    private readonly Dictionary<ShutterArrow, Mesh> _shutters = [];
 
     public EditorMeshes(GL gl)
     {
@@ -47,6 +48,21 @@ internal sealed class EditorMeshes : IDisposable
         _props[PropPlacementKind.RiseTower] = Upload(TerrainMeshes.RiseTower(Palette.Hex(0x7A6A8A), Palette.Hex(0xE0B020), Palette.Hex(0x202020)));
         _props[PropPlacementKind.CrossBar] = Upload(TerrainMeshes.CrossBar(Palette.Hex(0x8A8E99), Palette.Hex(0xB0B4C0), Palette.Glow(1f, 0.35f, 0.2f)));
         _props[PropPlacementKind.Asteroid] = Upload(TerrainMeshes.Asteroid(1, Palette.Hex(0x8A7E70), Palette.Hex(0x5A5048)));
+        _props[PropPlacementKind.Boulder] = Upload(LandmarkMeshes.Boulder(11, Palette.Hex(0x84786C), Palette.Hex(0x5C524A)));
+        _props[PropPlacementKind.Hill] = Upload(LandmarkMeshes.Hill(Palette.Hex(0x4A7A3A), Palette.Hex(0x3A5A2C), Palette.Hex(0x6A6058)));
+        _props[PropPlacementKind.Skyscraper] = Upload(LandmarkMeshes.Skyscraper(5, Palette.Hex(0x5A6270), Palette.Hex(0x8A92A0), night: true));
+        _props[PropPlacementKind.Hangar] = Upload(LandmarkMeshes.Hangar(Palette.Hex(0x5C6470), Palette.Hex(0x7A8290), Palette.Hex(0x3A4048),
+            Palette.Hex(0xE0B020), Palette.Hex(0x202020), Palette.Glow(1f, 0.95f, 0.75f)));
+        _props[PropPlacementKind.HangarDoor] = _props[PropPlacementKind.Hangar];
+        _props[PropPlacementKind.ShootGate] = Upload(EnemyMeshes.GateFrame(0f, cycling: false));
+        _props[PropPlacementKind.CycleGate] = Upload(EnemyMeshes.GateFrame(0f, cycling: true));
+        _props[PropPlacementKind.LavaPlume] = Upload(EnemyMeshes.LavaColumn(0));
+        foreach (ShutterArrow arrow in Enum.GetValues<ShutterArrow>())
+        {
+            _shutters[arrow] = Upload(EnemyMeshes.ShutterFrame(arrow, 0f));
+        }
+
+        _props[PropPlacementKind.Shutter] = _shutters[ShutterArrow.Up];
 
         MidwayRing = Upload(EffectMeshes.Ring(9.5f, 0.6f, 16, Palette.Hex(0xC0C8D8), Palette.Glow(0.4f, 0.8f, 1f)));
         PreBossRing = Upload(EffectMeshes.Ring(9.5f, 0.6f, 16, Palette.Hex(0xD8B060), Palette.Glow(1f, 0.45f, 0.3f)));
@@ -64,7 +80,13 @@ internal sealed class EditorMeshes : IDisposable
     public Mesh Ship(ShipClass shipClass, PilotId pilot) =>
         _ships.TryGetValue((shipClass, pilot), out Mesh? mesh) ? mesh : _ships[(shipClass, PilotId.Wolf)];
 
-    public Mesh Prop(PropPlacementKind kind) => _props[kind];
+    /// <summary>A placement kind's mesh (a pillar for any kind without one).</summary>
+    public Mesh Prop(PropPlacementKind kind) => _props.TryGetValue(kind, out Mesh? mesh) ? mesh : _props[PropPlacementKind.Pillar];
+
+    /// <summary>A placed prop's mesh, honouring its variant (a shutter's arrow).</summary>
+    public Mesh Prop(PropPlacement prop) => prop.Kind == PropPlacementKind.Shutter
+        ? _shutters[(ShutterArrow)Math.Clamp(prop.Variant, 0, 3)]
+        : Prop(prop.Kind);
 
     public void Dispose()
     {

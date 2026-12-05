@@ -66,6 +66,24 @@ public sealed class ShaderProgram : IDisposable
 
     public void Set(string uniform, Vector3 value) => _gl.Uniform3(Location(uniform), value.X, value.Y, value.Z);
 
+    /// <summary>Uploads an array of vec4s to <c>uniform vec4 name[n]</c>.</summary>
+    public unsafe void Set(string uniform, ReadOnlySpan<Vector4> values)
+    {
+        fixed (Vector4* pointer = values)
+        {
+            _gl.Uniform4(Location(uniform), (uint)values.Length, (float*)pointer);
+        }
+    }
+
+    /// <summary>Uploads an array of vec3s to <c>uniform vec3 name[n]</c>.</summary>
+    public unsafe void Set(string uniform, ReadOnlySpan<Vector3> values)
+    {
+        fixed (Vector3* pointer = values)
+        {
+            _gl.Uniform3(Location(uniform), (uint)values.Length, (float*)pointer);
+        }
+    }
+
     /// <summary>
     /// Uploads a System.Numerics matrix without transposing. System.Numerics is row-major with row vectors;
     /// GL reads the same memory column-major, so in GLSL write <c>uMatrix * vec4(...)</c> as usual.

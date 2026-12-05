@@ -49,7 +49,9 @@
     ],
     "stars": null,
     "cullDistance": 140,
-    "music": "inferno"
+    "music": "inferno",
+    "darkness": 0,
+    "weather": null
   },
   "rail": {
     "controlPoints": [

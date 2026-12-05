@@ -34,6 +34,12 @@ public sealed record Wave(float At, EnemyKind Kind)
 
     /// <summary>Build seed for procedurally built enemies (capital ships).</summary>
     public int Seed { get; init; } = 1;
+
+    /// <summary>Size for things built to measure (obstacles: the opening's half-width and half-height, and depth).</summary>
+    public Vector3 Size { get; init; } = Vector3.One;
+
+    /// <summary>A kind-specific option (a shutter's arrow direction, an obstacle's look).</summary>
+    public int Variant { get; init; }
 }
 
 /// <summary>Tracks a spawned wave so a full shoot-down can pay out its <see cref="Wave.Bonus"/>.</summary>
@@ -142,7 +148,7 @@ public sealed class SpawnScript
                 EnemyKind.PlasmaBomb => new PlasmaBomb(position),
                 EnemyKind.Phoenix => new Phoenix(position),
                 EnemyKind.CapitalShip => new CapitalShip(position, wave.Seed + (i * 7919)),
-                _ => new DummyEnemy(position),
+                _ => Round7Enemies.Create(wave, i, position, rail) ?? Obstacles.Create(wave, position, rail) ?? new DummyEnemy(position),
             };
         }
     }

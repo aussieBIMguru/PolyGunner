@@ -44,6 +44,9 @@ public sealed record CampaignSettings
     public int StartingLives { get; set; } = 3;
 
     public int StartingBombs { get; set; } = 3;
+
+    /// <summary>Play the hangar scramble (the squad launching from the carrier) before the first mission of a run.</summary>
+    public bool LaunchSequence { get; set; } = true;
 }
 
 /// <summary><c>galaxy.json</c>: the map of bodies, level nodes and the routes between them.</summary>

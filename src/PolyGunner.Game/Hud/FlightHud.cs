@@ -33,6 +33,29 @@ public static class FlightHud
     private static readonly Vector4 _lifeBody = new(0.85f, 0.88f, 0.95f, 1f);
     private static readonly Vector4 _lifeWing = new(0.3f, 0.55f, 1f, 1f);
 
+    private static readonly Vector4 _bombBody = new(1f, 0.3f, 0.2f, 1f);
+    private static readonly Vector4 _bombShine = new(1f, 0.85f, 0.75f, 1f);
+
+    /// <summary>Smart bombs as little red gems after a "B", with a count beyond five.</summary>
+    private static void DrawBombs(HudRenderer hud, int bombs, float x, float y)
+    {
+        PixelFont.Draw(hud, x, y, "B", bombs > 0 ? _bombShine : new Vector4(0.6f, 0.6f, 0.6f, 0.8f), 1, _shadow);
+        int icons = Math.Min(bombs, 5);
+        for (int i = 0; i < icons; i++)
+        {
+            float cx = x + 10f + (i * 9f);
+            hud.Rect(cx + 2, y, 2, 6, _bombBody);
+            hud.Rect(cx, y + 2, 6, 2, _bombBody);
+            hud.Rect(cx + 1, y + 1, 4, 4, _bombBody);
+            hud.Rect(cx + 2, y + 1, 1, 1, _bombShine);
+        }
+
+        if (bombs > 5)
+        {
+            PixelFont.Draw(hud, x + 10f + (5 * 9f), y, $"X{bombs}", _white, 1, _shadow);
+        }
+    }
+
     /// <summary>Lives as little fighters: a body, swept wings, and a count beyond five.</summary>
     private static void DrawLives(HudRenderer hud, int lives, float x, float y)
     {
@@ -61,10 +84,15 @@ public static class FlightHud
     /// <param name="alarm">Low-shield siren level (the gauge and screen edge pulse with it).</param>
     /// <param name="rings">Midway and pre-boss ring positions as fractions of the level (null where there is none).</param>
     /// <param name="lives">Lives left (drawn as ship icons), or -1 to hide them.</param>
+    /// <param name="bombs">Smart bombs in hand (red pips over the boost gauge), or -1 to hide them.</param>
     public static void Draw(HudRenderer hud, PlayerShip ship, float progress, float hitFlash, float time, AlarmLevel alarm = AlarmLevel.None,
-        (float? Midway, float? PreBoss) rings = default, int lives = -1)
+        (float? Midway, float? PreBoss) rings = default, int lives = -1, int bombs = -1)
     {
         bool blinkOn = ((int)(time * 12f) & 1) == 0;
+        if (bombs >= 0)
+        {
+            DrawBombs(hud, bombs, W - 94f, H - 30f);
+        }
 
         // Damage flash over everything underneath the gauges.
         if (hitFlash > 0f)

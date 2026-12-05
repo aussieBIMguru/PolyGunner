@@ -92,6 +92,16 @@ public class RunStateTests
         Assert.False(run.IsCampaignComplete(galaxy));
         Assert.True(run.MoveTo(galaxy, Assert.Single(run.AvailableLinks(galaxy)).ToNodeId));
         run.ClearLevel(Cleared());
+
+        // Past Tidecrest the map branches again (Neon Spire or Frostfang) and converges on Ashfall, the last stop.
+        Assert.False(run.IsCampaignComplete(galaxy));
+        IReadOnlyList<LinkData> secondBranch = run.AvailableLinks(galaxy);
+        Assert.Equal(2, secondBranch.Count);
+        Assert.True(run.MoveTo(galaxy, secondBranch[1].ToNodeId));
+        run.ClearLevel(Cleared());
+        Assert.False(run.IsCampaignComplete(galaxy));
+        Assert.True(run.MoveTo(galaxy, Assert.Single(run.AvailableLinks(galaxy)).ToNodeId));
+        run.ClearLevel(Cleared());
         Assert.True(run.IsCampaignComplete(galaxy));
     }
 

@@ -107,8 +107,23 @@ public sealed unsafe class AudioPlayer : IDisposable
         return _buffers.Count - 1;
     }
 
+    /// <summary>Uploads ready-made mono 16-bit samples (a recorded clip) and returns its id.</summary>
+    public int Load(short[] samples, int sampleRate)
+    {
+        if (_al is null || samples.Length == 0)
+        {
+            _buffers.Add(0);
+            return _buffers.Count - 1;
+        }
+
+        uint buffer = _al.GenBuffer();
+        _al.BufferData(buffer, BufferFormat.Mono16, samples, sampleRate);
+        _buffers.Add(buffer);
+        return _buffers.Count - 1;
+    }
+
     /// <summary>Plays a loaded sound once.</summary>
-    /// <param name="sound">Id from <see cref="Load"/>.</param>
+    /// <param name="sound">Id from <see cref="Load(SfxPreset)"/> or <see cref="Load(short[], int)"/>.</param>
     /// <param name="volume">Gain (0..1).</param>
     /// <param name="pitch">Playback rate (1 = as rendered).</param>
     public void Play(int sound, float volume = 1f, float pitch = 1f)

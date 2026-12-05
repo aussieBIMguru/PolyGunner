@@ -31,6 +31,9 @@ public enum ProjectileKind
 
     /// <summary>A slow, heavy plasma ball (plasma ballers, plasma bombs, the Pirate Station).</summary>
     EnemyPlasma,
+
+    /// <summary>A blob of a lava stream: arcs under gravity (see <see cref="ProjectilePool.LavaGravity"/>).</summary>
+    EnemyLava,
 }
 
 /// <summary>A shot in flight, in rail space (see <see cref="RailSpace"/>).</summary>
@@ -109,12 +112,20 @@ public sealed class ProjectilePool
         _items[index] = _items[Count];
     }
 
+    /// <summary>Downward pull on lava blobs, in units per second squared.</summary>
+    public const float LavaGravity = 30f;
+
     /// <summary>Moves every projectile and removes the ones whose life has run out.</summary>
     public void Update(float deltaSeconds)
     {
         for (int i = Count - 1; i >= 0; i--)
         {
             ref Projectile p = ref _items[i];
+            if (p.Kind == ProjectileKind.EnemyLava)
+            {
+                p.Velocity.Y -= LavaGravity * deltaSeconds;
+            }
+
             p.Previous = p.Position;
             p.Position += p.Velocity * deltaSeconds;
             p.Life -= deltaSeconds;

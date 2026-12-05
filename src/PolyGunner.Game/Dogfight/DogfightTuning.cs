@@ -111,6 +111,12 @@ public sealed record DogfightTuning
     /// <summary>Within this range, something sitting behind and pointing at a fighter is "on its tail".</summary>
     public float TailRange { get; init; } = 120f;
 
+    /// <summary>
+    /// Seconds a squad wingmate is safe after a rival gets on its tail, before its hits start landing (gives the player
+    /// time to help). Hits from rivals not on its tail are also ignored until then.
+    /// </summary>
+    public float ChaseGraceSeconds { get; init; } = 2.5f;
+
     /// <summary>Chance per second of breaking away while something sits on the AI's tail.</summary>
     public float EvadeChancePerSecond { get; init; } = 0.9f;
 

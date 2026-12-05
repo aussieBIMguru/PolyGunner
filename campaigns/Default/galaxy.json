@@ -186,6 +186,85 @@
         "y": -4,
         "z": 26
       }
+    },
+    {
+      "kind": "Planet",
+      "planet": {
+        "radius": 5.5,
+        "spinSpeed": 10,
+        "axialTilt": 15,
+        "primary": "#1A1E2A",
+        "secondary": "#30E0FF",
+        "tertiary": "#FF40C0",
+        "pattern": "Bands",
+        "patternSeed": 13,
+        "detail": 2,
+        "atmosphere": "#6040C0",
+        "rings": null,
+        "moons": []
+      },
+      "id": "neon-spire",
+      "name": "Neon Spire",
+      "position": {
+        "x": 96,
+        "y": 6,
+        "z": 6
+      }
+    },
+    {
+      "kind": "Planet",
+      "planet": {
+        "radius": 4.5,
+        "spinSpeed": 7,
+        "axialTilt": 20,
+        "primary": "#D0DCE8",
+        "secondary": "#8AA8C8",
+        "tertiary": "#F4F8FF",
+        "pattern": "Ice",
+        "patternSeed": 17,
+        "detail": 2,
+        "atmosphere": "#A0C8FF",
+        "rings": null,
+        "moons": []
+      },
+      "id": "frostfang",
+      "name": "Frostfang",
+      "position": {
+        "x": 98,
+        "y": -8,
+        "z": 44
+      }
+    },
+    {
+      "kind": "Planet",
+      "planet": {
+        "radius": 6,
+        "spinSpeed": 12,
+        "axialTilt": 15,
+        "primary": "#2E2422",
+        "secondary": "#E05A10",
+        "tertiary": "#5A4A44",
+        "pattern": "Lava",
+        "patternSeed": 19,
+        "detail": 2,
+        "atmosphere": "#C04010",
+        "rings": null,
+        "moons": [
+          {
+            "radius": 0.6,
+            "distance": 9,
+            "speed": 26,
+            "colour": "#605048"
+          }
+        ]
+      },
+      "id": "ashfall",
+      "name": "Ashfall",
+      "position": {
+        "x": 124,
+        "y": 0,
+        "z": 24
+      }
     }
   ],
   "nodes": [
@@ -254,6 +333,39 @@
         "y": 3,
         "z": 0
       }
+    },
+    {
+      "id": "node-neon",
+      "bodyId": "neon-spire",
+      "position": null,
+      "levelId": "neon-rain",
+      "iconOffset": {
+        "x": 0,
+        "y": 3,
+        "z": 0
+      }
+    },
+    {
+      "id": "node-frostfang",
+      "bodyId": "frostfang",
+      "position": null,
+      "levelId": "frostfang-moon",
+      "iconOffset": {
+        "x": 0,
+        "y": 3,
+        "z": 0
+      }
+    },
+    {
+      "id": "node-ashfall",
+      "bodyId": "ashfall",
+      "position": null,
+      "levelId": "ashfall-crater",
+      "iconOffset": {
+        "x": 0,
+        "y": 3,
+        "z": 0
+      }
     }
   ],
   "links": [
@@ -280,6 +392,22 @@
     {
       "fromNodeId": "node-fang",
       "toNodeId": "node-tidecrest"
+    },
+    {
+      "fromNodeId": "node-tidecrest",
+      "toNodeId": "node-neon"
+    },
+    {
+      "fromNodeId": "node-tidecrest",
+      "toNodeId": "node-frostfang"
+    },
+    {
+      "fromNodeId": "node-neon",
+      "toNodeId": "node-ashfall"
+    },
+    {
+      "fromNodeId": "node-frostfang",
+      "toNodeId": "node-ashfall"
     }
   ]
 }

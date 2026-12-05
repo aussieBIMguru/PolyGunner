@@ -107,7 +107,7 @@ public class ChaseEventTests
 public class RescueEventTests
 {
     [Fact]
-    public void Ignored_TheWingmateTakesAHitEveryThreeToFourSeconds()
+    public void Ignored_AfterAGracePeriod_TheWingmateTakesHits()
     {
         var arena = new CrewArena();
         arena.Squad.Trigger(CrewEventKind.Rescue, arena.Ship, arena.World, PilotId.Lizzie);
@@ -115,10 +115,10 @@ public class RescueEventTests
         Assert.True(arena.Said(PilotId.Lizzie, CrewCue.RescuePlea));
         Assert.Equal(PilotId.Lizzie, arena.Squad.InTrouble);
 
-        arena.Run(RescueEvent.HitIntervalMin - 0.1f);
+        arena.Run(RescueEvent.GraceSeconds + (RescueEvent.HitIntervalMin * 0.5f) - 0.1f);
         Assert.Equal(Wingmate.MaxHealth, lizzie.Health);
 
-        arena.Run(RescueEvent.HitIntervalMax - RescueEvent.HitIntervalMin + 0.2f);
+        arena.Run(((RescueEvent.HitIntervalMax - RescueEvent.HitIntervalMin) * 0.5f) + 0.2f);
         Assert.Equal(Wingmate.MaxHealth - 1, lizzie.Health);
         Assert.True(arena.Said(PilotId.Lizzie, CrewCue.RescueHit));
     }
@@ -149,7 +149,10 @@ public class RescueEventTests
         var arena = new CrewArena();
         arena.Squad.Trigger(CrewEventKind.Rescue, arena.Ship, arena.World, PilotId.Maive);
 
-        arena.Run(2f);
+        arena.Run(1f);
+        Assert.DoesNotContain(arena.World.Projectiles.Active.ToArray(), p => p.Owner == ProjectileOwner.Enemy);
+
+        arena.Run(RescueEvent.GraceSeconds + 0.5f);
 
         Assert.Contains(arena.World.Projectiles.Active.ToArray(), p => p.Owner == ProjectileOwner.Enemy);
     }

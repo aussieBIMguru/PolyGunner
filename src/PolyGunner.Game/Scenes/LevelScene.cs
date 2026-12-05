@@ -52,6 +52,12 @@ public sealed record LevelSessionOptions
 
     /// <summary>False in an exported game: the debug keys (End, F7–F12, Backspace) do nothing.</summary>
     public bool DebugKeys { get; init; } = true;
+
+    /// <summary>
+    /// True when the level follows the hangar scramble (<see cref="LaunchScene"/>): it opens out of a white flash on a
+    /// boost, with the wingmates streaking ahead and peeling away before the roll call.
+    /// </summary>
+    public bool LaunchArrival { get; init; }
 }
 
 /// <summary>
@@ -136,6 +142,18 @@ public sealed class LevelScene : ILevelSession
     private Mesh? _midwayRingMesh;
     private Mesh? _preBossRingMesh;
 
+    // ---- Round 7: landmarks, lava, bombs, night and weather ---------------------------------------
+    private readonly List<Mesh> _boulderMeshes = [];
+    private readonly List<Mesh> _skyscraperMeshes = [];
+    private Mesh? _hillMesh;
+    private Mesh? _hangarMesh;
+    private Mesh? _lavaMesh;
+    private Mesh? _bombPickupMesh;
+    private readonly WeatherRenderer _weather;
+    private readonly List<PointLight> _lights = [];
+    private readonly List<(float Distance, PointLight Light)> _lightCandidates = [];
+    private float _bombFlash;
+
     private float _time;
     private float _hitFlash;
     private ReticleScreen _reticles;
@@ -152,6 +170,12 @@ public sealed class LevelScene : ILevelSession
     private float _sirenTimer;
     private float _outcomeTimer;
     private int _crashesCounted;
+
+    // ---- Out of the hangar scramble: the level opens on a white flash and a boost ------------------
+    private const float ArrivalSeconds = 2.6f;
+    private const float ArrivalFlashSeconds = 0.7f;
+    private static readonly Vector3[] _arrivalSlots = [new(-5f, 1.5f, 10f), new(5f, 1.5f, 13f), new(0f, 3f, 18f)];
+    private float _arrivalTime = -1f;
 
     // ---- The end: a boss fight (if the level has one), then the squad forms up and blasts off ------
     private readonly BossFight? _boss;
@@ -182,6 +206,7 @@ public sealed class LevelScene : ILevelSession
 
         _ship = new PlayerShip(tuning);
         _environment = new EnvironmentRenderer(level.Environment, _rail);
+        _weather = new WeatherRenderer(level.Environment.Weather);
     }
 
     /// <inheritdoc />
@@ -250,6 +275,23 @@ public sealed class LevelScene : ILevelSession
             _asteroidMeshes.Add(Upload(TerrainMeshes.Asteroid(i + 1, Palette.Hex(0x8A7E70), Palette.Hex(0x5A5048))));
         }
 
+        // Landmarks: rocks and hills take their tops from the ground; skyscraper windows light up in the dark.
+        EnvironmentData environment = _level.Level.Environment;
+        List<string> ground = environment.Ground.Colours;
+        Vector3 groundA = HexColour.ParseOrMagenta(ground.Count > 0 ? ground[0] : "#5A7A44");
+        Vector3 groundB = HexColour.ParseOrMagenta(ground.Count > 1 ? ground[1] : ground.FirstOrDefault() ?? "#4A6A38");
+        for (int i = 0; i < 3; i++)
+        {
+            _boulderMeshes.Add(Upload(LandmarkMeshes.Boulder(i + 11, Palette.Hex(0x84786C), Palette.Hex(0x5C524A))));
+            _skyscraperMeshes.Add(Upload(LandmarkMeshes.Skyscraper(i + 5, Palette.Hex(i switch { 0 => 0x5A6270, 1 => 0x6A6458, _ => 0x4E5A66 }),
+                Palette.Hex(0x8A92A0), environment.IsDark)));
+        }
+
+        _hillMesh = Upload(LandmarkMeshes.Hill(new Vector4(groundA * 0.9f, 1f), new Vector4(groundB * 0.75f, 1f), Palette.Hex(0x6A6058)));
+        _hangarMesh = Upload(LandmarkMeshes.Hangar(Palette.Hex(0x5C6470), Palette.Hex(0x7A8290), Palette.Hex(0x3A4048),
+            Palette.Hex(0xE0B020), Palette.Hex(0x202020), Palette.Glow(1f, 0.95f, 0.75f)));
+        _weather.Load(gl);
+
         // ---- Enemies, every frame of each with a white hit-flash twin ------------------------
         foreach (EnemyKind kind in Enum.GetValues<EnemyKind>())
         {
@@ -278,6 +320,8 @@ public sealed class LevelScene : ILevelSession
         _smallRingMesh = Upload(EffectMeshes.Ring(1.2f, 0.18f, 10, Palette.Hex(0xD8DCE8), Palette.Glow(0.7f, 0.85f, 1f)));
         _largeRingMesh = Upload(EffectMeshes.Ring(1.8f, 0.25f, 12, Palette.Hex(0xF0C040), Palette.Glow(1f, 0.85f, 0.3f)));
         _upgradeMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(0.3f, 0.5f, 1f), Palette.Glow(0.85f, 0.95f, 1f)));
+        _lavaMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(1f, 0.45f, 0.08f), Palette.Glow(1f, 0.85f, 0.3f)));
+        _bombPickupMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(1f, 0.3f, 0.2f), Palette.Glow(1f, 0.95f, 0.85f)));
 
         // ---- Level flow: checkpoint rings ------------------------------------------------------------
         _midwayRingMesh = Upload(EffectMeshes.Ring(RingRadius, 0.6f, 16, Palette.Hex(0xC0C8D8), Palette.Glow(0.4f, 0.8f, 1f)));
@@ -288,6 +332,10 @@ public sealed class LevelScene : ILevelSession
         _checkpointHealth = RunWingmateHealth();
         StartAt(_progress.CheckpointDistance);
         BeginLevel();
+        if (_options.LaunchArrival && _progress.CheckpointDistance <= 0f)
+        {
+            _arrivalTime = 0f;
+        }
         Console.WriteLine($"{_level.Level.Name}: {_rail.Length:0} units, {_props.Props.Count} props, {_combat.Script.Waves.Count} enemy waves, {_squad.Cues.Count} crew cues");
         Console.WriteLine(_audio?.IsAvailable == true ? "Audio: OpenAL ready" : "Audio: silent");
     }
@@ -307,6 +355,15 @@ public sealed class LevelScene : ILevelSession
 
         _time += deltaSeconds;
         _hitFlash = MathF.Max(0f, _hitFlash - (deltaSeconds * 4f));
+        if (_arrivalTime >= 0f)
+        {
+            if (_arrivalTime == 0f)
+            {
+                _combat.Sounds.Play(Sfx.Boost, 1f, 0.95f);
+            }
+
+            _arrivalTime += deltaSeconds;
+        }
 
         // Remember the state edges that trigger sounds.
         BoostMode boostBefore = _ship.BoostMode;
@@ -324,6 +381,16 @@ public sealed class LevelScene : ILevelSession
         }
 
         CombatStepResult combat = _combat.Update(deltaSeconds, _ship, _outro is null && input.IsHeld(GameAction.Fire));
+        _run.Bombs += _combat.TakeBombsCollected();
+        _bombFlash = MathF.Max(0f, _bombFlash - (deltaSeconds * 2.5f));
+        if (input.WasPressed(GameAction.Bomb) && _outro is null && _ship.IsFlying && _run.Bombs > 0)
+        {
+            _run.Bombs--;
+            _combat.DetonateSmartBomb(_ship);
+            _bombFlash = 1f;
+            _chase.Shake(0.5f);
+        }
+
         if (combat.PlayerHit)
         {
             _hitFlash = 1f;
@@ -371,7 +438,13 @@ public sealed class LevelScene : ILevelSession
         }
 
         _chase.Update(deltaSeconds, _rail, _ship);
-        _environment.Update(deltaSeconds, _ship.RailDistance, _ship.BoostMode);
+        bool arrivalBoost = _arrivalTime is >= 0f and < 1.4f;
+        _environment.Update(deltaSeconds, _ship.RailDistance, arrivalBoost ? BoostMode.Boost : _ship.BoostMode);
+        _weather.Update(deltaSeconds);
+        if (_weather.ThunderNow)
+        {
+            _combat.Sounds.Play(Sfx.Thunder, 0.8f, 0.85f + (0.3f * Hash.Unit((int)(_time * 10f), 7, 1)));
+        }
 
         PlayFlightSounds(_combat.Sounds, boostBefore, rollingBefore, rechargingBefore);
         _alarm.Update(deltaSeconds, _ship, _combat.Sounds);
@@ -399,17 +472,27 @@ public sealed class LevelScene : ILevelSession
 
         FlatRenderer flat = context.Flat;
         Camera camera = _chase.Camera;
-        flat.Begin(camera, context.Aspect, context.TargetSize, _lighting, context.Settings, _environment.Fade);
+        // A dark level dims the sun; lightning and a smart bomb flash it bright again for a moment.
+        EnvironmentData environment = _level.Level.Environment;
+        float flash = MathF.Max(_weather.Flash, _bombFlash);
+        float brightness = MathF.Min(1.6f, environment.LightBrightness + (flash * 1.1f));
+        flat.Begin(camera, context.Aspect, context.TargetSize, _lighting with { Brightness = brightness }, context.Settings, _environment.Fade);
 
-        // Sky and backdrop first, then the ground, clouds and stars around the player.
+        // Sky and backdrop first (unlit by the scene's point lights), then the ground, clouds and stars around the player.
         float distance = _ship.RailDistance;
         _environment.DrawBackground(flat, camera.Position);
+        float drawLimit = distance + environment.CullDistance;
+        if (environment.IsDark)
+        {
+            GatherLights(camera.Position, drawLimit);
+            flat.SetPointLights(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_lights));
+        }
+
         _environment.DrawForeground(flat, camera.Position, distance);
 
-        // Props from just behind the camera out to the pop-in distance.
-        float drawLimit = distance + _level.Level.Environment.CullDistance;
+        // Props from just behind the camera out to the pop-in distance (long ones, like a hangar, from further back).
         float propTime = _combat.Context.Time;
-        foreach (Prop prop in _props.Range(distance - PropsBehind, drawLimit))
+        foreach (Prop prop in _props.Range(distance - PropsBehind - _props.MaxReach, drawLimit))
         {
             Mesh mesh = prop.Kind switch
             {
@@ -420,6 +503,10 @@ public sealed class LevelScene : ILevelSession
                 PropKind.RiseTower => _riseTowerMesh!,
                 PropKind.CrossBar => _crossBarMesh!,
                 PropKind.Asteroid => _asteroidMeshes[(int)(prop.Phase * 997f) % _asteroidMeshes.Count],
+                PropKind.Boulder => _boulderMeshes[(int)(MathF.Abs(prop.Position.X + prop.Position.Z) * 0.37f) % _boulderMeshes.Count],
+                PropKind.Hill => _hillMesh!,
+                PropKind.Skyscraper => _skyscraperMeshes[(int)(prop.Phase * 997f) % _skyscraperMeshes.Count],
+                PropKind.Hangar => _hangarMesh!,
                 _ => _pillarMesh,
             };
             flat.Draw(mesh, prop.ModelAt(propTime));
@@ -431,6 +518,7 @@ public sealed class LevelScene : ILevelSession
 
         DrawEnemies(flat, drawLimit);
         DrawWingmates(flat, drawLimit, viewProjection);
+        DrawLaunchArrival(flat);
         DrawPickups(flat, drawLimit);
         DrawProjectiles(flat, drawLimit);
         DrawExplosions(flat);
@@ -447,6 +535,7 @@ public sealed class LevelScene : ILevelSession
         }
 
         DrawChargeBall(flat);
+        _weather.Draw(flat, camera.Position);
 
         // Reticles are projected with this redraw's camera so they line up with the 20 Hz picture.
         (Vector3 near, Vector3 far) = _combat.ReticlePoints(_ship);
@@ -460,7 +549,14 @@ public sealed class LevelScene : ILevelSession
     {
         float goal = MathF.Max(1f, _level.Goal);
         (float?, float?) rings = (_progress.Midway / goal, _progress.PreBoss / goal);
-        FlightHud.Draw(hud, _ship, MathF.Min(1f, _ship.RailDistance / goal), _hitFlash, _time, _alarm.Level, rings, _run.Lives);
+        // Lightning and smart bombs wash the screen white for a moment.
+        float flash = MathF.Max(_weather.Flash * 0.45f, _bombFlash * 0.8f);
+        if (flash > 0.01f)
+        {
+            hud.Rect(0, 0, HudRenderer.CanvasWidth, HudRenderer.CanvasHeight, new Vector4(0.92f, 0.95f, 1f, flash));
+        }
+
+        FlightHud.Draw(hud, _ship, MathF.Min(1f, _ship.RailDistance / goal), _hitFlash, _time, _alarm.Level, rings, _run.Lives, _run.Bombs);
         DrawBanner(hud);
         DrawBossBar(hud);
         if (_combat is not null && _ship.IsFlying)
@@ -475,6 +571,44 @@ public sealed class LevelScene : ILevelSession
 
         _wipe.Draw(hud);
         DrawTitleCard(hud);
+
+        // Out of the hangar: the launch flash fades off the screen.
+        if (_arrivalTime is >= 0f and < ArrivalFlashSeconds)
+        {
+            float fade = 1f - (_arrivalTime / ArrivalFlashSeconds);
+            hud.Rect(0, 0, HudRenderer.CanvasWidth, HudRenderer.CanvasHeight, new Vector4(1f, 1f, 1f, fade * fade));
+        }
+    }
+
+    /// <summary>
+    /// Straight after the hangar scramble: the wingmates who launched first streak away ahead of the player on their
+    /// burners, spreading and climbing out of view before the roll call.
+    /// </summary>
+    private void DrawLaunchArrival(FlatRenderer flat)
+    {
+        if (_arrivalTime is < 0f or >= ArrivalSeconds || _squad is null)
+        {
+            return;
+        }
+
+        float t = _arrivalTime;
+        int slot = 0;
+        foreach (Wingmate wingmate in _squad.Wingmates)
+        {
+            if (wingmate.IsOut || slot >= _arrivalSlots.Length)
+            {
+                continue;
+            }
+
+            Vector3 s = _arrivalSlots[slot++];
+            float ahead = s.Z + (22f * t) + (26f * t * t);
+            var offset = new Vector2(_ship.Offset.X + (s.X * (1f + (0.8f * t))), _ship.Offset.Y + s.Y + (3.5f * t * t));
+            float at = _ship.RailDistance + ahead;
+            RailFrame frame = _rail.Evaluate(MathF.Min(at, _rail.Length));
+            Vector3 world = frame.ToWorld(offset);
+            Matrix4x4 model = Matrix4x4.CreateRotationX(0.12f + (0.08f * t)) * RailSpace.Orient(world, frame.Forward, frame.Up);
+            flat.Draw(_wingmateMeshes[wingmate.Member].Normal, model);
+        }
     }
 
     /// <summary>The boss's name over a health bar across the top of the screen, while the fight is on.</summary>
@@ -630,6 +764,15 @@ public sealed class LevelScene : ILevelSession
                     break;
                 }
 
+                case ProjectileKind.EnemyLava:
+                {
+                    // Lava: a molten glob stretched along its arc, wobbling.
+                    Vector3 direction = RailSpace.DirectionToWorld(frame, shot.Velocity);
+                    float size = shot.Radius * (1f + (0.15f * MathF.Sin(shot.Age * 22f)));
+                    flat.Draw(_lavaMesh!, Matrix4x4.CreateScale(size, size, size * 1.7f) * RailSpace.Orient(world, direction, frame.Up));
+                    break;
+                }
+
                 default:
                 {
                     // Enemy bolts: big, spinning, pulsing - impossible to miss.
@@ -684,6 +827,11 @@ public sealed class LevelScene : ILevelSession
                 case PickupKind.LargeShield:
                     flat.Draw(_largeRingMesh!, spin * facing);
                     break;
+                case PickupKind.Bomb:
+                    // A smart bomb: a fat red gem, blinking.
+                    float pulse = ((int)(pickup.Age * 6f) & 1) == 0 ? 1.25f : 1.05f;
+                    flat.Draw(_bombPickupMesh!, Matrix4x4.CreateScale(pulse) * spin * facing);
+                    break;
                 default:
                     flat.Draw(_upgradeMesh!, Matrix4x4.CreateScale(0.9f, 1.4f, 0.9f) * spin * facing);
                     break;
@@ -706,6 +854,77 @@ public sealed class LevelScene : ILevelSession
     }
 
     private static Matrix4x4 Spin(float angle) => Matrix4x4.CreateFromYawPitchRoll(angle, angle * 0.7f, angle * 0.3f);
+
+    /// <summary>
+    /// The point lights for a dark level: the ship's headlight glow, every shot, lava blob and fireball, the lights
+    /// enemies carry (their own, or a dim one so nothing is a black hole), and the lightning or bomb flash. Only the
+    /// <see cref="FlatRenderer.MaxPointLights"/> nearest the camera are kept.
+    /// </summary>
+    private void GatherLights(Vector3 camera, float drawLimit)
+    {
+        _lightCandidates.Clear();
+        void Add(Vector3 railPoint, Vector3 colour, float radius)
+        {
+            Vector3 world = RailSpace.ToWorld(_rail, railPoint);
+            _lightCandidates.Add((Vector3.DistanceSquared(world, camera), new PointLight(world, colour, radius)));
+        }
+
+        if (_ship.State != ShipState.Wrecked)
+        {
+            Add(RailSpace.Of(_ship) + new Vector3(0f, 0.5f, 6f), new Vector3(0.75f, 0.85f, 1f), 26f);
+        }
+
+        foreach (ref readonly Projectile shot in _combat!.Projectiles.Active)
+        {
+            if (shot.Position.Z > drawLimit)
+            {
+                continue;
+            }
+
+            (Vector3 colour, float radius) = shot.Kind switch
+            {
+                ProjectileKind.Laser => (new Vector3(0.4f, 1f, 0.4f), 9f),
+                ProjectileKind.HyperLaser => (new Vector3(0.4f, 0.6f, 1f), 11f),
+                ProjectileKind.AllyLaser => (new Vector3(1f, 0.65f, 0.25f), 8f),
+                ProjectileKind.ChargeShot => (new Vector3(1f, 0.9f, 0.4f), 16f),
+                ProjectileKind.Deflected => (new Vector3(0.4f, 1f, 1f), 9f),
+                ProjectileKind.EnemyPlasma => (new Vector3(0.4f, 1f, 0.55f), 12f),
+                ProjectileKind.EnemyLava => (new Vector3(1f, 0.5f, 0.1f), 14f),
+                _ => (new Vector3(1f, 0.3f, 0.55f), 9f),
+            };
+            Add(shot.Position, colour, radius);
+        }
+
+        foreach (Flash flash in _combat.Explosions.Flashes)
+        {
+            Add(flash.Position, new Vector3(1f, 0.7f, 0.3f), 10f + (flash.Radius * 6f));
+        }
+
+        foreach (Enemy enemy in _combat.Enemies)
+        {
+            if (!enemy.IsActive || enemy.Position.Z > drawLimit || enemy.Position.Z < _ship.RailDistance - 20f)
+            {
+                continue;
+            }
+
+            if (enemy.Light is { } light)
+            {
+                Add(enemy.Position + enemy.LightOffset, new Vector3(light.X, light.Y, light.Z), light.W);
+            }
+            else if (enemy.IsVisible && enemy.Parent is null && !EnemyKinds.IsObstacle(enemy.Kind))
+            {
+                // Running lights: enough to see the shape coming.
+                Add(enemy.Position, new Vector3(1f, 0.55f, 0.45f), 7f + (enemy.Radius * 2f));
+            }
+        }
+
+        _lightCandidates.Sort((a, b) => a.Distance.CompareTo(b.Distance));
+        _lights.Clear();
+        for (int i = 0; i < _lightCandidates.Count && _lights.Count < FlatRenderer.MaxPointLights; i++)
+        {
+            _lights.Add(_lightCandidates[i].Light);
+        }
+    }
 
     // ---- Simulation helpers -------------------------------------------------------------------
 
@@ -1053,6 +1272,7 @@ public sealed class LevelScene : ILevelSession
             _checkpointHealth = _squad!.Wingmates.ToDictionary(w => w.Member, w => w.Health);
             _ship.RestoreShield(combat.Tuning.SmallShieldAmount);
             combat.Sounds.Play(Sfx.RingPass);
+            combat.Sounds.Play(Sfx.VoiceCheckpoint);
             ShowBanner("CHECKPOINT");
         }
 
@@ -1074,6 +1294,7 @@ public sealed class LevelScene : ILevelSession
         {
             // The end of the level is where the boss comes in; the rail runs on for as long as the fight takes.
             boss.Start(combat, _ship);
+            combat.Sounds.Play(Sfx.VoiceBossApproaching);
             ShowBanner("WARNING  " + boss.Name);
             _sirensLeft = 3;
             _sirenTimer = 0f;
@@ -1377,5 +1598,6 @@ public sealed class LevelScene : ILevelSession
         _enemyMeshes.Clear();
         _wingmateMeshes.Clear();
         _environment.Dispose();
+        _weather.Dispose();
     }
 }

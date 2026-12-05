@@ -1,0 +1,710 @@
+{
+  "id": "neon-rain",
+  "name": "Neon Rain",
+  "planetName": null,
+  "mode": "Rail",
+  "environment": {
+    "preset": "StormCity",
+    "ground": {
+      "mode": "Planet",
+      "pattern": "Grid",
+      "scheme": null,
+      "colours": [
+        "#262A36",
+        "#3A4050",
+        "#40C8E8"
+      ],
+      "patternScale": 16,
+      "seed": 1
+    },
+    "sky": {
+      "mode": "Gradient",
+      "top": "#141828",
+      "bottom": "#3A4058",
+      "horizonHaze": "#5A5A80",
+      "fadeColour": "#202436",
+      "fadeStart": 0.45
+    },
+    "clouds": {
+      "height": 70,
+      "density": 0.55,
+      "sizeMin": 20,
+      "sizeMax": 50,
+      "colour": "#4A5068",
+      "shadowColour": "#2A2E40",
+      "drift": 2,
+      "layer": "Above"
+    },
+    "backdrop": [],
+    "stars": null,
+    "cullDistance": 160,
+    "music": "siege",
+    "darkness": 0.7,
+    "weather": {
+      "kind": "Rain",
+      "intensity": 0.75,
+      "wind": 3,
+      "lightning": true
+    }
+  },
+  "rail": {
+    "controlPoints": [
+      {
+        "x": 0,
+        "y": 8,
+        "z": 0
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -200
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -400
+      },
+      {
+        "x": 0,
+        "y": 5.874494,
+        "z": -600
+      },
+      {
+        "x": -15.496086,
+        "y": 6.65857,
+        "z": -800
+      },
+      {
+        "x": -10.549072,
+        "y": 7.7097316,
+        "z": -1000
+      },
+      {
+        "x": 9.084217,
+        "y": 8.818687,
+        "z": -1200
+      },
+      {
+        "x": 30.290237,
+        "y": 9.764638,
+        "z": -1400
+      },
+      {
+        "x": 41.490795,
+        "y": 10.35924,
+        "z": -1600
+      },
+      {
+        "x": 40.20975,
+        "y": 10.484102,
+        "z": -1800
+      },
+      {
+        "x": 34.202255,
+        "y": 10.114367,
+        "z": -2000
+      },
+      {
+        "x": 35.43793,
+        "y": 9.3236475,
+        "z": -2200
+      },
+      {
+        "x": 51.110413,
+        "y": 8.269383,
+        "z": -2400
+      },
+      {
+        "x": 77.87843,
+        "y": 7.161481,
+        "z": -2600
+      },
+      {
+        "x": 103.34839,
+        "y": 6.2205367,
+        "z": -2800
+      },
+      {
+        "x": 113.87546,
+        "y": 5.6338906,
+        "z": -3000
+      },
+      {
+        "x": 103.44598,
+        "y": 5.518352,
+        "z": -3200
+      },
+      {
+        "x": 77.64316,
+        "y": 5.896923,
+        "z": -3400
+      },
+      {
+        "x": 50.013554,
+        "y": 6.6942267,
+        "z": -3600
+      },
+      {
+        "x": 33.286163,
+        "y": 7.751521,
+        "z": -3800
+      },
+      {
+        "x": 31.37063,
+        "y": 8.858289,
+        "z": -4000
+      },
+      {
+        "x": 37.503975,
+        "y": 9.794167,
+        "z": -4200
+      },
+      {
+        "x": 39.720253,
+        "y": 10.372812,
+        "z": -4400
+      },
+      {
+        "x": 29.82878,
+        "y": 10.479019,
+        "z": -4600
+      },
+      {
+        "x": 9.705479,
+        "y": 10.091639,
+        "z": -4800
+      },
+      {
+        "x": -9.459373,
+        "y": 9.2878,
+        "z": -5000
+      },
+      {
+        "x": -14.501778,
+        "y": 8.227552,
+        "z": -5200
+      },
+      {
+        "x": 0.74988556,
+        "y": 7.1220016,
+        "z": -5400
+      },
+      {
+        "x": 30.981894,
+        "y": 6.191264,
+        "z": -5600
+      },
+      {
+        "x": 62.463093,
+        "y": 5.620654,
+        "z": -5800
+      }
+    ],
+    "baseSpeed": 40
+  },
+  "boss": "ultra-tank",
+  "bossMusic": null,
+  "randomAssists": true,
+  "placements": {
+    "props": [
+      {
+        "kind": "ShootGate",
+        "at": 690,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      },
+      {
+        "kind": "Shutter",
+        "at": 1150,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      },
+      {
+        "kind": "Shutter",
+        "at": 1560,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 2
+      },
+      {
+        "kind": "CycleGate",
+        "at": 2300,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      },
+      {
+        "kind": "Shutter",
+        "at": 3050,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 3
+      },
+      {
+        "kind": "ShootGate",
+        "at": 3570,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      },
+      {
+        "kind": "CycleGate",
+        "at": 4090,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      },
+      {
+        "kind": "Shutter",
+        "at": 4490,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 1
+      }
+    ],
+    "waves": [
+      {
+        "kind": "StealthShip",
+        "at": 350,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 2
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 520,
+        "count": 3,
+        "offset": {
+          "x": -8,
+          "y": 2
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 10,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Helicopter",
+        "at": 920,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Butterfly",
+        "at": 1320,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 2
+        },
+        "step": {
+          "x": 12,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "BombTank",
+        "at": 1730,
+        "count": 1,
+        "offset": {
+          "x": 3,
+          "y": 0
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "StealthShip",
+        "at": 1960,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 2
+        },
+        "step": {
+          "x": 12,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 10,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "MissileTank",
+        "at": 2590,
+        "count": 3,
+        "offset": {
+          "x": -8,
+          "y": 0
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 6,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Helicopter",
+        "at": 3280,
+        "count": 1,
+        "offset": {
+          "x": -3,
+          "y": 0
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "BombTank",
+        "at": 3800,
+        "count": 1,
+        "offset": {
+          "x": -4,
+          "y": 0
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Butterfly",
+        "at": 3920,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 3
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "StealthShip",
+        "at": 4260,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 1
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Kamikaze",
+        "at": 4670,
+        "count": 3,
+        "offset": {
+          "x": -7,
+          "y": 0
+        },
+        "step": {
+          "x": 7,
+          "y": 2
+        },
+        "ahead": 130,
+        "aheadStep": 15,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Weaver",
+        "at": 750,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 3
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 12,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Gunship",
+        "at": 2130,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 3
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 2880,
+        "count": 4,
+        "offset": {
+          "x": -9,
+          "y": 1
+        },
+        "step": {
+          "x": 6,
+          "y": 1
+        },
+        "ahead": 130,
+        "aheadStep": 8,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Turret",
+        "at": 3460,
+        "count": 2,
+        "offset": {
+          "x": -10,
+          "y": 0
+        },
+        "step": {
+          "x": 20,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "PlasmaBaller",
+        "at": 4380,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 3
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Weaver",
+        "at": 4950,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 2
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 12,
+        "direction": 1,
+        "bonus": null
+      }
+    ],
+    "tails": [
+      {
+        "at": 1700,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      },
+      {
+        "at": 4300,
+        "count": 1,
+        "offset": {
+          "x": -2,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      }
+    ],
+    "crewEvents": [
+      {
+        "at": 80,
+        "kind": "Intro",
+        "who": "Wolf"
+      },
+      {
+        "at": 905,
+        "kind": "Chase",
+        "who": "Maive"
+      },
+      {
+        "at": 2551,
+        "kind": "Rescue",
+        "who": "Lizzie"
+      },
+      {
+        "at": 4197,
+        "kind": "Chase",
+        "who": "Pedro"
+      }
+    ],
+    "assists": [],
+    "checkpoints": {
+      "midway": 2880,
+      "preBoss": 4900,
+      "goal": 5760
+    },
+    "scatterZones": [
+      {
+        "wholeLevel": true,
+        "at": 0,
+        "length": 600,
+        "seed": 71,
+        "density": 1,
+        "kinds": [
+          "Skyscrapers"
+        ]
+      }
+    ]
+  },
+  "briefing": {
+    "lines": [
+      {
+        "speaker": "Hale",
+        "text": "Kragg\u0027s backers run their war from Neon Spire. A storm\u0027s rolling in; you go in at night.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Hale",
+        "text": "The streets are gated. Shoot the locks, and watch the arrows on those shutters.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Lead",
+        "text": "Lights on, wings. Stay off the towers and keep your eyes on the scanner.",
+        "hold": 2
+      }
+    ],
+    "planetZoomSeconds": 3
+  }
+}

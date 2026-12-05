@@ -142,6 +142,9 @@ public static class PixelFont
     /// <param name="shadow">Optional drop shadow, one font pixel down and right.</param>
     public static void Draw(HudRenderer hud, float x, float y, string text, Vector4 colour, int scale = 1, Vector4? shadow = null)
     {
+        // Whole canvas pixels only: centred text can land on a half pixel, which tears glyphs apart when scaled up.
+        x = MathF.Floor(x);
+        y = MathF.Floor(y);
         if (shadow is { } shadowColour)
         {
             DrawRaw(hud, x + scale, y + scale, text, shadowColour, scale);

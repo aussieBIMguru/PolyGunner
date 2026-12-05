@@ -54,7 +54,9 @@
       "streak": 1
     },
     "cullDistance": 140,
-    "music": "siege"
+    "music": "armada",
+    "darkness": 0,
+    "weather": null
   },
   "rail": {
     "controlPoints": [
@@ -266,7 +268,8 @@
           "x": 1,
           "y": 1,
           "z": 1
-        }
+        },
+        "variant": 0
       },
       {
         "kind": "Gate",
@@ -278,7 +281,8 @@
           "x": 1,
           "y": 1,
           "z": 1
-        }
+        },
+        "variant": 0
       },
       {
         "kind": "Gate",
@@ -290,7 +294,8 @@
           "x": 1,
           "y": 1,
           "z": 1
-        }
+        },
+        "variant": 0
       },
       {
         "kind": "Gate",
@@ -302,7 +307,8 @@
           "x": 1,
           "y": 1,
           "z": 1
-        }
+        },
+        "variant": 0
       },
       {
         "kind": "Gate",
@@ -314,7 +320,8 @@
           "x": 1,
           "y": 1,
           "z": 1
-        }
+        },
+        "variant": 0
       },
       {
         "kind": "Gate",
@@ -326,7 +333,8 @@
           "x": 1,
           "y": 1,
           "z": 1
-        }
+        },
+        "variant": 0
       },
       {
         "kind": "Gate",
@@ -338,7 +346,8 @@
           "x": 1,
           "y": 1,
           "z": 1
-        }
+        },
+        "variant": 0
       },
       {
         "kind": "Gate",
@@ -350,7 +359,8 @@
           "x": 1,
           "y": 1,
           "z": 1
-        }
+        },
+        "variant": 0
       }
     ],
     "waves": [

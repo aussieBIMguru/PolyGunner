@@ -22,6 +22,11 @@ public enum BassStyle
 
     /// <summary>Two detuned low saws grinding 16ths against the flat second and the octave. Industrial.</summary>
     Grind,
+
+    /// <summary>
+    /// Hammering 16ths accented in a 3-3-3-3-4 pattern, with a flat-second and octave kick at the end of the bar.
+    /// </summary>
+    Hammer,
 }
 
 /// <summary>How a track's drums play.</summary>
@@ -52,6 +57,12 @@ public enum DrumStyle
 
     /// <summary>Taiko-style big drums and rim clicks, a crash every 4 bars and a drum run every 4th bar.</summary>
     Taiko,
+
+    /// <summary>
+    /// Builds over every 8 bars: a pounding four-on-the-floor with 8th hats for 4 bars, then broken kicks, 16th hats
+    /// and a snare roll into the next phrase. A crash every 4 bars.
+    /// </summary>
+    Surge,
 }
 
 /// <summary>
@@ -159,6 +170,24 @@ public static class MusicTracks
     /// <summary>"Steel Ronin": the Robo Warrior boss theme (the campaign finale).</summary>
     public const string BossWarrior = "boss-warrior";
 
+    /// <summary>"Silk Trap": the Astro Spider boss theme.</summary>
+    public const string BossSpider = "boss-spider";
+
+    /// <summary>"Iron Treads": the Ultra Tank boss theme.</summary>
+    public const string BossTank = "boss-tank";
+
+    /// <summary>"Three Heads": the Hydra boss theme.</summary>
+    public const string BossHydra = "boss-hydra";
+
+    /// <summary>"Dreadnought": the armada level track.</summary>
+    public const string Armada = "armada";
+
+    /// <summary>"Frontier": the frozen-frontier level track.</summary>
+    public const string Frontier = "frontier";
+
+    /// <summary>"Last Stand": the final-mission level track.</summary>
+    public const string LastStand = "last-stand";
+
     private static readonly Dictionary<string, Lazy<SfxPreset>> _presets;
 
     static MusicTracks()
@@ -170,11 +199,17 @@ public static class MusicTracks
             DriftTrack(),
             SiegeTrack(),
             StarlanesTrack(),
+            DreadnoughtTrack(),
+            FrontierTrack(),
+            LastStandTrack(),
             BlackFlagTrack(),
             LiveFireTrack(),
             GrinderTrack(),
             TrenchRunTrack(),
             SteelRoninTrack(),
+            SilkTrapTrack(),
+            IronTreadsTrack(),
+            ThreeHeadsTrack(),
         ];
         _presets = All.ToDictionary(t => t.Id, t => new Lazy<SfxPreset>(() => Build(t)), StringComparer.OrdinalIgnoreCase);
     }
@@ -208,6 +243,9 @@ public static class MusicTracks
         "asteroid-harvester" => BossHarvester,
         "battlecruiser" => BossCruiser,
         "robo-warrior" => BossWarrior,
+        "astro-spider" => BossSpider,
+        "ultra-tank" => BossTank,
+        "hydra" => BossHydra,
         _ => null,
     };
 
@@ -418,6 +456,195 @@ public static class MusicTracks
             LeadDuty = 0.5f,
             LeadVolume = 0.2f,
             Volume = 0.7f,
+        };
+    }
+
+    /// <summary>
+    /// "Dreadnought": 156 BPM in E minor, 16 bars. A galloping bass and a driving arpeggio ostinato under a bold lead
+    /// that leaps by fifths and octaves. A: Em–C–D; B: lifts to G–D, climbs Am–C–D and lands on E major (the heroic
+    /// picardy lift) before dropping back to E minor. Flying through an enemy armada.
+    /// </summary>
+    private static MusicTrack DreadnoughtTrack()
+    {
+        string[] em = ["E3", "G3", "B3", "E4"];
+        string[] c = ["E3", "G3", "C4", "E4"];
+        string[] d = ["D3", "F#3", "A3", "D4"];
+        string[] g = ["D3", "G3", "B3", "D4"];
+        string[] am = ["E3", "A3", "C4", "E4"];
+        string[] e = ["E3", "G#3", "B3", "E4"];
+        return new MusicTrack(
+            Armada, "Dreadnought", "156 BPM, E minor with heroic major lifts. Big-sky and tense; flying through an armada.", 156f,
+            [
+                ("E2", em), ("E2", em), ("C2", c), ("D2", d), ("E2", em), ("E2", em), ("C2", c), ("D2", d),
+                ("G1", g), ("D2", d), ("E2", em), ("C2", c), ("A1", am), ("C2", c), ("D2", d), ("E2", e),
+            ],
+            [
+                "E5:3 B5:3 E6:2 D6:4 B5:4",
+                "G5:2 A5:2 B5:4 E5:8",
+                "E5:3 G5:3 C6:2 E6:6 D6:2",
+                "C6:2 B5:2 A5:4 F#5:2 A5:2 D6:4",
+                "E6:3 D6:3 B5:2 G5:4 B5:4",
+                "E5:2 G5:2 B5:2 E6:2 G6:8",
+                "G6:3 E6:3 C6:2 G5:4 E6:4",
+                "F#6:4 E6:2 D6:2 A5:4 R:4",
+                "B5:6 D6:2 G6:4 D6:4",
+                "A5:6 D6:2 F#6:4 A6:4",
+                "G6:4 F#6:2 E6:2 B5:8",
+                "C6:3 E6:3 G6:2 E6:4 C6:4",
+                "A5:2 C6:2 E6:4 A6:6 G6:2",
+                "E6:4 G6:4 C7:6 B6:2",
+                "A6:3 F#6:3 D6:2 A6:3 F#6:3 D6:2",
+                "B5:2 E6:2 G#6:4 B6:6 R:2",
+            ])
+        {
+            Bass = BassStyle.Gallop,
+            Drums = DrumStyle.Heavy,
+            ArpStep = 1,
+            ArpVolume = 0.07f,
+            ArpPattern = [0, 2, 3, 2, 0, 2, 3, 2, 0, 2, 3, 2, 1, 2, 3, 1],
+            PadVolume = 0.04f,
+            Stabs = [0, 6, 10],
+            StabVolume = 0.045f,
+            LeadDuty = 0.25f,
+            LeadVolume = 0.28f,
+            Harmony =
+            [
+                "R:16", "R:16", "R:16", "R:16", "R:16", "R:16", "R:16", "R:16",
+                "G5:6 B5:2 D6:4 B5:4",
+                "F#5:6 A5:2 D6:4 F#6:4",
+                "E6:4 D6:2 B5:2 G5:8",
+                "G5:3 C6:3 E6:2 C6:4 G5:4",
+                "E5:2 A5:2 C6:4 E6:6 E6:2",
+                "C6:4 E6:4 G6:6 G6:2",
+                "F#6:3 D6:3 A5:2 F#6:3 D6:3 A5:2",
+                "G#5:2 B5:2 E6:4 G#6:6 R:2",
+            ],
+            HarmonyVolume = 0.13f,
+        };
+    }
+
+    /// <summary>
+    /// "Frontier": 144 BPM in B minor, 16 bars. Pumping octave bass, full drums, a pad and an icy 16th arpeggio that
+    /// keeps ringing on its top note, under an adventurous lead. A: Bm–G–D–A (hopeful); B: Em–G–A, then Bm–G–A and an
+    /// F# major turn that pulls back home. A frozen moon at the edge of known space.
+    /// </summary>
+    private static MusicTrack FrontierTrack()
+    {
+        string[] bm = ["B3", "D4", "F#4", "B4"];
+        string[] g = ["B3", "D4", "G4", "B4"];
+        string[] d = ["A3", "D4", "F#4", "A4"];
+        string[] a = ["A3", "C#4", "E4", "A4"];
+        string[] em = ["B3", "E4", "G4", "B4"];
+        string[] fs = ["A#3", "C#4", "F#4", "A#4"];
+        return new MusicTrack(
+            Frontier, "Frontier", "144 BPM, B minor. Adventurous, urgent and hopeful; a frozen frontier.", 144f,
+            [
+                ("B1", bm), ("B1", bm), ("G1", g), ("G1", g), ("D2", d), ("D2", d), ("A1", a), ("A1", a),
+                ("E2", em), ("E2", em), ("G1", g), ("A1", a), ("B1", bm), ("G1", g), ("A1", a), ("F#1", fs),
+            ],
+            [
+                "B4:2 D5:2 F#5:4 B5:6 A5:2",
+                "F#5:4 E5:2 D5:2 E5:4 F#5:4",
+                "G5:2 B5:2 D6:4 B5:4 G5:4",
+                "B5:4 A5:2 G5:2 D5:8",
+                "F#5:2 A5:2 D6:4 F#6:6 E6:2",
+                "D6:4 C#6:2 B5:2 A5:8",
+                "C#6:3 E6:3 A6:2 G6:4 E6:4",
+                "C#6:4 B5:2 A5:2 E5:4 R:4",
+                "E5:2 G5:2 B5:2 E6:2 D6:4 B5:4",
+                "G5:4 B5:4 E6:8",
+                "D6:3 B5:3 G5:2 D6:2 G6:2 F#6:4",
+                "E6:4 C#6:2 A5:2 E6:4 A6:4",
+                "B6:6 A6:2 F#6:4 D6:4",
+                "G6:4 F#6:2 E6:2 D6:4 B5:4",
+                "C#6:2 E6:2 A6:4 G6:2 F#6:2 E6:4",
+                "A#5:2 C#6:2 F#6:4 E6:2 C#6:2 A#5:4",
+            ])
+        {
+            Bass = BassStyle.Pump,
+            Drums = DrumStyle.Full,
+            ArpStep = 1,
+            ArpVolume = 0.07f,
+            ArpPattern = [0, 3, 1, 3, 2, 3, 1, 3, 0, 3, 1, 3, 2, 3, 1, 3],
+            PadVolume = 0.04f,
+            LeadDuty = 0.25f,
+            LeadVolume = 0.28f,
+        };
+    }
+
+    /// <summary>
+    /// "Last Stand": 176 BPM in F minor, 24 bars in three 8-bar sections that each build (the surge drums thin out,
+    /// then pile back in with a roll). Hammering 3-3-3-3-4 bass. A: the bass sinks chromatically F–E–Eb–D–Db–C under a
+    /// diminished chord and a C7b9; B: it climbs F–G–Ab–Bb–B–C–Db; C: a desperate climax over Fm–Db–Bbm–C with a harmony
+    /// line, ending on the dominant. The final mission.
+    /// </summary>
+    private static MusicTrack LastStandTrack()
+    {
+        string[] fm = ["F3", "Ab3", "C4", "F4"];
+        string[] fmE = ["E3", "Ab3", "C4", "F4"];
+        string[] fmEb = ["Eb3", "Ab3", "C4", "F4"];
+        string[] ddim = ["D3", "F3", "Ab3", "B3"];
+        string[] db = ["Db3", "F3", "Ab3", "Db4"];
+        string[] c = ["E3", "G3", "C4", "E4"];
+        string[] c7b9 = ["E3", "G3", "Bb3", "Db4"];
+        string[] gHalfDim = ["G3", "Bb3", "Db4", "F4"];
+        string[] ab = ["Eb3", "Ab3", "C4", "Eb4"];
+        string[] bbm = ["F3", "Bb3", "Db4", "F4"];
+        return new MusicTrack(
+            LastStand, "Last Stand", "176 BPM, F minor. Relentless, dark and rising; do or die in the final mission.", 176f,
+            [
+                ("F2", fm), ("E2", fmE), ("Eb2", fmEb), ("D2", ddim), ("Db2", db), ("Db2", db), ("C2", c), ("C2", c7b9),
+                ("F1", fm), ("G1", gHalfDim), ("Ab1", ab), ("Bb1", bbm), ("B1", ddim), ("C2", c), ("Db2", db), ("C2", c7b9),
+                ("F1", fm), ("Db2", db), ("Bb1", bbm), ("C2", c), ("F1", fm), ("Db2", db), ("E2", c7b9), ("C2", c),
+            ],
+            [
+                "C5:2 C5:2 C5:2 Db5:2 C5:4 Ab4:4",
+                "C5:2 C5:2 C5:2 Db5:2 E5:4 F5:4",
+                "Eb5:2 Eb5:2 Eb5:2 F5:2 Eb5:4 C5:4",
+                "D5:2 F5:2 Ab5:2 B5:2 Ab5:4 F5:4",
+                "Db5:3 F5:3 Ab5:2 Db6:6 C6:2",
+                "Bb5:4 Ab5:2 F5:2 Ab5:8",
+                "G5:2 C6:2 E6:2 G6:2 F6:4 E6:4",
+                "Db6:2 Bb5:2 G5:2 E5:2 Db5:2 E5:2 G5:2 Bb5:2",
+                "F5:4 Ab5:4 C6:6 Db6:2",
+                "Db6:4 Bb5:2 G5:2 F5:4 G5:4",
+                "Ab5:4 C6:4 Eb6:6 F6:2",
+                "F6:4 Db6:2 Bb5:2 F5:4 Bb5:4",
+                "B5:2 D6:2 F6:2 Ab6:2 B6:4 Ab6:4",
+                "G6:3 E6:3 C6:2 E6:4 G6:4",
+                "Ab6:3 F6:3 Db6:2 F6:4 Ab6:4",
+                "G6:2 Bb6:2 G6:2 E6:2 Db6:2 C6:2 Bb5:2 G5:2",
+                "C6:2 F6:2 Ab6:4 G6:4 F6:4",
+                "Ab6:6 G6:2 F6:4 Db6:4",
+                "Bb5:2 Db6:2 F6:4 Bb6:6 Ab6:2",
+                "G6:4 E6:2 C6:2 E6:2 F6:2 G6:4",
+                "Ab6:6 G6:2 F6:4 C6:4",
+                "Db6:2 F6:2 Ab6:2 Db7:2 C7:4 Ab6:4",
+                "G6:2 E6:2 Db6:2 Bb5:2 G5:2 Bb5:2 Db6:2 E6:2",
+                "G5:2 R:2 G5:2 R:2 E5:2 F5:2 G5:2 Bb5:2",
+            ])
+        {
+            Bass = BassStyle.Hammer,
+            Drums = DrumStyle.Surge,
+            ArpStep = 1,
+            ArpVolume = 0.06f,
+            PadVolume = 0.04f,
+            LeadDuty = 0.25f,
+            LeadVolume = 0.27f,
+            Harmony =
+            [
+                "R:16", "R:16", "R:16", "R:16", "R:16", "R:16", "R:16", "R:16",
+                "R:16", "R:16", "R:16", "R:16", "R:16", "R:16", "R:16", "R:16",
+                "Ab5:2 C6:2 F6:4 Eb6:4 C6:4",
+                "F6:6 Eb6:2 Db6:4 Ab5:4",
+                "F5:2 Bb5:2 Db6:4 F6:6 F6:2",
+                "E6:4 C6:2 G5:2 C6:2 Db6:2 E6:4",
+                "F6:6 Eb6:2 C6:4 Ab5:4",
+                "Ab5:2 Db6:2 F6:2 Ab6:2 Ab6:4 F6:4",
+                "E6:2 Db6:2 Bb5:2 G5:2 E5:2 G5:2 Bb5:2 Db6:2",
+                "E5:2 R:2 E5:2 R:2 C5:2 Db5:2 E5:2 G5:2",
+            ],
+            HarmonyVolume = 0.13f,
         };
     }
 
@@ -660,6 +887,156 @@ public static class MusicTracks
     }
 
     /// <summary>
+    /// "Silk Trap": 168 BPM in D minor with a flat second (Dm–Eb), 16 bars. Grinding detuned bass and robotic
+    /// syncopated drums under a skittering lead that keeps snapping back to the root. The Astro Spider.
+    /// </summary>
+    private static MusicTrack SilkTrapTrack()
+    {
+        string[] dm = ["D3", "F3", "A3", "D4"];
+        string[] eb = ["Eb3", "G3", "Bb3", "Eb4"];
+        string[] c = ["C3", "E3", "G3", "C4"];
+        string[] bb = ["D3", "F3", "Bb3", "D4"];
+        string[] a = ["E3", "A3", "C#4", "E4"];
+        string[] gm = ["D3", "G3", "Bb3", "D4"];
+        return new MusicTrack(
+            BossSpider, "Silk Trap", "168 BPM, D minor with a flat second. Creepy, skittering and mechanical; the Astro Spider boss.", 168f,
+            [
+                ("D2", dm), ("Eb2", eb), ("D2", dm), ("C2", c), ("Bb1", bb), ("Bb1", bb), ("A1", a), ("A1", a),
+                ("D2", dm), ("D2", dm), ("Eb2", eb), ("D2", dm), ("Bb1", bb), ("G1", gm), ("A1", a), ("A1", a),
+            ],
+            [
+                "D5:2 F5:2 A5:2 D6:2 C#6:2 D6:2 A5:4",
+                "Eb6:4 D6:2 A5:2 F5:4 E5:4",
+                "D5:2 F5:2 A5:2 D6:2 Eb6:2 D6:2 A5:4",
+                "C6:4 Bb5:2 A5:2 G5:4 E5:4",
+                "F5:3 A5:3 D6:2 F6:6 E6:2",
+                "D6:4 C6:2 A5:2 Bb5:8",
+                "A5:2 R:2 A5:2 R:2 C#6:2 E6:2 G6:4",
+                "F6:2 E6:2 D6:2 C#6:2 A5:8",
+                "D6:1 E6:1 F6:1 A6:1 D6:4 R:2 D6:2 Eb6:4",
+                "D6:4 A5:2 F5:2 D5:8",
+                "Eb6:2 D6:2 Bb5:2 G5:2 Bb5:4 Eb6:4",
+                "D6:6 C6:2 A5:8",
+                "Bb5:2 D6:2 F6:2 Bb6:2 A6:4 F6:4",
+                "G6:4 F6:2 D6:2 Bb5:4 G5:4",
+                "A5:2 C#6:2 E6:2 A6:2 G6:2 F6:2 E6:2 C#6:2",
+                "D6:2 R:2 A5:2 R:2 F5:2 E5:2 C#5:2 A4:2",
+            ])
+        {
+            Bass = BassStyle.Grind,
+            Drums = DrumStyle.Machine,
+            ArpStep = 1,
+            ArpVolume = 0.07f,
+            ArpPattern = [0, 2, 1, 3, 0, 2, 1, 3, 3, 1, 2, 0, 3, 1, 2, 0],
+            LeadDuty = 0.125f,
+            LeadVolume = 0.27f,
+        };
+    }
+
+    /// <summary>
+    /// "Iron Treads": 132 BPM in E minor, 16 bars. Slow and crushing: a galloping bass, industrial clanks and a
+    /// marching lead that stomps up the chord. The Ultra Tank.
+    /// </summary>
+    private static MusicTrack IronTreadsTrack()
+    {
+        string[] em = ["E3", "G3", "B3", "E4"];
+        string[] c = ["C3", "E3", "G3", "C4"];
+        string[] d = ["D3", "F#3", "A3", "D4"];
+        string[] b = ["B2", "D#3", "F#3", "B3"];
+        string[] am = ["A3", "C4", "E4", "A4"];
+        return new MusicTrack(
+            BossTank, "Iron Treads", "132 BPM, E minor. Heavy, grinding and unstoppable; the Ultra Tank boss.", 132f,
+            [
+                ("E1", em), ("E1", em), ("C2", c), ("D2", d), ("E1", em), ("E1", em), ("C2", c), ("B1", b),
+                ("A1", am), ("A1", am), ("E1", em), ("E1", em), ("C2", c), ("D2", d), ("B1", b), ("B1", b),
+            ],
+            [
+                "E5:4 R:2 E5:2 G5:4 B5:4",
+                "A5:2 G5:2 F#5:4 E5:8",
+                "C6:4 R:2 C6:2 B5:4 G5:4",
+                "A5:4 F#5:4 D5:8",
+                "E5:2 E5:2 G5:2 B5:2 E6:6 D6:2",
+                "B5:4 G5:2 E5:2 B4:8",
+                "C6:4 E6:4 G6:4 E6:4",
+                "F#6:4 D#6:4 B5:8",
+                "A5:6 C6:2 E6:4 A6:4",
+                "G6:4 E6:4 C6:8",
+                "B5:6 G5:2 E5:4 B5:4",
+                "E6:8 D6:4 B5:4",
+                "C6:2 E6:2 G6:2 C6:2 E6:4 G6:4",
+                "F#6:2 A6:2 D6:2 F#6:2 A6:8",
+                "B6:4 A6:2 F#6:2 D#6:4 B5:4",
+                "B5:2 R:2 B5:2 R:2 D#6:2 F#6:2 A6:2 B6:2",
+            ])
+        {
+            Bass = BassStyle.Gallop,
+            Drums = DrumStyle.Industrial,
+            ArpStep = 2,
+            ArpVolume = 0.05f,
+            PadVolume = 0.04f,
+            Stabs = [0, 6, 12],
+            StabVolume = 0.06f,
+            LeadDuty = 0.5f,
+            LeadVolume = 0.28f,
+        };
+    }
+
+    /// <summary>
+    /// "Three Heads": 176 BPM in C minor, 16 bars. Octave bass, boss drums and stabs, the lead answering itself in
+    /// a harmony line a third up, like heads snapping in turn. The Hydra.
+    /// </summary>
+    private static MusicTrack ThreeHeadsTrack()
+    {
+        string[] cm = ["C3", "Eb3", "G3", "C4"];
+        string[] ab = ["Eb3", "Ab3", "C4", "Eb4"];
+        string[] bb = ["D3", "F3", "Bb3", "D4"];
+        string[] g = ["D3", "G3", "B3", "D4"];
+        string[] fm = ["C3", "F3", "Ab3", "C4"];
+        return new MusicTrack(
+            BossHydra, "Three Heads", "176 BPM, C minor. Savage and lunging; the Hydra boss.", 176f,
+            [
+                ("C2", cm), ("C2", cm), ("Ab1", ab), ("Bb1", bb), ("C2", cm), ("C2", cm), ("Ab1", ab), ("G1", g),
+                ("F1", fm), ("F1", fm), ("C2", cm), ("C2", cm), ("Ab1", ab), ("Bb1", bb), ("G1", g), ("G1", g),
+            ],
+            [
+                "C5:2 Eb5:2 G5:2 C6:2 Bb5:4 G5:4",
+                "Ab5:4 G5:2 Eb5:2 C5:8",
+                "Ab5:2 C6:2 Eb6:2 Ab6:2 G6:4 Eb6:4",
+                "F6:4 D6:4 Bb5:8",
+                "C6:3 G5:3 C6:2 Eb6:6 D6:2",
+                "C6:4 Bb5:2 G5:2 Eb5:8",
+                "Ab5:2 Bb5:2 C6:2 Eb6:2 F6:4 Eb6:4",
+                "D6:2 B5:2 G5:2 B5:2 D6:2 F6:2 G6:4",
+                "Ab6:6 G6:2 F6:4 C6:4",
+                "Ab5:2 C6:2 F6:2 Ab6:2 G6:8",
+                "G6:4 Eb6:2 C6:2 G5:4 C6:4",
+                "Eb6:2 D6:2 C6:2 Bb5:2 C6:8",
+                "Eb6:4 Ab6:4 C7:4 Ab6:4",
+                "Bb6:4 F6:4 D6:8",
+                "B5:2 D6:2 G6:2 B6:2 Ab6:2 G6:2 F6:2 D6:2",
+                "G6:2 R:2 G6:2 R:2 B5:2 D6:2 F6:2 G6:2",
+            ])
+        {
+            Bass = BassStyle.Octave,
+            Drums = DrumStyle.Boss,
+            ArpStep = 1,
+            ArpVolume = 0.06f,
+            Stabs = [0, 3, 8, 11],
+            StabVolume = 0.05f,
+            Harmony =
+            [
+                "R:8 Eb5:4 Bb4:4", "C5:4 Bb4:2 G4:2 Eb4:8", "R:8 Bb5:4 G5:4", "Ab5:4 F5:4 D5:8",
+                "R:8 G5:6 F5:2", "Eb5:4 D5:2 Bb4:2 G4:8", "R:8 Ab5:4 G5:4", "F5:2 D5:2 B4:2 D5:2 F5:2 Ab5:2 B5:4",
+                "C6:6 Bb5:2 Ab5:4 F5:4", "R:8 Bb5:8", "Bb5:4 G5:2 Eb5:2 Eb5:4 G5:4", "G5:2 F5:2 Eb5:2 D5:2 Eb5:8",
+                "C6:4 Eb6:4 Ab6:4 Eb6:4", "F6:4 D6:4 Bb5:8", "R:8 F6:2 Eb6:2 D6:2 B5:2", "B5:2 R:2 B5:2 R:2 G5:2 B5:2 D6:2 B5:2",
+            ],
+            HarmonyVolume = 0.13f,
+            LeadDuty = 0.25f,
+            LeadVolume = 0.27f,
+        };
+    }
+
+    /// <summary>
     /// "Steel Ronin": 184 BPM in A minor, 24 bars, the lead in the hirajoshi scale (A B C E F) with fast 16th runs.
     /// Octave bass, taiko drums and stabs. A: Am–F–E5; B: F–E5–Dm with a harmonic-minor climb; C: the theme an octave
     /// up. The Robo Warrior and the campaign finale.
@@ -867,6 +1244,23 @@ public static class MusicTracks
                 }
 
                 break;
+
+            case BassStyle.Hammer:
+                int[] hammer = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 12];
+                for (int i = 0; i < 16; i++)
+                {
+                    bool accent = i is 0 or 3 or 6 or 9 or 12 or 14;
+                    float volume = accent ? 0.5f : 0.28f;
+                    int midi = root + hammer[i];
+                    float start = barStart + (i * step);
+                    voices.Add(Note(Waveform.Saw, midi, start, step, volume: volume, lowpass: 1000f, decay: 0.04f, sustain: 0.4f));
+                    if (accent)
+                    {
+                        voices.Add(Note(Waveform.Square, midi + 12, start, step, volume: volume * 0.3f, lowpass: 700f, decay: 0.04f, sustain: 0.4f, duty: 0.3f));
+                    }
+                }
+
+                break;
         }
     }
 
@@ -1064,6 +1458,35 @@ public static class MusicTracks
                     {
                         Tom(voices, barStart + ((9 + i) * step), run[i], volume: 0.5f + (i * 0.04f), decay: 0.09f);
                     }
+                }
+
+                break;
+            }
+
+            case DrumStyle.Surge:
+            {
+                int phase = bar % 8;
+                bool driving = phase >= 4;
+                if (phase is 0 or 4)
+                {
+                    Crash(voices, barStart);
+                }
+
+                Kicks(voices, barStart, step, driving ? [0, 3, 6, 9, 12, 14] : [0, 4, 8, 12]);
+                Snares(voices, barStart, step, phase switch
+                {
+                    3 => [4, 12, 13, 14, 15],
+                    7 => [4],
+                    _ => [4, 12],
+                });
+                for (int i = 0; i < 16; i += driving ? 1 : 2)
+                {
+                    Hat(voices, barStart, step, i, open: !driving && i == 14 && phase != 3, volume: i % 4 == 2 ? 0.14f : driving ? 0.07f : 0.1f);
+                }
+
+                if (phase == 7)
+                {
+                    Roll(voices, barStart, step, from: 8, to: 15);
                 }
 
                 break;

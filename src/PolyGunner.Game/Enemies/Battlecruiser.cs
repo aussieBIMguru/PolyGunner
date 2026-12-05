@@ -80,6 +80,7 @@ public sealed class Battlecruiser : BossEnemy
     private readonly float _exitZ;
     private readonly bool _resumed;
     private float _builtTo;
+    private int _deckSections;
     private float _lift;
     private float _stageTime;
     private float _fighterTimer = 3f;
@@ -313,8 +314,12 @@ public sealed class Battlecruiser : BossEnemy
             Add(context, HullLook.Beam, new Vector3(0f, y, at + 25f), new Vector3(28f, 1.6f, 1.6f));
         }
 
-        // Deck guns, off to the side, firing up at the player.
-        for (int i = 0; i < 2; i++)
+        // Deck guns, off to the side, firing up at the player: few at first (none on every other section for the first
+        // third of the run, then one a section), two a section for the last stretch to the trench.
+        float progress = (from - _startZ) / MathF.Max(1f, _mouthZ - _startZ);
+        _deckSections++;
+        int guns = progress < 0.35f ? (_deckSections & 1) : progress < 0.7f ? 1 : 2;
+        for (int i = 0; i < guns; i++)
         {
             float gx = (i == 0 ? -1f : 1f) * (13f + (_random.NextSingle() * 10f));
             HullSection pad = Add(context, HullLook.Deck, new Vector3(gx, DeckTop + 0.4f, from + 15f + (i * 25f)), new Vector3(4f, 0.8f, 4f));

@@ -170,9 +170,35 @@ public static class CampaignValidator
             }
         }
 
+        bool hasGround = level.Environment.Ground.Mode == GroundMode.Planet;
         for (int i = 0; i < p.Props.Count; i++)
         {
-            CheckAt(p.Props[i].At, $"placements.props[{i}]");
+            PropPlacement prop = p.Props[i];
+            string path = $"placements.props[{i}]";
+            CheckAt(prop.At, path);
+            if (prop.Kind == PropPlacementKind.Shutter && prop.Variant is < 0 or > 3)
+            {
+                Add(IssueSeverity.Error, path, "A shutter's arrow must be 0 (up), 1 (down), 2 (left) or 3 (right).");
+            }
+
+            if (!hasGround && prop.Kind is PropPlacementKind.LavaPlume or PropPlacementKind.HangarDoor or PropPlacementKind.Hangar
+                    or PropPlacementKind.Boulder or PropPlacementKind.Hill or PropPlacementKind.Skyscraper)
+            {
+                Add(IssueSeverity.Warning, path, $"A {prop.Kind} stands on the ground, and this level has none; it will hang in space.");
+            }
+
+            if (PropPlacementKinds.IsInteractive(prop.Kind) && prop.At < Obstacles.SpawnAhead)
+            {
+                Add(IssueSeverity.Warning, path, $"Within {Obstacles.SpawnAhead:0} of the start it will pop in late; move it further along.");
+            }
+        }
+
+        for (int i = 0; i < p.ScatterZones.Count; i++)
+        {
+            if (!hasGround && p.ScatterZones[i].Kinds.Contains(ScatterKind.LavaPlumes))
+            {
+                Add(IssueSeverity.Warning, $"placements.scatterZones[{i}]", "Lava plumes need ground to erupt from.");
+            }
         }
 
         for (int i = 0; i < p.ScatterZones.Count; i++)
@@ -237,6 +263,16 @@ public static class CampaignValidator
         if (env.Ground.Mode == GroundMode.None && env.Stars is null && env.Backdrop.Count == 0)
         {
             Add(IssueSeverity.Warning, "environment", "A space level with no stars and no backdrop shows no sense of movement.");
+        }
+
+        if (env.Darkness is < 0f or > 1f)
+        {
+            Add(IssueSeverity.Error, "environment.darkness", "Darkness runs from 0 (day) to 1.");
+        }
+
+        if (env.Weather is { } weather && weather.Intensity is < 0f or > 1f)
+        {
+            Add(IssueSeverity.Error, "environment.weather.intensity", "Weather intensity runs from 0 to 1.");
         }
 
         if (env.Backdrop.Count > EnvironmentData.MaxBackdrop)

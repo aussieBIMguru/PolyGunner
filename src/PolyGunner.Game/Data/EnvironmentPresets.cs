@@ -13,6 +13,9 @@ public enum EnvironmentPreset
     Space,
     DeepSpaceNebula,
     AsteroidField,
+    StormCity,
+    SnowMoon,
+    AshWastes,
 }
 
 /// <summary>The built-in environment presets and ground colour schemes.</summary>
@@ -40,6 +43,9 @@ public static class EnvironmentPresets
         EnvironmentPreset.NightCity => "Night City",
         EnvironmentPreset.DeepSpaceNebula => "Deep Space Nebula",
         EnvironmentPreset.AsteroidField => "Asteroid Field",
+        EnvironmentPreset.StormCity => "Storm City (night, rain)",
+        EnvironmentPreset.SnowMoon => "Snow Moon (night, snow)",
+        EnvironmentPreset.AshWastes => "Ash Wastes (dark, ash)",
         _ => preset.ToString(),
     };
 
@@ -136,6 +142,42 @@ public static class EnvironmentPresets
                 new MoonBackdrop { Azimuth = -20f, Elevation = 15f, Size = 14f, Phase = 0.6f, Colour = "#B0A898", CraterSeed = 4 },
                 new SunBackdrop { Azimuth = 60f, Elevation = 25f, Size = 4f },
             ],
+        },
+
+        // The dark presets set their sky a little brighter than it should look: Darkness dims it on the way to the screen.
+        EnvironmentPreset.StormCity => new EnvironmentData
+        {
+            Preset = preset,
+            Ground = Ground(GroundPattern.Grid, "Metal", 16f) with { Colours = ["#262A36", "#3A4050", "#40C8E8"], Scheme = null },
+            Sky = new SkyData { Mode = SkyMode.Gradient, Top = "#141828", Bottom = "#3A4058", HorizonHaze = "#5A5A80", FadeColour = "#202436", FadeStart = 0.45f },
+            Clouds = new CloudsData { Height = 70f, Density = 0.55f, Colour = "#4A5068", ShadowColour = "#2A2E40", Layer = CloudLayer.Above },
+            CullDistance = 160f,
+            Darkness = 0.7f,
+            Weather = new WeatherData { Kind = WeatherKind.Rain, Intensity = 0.75f, Wind = 3f, Lightning = true },
+        },
+
+        EnvironmentPreset.SnowMoon => new EnvironmentData
+        {
+            Preset = preset,
+            Ground = Ground(GroundPattern.Patchwork, "Snow", 24f),
+            Sky = new SkyData { Mode = SkyMode.Gradient, Top = "#101830", Bottom = "#405880", HorizonHaze = "#7088B0", FadeColour = "#283850", FadeStart = 0.5f },
+            Backdrop =
+            [
+                new PlanetBackdrop { Azimuth = -25f, Elevation = 22f, Size = 22f },
+            ],
+            Stars = new StarsData { Density = 0.8f, Twinkle = 0.4f, Streak = 0f },
+            Darkness = 0.6f,
+            Weather = new WeatherData { Kind = WeatherKind.Snow, Intensity = 0.6f, Wind = 2.5f },
+        },
+
+        EnvironmentPreset.AshWastes => new EnvironmentData
+        {
+            Preset = preset,
+            Ground = Ground(GroundPattern.Cracks, "Lava", 26f) with { Colours = ["#2E2422", "#3C2E2A", "#E05A10", "#FF9A30"], Scheme = null },
+            Sky = new SkyData { Mode = SkyMode.Gradient, Top = "#2A1814", Bottom = "#8A3818", HorizonHaze = "#D06020", FadeColour = "#4A2014", FadeStart = 0.45f },
+            Backdrop = [new SunBackdrop { Azimuth = 30f, Elevation = 12f, Size = 7f, Colour = "#FFB070", GlowColour = "#C03010", GlowSize = 2.6f }],
+            Darkness = 0.5f,
+            Weather = new WeatherData { Kind = WeatherKind.Ash, Intensity = 0.7f, Wind = 1.5f },
         },
 
         _ => new EnvironmentData { Preset = preset },

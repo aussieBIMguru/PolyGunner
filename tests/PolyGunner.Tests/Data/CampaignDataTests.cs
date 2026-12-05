@@ -315,12 +315,39 @@ public class DefaultCampaignTests
     }
 
     [Fact]
-    public void Galaxy_HasSixLevels_WithTwoBranchesInTheMiddle()
+    public void Galaxy_HasNineLevels_WithTwoBranchesInTheMiddle_AndAnotherAfterTidecrest()
     {
         Campaign campaign = DefaultCampaign.Create();
-        Assert.Equal(6, campaign.Levels.Count);
+        Assert.Equal(9, campaign.Levels.Count);
         Assert.Equal(2, campaign.Galaxy.Links.Count(l => l.FromNodeId == campaign.Info.StartNodeId));
         Assert.Equal(2, campaign.Galaxy.Links.Count(l => l.ToNodeId == "node-ironhold"));
+        Assert.Equal(2, campaign.Galaxy.Links.Count(l => l.FromNodeId == "node-tidecrest"));
+        Assert.Equal(2, campaign.Galaxy.Links.Count(l => l.ToNodeId == "node-ashfall"));
+    }
+
+    [Fact]
+    public void Round7Levels_ShowOffTheNightWeatherObstaclesAndNewBosses()
+    {
+        Campaign campaign = DefaultCampaign.Create();
+        LevelFile neon = campaign.Levels[DefaultCampaign.NeonRainId];
+        LevelFile frost = campaign.Levels[DefaultCampaign.FrostfangMoonId];
+        LevelFile ash = campaign.Levels[DefaultCampaign.AshfallCraterId];
+
+        Assert.Equal(UltraTank.Id, neon.Boss);
+        Assert.Equal(AstroSpider.Id, frost.Boss);
+        Assert.Equal(Hydra.Id, ash.Boss);
+
+        Assert.True(neon.Environment.IsDark);
+        Assert.Equal(WeatherKind.Rain, neon.Environment.Weather?.Kind);
+        Assert.True(neon.Environment.Weather?.Lightning);
+        Assert.Equal(WeatherKind.Snow, frost.Environment.Weather?.Kind);
+        Assert.Equal(WeatherKind.Ash, ash.Environment.Weather?.Kind);
+
+        Assert.Contains(neon.Placements.Props, p => p.Kind == PropPlacementKind.Shutter);
+        Assert.Contains(neon.Placements.Props, p => p.Kind == PropPlacementKind.CycleGate);
+        Assert.Contains(frost.Placements.Props, p => p.Kind == PropPlacementKind.HangarDoor);
+        Assert.Contains(ash.Placements.ScatterZones, z => z.Kinds.Contains(ScatterKind.LavaPlumes));
+        Assert.All([neon, frost, ash], l => Assert.Contains(l.Placements.Waves, w => w.Kind == EnemyKind.BombTank));
     }
 
     [Fact]
