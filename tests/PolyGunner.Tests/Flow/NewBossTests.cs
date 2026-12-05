@@ -115,6 +115,22 @@ public class NewBossTests
     }
 
     [Fact]
+    public void TrainingBot_ThrowsCratesBackAtThePlayer_ThatCanBeShot()
+    {
+        Fight fight = Start(TrainingBot.Id);
+        ThrownCrate? crate = null;
+        fight.Until(() => (crate = fight.World.Enemies.OfType<ThrownCrate>().FirstOrDefault(c => c.IsActive)) is not null, 12f);
+
+        // It flies back toward the player, and two shots smash it.
+        float before = crate!.Position.Z - fight.Ship.RailDistance;
+        fight.Step(20);
+        Assert.True(crate.Position.Z - fight.Ship.RailDistance < before - 5f);
+        Assert.False(crate.IsShielded);
+        crate.TakeDamage(ThrownCrate.CrateHealth);
+        Assert.True(crate.IsDestroyed);
+    }
+
+    [Fact]
     public void TrainingBot_GoesDown_WhenItsCoreIsShotOut()
     {
         Fight fight = Start(TrainingBot.Id);

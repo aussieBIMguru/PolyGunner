@@ -43,7 +43,7 @@ public static class DefaultCampaign
             Galaxy = CreateGalaxy(),
         };
 
-        LevelFile testRange = CreateTestRange();
+        LevelFile testRange = ShortenToGoal(CreateTestRange(), TestRangeShare);
         campaign.Levels[testRange.Id] = testRange;
 
         foreach (LevelFile level in CreateVariations())
@@ -52,6 +52,31 @@ public static class DefaultCampaign
         }
 
         return campaign;
+    }
+
+    /// <summary>The share of the original course the shipped Test Range flies before its boss (it felt a little long).</summary>
+    public const float TestRangeShare = 0.78f;
+
+    /// <summary>
+    /// Brings a level's goal in to <paramref name="share"/> of where it was, dropping the waves, tails, crew events and
+    /// scatter zones past the new goal and moving the checkpoints to match. The rail is left as it is: the boss fight
+    /// starts at the goal, and nothing past it is scattered.
+    /// </summary>
+    public static LevelFile ShortenToGoal(LevelFile level, float share)
+    {
+        float goal = MathF.Floor(level.Placements.Checkpoints.Goal * share / 10f) * 10f;
+        float lastWave = goal - 150f;
+        level.Placements.Waves.RemoveAll(w => w.At > lastWave);
+        level.Placements.Tails.RemoveAll(t => t.At > lastWave);
+        level.Placements.CrewEvents.RemoveAll(c => c.At > lastWave);
+        level.Placements.ScatterZones.RemoveAll(z => !z.WholeLevel && z.At >= goal);
+        level.Placements.Checkpoints = new CheckpointsData
+        {
+            Midway = MathF.Round(goal * 0.5f / 10f) * 10f,
+            PreBoss = MathF.Round(goal * 0.88f / 10f) * 10f,
+            Goal = goal,
+        };
+        return level;
     }
 
     /// <summary>The original test course as data, exactly as the code builders lay it out.</summary>

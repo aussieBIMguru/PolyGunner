@@ -288,9 +288,10 @@ public sealed class Dino : Enemy
     private const float StandSeconds = 0.6f;
     private const float JumpSpeed = 11f;
     private const float Gravity = 24f;
-    private const float RoarSeconds = 0.7f;
+    private const float RoarSeconds = 1.0f;
+    private const float PantSeconds = 1.5f;
     private const float BlobInterval = 0.16f;
-    private const float AttackInterval = 4.5f;
+    private const float AttackInterval = 3.5f;
     private const float SweepHalfWidth = 4f;
 
     private readonly Random _random;
@@ -381,7 +382,7 @@ public sealed class Dino : Enemy
                 if (!leaving && _attackCooldown <= 0f && ahead > 25f)
                 {
                     Enter(DinoState.Roaring);
-                    _mouth.Open(RoarSeconds + (BlobsPerStream * BlobInterval) + 0.4f);
+                    _mouth.Open(RoarSeconds + (BlobsPerStream * BlobInterval) + PantSeconds + 0.1f);
                     context.Play(Sfx.Roar);
                 }
                 else
@@ -427,7 +428,8 @@ public sealed class Dino : Enemy
                     _blobsFired++;
                 }
 
-                if (_stateTime >= (BlobsPerStream * BlobInterval) + 0.3f)
+                // The jaw hangs open, panting, for a while after the stream: the time to hit the mouth.
+                if (_stateTime >= (BlobsPerStream * BlobInterval) + PantSeconds)
                 {
                     _attackCooldown = AttackInterval;
                     Enter(DinoState.Standing);
@@ -455,11 +457,11 @@ public sealed class Dino : Enemy
 public sealed class DinoMouth : VulnerablePart
 {
     /// <summary>Hits to destroy it.</summary>
-    public const int MouthHealth = 8;
+    public const int MouthHealth = 5;
 
     /// <summary>Creates the mouth (the dinosaur attaches it).</summary>
     public DinoMouth()
-        : base(EnemyKind.DinoMouth, MouthHealth, radius: 1.1f)
+        : base(EnemyKind.DinoMouth, MouthHealth, radius: 1.6f)
     {
     }
 

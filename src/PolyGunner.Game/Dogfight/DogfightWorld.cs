@@ -193,6 +193,7 @@ public sealed class DogfightWorld
 
         UpdatePlayer(deltaSeconds, controls, fireHeld);
         UpdateAi(deltaSeconds);
+        UpdateTailing(deltaSeconds);
         UpdateShots(deltaSeconds);
         UpdateWrecks(deltaSeconds);
         SyncPlayerWithStatus();
@@ -623,8 +624,28 @@ public sealed class DogfightWorld
         }
     }
 
+    /// <summary>Counts how long each squad wingmate has had a rival on its tail (drains away once it shakes them).</summary>
+    private void UpdateTailing(float deltaSeconds)
+    {
+        foreach (Fighter wingmate in _wingmates)
+        {
+            bool tailed = _fighters.Any(f => f.Side != wingmate.Side && f.State == FighterState.Flying &&
+                                            DogfightGeometry.IsOnTail(f, wingmate, Tuning.TailRange));
+            wingmate.TailedSeconds = tailed
+                ? wingmate.TailedSeconds + deltaSeconds
+                : MathF.Max(0f, wingmate.TailedSeconds - (deltaSeconds * 2f));
+        }
+    }
+
     private void HitFighter(Fighter fighter, in DogfightShot shot)
     {
+        // A wingmate who has only just picked up a chaser is safe for a moment: the bolt pops on its shield.
+        if (fighter.Side != FighterSide.Rivals && !fighter.IsPlayer && fighter.TailedSeconds < Tuning.ChaseGraceSeconds)
+        {
+            Explosions.Spark(fighter.Position, fighter.Velocity * 0.8f, 0.5f);
+            return;
+        }
+
         bool downed = fighter.TakeHit(shot.Damage, shot.Owner);
         Explosions.Spark(fighter.Position, fighter.Velocity * 0.8f, 0.8f);
         PlayAt(fighter.Side == FighterSide.Rivals ? Sfx.EnemyHit : Sfx.AllyHit, fighter.Position);

@@ -224,6 +224,12 @@ public sealed class Fighter
 
     private float _damageCarry;
 
+    /// <summary>
+    /// Seconds a rival has sat on this fighter's tail (squad wingmates only; drains away once they shake it). Hits on a
+    /// wingmate don't land until it passes <see cref="DogfightTuning.ChaseGraceSeconds"/>.
+    /// </summary>
+    public float TailedSeconds { get; set; }
+
     /// <summary>True once the fight is won: hits no longer land.</summary>
     public bool IsInvulnerable { get; set; }
 

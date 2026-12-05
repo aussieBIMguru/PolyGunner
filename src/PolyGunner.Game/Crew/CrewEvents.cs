@@ -233,8 +233,8 @@ public sealed class ChaseEvent : CrewEvent
 
 /// <summary>
 /// Rescue: a wingmate crosses the screen, drifting slightly forward, with one or two bandits on its tail
-/// shooting at it. Every 3–4 seconds the player doesn't clear them, the wingmate takes a hit; at zero
-/// health they pull out for the rest of the run.
+/// shooting at it. For the first <see cref="GraceSeconds"/> the bandits are only lining up (no hits); after that,
+/// every 3–4 seconds the player doesn't clear them, the wingmate takes a hit; at zero health they pull out for the rest of the run.
 /// </summary>
 public sealed class RescueEvent : CrewEvent
 {
@@ -243,6 +243,9 @@ public sealed class RescueEvent : CrewEvent
 
     /// <summary>Longest gap between hits on the wingmate.</summary>
     public const float HitIntervalMax = 4f;
+
+    /// <summary>Seconds at the start of a chase in which the wingmate is safe while the bandits line up.</summary>
+    public const float GraceSeconds = 2.5f;
 
     private const float Distance = 32f;
     private const float CrossWidth = 18f;
@@ -267,7 +270,7 @@ public sealed class RescueEvent : CrewEvent
     {
         _random = random;
         _side = random.Next(2) == 0 ? -1f : 1f;
-        _nextHit = NextHitInterval();
+        _nextHit = GraceSeconds + (NextHitInterval() * 0.5f);
 
         float z = ship.RailDistance + Distance;
         var start = new Vector3(-_side * (CrossWidth + 4f), 5f, z);
@@ -283,7 +286,7 @@ public sealed class RescueEvent : CrewEvent
                 FireInterval = 1.1f,
                 VeersWhenHit = true,
             };
-            bandit.HoldFire(0.6f + (0.5f * i));
+            bandit.HoldFire(GraceSeconds + (0.5f * i));
             _pursuers.Add(bandit);
             combat.Add(bandit);
         }

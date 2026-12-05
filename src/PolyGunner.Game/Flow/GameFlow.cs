@@ -374,7 +374,7 @@ public sealed class GameFlow : IScene
             {
                 WingmateStatus.Downed => ($"{name} DOWN - OUT NEXT MISSION", MenuLine.Red),
                 WingmateStatus.Resting => ($"{name} RESTED - BACK NEXT MISSION", MenuLine.Grey),
-                WingmateStatus.Damaged => ($"{name} DAMAGED  KILLS {wingmate.Kills}", MenuLine.Gold),
+                WingmateStatus.Damaged => ($"{name} REPAIRED  KILLS {wingmate.Kills}", MenuLine.Gold),
                 _ => ($"{name} OK  KILLS {wingmate.Kills}", MenuLine.Green),
             };
             lines.Add(new(note, colour));
