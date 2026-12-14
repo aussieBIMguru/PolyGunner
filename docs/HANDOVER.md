@@ -38,7 +38,6 @@ design), `docs/EDITOR_BRIEF.md` (the editor's) and `docs/DECISIONS.md` (every ju
 
 **Still open:**
 - Listen to the new voice clips.
-- Gnash and Kragg still taunt with Star Fox-flavoured *situations* (an ace on your tail), but no lines are borrowed.
 - Several older levels' crew events name the Grizz squad while the campaign flies Sable's. Stand-ins take those events (an existing warning, unchanged).
 ## After Round 8: second round of feedback (14 Dec 2026)
 
