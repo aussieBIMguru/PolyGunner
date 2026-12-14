@@ -54,7 +54,7 @@
         "length": 860,
         "ramp": 90,
         "colour": "#06070C",
-        "visibility": 55,
+        "visibility": 85,
         "darken": 0.5
       },
       {
@@ -62,7 +62,7 @@
         "length": 740,
         "ramp": 90,
         "colour": "#040508",
-        "visibility": 50,
+        "visibility": 80,
         "darken": 0.6
       }
     ]

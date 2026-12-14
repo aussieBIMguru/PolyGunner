@@ -1056,7 +1056,24 @@ public sealed class DogfightWorld
             }
 
             fighter.Position += outward * (clearance - distance + 0.5f);
-            if (fighter.IsPlayer && Status.ApplyHit(Vector2.Zero, 0f, Tuning.GroundDamage))
+            if (!fighter.IsPlayer)
+            {
+                continue;
+            }
+
+            // The lead glances off: turned to fly away from the hull (mirrored off it), and kicked up or down out of the
+            // ring's plane, so it can't grind along the hull or ping-pong between the hub and the ring.
+            Vector3 forward = fighter.Forward;
+            float into = Vector3.Dot(forward, outward);
+            if (into < 0.2f)
+            {
+                float side = fighter.Position.Y >= station.Centre.Y ? 1f : -1f;
+                Vector3 bounced = Vector3.Normalize(forward - (outward * (into - 0.35f) * 2f) + (Vector3.UnitY * side * 0.9f));
+                (float heading, float pitch) = Fighter.AnglesOf(bounced);
+                fighter.Place(fighter.Position, heading, Math.Clamp(pitch, -Tuning.MaxPitch, Tuning.MaxPitch), fighter.Speed);
+            }
+
+            if (Status.ApplyHit(Vector2.Zero, 0f, Tuning.GroundDamage))
             {
                 Sounds.Play(Sfx.Bump);
                 Explosions.Spark(fighter.Position, outward * 10f, 1.2f);

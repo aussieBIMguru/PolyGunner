@@ -166,14 +166,6 @@ public sealed class DogfightComms
 
                     break;
 
-                case DogfightEventKind.TractorLocked:
-                    if (RandomAlive(world) is { } warner)
-                    {
-                        SayCrew(warner.Pilot, CrewCue.BogeyOnSix, CommsPriority.Critical);
-                    }
-
-                    break;
-
                 case DogfightEventKind.Downed when e.Subject.IsPlayer:
                     if (RandomAlive(world) is { } shouter)
                     {

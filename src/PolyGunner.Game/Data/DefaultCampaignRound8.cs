@@ -120,8 +120,8 @@ public static partial class DefaultCampaign
             W8(EnemyKind.Splitter, At(g, 0.79f), y: 2f),
             W8(EnemyKind.FishShip, At(g, 0.85f), 5, -8f, -1f, 4f, 1f, 140f, 5f),
         ]);
-        level.Environment.FogZones.Add(Fog(g, 0.2f, 0.12f, "#2C6A50", 70f));
-        level.Environment.FogZones.Add(Fog(g, 0.6f, 0.16f, "#245C46", 60f));
+        level.Environment.FogZones.Add(Fog(g, 0.2f, 0.12f, "#2C6A50", 100f));
+        level.Environment.FogZones.Add(Fog(g, 0.6f, 0.16f, "#245C46", 90f));
         level.Briefing.Lines =
         [
             new BriefingLine { Speaker = "Hale", Text = "The Aquas Nebula. The gas is thick as seawater, and things swim in it.", Hold = 2.5f },
@@ -197,8 +197,8 @@ public static partial class DefaultCampaign
             W8(EnemyKind.Kamikaze, At(g, 0.84f), 3, -7f, 0f, 7f, 2f, 130f, 15f),
             W8(EnemyKind.StealthShip, At(g, 0.88f), 2, -6f, 2f, 12f, 0f, 140f, 10f),
         ]);
-        level.Environment.FogZones.Add(Fog(g, 0.14f, 0.14f, "#DCE4EC", 60f));
-        level.Environment.FogZones.Add(Fog(g, 0.56f, 0.18f, "#E4EAF0", 50f));
+        level.Environment.FogZones.Add(Fog(g, 0.14f, 0.14f, "#DCE4EC", 90f));
+        level.Environment.FogZones.Add(Fog(g, 0.56f, 0.18f, "#E4EAF0", 80f));
         level.Briefing.Lines =
         [
             new BriefingLine { Speaker = "Hale", Text = "Terra Nova was meant to be our next colony. The Fangs got there first.", Hold = 2.5f },
@@ -290,7 +290,7 @@ public static partial class DefaultCampaign
             W8(EnemyKind.Gunship, At(g, 0.86f), y: 3f),
         ]);
         level.Environment.FogZones.Add(Fog(g, 0.26f, 0.12f, "#7A2A14", 90f));
-        level.Environment.FogZones.Add(Fog(g, 0.66f, 0.14f, "#842C12", 75f));
+        level.Environment.FogZones.Add(Fog(g, 0.66f, 0.14f, "#842C12", 85f));
         level.Briefing.Lines =
         [
             new BriefingLine { Speaker = "Hale", Text = "Ignus is a world of molten rock. Kragg mines it for his warships' armour.", Hold = 2.5f },
@@ -327,8 +327,8 @@ public static partial class DefaultCampaign
             W8(EnemyKind.BlackHole, At(g, 0.78f), x: -5f, y: 0f, ahead: 180f),
             W8(EnemyKind.Kamikaze, At(g, 0.84f), 3, -7f, 0f, 7f, 2f, 130f, 15f),
         ]);
-        level.Environment.FogZones.Add(Fog(g, 0.32f, 0.14f, "#06070C", 55f, darken: 0.5f));
-        level.Environment.FogZones.Add(Fog(g, 0.7f, 0.12f, "#040508", 50f, darken: 0.6f));
+        level.Environment.FogZones.Add(Fog(g, 0.32f, 0.14f, "#06070C", 85f, darken: 0.5f));
+        level.Environment.FogZones.Add(Fog(g, 0.7f, 0.12f, "#040508", 80f, darken: 0.6f));
         level.Briefing.Lines =
         [
             new BriefingLine { Speaker = "Hale", Text = "Kragg's flagship hides past the edge of the charts, where the stars give out.", Hold = 2.5f },

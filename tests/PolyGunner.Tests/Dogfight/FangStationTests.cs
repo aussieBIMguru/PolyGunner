@@ -142,6 +142,25 @@ public class FangStationTests
     }
 
     [Fact]
+    public void FlyingIntoTheStation_BouncesOff_InsteadOfGrinding()
+    {
+        DogfightWorld world = StationFight(new DogfightTuning { HoldFireSeconds = 1000f }); // guns quiet: only the hull
+        FangStation station = world.Station!;
+        Fight.ParkWingmates(world);
+        station.TractorTimer = float.MaxValue;
+        station.DroneTimer = float.MaxValue;
+        (float heading, float pitch) = Fighter.AnglesOf(station.Centre - world.Player.Position);
+        world.Player.Place(station.Centre + new Vector3(0f, 0f, FangStation.HubRadius + 30f), heading, pitch, 46f);
+
+        int bumps = 0;
+        Fight.Run(world, 15f, default, null, () => bumps += world.Events.Count(e => e.Kind == DogfightEventKind.Hit && e.Subject.IsPlayer));
+
+        Assert.InRange(bumps, 1, 3);
+        Assert.Equal(0, world.Status.Crashes);
+        Assert.False(station.IsInside(world.Player.Position));
+    }
+
+    [Fact]
     public void SurfaceDistance_SeesTheHubAndTheRing()
     {
         var station = new FangStation(Vector3.Zero);

@@ -43,7 +43,7 @@ public sealed class Phantom : BossEnemy
 
     private const float ArrivalDistance = 240f;
 
-    private static readonly FogZone Dark = new() { Colour = "#000000", Visibility = 48f, Darken = 0.7f };
+    private static readonly FogZone Dark = new() { Colour = "#000000", Visibility = 110f, Darken = 0.7f };
 
     private static readonly Vector3[] CoreSpots = [new(0f, 3f, -3f), new(-4.5f, 0f, -3f), new(4.5f, 0f, -3f), new(0f, -3f, -3f)];
 

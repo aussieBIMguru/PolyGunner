@@ -44,8 +44,8 @@ public sealed class Squid : BossEnemy
     private const float ArrivalDistance = 260f;
     private const float EyeOpenSeconds = 5.5f;
 
-    private static readonly FogZone Murk = new() { Colour = "#164A38", Visibility = 70f, Darken = 0.15f };
-    private static readonly FogZone InkMurk = new() { Colour = "#0A2A20", Visibility = 42f, Darken = 0.35f };
+    private static readonly FogZone Murk = new() { Colour = "#164A38", Visibility = 130f, Darken = 0.15f };
+    private static readonly FogZone InkMurk = new() { Colour = "#0A2A20", Visibility = 100f, Darken = 0.35f };
 
     private readonly WeakPoint?[] _tentacles = new WeakPoint?[4];
     private readonly Random _random = new(21);

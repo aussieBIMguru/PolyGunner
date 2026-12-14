@@ -357,7 +357,8 @@ public sealed class DogfightScene : ILevelSession
         float progress = _world.Station is { } station
             ? 1f - station.HealthFraction
             : (_world.Aces.Count - _world.AcesLeft) / (float)aces;
-        FlightHud.Draw(hud, _world.Status, progress, _hitFlash, _time, _alarm.Level, default, _run.Lives);
+        FlightHud.Draw(hud, _world.Status, progress, _hitFlash, _time, _alarm.Level, default, _run.Lives,
+            shieldWarningY: _world.Station is not null ? 40f : 18f); // below the Fangship's gun bar
         DrawBanner(hud);
         DogfightHud.Draw(hud, _world, _markers, _reticle, _time);
         DrawStationHud(hud);
@@ -737,7 +738,7 @@ public sealed class DogfightScene : ILevelSession
             case TractorState.Locked when length > 1f:
             {
                 bool grace = station.TractorTimer < FangStation.TractorGraceSeconds;
-                float width = 2.4f + (0.6f * MathF.Sin(_time * 25f));
+                float width = 1.3f + (0.35f * MathF.Sin(_time * 25f));
                 Mesh beam = grace && ((int)(_time * 12f) & 1) == 0 ? _beamBrightMesh! : _beamMesh!;
                 flat.Draw(beam, Matrix4x4.CreateScale(width, width, length) * RailSpace.Orient(station.Centre, toPlayer, Vector3.UnitY));
                 break;

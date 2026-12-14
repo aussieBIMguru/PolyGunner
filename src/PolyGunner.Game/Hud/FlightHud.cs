@@ -85,8 +85,9 @@ public static class FlightHud
     /// <param name="rings">Midway and pre-boss ring positions as fractions of the level (null where there is none).</param>
     /// <param name="lives">Lives left (drawn as ship icons), or -1 to hide them.</param>
     /// <param name="bombs">Smart bombs in hand (red pips over the boost gauge), or -1 to hide them.</param>
+    /// <param name="shieldWarningY">Where the low-shield warning goes (lower when a boss bar fills the top).</param>
     public static void Draw(HudRenderer hud, PlayerShip ship, float progress, float hitFlash, float time, AlarmLevel alarm = AlarmLevel.None,
-        (float? Midway, float? PreBoss) rings = default, int lives = -1, int bombs = -1)
+        (float? Midway, float? PreBoss) rings = default, int lives = -1, int bombs = -1, float shieldWarningY = 18f)
     {
         bool blinkOn = ((int)(time * 12f) & 1) == 0;
         if (bombs >= 0)
@@ -100,7 +101,7 @@ public static class FlightHud
             hud.Rect(0, 0, W, H, new Vector4(1f, 0.1f, 0.05f, 0.35f * hitFlash));
         }
 
-        DrawShieldWarning(hud, alarm, time);
+        DrawShieldWarning(hud, alarm, time, shieldWarningY);
 
         // ---- Shield: a gauge split into bars ---------------------------------------------------
         int bars = ship.ShieldBarsLeft;
@@ -178,7 +179,7 @@ public static class FlightHud
     /// Low shield: a blinking "SHIELD LOW" under the progress bar on two bars; on the last bar a faster
     /// "SHIELD CRITICAL" and the screen edges pulse red in time with the siren.
     /// </summary>
-    private static void DrawShieldWarning(HudRenderer hud, AlarmLevel alarm, float time)
+    private static void DrawShieldWarning(HudRenderer hud, AlarmLevel alarm, float time, float y)
     {
         if (alarm == AlarmLevel.None)
         {
@@ -203,7 +204,7 @@ public static class FlightHud
         {
             string text = critical ? "SHIELD CRITICAL" : "SHIELD LOW";
             Vector4 colour = critical ? _shieldLow : _shieldMid;
-            PixelFont.Draw(hud, (W - PixelFont.Measure(text)) / 2f, 18, text, colour, 1, _shadow);
+            PixelFont.Draw(hud, (W - PixelFont.Measure(text)) / 2f, y, text, colour, 1, _shadow);
         }
     }
 }

@@ -608,7 +608,8 @@ public sealed class LevelScene : ILevelSession
             hud.Rect(0, 0, HudRenderer.CanvasWidth, HudRenderer.CanvasHeight, new Vector4(0.92f, 0.95f, 1f, flash));
         }
 
-        FlightHud.Draw(hud, _ship, MathF.Min(1f, _ship.RailDistance / goal), _hitFlash, _time, _alarm.Level, rings, _run.Lives, _run.Bombs);
+        FlightHud.Draw(hud, _ship, MathF.Min(1f, _ship.RailDistance / goal), _hitFlash, _time, _alarm.Level, rings, _run.Lives, _run.Bombs,
+            shieldWarningY: _boss is { ShowsHealthBar: true } ? 60f : 18f); // below the boss bar, its objective and the tail warning
         DrawBanner(hud);
         DrawBossBar(hud);
         if (_combat is not null && _ship.IsFlying)
