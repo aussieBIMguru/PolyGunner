@@ -503,16 +503,7 @@ public sealed class CombatWorld
 
             bool byPlayer = shot.Owner == ProjectileOwner.Player;
 
-            Enemy? struck = null;
-            foreach (Enemy enemy in _enemies)
-            {
-                if (enemy.IsHittable && enemy.Radius > 0f && enemy.StopsShots &&
-                    Collision.SegmentVsSphere(shot.Previous, shot.Position, enemy.Position, shot.Radius + enemy.Radius))
-                {
-                    struck = enemy;
-                    break;
-                }
-            }
+            Enemy? struck = StruckBy(shot.Previous, shot.Position, shot.Radius);
 
             bool consumed = false;
             if (struck is not null)
@@ -559,6 +550,62 @@ public sealed class CombatWorld
 
             Projectiles.RemoveAt(i);
         }
+    }
+
+    /// <summary>
+    /// What a shot moving from <paramref name="from"/> to <paramref name="to"/> hits this step. Of everything it passes
+    /// through, the nearest thing that can be hurt wins; armour only stops it when nothing open is in its path. A boss's
+    /// weak point sits inside or on its armoured body's sphere, so taking the first sphere in the list would let the hull
+    /// swallow every bolt aimed at an open weak point.
+    /// </summary>
+    internal Enemy? StruckBy(Vector3 from, Vector3 to, float shotRadius)
+    {
+        Enemy? open = null, armour = null;
+        float openAlong = float.MaxValue, armourAlong = float.MaxValue;
+        Vector3 path = to - from;
+        float lengthSquared = MathF.Max(path.LengthSquared(), 1e-6f);
+        foreach (Enemy enemy in _enemies)
+        {
+            if (!enemy.IsHittable || enemy.Radius <= 0f || !enemy.StopsShots ||
+                !Collision.SegmentVsSphere(from, to, enemy.Position, shotRadius + enemy.Radius))
+            {
+                continue;
+            }
+
+            float along = Vector3.Dot(enemy.Position - from, path) / lengthSquared;
+            if (!enemy.IsShielded)
+            {
+                if (along < openAlong)
+                {
+                    open = enemy;
+                    openAlong = along;
+                }
+            }
+            else if (along < armourAlong)
+            {
+                armour = enemy;
+                armourAlong = along;
+            }
+        }
+
+        if (open is not null || armour is null)
+        {
+            return open;
+        }
+
+        // Only armour so far: if something open lies further along inside the armour's reach (the weak point deeper in
+        // a boss's sphere), let the bolt fly on to it next step instead of glancing off the outside of the sphere.
+        Vector3 reach = to + (Vector3.Normalize(path) * armour.Radius * 2f);
+        foreach (Enemy enemy in _enemies)
+        {
+            if (enemy.IsHittable && enemy.Radius > 0f && enemy.StopsShots && !enemy.IsShielded &&
+                Collision.SegmentVsSphere(to, reach, enemy.Position, shotRadius + enemy.Radius))
+            {
+                return null;
+            }
+        }
+
+        return armour;
     }
 
     /// <summary>A charge shot bursts on impact, also hurting anything close by.</summary>

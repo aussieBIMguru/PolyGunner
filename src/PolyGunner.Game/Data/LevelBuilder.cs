@@ -132,6 +132,9 @@ public static class LevelBuilder
         return BossCatalog.HasBoss(level.Boss) ? Math.Min(limit, level.Placements.Checkpoints.Goal) : limit;
     }
 
+    /// <summary>How far past the goal a canopy floor carries on under a boss fight.</summary>
+    public const float ArenaCanopyLength = 9000f;
+
     /// <summary>Scatter zones plus hand-placed props, unsorted.</summary>
     public static List<Prop> BuildProps(LevelFile level, RailPath rail)
     {
@@ -182,6 +185,12 @@ public static class LevelBuilder
             if (zone.Kinds.Contains(ScatterKind.Canopy))
             {
                 props.AddRange(ZoneScatter.Canopy(rail, from, to, zone.Seed, zone.Density, hasGround));
+
+                // The boss arena runs on past the zone limit: keep the treetop floor going under the fight.
+                if (hasGround && to >= limit - 1f && limit < rail.Length)
+                {
+                    props.AddRange(ZoneScatter.CanopyFloor(rail, limit, MathF.Min(rail.Length, limit + ArenaCanopyLength), zone.Seed, 12f, 3));
+                }
             }
         }
 
@@ -377,18 +386,15 @@ public static class LevelBuilder
     }
 
     /// <summary>
-    /// What happens inside a station: two shoot-gates on the way in, the reactor across the tunnel, and debris
-    /// (shutters) in the escape run. No tail chasers follow you in.
+    /// What happens inside a station: a shoot-gate on the way in, then a clear run at the reactor across the tunnel, and
+    /// debris (a shutter) in the escape run. No tail chasers follow you in.
     /// </summary>
     public static List<Wave> StationWaves(PropPlacement station, RailPath rail)
     {
         var waves = new List<Wave>();
         (float start, float reactor, float end) = StationSpan(station, rail);
         float inside = reactor - start;
-        foreach (float share in new[] { 0.3f, 0.65f })
-        {
-            waves.Add(ObstacleWave(new PropPlacement { Kind = PropPlacementKind.ShootGate, At = start + (inside * share), X = station.X, Y = station.Y + 0.75f }, rail));
-        }
+        waves.Add(ObstacleWave(new PropPlacement { Kind = PropPlacementKind.ShootGate, At = start + (inside * 0.25f), X = station.X, Y = station.Y + 0.75f }, rail));
 
         waves.Add(new Wave(reactor - Obstacles.SpawnAhead, EnemyKind.Reactor)
         {

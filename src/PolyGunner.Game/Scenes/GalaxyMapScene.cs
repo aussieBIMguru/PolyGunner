@@ -39,8 +39,9 @@ public sealed class GalaxyMapScene : IScene
     private readonly SoundQueue _queue = new();
     private readonly RouteChooser _chooser;
     private readonly Camera _camera = new() { FarPlane = GalaxyRenderer.FarPlane, FieldOfViewDegrees = 50f };
-    private readonly Vector3 _centre;
-    private readonly float _viewDistance;
+    private Vector3 _centre;
+    private float _viewDistance;
+    private bool _framed;
 
     private GalaxyRenderer? _renderer;
     private Mesh? _ship;
@@ -55,8 +56,40 @@ public sealed class GalaxyMapScene : IScene
         _run = run;
         _sounds = sounds;
         _chooser = new RouteChooser(run.NeedsToPlayCurrent ? [] : run.AvailableLinks(campaign.Galaxy));
-        (_centre, float radius) = GalaxyLayout.Bounds(campaign.Galaxy);
-        _viewDistance = radius / MathF.Tan(_camera.FieldOfViewDegrees * 0.5f * MathF.PI / 180f) * 0.95f;
+        FrameCamera(1f);
+    }
+
+    /// <summary>
+    /// Eases the camera onto what matters now: where you are and the routes on offer (just the leg being flown once
+    /// you've chosen), close up rather than the whole galaxy.
+    /// </summary>
+    private void FrameCamera(float blend)
+    {
+        List<string> focus = [_run.CurrentNodeId];
+        if (_chooser.Phase != RoutePhase.Choosing && _chooser.Highlighted is { } flying)
+        {
+            focus.Add(flying.ToNodeId);
+        }
+        else if (_chooser.Routes.Count > 0)
+        {
+            focus.AddRange(_chooser.Routes.Select(r => r.ToNodeId));
+        }
+        else
+        {
+            // Nothing to choose (about to launch here): show the way on from here too.
+            focus.AddRange(_campaign.Galaxy.Links.Where(l => l.FromNodeId == _run.CurrentNodeId).Select(l => l.ToNodeId));
+        }
+
+        (Vector3 centre, float radius) = GalaxyLayout.FocusBounds(_campaign.Galaxy, focus);
+        float distance = radius / MathF.Tan(_camera.FieldOfViewDegrees * 0.5f * MathF.PI / 180f) * 0.9f;
+        if (!_framed)
+        {
+            _framed = true;
+            blend = 1f;
+        }
+
+        _centre = Vector3.Lerp(_centre, centre, blend);
+        _viewDistance += (distance - _viewDistance) * blend;
     }
 
     /// <summary>True once the player has committed (and the ship has arrived).</summary>
@@ -85,6 +118,7 @@ public sealed class GalaxyMapScene : IScene
     {
         _time += deltaSeconds;
         _chooser.Update(deltaSeconds);
+        FrameCamera(1f - MathF.Exp(-2.5f * deltaSeconds));
 
         if (_chooser.Phase == RoutePhase.Choosing && _time >= InputDelay)
         {
@@ -240,8 +274,8 @@ public sealed class GalaxyMapScene : IScene
         {
             LinkState.Highlighted => (Blink(6f) ? _highlighted : _highlighted with { W = 0.55f }, 14f),
             LinkState.Available => (_available with { W = Blink(2f) ? 0.9f : 0.45f }, 6f),
-            LinkState.Chosen => (_chosen, 0f),
-            _ => (_locked, 0f),
+            LinkState.Chosen => (_chosen with { W = 0.6f }, 0f),
+            _ => (_locked with { W = 0.18f }, 0f), // not an option now: barely there
         };
 
         // Dots every 5 pixels, marching towards the destination when the route is open. Stop short of the icons.
@@ -274,7 +308,7 @@ public sealed class GalaxyMapScene : IScene
             NodeState.Current => MenuLine.White,
             NodeState.Open => _available,
             NodeState.Cleared => _cleared,
-            _ => _locked,
+            _ => _locked with { W = 0.3f },
         };
 
         // A small diamond with a dark outline.

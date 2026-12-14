@@ -35,8 +35,8 @@ public sealed record DogfightSetup
     public int Seed { get; init; } = 11;
 
     /// <summary>
-    /// True for the Fangship fight: the <see cref="FangStation"/> sits at the middle, its guns are the target, and the
-    /// aces join from its bays as the guns fall instead of starting in the air.
+    /// True for the Fangship fight: the <see cref="FangStation"/> sits at the middle, its vents are the target, and the
+    /// aces join from its bays as the vents fall instead of starting in the air.
     /// </summary>
     public bool Station { get; init; }
 }
@@ -146,10 +146,10 @@ public sealed class DogfightWorld
     public static readonly PilotId DronePilot = new("drone");
 
     /// <summary>Drones launched per wave.</summary>
-    public const int DronesPerWave = 3;
+    public const int DronesPerWave = 2;
 
     /// <summary>At most this many drones fly at once.</summary>
-    public const int MaxDrones = 6;
+    public const int MaxDrones = 4;
 
     public DogfightSetup Setup { get; }
 
@@ -159,7 +159,7 @@ public sealed class DogfightWorld
     /// <summary>Aces still waiting in the station's bays.</summary>
     public IReadOnlyList<Fighter> BenchedAces => _benchedAces;
 
-    /// <summary>True when the fight is won: every ace down, or in a station fight, every gun.</summary>
+    /// <summary>True when the fight is won: every ace down, or in a station fight, every vent.</summary>
     public bool IsWon => Station is { } station ? station.IsDestroyed : AllAcesDown;
 
     /// <summary>Drones in the air.</summary>
@@ -471,11 +471,11 @@ public sealed class DogfightWorld
 
         if (Station is { } station)
         {
-            foreach (StationTurret turret in station.Turrets)
+            foreach (StationVent vent in station.Vents)
             {
-                if (turret.IsUp && Vector3.DistanceSquared(turret.Position, Player.Position) < 320f * 320f)
+                if (vent.IsUp && Vector3.DistanceSquared(vent.Position, Player.Position) < 320f * 320f)
                 {
-                    Consider(turret.Position);
+                    Consider(vent.Position);
                 }
             }
         }
@@ -763,7 +763,7 @@ public sealed class DogfightWorld
         IEnumerable<Vector3> targets = _fighters.Where(f => f.Side == FighterSide.Rivals && f.IsFlying).Select(f => f.Position);
         if (Station is { } station)
         {
-            targets = targets.Concat(station.Turrets.Where(t => t.IsUp).Select(t => t.Position));
+            targets = targets.Concat(station.Vents.Where(t => t.IsUp).Select(t => t.Position));
         }
 
         foreach (Vector3 target in targets)
@@ -825,13 +825,13 @@ public sealed class DogfightWorld
 
     // ---- The Fangship -------------------------------------------------------------------------------------
 
-    /// <summary>Debug and tests: knocks out the next gun as if the player shot it.</summary>
-    public void KnockOutTurret()
+    /// <summary>Debug and tests: knocks out the next vent as if the player shot it.</summary>
+    public void KnockOutVent()
     {
-        if (Station?.Turrets.FirstOrDefault(t => t.IsUp) is { } turret)
+        if (Station?.Vents.FirstOrDefault(t => t.IsUp) is { } vent)
         {
-            Station.Destroy(turret);
-            OnTurretDown(turret, Player);
+            Station.Destroy(vent);
+            OnVentDown(vent, Player);
         }
     }
 
@@ -848,66 +848,9 @@ public sealed class DogfightWorld
             return;
         }
 
-        FireTurrets(station);
         LaunchDrones(station, deltaSeconds);
         UpdateTractor(station, deltaSeconds);
         KeepClearOfStation(station);
-    }
-
-    /// <summary>Each gun fires at the nearest of the squad it can see, the lead most of all.</summary>
-    private void FireTurrets(FangStation station)
-    {
-        if (HoldFire || _victory || _stationGun is null)
-        {
-            return;
-        }
-
-        const float range = 260f;
-        foreach (StationTurret turret in station.Turrets)
-        {
-            if (!turret.IsUp || turret.Cooldown > 0f)
-            {
-                continue;
-            }
-
-            Fighter? target = null;
-            float best = float.MaxValue;
-            foreach (Fighter fighter in _fighters)
-            {
-                if (fighter.Side != FighterSide.Squad || !fighter.IsFlying || (fighter.IsPlayer && !Status.IsFlying))
-                {
-                    continue;
-                }
-
-                Vector3 offset = fighter.Position - turret.Position;
-                float distance = offset.Length();
-                if (distance > range || distance < 1f || Vector3.Dot(offset / distance, turret.Facing) < 0.05f)
-                {
-                    continue;
-                }
-
-                float score = fighter.IsPlayer ? distance * 0.6f : distance;
-                if (score < best)
-                {
-                    best = score;
-                    target = fighter;
-                }
-            }
-
-            if (target is null)
-            {
-                turret.Cooldown = 0.5f;
-                continue;
-            }
-
-            float shotSpeed = Tuning.AiShotSpeed * 0.85f;
-            Vector3 muzzle = turret.Position + (turret.Facing * 5f);
-            Vector3 aim = DogfightGeometry.LeadPoint(muzzle, shotSpeed, target) - muzzle;
-            aim = Vector3.Normalize(aim + new Vector3(_random.NextSingle() - 0.5f, _random.NextSingle() - 0.5f, _random.NextSingle() - 0.5f) * 0.012f * aim.Length());
-            AddShot(muzzle, aim * shotSpeed, DogfightShotKind.RivalLaser, FighterSide.Rivals, _stationGun, 1, Tuning.AiShotRadius * 1.3f, Tuning.AiShotLife);
-            PlayAt(Sfx.PlasmaShot, turret.Position, 0.7f);
-            turret.Cooldown = 2.4f + (_random.NextSingle() * 1.6f);
-        }
     }
 
     /// <summary>Every so often a wave of drones pours out of the bay nearest the lead.</summary>
@@ -1082,17 +1025,17 @@ public sealed class DogfightWorld
         }
     }
 
-    /// <summary>A shot meeting the station: a gun takes the damage; the hull just eats it.</summary>
+    /// <summary>A shot meeting the station: a vent takes the damage; the hull just eats it.</summary>
     private bool StrikeStation(FangStation station, in DogfightShot shot, Vector3 start, Vector3 end)
     {
-        if (shot.Side == FighterSide.Squad && station.TurretOnPath(start, end, shot.Radius) is { } turret)
+        if (shot.Side == FighterSide.Squad && station.VentOnPath(start, end, shot.Radius) is { } vent)
         {
-            bool down = station.Damage(turret, shot.Damage);
+            bool down = station.Damage(vent, shot.Damage);
             Explosions.Spark(end, Vector3.Zero, 0.8f);
-            PlayAt(Sfx.EnemyHit, turret.Position);
+            PlayAt(Sfx.EnemyHit, vent.Position);
             if (down)
             {
-                OnTurretDown(turret, shot.Owner);
+                OnVentDown(vent, shot.Owner);
             }
 
             return true;
@@ -1107,16 +1050,16 @@ public sealed class DogfightWorld
         return false;
     }
 
-    private void OnTurretDown(StationTurret turret, Fighter shooter)
+    private void OnVentDown(StationVent vent, Fighter shooter)
     {
-        Explosions.Explode(turret.Position, turret.Facing * 6f, 2.2f);
-        PlayAt(Sfx.ExplosionLarge, turret.Position);
+        Explosions.Explode(vent.Position, vent.Facing * 6f, 2.2f);
+        PlayAt(Sfx.ExplosionLarge, vent.Position);
         if (shooter.IsPlayer)
         {
             PlayerKills++;
         }
 
-        _events.Add(new DogfightEvent(DogfightEventKind.TurretDown, shooter));
+        _events.Add(new DogfightEvent(DogfightEventKind.VentDown, shooter));
 
         if (Station!.IsDestroyed)
         {
@@ -1125,7 +1068,7 @@ public sealed class DogfightWorld
         }
 
         // The aces scramble from the bays as the guns fall.
-        while (_benchedAces.Count > 0 && _acesJoined < FangStation.AceJoinAt.Length && Station.TurretsDown >= FangStation.AceJoinAt[_acesJoined])
+        while (_benchedAces.Count > 0 && _acesJoined < FangStation.AceJoinAt.Length && Station.VentsDown >= FangStation.AceJoinAt[_acesJoined])
         {
             Fighter ace = _benchedAces[0];
             _benchedAces.RemoveAt(0);
@@ -1142,7 +1085,7 @@ public sealed class DogfightWorld
         }
     }
 
-    /// <summary>The last gun goes: the station goes up in a chain of blasts and its tractor dies.</summary>
+    /// <summary>The last vent goes: the station goes up in a chain of blasts and its tractor dies.</summary>
     private void BlowUpStation(FangStation station)
     {
         ReleaseTractor(station, float.MaxValue);

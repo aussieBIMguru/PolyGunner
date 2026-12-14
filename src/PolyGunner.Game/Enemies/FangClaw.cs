@@ -60,7 +60,8 @@ public sealed class FangClaw : BossEnemy
     private FangClawState _after;
     private float _timer;
     private int _count;
-    private int _beamSide;
+    private Vector2 _beamAt;
+    private float _beamFireIn;
 
     /// <summary>Creates the warship well ahead of <paramref name="playerPosition"/>.</summary>
     public FangClaw(Vector3 playerPosition)
@@ -386,20 +387,39 @@ public sealed class FangClaw : BossEnemy
         }
     }
 
-    /// <summary>Three beams, each over half the screen (alternating), the drive core open while each fires.</summary>
+    /// <summary>
+    /// Three warp beams, each aimed at where you are (a ring marks it while the drive charges; move out of it), the drive
+    /// core open while each charges and fires.
+    /// </summary>
     private void UpdateWarpBeam(float deltaSeconds, EnemyContext context)
     {
-        const float warn = 1.5f, strike = 1.6f, gap = 1.2f;
+        const float warn = 1.5f, strike = 1.1f, gap = 1.2f, radius = 3.4f;
         _timer -= deltaSeconds;
         if (_timer <= 0f && _count < 3)
         {
             _timer = warn + strike + gap;
-            _beamSide = (_beamSide + 1 + (_count == 2 ? 2 : 0)) % 4;
-            int side = _beamSide % 2; // left, right
-            context.Spawn(Telegraph.Half(side, warn, strike, damage: 30f, lead: 60f));
+            _beamAt = new Vector2(context.PlayerPosition.X, context.PlayerPosition.Y);
+            _beamFireIn = warn;
+            context.Spawn(Telegraph.Disc(_beamAt, radius, warn, strike, damage: 30f, lead: 60f).As(TelegraphStyle.Beam));
             context.Play(Sfx.ChargeUp, 1f, 0.6f);
-            _core?.Open(warn + strike + 0.6f);
+            _core?.Open(warn + strike + 1.2f);
             _count++;
+        }
+
+        if (_beamFireIn > 0f)
+        {
+            _beamFireIn -= deltaSeconds;
+            if (_beamFireIn <= 0f)
+            {
+                // The beam itself: from the drive, through the marked ring, past the ship.
+                float ahead = context.AheadOfPlayer(Position);
+                var from = new Vector3(_beamAt, -10f);
+                var beam = new FlyingProp(PropLook.Beam, from, from, strike, scale: new Vector3(radius * 0.35f, radius * 0.35f, ahead + 4f));
+                (float yaw, float pitch) = FlyingProp.AimAlong(new Vector3(Position.X - _beamAt.X, Position.Y - _beamAt.Y, ahead + 10f));
+                beam.SetAttitude(yaw, pitch, 0f);
+                context.Spawn(beam);
+                context.Play(Sfx.BeamFire, 1f, 0.6f);
+            }
         }
 
         if (_count >= 3 && _timer <= 0f)

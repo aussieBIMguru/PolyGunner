@@ -344,16 +344,17 @@ public sealed class Combiner : BossEnemy
             case 1:
             {
                 float angle = ((_random.NextSingle() * 120f) - 60f) * MathF.PI / 180f;
-                context.Spawn(Telegraph.Line(player, angle, 1.4f, 1.4f, 0.5f, damage: 24f, lead: 50f));
+                context.Spawn(Telegraph.Line(player, angle, 1.4f, 1.4f, 0.5f, damage: 24f, lead: 50f).As(TelegraphStyle.Beam));
                 context.Play(Sfx.ChargeUp, 1f, 0.8f);
                 _timer = 2.4f;
                 break;
             }
 
             case 2:
-                context.Spawn(Telegraph.Half(2, 1.3f, 0.5f, damage: 24f, lead: 45f));
+                // A stamp that sends two rings of plasma out.
                 context.Play(Sfx.Stomp, 1f, 0.6f);
                 context.FirePlasmaRing(Position + new Vector3(0f, 4f, -4f), 12, 7f, 24f, phase: Age);
+                context.FirePlasmaRing(Position + new Vector3(0f, -2f, -4f), 10, 4f, 20f, phase: Age + 0.5f);
                 _timer = 2.4f;
                 break;
 
@@ -499,7 +500,7 @@ public sealed class CombinerPart : Enemy
                     _timer = 3.4f;
                     if ((_shots++ & 1) == 0)
                     {
-                        context.Spawn(Telegraph.Half(2, 1.2f, 0.4f, damage: 18f, lead: 40f));
+                        context.FirePlasmaRing(Position + new Vector3(0f, -1f, -2f), 8, 5f, 20f, phase: Age);
                         context.Play(Sfx.Stomp, 0.8f, 0.9f);
                     }
                     else
@@ -555,7 +556,7 @@ public sealed class CombinerPart : Enemy
                     else
                     {
                         float angle = ((Age * 47f) % 120f - 60f) * MathF.PI / 180f;
-                        context.Spawn(Telegraph.Line(new Vector2(context.PlayerPosition.X, context.PlayerPosition.Y), angle, 1.2f, 1.3f, 0.4f, damage: 20f, lead: 40f));
+                        context.Spawn(Telegraph.Line(new Vector2(context.PlayerPosition.X, context.PlayerPosition.Y), angle, 1.2f, 1.3f, 0.4f, damage: 20f, lead: 40f).As(TelegraphStyle.Beam));
                         context.Play(Sfx.ChargeUp, 0.8f, 1f);
                     }
                 }

@@ -229,11 +229,11 @@ public sealed class Terraformer : BossEnemy
         {
             case TerraPhase.Ice when _attacks == 1:
             {
-                // A wall of ice dropping over the top or bottom half.
-                int side = player.Y > 0.75f ? 3 : 2;
-                context.Spawn(Telegraph.Half(side, 1.6f, 0.6f, damage: 24f, lead: 50f));
-                var drop = new Vector3(0f, side == 3 ? 4.9f : -3.4f, 0.5f);
-                context.Spawn(new FlyingProp(PropLook.IceWall, drop + new Vector3(0f, side == 3 ? 12f : -12f, 50f), drop, 1.6f, scale: new Vector3(11.5f, 4f, 1f)));
+                // A slab of ice swinging in across the screen at your height: climb or dive out of its way.
+                float y = Math.Clamp(player.Y, Telegraph.Bottom + 2.2f, Telegraph.Top - 2.2f);
+                context.Spawn(Telegraph.Line(new Vector2(0f, y), 0f, 2.2f, 1.6f, 0.6f, damage: 24f, lead: 50f).As(TelegraphStyle.Hidden));
+                var drop = new Vector3(0f, y, 0.5f);
+                context.Spawn(new FlyingProp(PropLook.IceWall, drop + new Vector3(0f, y >= 0.75f ? 12f : -12f, 50f), drop, 1.6f, scale: new Vector3(11.5f, 2.2f, 1f)));
                 context.Play(Sfx.Thunder, 0.6f, 1.4f);
                 return 2.6f;
             }
@@ -286,11 +286,11 @@ public sealed class Terraformer : BossEnemy
 
             case TerraPhase.Water:
             {
-                // A wall of water crashing down over the side you're on.
-                int side = player.X < 0f ? 0 : 1;
-                context.Spawn(Telegraph.Half(side, 1.5f, 0.7f, damage: 24f, lead: 50f));
-                var at = new Vector3(side == 0 ? -5.75f : 5.75f, 0.75f, 0.5f);
-                context.Spawn(new FlyingProp(PropLook.WaterWall, at + new Vector3(0f, 16f, 50f), at, 1.5f, scale: new Vector3(5.75f, 8.25f, 1f)));
+                // A column of water crashing down where you are: slip left or right out of it.
+                float x = Math.Clamp(player.X, Telegraph.Left + 3f, Telegraph.Right - 3f);
+                context.Spawn(Telegraph.Line(new Vector2(x, 0.75f), MathF.PI * 0.5f, 3f, 1.5f, 0.7f, damage: 24f, lead: 50f).As(TelegraphStyle.Hidden));
+                var at = new Vector3(x, 0.75f, 0.5f);
+                context.Spawn(new FlyingProp(PropLook.WaterWall, at + new Vector3(0f, 16f, 50f), at, 1.5f, scale: new Vector3(3f, 8.25f, 1f)));
                 context.Play(Sfx.Thunder, 0.7f, 0.6f);
                 return 2.6f;
             }
@@ -310,7 +310,7 @@ public sealed class Terraformer : BossEnemy
                 for (int i = 0; i < 2; i++)
                 {
                     float angle = i == 0 ? a : -a;
-                    context.Spawn(Telegraph.Line(player, angle, 1.2f, 1.4f + (i * 0.5f), 0.4f, damage: 22f, lead: 45f));
+                    context.Spawn(Telegraph.Line(player, angle, 1.2f, 1.4f + (i * 0.5f), 0.4f, damage: 22f, lead: 45f).As(TelegraphStyle.Hidden));
                     var vine = new FlyingProp(PropLook.Vine, new Vector3(player, 40f), new Vector3(player, 0.5f), 1.4f + (i * 0.5f), scale: new Vector3(1.2f, 14f, 1.2f));
                     vine.SetAttitude(0f, 0f, (MathF.PI * 0.5f) - angle);
                     context.Spawn(vine);

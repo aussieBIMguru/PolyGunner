@@ -25,7 +25,7 @@ namespace PolyGunner.Game.Scenes;
 /// unused.
 /// </summary>
 /// <remarks>
-/// Debug keys handled here: End clear the level now, Insert knock out a Fangship gun, F7 god mode, F8 cycle laser tier, F11 crash, F12 music,
+/// Debug keys handled here: End clear the level now, Insert knock out a Fangship vent, F7 god mode, F8 cycle laser tier, F11 crash, F12 music,
 /// Backspace restart the fight.
 /// </remarks>
 public sealed class DogfightScene : ILevelSession
@@ -68,7 +68,7 @@ public sealed class DogfightScene : ILevelSession
     private readonly List<Mesh> _meshes = [];
     private readonly Dictionary<PilotId, (Mesh Normal, Mesh Flash)> _shipMeshes = [];
     private readonly List<DogfightMarker> _markers = [];
-    private readonly List<Vector2> _turretMarks = [];
+    private readonly List<Vector2> _ventMarks = [];
     private readonly Vector3[] _stars;
     private readonly Vector3[] _dust;
 
@@ -86,7 +86,7 @@ public sealed class DogfightScene : ILevelSession
     private Mesh? _starMesh;
     private Mesh? _dustMesh;
     private Mesh? _stationMesh;
-    private readonly Mesh?[] _turretMeshes = new Mesh?[3];
+    private readonly Mesh?[] _ventMeshes = new Mesh?[3];
     private Mesh? _beamMesh;
     private Mesh? _beamBrightMesh;
     private Mesh? _hubGlowMesh;
@@ -205,9 +205,9 @@ public sealed class DogfightScene : ILevelSession
         {
             AddShip(DogfightWorld.DronePilot, EnemyMeshes.FangDrone());
             _stationMesh = Upload(EnemyMeshes.FangshipStation());
-            for (int i = 0; i < _turretMeshes.Length; i++)
+            for (int i = 0; i < _ventMeshes.Length; i++)
             {
-                _turretMeshes[i] = Upload(EnemyMeshes.FangshipTurret(i));
+                _ventMeshes[i] = Upload(EnemyMeshes.FangshipVent(i));
             }
 
             _beamMesh = Upload(EnemyMeshes.TractorBeam(false));
@@ -336,15 +336,15 @@ public sealed class DogfightScene : ILevelSession
         bool farOk = ReticleScreen.TryProject(player.Position + (player.Forward * FarReticle), viewProjection, out Vector2 far);
         _reticle = nearOk && farOk ? (near, far) : null;
 
-        _turretMarks.Clear();
+        _ventMarks.Clear();
         if (_world.Station is { } station)
         {
-            foreach (StationTurret turret in station.Turrets.Where(t => t.IsUp))
+            foreach (StationVent vent in station.Vents.Where(t => t.IsUp))
             {
-                if (ReticleScreen.TryProject(turret.Position, viewProjection, out Vector2 point) &&
-                    Vector3.Distance(turret.Position, camera.Position) < 420f)
+                if (ReticleScreen.TryProject(vent.Position, viewProjection, out Vector2 point) &&
+                    Vector3.Distance(vent.Position, camera.Position) < 420f)
                 {
-                    _turretMarks.Add(point);
+                    _ventMarks.Add(point);
                 }
             }
         }
@@ -459,7 +459,7 @@ public sealed class DogfightScene : ILevelSession
 
         if (input.ConsumePress(Key.Insert))
         {
-            _world.KnockOutTurret(); // the Fangship: next gun down
+            _world.KnockOutVent(); // the Fangship: next gun down
         }
 
         if (input.ConsumePress(Key.F12) && _sounds is not null)
@@ -496,9 +496,9 @@ public sealed class DogfightScene : ILevelSession
                     _camera.Shake(0.35f);
                     break;
 
-                case DogfightEventKind.TurretDown:
+                case DogfightEventKind.VentDown:
                     _camera.Shake(0.3f);
-                    ShowBanner($"GUN DOWN  {_world.Station?.TurretsDown}/{FangStation.TurretCount}");
+                    ShowBanner($"VENT DOWN  {_world.Station?.VentsDown}/{FangStation.VentCount}");
                     break;
 
                 case DogfightEventKind.AceJoined:
@@ -693,7 +693,7 @@ public sealed class DogfightScene : ILevelSession
         }
     }
 
-    /// <summary>The Fangship, its guns (wrecks once knocked out), the hub's charge glow and the tractor beam.</summary>
+    /// <summary>The Fangship, its vents (wrecks once knocked out), the hub's charge glow and the tractor beam.</summary>
     private void DrawStation(FlatRenderer flat)
     {
         if (_world.Station is not { } station || _stationMesh is null)
@@ -702,11 +702,11 @@ public sealed class DogfightScene : ILevelSession
         }
 
         flat.Draw(_stationMesh, station.Model);
-        foreach (StationTurret turret in station.Turrets)
+        foreach (StationVent vent in station.Vents)
         {
-            int look = !turret.IsUp ? 2 : turret.HitFlash > 0f && ((int)(_time * 30f) & 1) == 0 ? 1 : 0;
-            Vector3 forward = MathF.Abs(turret.Facing.Y) < 0.9f ? Vector3.UnitY : Vector3.UnitZ;
-            flat.Draw(_turretMeshes[look]!, RailSpace.Orient(turret.Position, forward, turret.Facing));
+            int look = !vent.IsUp ? 2 : vent.HitFlash > 0f && ((int)(_time * 30f) & 1) == 0 ? 1 : 0;
+            Vector3 forward = MathF.Abs(vent.Facing.Y) < 0.9f ? Vector3.UnitY : Vector3.UnitZ;
+            flat.Draw(_ventMeshes[look]!, RailSpace.Orient(vent.Position, forward, vent.Facing));
         }
 
         if (station.IsDestroyed)
@@ -746,7 +746,7 @@ public sealed class DogfightScene : ILevelSession
         }
     }
 
-    /// <summary>The station's gun bar, brackets on its guns, and the tractor beam warnings.</summary>
+    /// <summary>The station's vent bar, brackets on its vents, and the tractor beam warnings.</summary>
     private void DrawStationHud(HudRenderer hud)
     {
         if (_world.Station is not { } station || !_world.Player.IsFlying)
@@ -756,25 +756,25 @@ public sealed class DogfightScene : ILevelSession
 
         var hostile = new Vector4(1f, 0.3f, 0.3f, 1f);
         var shadow = new Vector4(0f, 0f, 0f, 0.7f);
-        foreach (Vector2 point in _turretMarks)
+        foreach (Vector2 point in _ventMarks)
         {
             hud.Frame(point.X - 4, point.Y - 4, 8, 8, 1, hostile);
         }
 
         // The gun bar: one cell per gun, along the top.
         const float cell = 9f;
-        float total = (FangStation.TurretCount * cell) - 1f;
+        float total = (FangStation.VentCount * cell) - 1f;
         float x = (HudRenderer.CanvasWidth - total) / 2f;
         const float y = 22f;
         PixelFont.Draw(hud, (HudRenderer.CanvasWidth - PixelFont.Measure("FANGSHIP")) / 2f, y - 9f, "FANGSHIP", hostile, 1, shadow);
-        for (int i = 0; i < station.Turrets.Count; i++)
+        for (int i = 0; i < station.Vents.Count; i++)
         {
-            StationTurret turret = station.Turrets[i];
-            Vector4 colour = turret.IsUp ? (turret.HitFlash > 0f ? new Vector4(1f, 1f, 1f, 1f) : hostile) : new Vector4(0.25f, 0.2f, 0.2f, 0.8f);
+            StationVent vent = station.Vents[i];
+            Vector4 colour = vent.IsUp ? (vent.HitFlash > 0f ? new Vector4(1f, 1f, 1f, 1f) : hostile) : new Vector4(0.25f, 0.2f, 0.2f, 0.8f);
             hud.Rect(x + (i * cell), y, cell - 2f, 4f, colour);
         }
 
-        if (_world.BenchedAces.Count > 0 && station.TurretsDown < FangStation.TurretCount)
+        if (_world.BenchedAces.Count > 0 && station.VentsDown < FangStation.VentCount)
         {
             string aboard = $"ACES ABOARD: {_world.BenchedAces.Count}";
             PixelFont.Draw(hud, (HudRenderer.CanvasWidth - PixelFont.Measure(aboard)) / 2f, y + 7f, aboard, new Vector4(1f, 0.6f, 0.4f, 0.9f), 1, shadow);

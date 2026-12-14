@@ -14,7 +14,7 @@ public static partial class EnemyMeshes
     /// <summary>The frames for a Round 8 kind, or null if it isn't one.</summary>
     private static MeshData[]? Round8EnemyFrames(EnemyKind kind) => kind switch
     {
-        EnemyKind.Telegraph => [TelegraphRect(0), TelegraphRect(1), TelegraphRect(2), TelegraphDisc(0), TelegraphDisc(1), TelegraphDisc(2)],
+        EnemyKind.Telegraph => [TelegraphRect(0), TelegraphRect(1), TelegraphRect(2), TelegraphDisc(0), TelegraphDisc(1), TelegraphDisc(2), TelegraphLine(0), TelegraphLine(1), TelegraphLine(2)],
         EnemyKind.Prop8 => [.. Enum.GetValues<PropLook>().Select(PropMesh)],
         EnemyKind.CanopyLurker => [CanopyLurker(false), CanopyLurker(true)],
         EnemyKind.JumpMine => [JumpMine(false, false), JumpMine(false, true), JumpMine(true, false), JumpMine(true, true)],
@@ -77,31 +77,32 @@ public static partial class EnemyMeshes
 
     // ---- Telegraphs ------------------------------------------------------------------------------------------
 
+    private static Vector4 TelegraphEdge(int state) => state == 0 ? Palette.Glow(0.42f, 0.1f, 0.07f) : Palette.Glow(0.95f, 0.32f, 0.16f);
+
     /// <summary>
-    /// A warning rectangle spanning ±0.5 (scaled to its area): an outline with chevrons down the middle (0 dim, 1 bright),
-    /// or (2) striking: bands of fire across it, with gaps to see through.
+    /// A warning rectangle spanning ±0.5 (scaled to its area): just its four corners marked (0 dim, 1 bright), or (2) a
+    /// blast striking across it: bands of fire with gaps to see through.
     /// </summary>
     public static MeshData TelegraphRect(int state)
     {
         var b = new MeshBuilder();
-        Vector4 edge = state switch { 0 => Palette.Glow(0.7f, 0.12f, 0.08f), 1 => Palette.Glow(1f, 0.3f, 0.15f), _ => Palette.Glow(1f, 0.85f, 0.4f) };
-        Vector4 fill = Palette.Glow(1f, 0.45f, 0.12f);
-        const float ex = 0.012f, ey = 0.07f;
-        AddPanel(b, -0.5f, 0.5f - ey, 0.5f, 0.5f, 0f, edge);
-        AddPanel(b, -0.5f, -0.5f, 0.5f, -0.5f + ey, 0f, edge);
-        AddPanel(b, -0.5f, -0.5f, -0.5f + ex, 0.5f, 0f, edge);
-        AddPanel(b, 0.5f - ex, -0.5f, 0.5f, 0.5f, 0f, edge);
         if (state < 2)
         {
-            // Dashes down the middle line.
-            for (int i = 0; i < 10; i++)
+            Vector4 edge = TelegraphEdge(state);
+            const float arm = 0.14f, ex = 0.01f, ey = 0.025f;
+            foreach (float sx in new[] { -1f, 1f })
             {
-                float x0 = -0.45f + (i * 0.1f);
-                AddPanel(b, x0, -0.035f, x0 + 0.05f, 0.035f, 0f, edge);
+                foreach (float sy in new[] { -1f, 1f })
+                {
+                    float x = sx * 0.5f, y = sy * 0.5f;
+                    AddPanel(b, MathF.Min(x, x - (sx * arm)), MathF.Min(y, y - (sy * ey)), MathF.Max(x, x - (sx * arm)), MathF.Max(y, y - (sy * ey)), 0f, edge);
+                    AddPanel(b, MathF.Min(x, x - (sx * ex)), MathF.Min(y, y - (sy * arm * 1.4f)), MathF.Max(x, x - (sx * ex)), MathF.Max(y, y - (sy * arm * 1.4f)), 0f, edge);
+                }
             }
         }
         else
         {
+            Vector4 fill = Palette.Glow(1f, 0.45f, 0.12f);
             for (int i = 0; i < 5; i++)
             {
                 float y0 = -0.42f + (i * 0.18f);
@@ -112,23 +113,44 @@ public static partial class EnemyMeshes
         return b.Build();
     }
 
-    /// <summary>A warning disc of radius 1: a ring and cross-hair (0 dim, 1 bright), or (2) striking: a burning disc with spokes.</summary>
+    /// <summary>A warning disc of radius 1: a thin ring (0 dim, 1 bright), or (2) a blast striking through it.</summary>
     public static MeshData TelegraphDisc(int state)
     {
         var b = new MeshBuilder();
-        Vector4 edge = state switch { 0 => Palette.Glow(0.7f, 0.12f, 0.08f), 1 => Palette.Glow(1f, 0.3f, 0.15f), _ => Palette.Glow(1f, 0.85f, 0.4f) };
-        AddRing(b, Vector3.Zero, 0.9f, 1f, 24, edge, edge);
         if (state < 2)
         {
-            AddPanel(b, -0.6f, -0.03f, -0.2f, 0.03f, 0f, edge);
-            AddPanel(b, 0.2f, -0.03f, 0.6f, 0.03f, 0f, edge);
-            AddPanel(b, -0.03f, -0.6f, 0.03f, -0.2f, 0f, edge);
-            AddPanel(b, -0.03f, 0.2f, 0.03f, 0.6f, 0f, edge);
+            AddRing(b, Vector3.Zero, 0.94f, 1f, 24, TelegraphEdge(state), TelegraphEdge(state));
         }
         else
         {
+            AddRing(b, Vector3.Zero, 0.9f, 1f, 24, Palette.Glow(1f, 0.85f, 0.4f), Palette.Glow(1f, 0.85f, 0.4f));
             AddRing(b, Vector3.Zero, 0.55f, 0.75f, 16, Palette.Glow(1f, 0.5f, 0.15f), Palette.Glow(1f, 0.35f, 0.1f));
             AddRing(b, Vector3.Zero, 0f, 0.35f, 12, Palette.Glow(1f, 0.95f, 0.7f), Palette.Glow(1f, 0.8f, 0.4f));
+        }
+
+        return b.Build();
+    }
+
+    /// <summary>
+    /// A warning band spanning ±0.5 (scaled to its length and thickness): one thin dashed line down its middle (0 dim,
+    /// 1 bright), or (2) a beam firing along it: a white-hot core in an orange sheath.
+    /// </summary>
+    public static MeshData TelegraphLine(int state)
+    {
+        var b = new MeshBuilder();
+        if (state < 2)
+        {
+            Vector4 edge = TelegraphEdge(state);
+            for (int i = 0; i < 20; i++)
+            {
+                float x0 = -0.49f + (i * 0.05f);
+                AddPanel(b, x0, -0.04f, x0 + 0.022f, 0.04f, 0f, edge);
+            }
+        }
+        else
+        {
+            AddPanel(b, -0.5f, -0.42f, 0.5f, 0.42f, 0.02f, Palette.Glow(1f, 0.4f, 0.1f));
+            AddPanel(b, -0.5f, -0.16f, 0.5f, 0.16f, 0f, Palette.Glow(1f, 0.95f, 0.75f));
         }
 
         return b.Build();
@@ -437,14 +459,21 @@ public static partial class EnemyMeshes
         Vector4 light = lit ? Palette.Glow(1f, 0.15f, 0.1f) : Palette.Hex(0x601010);
         if (!jumping)
         {
-            Vector4 g0 = Palette.Hex(0x2A7034), g1 = Palette.Hex(0x3A8A3A);
+            // Half buried in moon dust: a grey mound, the mine's spiked crown just showing, its light blinking.
+            Vector4 d0 = Palette.Hex(0x6E6E72), d1 = Palette.Hex(0x8C8C90);
             for (int i = 0; i < 6; i++)
             {
                 float a = i * MathF.Tau / 6f;
-                AddPlate(b, Vector3.Zero, new Vector3(MathF.Cos(a) * 1.6f, 0.6f, MathF.Sin(a) * 1.6f), new Vector3(MathF.Cos(a + 0.5f) * 1.2f, 0.9f, MathF.Sin(a + 0.5f) * 1.2f), g0, g1);
+                AddPlate(b, new Vector3(0f, 0.35f, 0f), new Vector3(MathF.Cos(a) * 1.8f, 0f, MathF.Sin(a) * 1.8f), new Vector3(MathF.Cos(a + 1.05f) * 1.8f, 0f, MathF.Sin(a + 1.05f) * 1.8f), d0, d1);
             }
 
-            AddOctahedron(b, new Vector3(0f, 0.9f, 0f), new Vector3(0.3f), light, light);
+            for (int i = 0; i < 4; i++)
+            {
+                float a = (i * MathF.Tau / 4f) + 0.4f;
+                AddSpike(b, new Vector3(MathF.Cos(a) * 0.4f, 0.4f, MathF.Sin(a) * 0.4f), new Vector3(MathF.Cos(a) * 0.8f, 1f, MathF.Sin(a) * 0.8f), 0.12f, Palette.Hex(0x8A8E96), Palette.Hex(0x5A5E66));
+            }
+
+            AddOctahedron(b, new Vector3(0f, 0.75f, 0f), new Vector3(0.32f), light, light);
             return b.Build();
         }
 

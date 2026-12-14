@@ -66,7 +66,7 @@ public sealed record LevelSessionOptions
 /// lives with respawn at the last checkpoint, boss-zone warnings and the goal.
 /// </summary>
 /// <remarks>
-/// Debug keys handled here: End clear the level now, F7 god mode, F8 cycle laser tier, F9 toggle enemy spawns,
+/// Debug keys handled here: End clear the level now, Insert knock 12 off everything open to fire, F7 god mode, F8 cycle laser tier, F9 toggle enemy spawns,
 /// F10 trigger a crew event (chase, rescue, assist in turn), F11 crash, Backspace restart from the start of the rail.
 /// </remarks>
 public sealed class LevelScene : ILevelSession
@@ -1023,6 +1023,18 @@ public sealed class LevelScene : ILevelSession
             Console.WriteLine($"Enemy spawns {(combat.SpawningEnabled ? "on" : "off")}");
         }
 
+        if (input.ConsumePress(Key.Insert))
+        {
+            // Knock a chunk off everything that can be hurt right now (a boss's open parts most of all).
+            foreach (Enemy enemy in combat.Enemies.ToList())
+            {
+                if (enemy.IsHittable && enemy.StopsShots && !enemy.IsShielded)
+                {
+                    enemy.TakeDamage(12);
+                }
+            }
+        }
+
         if (input.ConsumePress(Key.F12) && _sounds is not null)
         {
             _sounds.MusicMuted = !_sounds.MusicMuted;
@@ -1417,6 +1429,7 @@ public sealed class LevelScene : ILevelSession
     {
         _environmentFlash = MathF.Max(0f, _environmentFlash - (deltaSeconds * 1.5f));
         BossEnemy? boss = _boss is { Phase: BossPhase.Fighting } fight ? fight.Boss : null;
+        _environmentFlash = MathF.Max(_environmentFlash, boss?.ScreenFlash ?? 0f);
         float target = boss?.FogOverrideWeight ?? 0f;
         _bossFogWeight += (target - _bossFogWeight) * (1f - MathF.Exp(-1.5f * deltaSeconds));
         _fogState = _fog.At(_ship.RailDistance, boss?.FogOverride, _bossFogWeight);

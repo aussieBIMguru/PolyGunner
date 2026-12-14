@@ -65,7 +65,7 @@ public enum DogfightEventKind
     Respawned,
 
     /// <summary>One of the station's guns was knocked out (Subject: the player, Other: who did it).</summary>
-    TurretDown,
+    VentDown,
 
     /// <summary>An ace has joined the fight from the station (Subject: the ace).</summary>
     AceJoined,

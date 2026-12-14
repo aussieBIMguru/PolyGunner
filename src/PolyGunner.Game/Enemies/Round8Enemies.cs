@@ -6,7 +6,7 @@ using PolyGunner.Game.Flight;
 namespace PolyGunner.Game.Enemies;
 
 /// <summary>
-/// Builds the Round 8 enemies and hazards from a wave: canopy lurkers and jump mines (Arborea), fish ships, the whale
+/// Builds the Round 8 enemies and hazards from a wave: canopy lurkers (Arborea), jump mines (Lunar), fish ships, the whale
 /// and the shark (Aquas), black holes and derelicts (Dark Space), comets (Lunar), fire rings, lava waves, firebirds and
 /// lava leapers (Ignus), drones and station reactors (the Fang Blockade).
 /// </summary>
@@ -175,8 +175,8 @@ public sealed class CanopyLurker : Enemy
 }
 
 /// <summary>
-/// A mine lurking in the treetops: all you see is a rustle of leaves and a blinking light, and not exactly where it is.
-/// Come near and it springs up to your height and blows. Shoot it in the air, or don't be there.
+/// A mine lurking half buried in the ground (Lunar's moon dust): all you see is a mound and a blinking light. Come near
+/// and it springs up to your height and blows. Shoot it in the air, or don't be there.
 /// </summary>
 public sealed class JumpMine : Enemy
 {
@@ -245,8 +245,10 @@ public sealed class JumpMine : Enemy
                 float up = MathF.Sqrt(2f * Gravity * rise);
                 Velocity = new Vector3((context.PlayerPosition.X - Position.X) * 0.8f, up, 0f);
                 context.Play(Sfx.HatchOpen, 0.8f, 1.6f);
-                var at = new Vector3(Position.X, Position.Y + 1f, Position.Z);
-                context.Spawn(new FlyingProp(PropLook.LeafBurst, at, at + new Vector3(0f, 3f, 0f), 0.5f, relativeToPlayer: false, scale: new Vector3(1.4f)));
+                for (int i = 0; i < 4; i++)
+                {
+                    context.Effects.Spark(Position + new Vector3((i - 1.5f) * 0.6f, 0.5f, 0f), new Vector3((i - 1.5f) * 2f, 6f, 0f), 0.9f);
+                }
             }
 
             return;
@@ -644,7 +646,7 @@ public sealed class Drone : Enemy
 public sealed class Reactor : Enemy
 {
     /// <summary>Hits it takes.</summary>
-    public const int Strength = 40;
+    public const int Strength = 12;
 
     /// <summary>What ramming it costs.</summary>
     public const float RamDamage = 45f;

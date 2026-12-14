@@ -395,36 +395,88 @@ public static partial class EnemyMeshes
         ? (Palette.Hex(0x3A3E48), Palette.Hex(0x4A4448), Palette.Hex(0x5A5C60), Palette.Hex(0x4A4A40), Palette.Hex(0x22242A))
         : (Palette.Hex(0x2A50B0), Palette.Hex(0xC02828), Palette.Hex(0xE0E0D8), Palette.Hex(0xE0B020), Palette.Hex(0x2A2E36));
 
-    /// <summary>The giant robot the five machines make: blue legs, red arms, a white and gold torso, a visored head.</summary>
+    /// <summary>
+    /// The giant robot the five machines make, a hero mecha: a broad V-chest in white and gold round a glowing core,
+    /// armoured red arms under big pauldrons, blue legs with knee guards and heavy boots, swept wings, and a helmet with
+    /// a gold V-fin over a visor. Its shoulder and hip joints sit exposed in front (see <c>Combiner.JointMounts</c>).
+    /// </summary>
     private static MeshData CombinerGiant(bool flaring)
     {
         var b = new MeshBuilder();
         (Vector4 leg, Vector4 arm, Vector4 torso, Vector4 trim, Vector4 dark) = CombinerColours(false);
         Vector4 eye = flaring ? Palette.Glow(1f, 0.9f, 0.4f) : Palette.Glow(0.4f, 0.9f, 1f);
+        Vector4 coreGlow = flaring ? Palette.Glow(1f, 0.95f, 0.6f) : Palette.Glow(1f, 0.7f, 0.2f);
+        Vector4 jet = Palette.Glow(0.5f, 0.8f, 1f);
+        Vector4 legDark = Palette.Hex(0x1A2E6A), armDark = Palette.Hex(0x761414), torsoDark = Palette.Hex(0xA8A8A0);
 
-        // Torso and head.
-        AddOrientedBox(b, new Vector3(0f, 3f, 0f), new Vector3(5.5f, 0f, 0f), new Vector3(0f, 6f, 0f), new Vector3(0f, 0f, 3f), torso, trim);
-        b.AddBox(new Vector3(-4f, 4f, -3.4f), new Vector3(4f, 7f, -3f), trim);
-        b.AddBox(new Vector3(-1f, -2f, -3.3f), new Vector3(1f, 2f, -3f), Palette.Glow(1f, 0.85f, 0.3f));
-        b.AddBox(new Vector3(-2f, 9f, -2f), new Vector3(2f, 13f, 2f), torso, trim);
-        b.AddBox(new Vector3(-1.6f, 10.8f, -2.3f), new Vector3(1.6f, 11.6f, -2f), eye);
-        AddSpike(b, new Vector3(-1.5f, 12.8f, 0f), new Vector3(-2.5f, 15f, 0f), 0.4f, trim, torso);
-        AddSpike(b, new Vector3(1.5f, 12.8f, 0f), new Vector3(2.5f, 15f, 0f), 0.4f, trim, torso);
+        // ---- Core body: pelvis, waist, abdomen, a broad chest that narrows to the waist.
+        b.AddBox(new Vector3(-3.4f, -4.6f, -2f), new Vector3(3.4f, -2.2f, 2f), dark, legDark);
+        b.AddBox(new Vector3(-1.2f, -4.4f, -2.4f), new Vector3(1.2f, -2.6f, -2f), trim);
+        b.AddBox(new Vector3(-2.3f, -2.2f, -1.8f), new Vector3(2.3f, 0.6f, 1.8f), dark);
+        for (int i = 0; i < 3; i++)
+        {
+            float y = -1.8f + (i * 0.85f);
+            b.AddBox(new Vector3(-2f, y, -2.1f), new Vector3(2f, y + 0.6f, -1.8f), torsoDark);
+        }
+
+        AddOrientedBox(b, new Vector3(0f, 5.4f, 0.2f), new Vector3(6.2f, 0f, 0f), new Vector3(0f, 3f, 0f), new Vector3(0f, 0f, 3f), torso, torsoDark);
+        AddOrientedBox(b, new Vector3(0f, 2f, 0.2f), new Vector3(3.6f, 0f, 0f), new Vector3(0f, 1.6f, 0f), new Vector3(0f, 0f, 2.5f), torso, torsoDark);
+
+        // The V on the chest: gold plates sweeping down from the collar to the core.
+        AddPlate(b, new Vector3(-6f, 8.2f, -3.05f), new Vector3(-1.4f, 3.4f, -3.2f), new Vector3(-3.6f, 8.2f, -3.05f), trim, trim);
+        AddPlate(b, new Vector3(6f, 8.2f, -3.05f), new Vector3(3.6f, 8.2f, -3.05f), new Vector3(1.4f, 3.4f, -3.2f), trim, trim);
+        b.AddBox(new Vector3(-1.5f, 3.6f, -3.6f), new Vector3(1.5f, 6.4f, -3f), dark);
+        b.AddBox(new Vector3(-1f, 4.1f, -3.8f), new Vector3(1f, 5.9f, -3.5f), coreGlow);
+        for (int i = 0; i < 3; i++)
+        {
+            float y = 6.8f - (i * 0.7f);
+            b.AddBox(new Vector3(-5.2f, y, -3.15f), new Vector3(-3f, y + 0.3f, -3f), dark);
+            b.AddBox(new Vector3(3f, y, -3.15f), new Vector3(5.2f, y + 0.3f, -3f), dark);
+        }
+
+        // ---- Head: collar, helmet, visor, face guard, the gold V-fin and a crest.
+        b.AddBox(new Vector3(-2.2f, 8.4f, -1.6f), new Vector3(2.2f, 9.6f, 1.8f), dark);
+        b.AddBox(new Vector3(-1.9f, 9.4f, -1.9f), new Vector3(1.9f, 12.6f, 1.9f), torso, torsoDark);
+        b.AddBox(new Vector3(-2.1f, 9.2f, -1.2f), new Vector3(-1.7f, 11.6f, 1.6f), trim);
+        b.AddBox(new Vector3(1.7f, 9.2f, -1.2f), new Vector3(2.1f, 11.6f, 1.6f), trim);
+        b.AddBox(new Vector3(-1.5f, 10.9f, -2.15f), new Vector3(1.5f, 11.5f, -1.85f), eye);
+        b.AddBox(new Vector3(-1f, 9.4f, -2.2f), new Vector3(1f, 10.5f, -1.85f), Palette.Hex(0xA61E1E));
+        AddSpike(b, new Vector3(-0.3f, 12.1f, -2f), new Vector3(-3.4f, 15.2f, -1.4f), 0.35f, trim, trim);
+        AddSpike(b, new Vector3(0.3f, 12.1f, -2f), new Vector3(3.4f, 15.2f, -1.4f), 0.35f, trim, trim);
+        b.AddBox(new Vector3(-0.5f, 11.7f, -2.3f), new Vector3(0.5f, 12.5f, -1.9f), Palette.Hex(0xA61E1E));
+        AddSpike(b, new Vector3(0f, 12.6f, 0.4f), new Vector3(0f, 14f, 1.8f), 0.4f, torso, torsoDark);
 
         foreach (float s in new[] { -1f, 1f })
         {
-            // Arms from the shoulders down to the fists.
-            var shoulder = new Vector3(s * 7f, 7f, 0f);
-            AddBar(b, shoulder, new Vector3(s * 8f, 1f, -0.5f), 1.6f, 1.6f, arm);
-            AddBar(b, new Vector3(s * 8f, 1f, -0.5f), new Vector3(s * 8.4f, -4f, -1.5f), 1.5f, 1.5f, arm);
-            b.AddBox(new Vector3((s * 8.4f) - 1.6f, -6.6f, -3f), new Vector3((s * 8.4f) + 1.6f, -3.8f, 0f), dark, arm);
-            b.AddBox(new Vector3((s * 7f) - 2f, 6.5f, -2f), new Vector3((s * 7f) + 2f, 9f, 2f), arm, trim);
+            // ---- Wings: swept back and up from behind the shoulders, with a jet under each.
+            AddPlate(b, new Vector3(s * 3f, 8.4f, 2.8f), new Vector3(s * 12.5f, 14.5f, 5.5f), new Vector3(s * 6f, 5f, 3.2f), dark, trim);
+            AddPlate(b, new Vector3(s * 5f, 7.6f, 3.1f), new Vector3(s * 11f, 11f, 5f), new Vector3(s * 7f, 4.6f, 3.4f), Palette.Hex(0xA61E1E), armDark);
+            b.AddBox(new Vector3((s * 4f) - 0.8f, 3f, 3f), new Vector3((s * 4f) + 0.8f, 4.4f, 4.6f), dark);
+            b.AddBox(new Vector3((s * 4f) - 0.5f, 3.2f, 4.6f), new Vector3((s * 4f) + 0.5f, 4.2f, 4.9f), jet);
 
-            // Legs from the hips down to the feet.
-            var hip = new Vector3(s * 3f, -3.5f, 0f);
-            AddBar(b, hip, new Vector3(s * 3.4f, -10f, 0f), 1.9f, 1.9f, leg);
-            AddBar(b, new Vector3(s * 3.4f, -10f, 0f), new Vector3(s * 3.6f, -15f, 0.5f), 1.8f, 1.8f, leg);
-            b.AddBox(new Vector3((s * 3.6f) - 2f, -17f, -3f), new Vector3((s * 3.6f) + 2f, -15f, 2f), dark, trim);
+            // ---- Arms: a big pauldron, upper arm, elbow, an armoured forearm, a heavy fist.
+            AddOrientedBox(b, new Vector3(s * 8.6f, 8.9f, 0f), new Vector3(2.7f, 0f, 0f), new Vector3(0f, 1.5f, 0f), new Vector3(0f, 0f, 3f), arm, armDark);
+            b.AddBox(new Vector3((s * 8.6f) - 2.8f, 7.2f, -3.1f), new Vector3((s * 8.6f) + 2.8f, 7.7f, 3.1f), trim);
+            AddSpike(b, new Vector3(s * 9.6f, 10.2f, 0f), new Vector3(s * 11.4f, 12.6f, 0f), 0.6f, trim, armDark);
+            AddBar(b, new Vector3(s * 8.4f, 7.2f, 0f), new Vector3(s * 8.8f, 2.8f, -0.4f), 1.4f, 1.4f, dark);
+            AddBall(b, new Vector3(s * 8.8f, 2.6f, -0.4f), new Vector3(1.4f), dark, legDark, 2, 6);
+            AddOrientedBox(b, new Vector3(s * 9.2f, -0.6f, -0.9f), new Vector3(1.6f, 0f, 0f), new Vector3(0f, 2.8f, 0f), new Vector3(0f, 0f, 1.7f), arm, armDark);
+            b.AddBox(new Vector3((s * 9.2f) - 1.7f, -1.4f, -2.7f), new Vector3((s * 9.2f) + 1.7f, 0.2f, -2.5f), trim);
+            b.AddBox(new Vector3((s * 9.4f) - 1.7f, -6.4f, -2.6f), new Vector3((s * 9.4f) + 1.7f, -3.4f, 0.8f), dark, legDark);
+            b.AddBox(new Vector3((s * 9.4f) - 1.3f, -6f, -2.9f), new Vector3((s * 9.4f) + 1.3f, -4.6f, -2.6f), Palette.Hex(0x3A3E48));
+
+            // ---- Skirt plates over the hips.
+            AddPlate(b, new Vector3(s * 0.4f, -2.2f, -2.3f), new Vector3(s * 3.6f, -2.2f, -2.1f), new Vector3(s * 2.6f, -5.4f, -2.6f), torso, torsoDark);
+
+            // ---- Legs: thigh, a gold knee guard, a heavy shin flaring into the boot, a foot with a toe cap.
+            AddBar(b, new Vector3(s * 3.2f, -4.4f, 0f), new Vector3(s * 3.6f, -9.6f, 0f), 1.9f, 1.9f, leg);
+            b.AddBox(new Vector3((s * 3.6f) - 1.5f, -10.8f, -2.4f), new Vector3((s * 3.6f) + 1.5f, -8.6f, -1.3f), trim, legDark);
+            AddSpike(b, new Vector3(s * 3.6f, -9.7f, -2.3f), new Vector3(s * 3.6f, -9.7f, -3.8f), 0.5f, trim, legDark);
+            AddOrientedBox(b, new Vector3(s * 3.8f, -13.4f, 0f), new Vector3(1.9f, 0f, 0f), new Vector3(0f, 2.9f, 0f), new Vector3(0f, 0f, 2.1f), leg, legDark);
+            b.AddBox(new Vector3((s * 3.8f) - 0.5f, -15.6f, -2.25f), new Vector3((s * 3.8f) + 0.5f, -11.2f, -2.05f), trim);
+            b.AddBox(new Vector3((s * 3.9f) - 2.3f, -17.6f, -3.2f), new Vector3((s * 3.9f) + 2.3f, -16.2f, 2.4f), dark, legDark);
+            b.AddBox(new Vector3((s * 3.9f) - 2f, -17.4f, -4.4f), new Vector3((s * 3.9f) + 2f, -16.4f, -3.2f), Palette.Hex(0xA61E1E));
+            b.AddBox(new Vector3((s * 3.9f) - 1f, -17.2f, 2.4f), new Vector3((s * 3.9f) + 1f, -16.6f, 2.7f), jet);
         }
 
         return b.Build();

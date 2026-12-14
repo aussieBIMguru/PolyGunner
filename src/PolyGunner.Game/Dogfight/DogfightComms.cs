@@ -158,7 +158,7 @@ public sealed class DogfightComms
                     SayAce(e.Subject.Pilot, AceCue.Intro, CommsPriority.Urgent);
                     break;
 
-                case DogfightEventKind.TurretDown when e.Subject.IsPlayer && _random.NextSingle() < 0.35f:
+                case DogfightEventKind.VentDown when e.Subject.IsPlayer && _random.NextSingle() < 0.35f:
                     if (RandomAlive(world) is { } cheerer)
                     {
                         SayCrew(cheerer.Pilot, CrewCue.Assist, CommsPriority.Banter);

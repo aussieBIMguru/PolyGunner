@@ -179,7 +179,32 @@ public static partial class DefaultCampaign
     /// Fang Ambush; then the Tidecrest Sea or the Aquas Nebula, both to the Fangship; then Neon Rain, Frostfang Moon or
     /// Terra Nova; then Lunar or Ignus; then Ashfall Crater, Dark Space and, last, the Fang Blockade.
     /// </summary>
-    public static GalaxyFile CreateGalaxy() => new()
+    /// <summary>How much the default galaxy's layout is spread out from its drawn positions (bodies keep their size).</summary>
+    public const float GalaxySpread = 1.4f;
+
+    /// <summary>The default galaxy, spread out by <see cref="GalaxySpread"/> so the bodies have room between them.</summary>
+    public static GalaxyFile CreateGalaxy()
+    {
+        GalaxyFile galaxy = CreateGalaxyLayout();
+        foreach (BodyData body in galaxy.Bodies)
+        {
+            body.Position = Spread(body.Position);
+        }
+
+        foreach (NodeData node in galaxy.Nodes)
+        {
+            if (node.Position is { } at)
+            {
+                node.Position = Spread(at);
+            }
+        }
+
+        return galaxy;
+
+        static Vec3 Spread(Vec3 v) => new(v.X * GalaxySpread, v.Y * GalaxySpread, v.Z * GalaxySpread);
+    }
+
+    private static GalaxyFile CreateGalaxyLayout() => new()
     {
         Bodies =
         [

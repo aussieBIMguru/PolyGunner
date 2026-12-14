@@ -4,6 +4,74 @@
 design), `docs/EDITOR_BRIEF.md` (the editor's) and `docs/DECISIONS.md` (every judgement call made while you were away).
 `docs/R4_PROGRESS.md` is the phase-by-phase log.*
 
+## After Round 8: your play-test feedback (14 Dec 2026, done while you were away)
+
+`dotnet build` 0 warnings, **669/669 tests**. Smoke-run and screenshotted (`docs/screenshots/r8/fb-*.png`). Committed locally on `develop`, not pushed.
+
+**Bosses only took charged shots (fixed for every boss).**
+- **Cause:** a bolt hit the first enemy sphere in the list it crossed. A boss's armoured body is listed before its weak points and its sphere surrounds them, so plain lasers glanced off the hull even when they passed through an open weak point. Charged shots only worked because their splash reached the weak point.
+- **Fix:** `CombatWorld.StruckBy` picks the nearest thing on the bolt's path that can be hurt; armour stops it only if nothing open is in the way. If a bolt is about to meet armour with an open part just beyond it inside that armour's sphere, it flies on to the part.
+- **New test:** `TheBoss_FallsToPlainLasers` fights all seven Round 8 bosses with nothing but aimed single lasers. Against the old code, 6 of the 7 can't be beaten.
+
+**Telegraphs are quiet now** (`TelegraphStyle`). Warnings are a thin dashed line, four corner marks or a thin ring, in darker red, mostly dim with a short blink. Each warning gets one of three styles:
+- **Marker** (the default): the warning vanishes when it strikes, because the thrown tree, nautiloid or rock *is* the strike.
+- **Beam**: used for real beams and blasts (the Combiner's eye beams, the warp beam, the nova).
+- **Hidden**: no warning at all where the thing coming at you is warning enough (ice slab, water column, vines).
+
+**No more half-screen red barriers.** A test checks that no boss uses a half-screen strike.
+- **Magma crab:** the throwing claw flings a burning rock at where you are (a 3.8 ring to dodge, not half the screen).
+  - The raised claw stays open about 4.1 s (was 2.4); a lone claw stays open 3.6 s after a throw.
+  - The head stays open 6.5 s (was 4.5).
+- **Lava waves:** keep their rolling wave, without the red overlay. Go over them.
+- **Terraformer:** the ice wall is now a slab at your height (climb or dive) and the water wall a column where you are (slip sideways).
+- **Combiner:** the stomp shockwaves are plasma rings instead.
+- **Fang Claw:** the warp beam is aimed at you with a ring marker, then a thin beam fires from the drive. The core stays open 1.2 s after.
+
+**Phantom:**
+- **Black holes** now drop from its hull and come at you: they close in at 11 u/s, drifting toward where you were (bending slowly after you). Keep moving.
+- **The nova actually fires.** The core opens 1.3 s before it goes off and stays open 1.6 s after. The blast bursts through the marked ring, the screen flashes, the dark lifts, and its light falls on everything (`BossEnemy.ScreenFlash`).
+
+**Kongbot** has treetops under him: the canopy floor (no tall trees) carries on 9000 past the goal under any boss fight in a canopy level (`ZoneScatter.CanopyFloor`).
+
+**Jump mines** moved from Arborea to Lunar, half buried in moon dust (a grey mound with a blinking light). They kick up sparks when they jump. Arborea gets lurkers, darts and a helicopter in their place.
+
+**Reactors:**
+- They take 12 hits (were 40).
+- Each station has one shoot gate on the way in (was two), so the run at the reactor is clear.
+- A test checks the clear run allows 1.5× the hits needed at five taps a second.
+
+**Fangship:**
+- **No turrets.** The station's weak spots are ten reactor **vents** (armoured collars round glowing slats), 10 hits each, and they never fire.
+  - Renamed throughout (`StationVent`, `VentDown`, "VENT DOWN n/10").
+- The threats are the aces as they launch, drones (2 per wave, every 30 s, at most 4) and the tractor beam (every 34 s).
+
+**Combiner giant** rebuilt as a hero mecha:
+- A broad white V-chest with gold plates round a glowing core.
+- A helmet with a gold V-fin and visor.
+- Big red pauldrons with spikes, armoured forearms and heavy fists.
+- Swept wings with jets.
+- A waist skirt, gold knee guards and heavy blue boots.
+- The joints sit where they did.
+
+**Galaxy map:**
+- The default galaxy is spread out 1.4× (`DefaultCampaign.GalaxySpread`; bodies keep their size).
+- The camera eases in to frame just where you are and the routes on offer, or, while you fly, just that leg.
+- Routes and nodes that aren't options now are drawn very faint.
+
+**New debug key:** Insert, in a level, knocks 12 off everything that's open to fire (handy for reaching a boss's later stages).
+
+**Not seen on screen:**
+- The reactor run.
+- The Terraformer's new slab and column.
+- The Fang Claw's new beam.
+- The galaxy map mid-campaign (only at the start).
+
+**To check by feel:**
+- Whether the quiet markers are now too quiet (the crab's ring is very faint).
+- The black holes' speed.
+- The nova flash's strength.
+- The Combiner giant is small at its fighting distance.
+
 ## Round 8: eight new levels, seven bosses with pilots, fog, the Fangship, the Fang Blockade finale (14 Dec 2026, done while Gavin was away)
 
 `dotnet build` 0 warnings, **656/656 tests**. Smoke runs done (you OK'd launching and screenshots this round); see "Seen on

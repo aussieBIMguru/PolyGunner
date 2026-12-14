@@ -65,6 +65,9 @@ public abstract class BossEnemy : Enemy
     /// <summary>Goes up by one each time <see cref="EnvironmentOverride"/> changes.</summary>
     public int EnvironmentVersion { get; protected set; }
 
+    /// <summary>0..1: how hard the boss is lighting the whole screen up right now (the Phantom's nova going off).</summary>
+    public virtual float ScreenFlash => 0f;
+
     /// <inheritdoc />
     public override bool IsTough => true;
 

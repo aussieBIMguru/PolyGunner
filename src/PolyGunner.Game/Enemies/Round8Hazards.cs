@@ -20,6 +20,22 @@ public enum TelegraphShape
     Disc,
 }
 
+/// <summary>How a <see cref="Telegraph"/> shows itself.</summary>
+public enum TelegraphStyle
+{
+    /// <summary>
+    /// A quiet warning (a thin dashed line, corner marks, a thin ring) and nothing when it strikes: whatever the boss
+    /// throws along it (a tree, a claw, a nautiloid) is the strike.
+    /// </summary>
+    Marker,
+
+    /// <summary>A quiet warning, then a burning beam or blast across the shape as it strikes (an eye beam, a warp beam).</summary>
+    Beam,
+
+    /// <summary>Not drawn at all: the thing coming at you (a wall of ice, a whipping vine) is warning enough.</summary>
+    Hidden,
+}
+
 /// <summary>
 /// A telegraphed strike, shared by the Round 8 bosses and hazards. It appears as a blinking glow outline well ahead of
 /// the player and slides in to meet them, blinking faster, while it <i>warns</i>; then it fills solid and <i>strikes</i>:
@@ -31,8 +47,12 @@ public sealed class Telegraph : Enemy
     /// <summary>The screen box as telegraphs see it (a little bigger than the ship's own box, so the edges are covered).</summary>
     public const float Left = -11.5f, Right = 11.5f, Bottom = -7.5f, Top = 9f;
 
-    /// <summary>Mesh frames: rectangle dim, bright, filled; disc dim, bright, filled.</summary>
-    public const int RectDim = 0, RectBright = 1, RectFilled = 2, DiscDim = 3, DiscBright = 4, DiscFilled = 5;
+    /// <summary>
+    /// Mesh frames: rectangle corner marks dim, bright, and a burning blast; disc ring dim, bright, and a burning blast;
+    /// line dashes dim, bright, and a beam.
+    /// </summary>
+    public const int RectDim = 0, RectBright = 1, RectFilled = 2, DiscDim = 3, DiscBright = 4, DiscFilled = 5,
+        LineDim = 6, LineBright = 7, LineBeam = 8;
 
     private readonly Vector2 _half;
     private readonly float _lead;
@@ -88,6 +108,24 @@ public sealed class Telegraph : Enemy
 
     public TelegraphShape Shape { get; }
 
+    /// <summary>How it shows itself: a quiet marker (the default), a marker then a beam, or nothing at all.</summary>
+    public TelegraphStyle Style { get; private set; } = TelegraphStyle.Marker;
+
+    /// <summary>Sets how it shows itself (for chaining onto the factory methods).</summary>
+    public Telegraph As(TelegraphStyle style)
+    {
+        Style = style;
+        return this;
+    }
+
+    /// <inheritdoc />
+    public override bool IsVisible => Style switch
+    {
+        TelegraphStyle.Hidden => false,
+        TelegraphStyle.Marker => !IsStriking && Age < WarnSeconds,
+        _ => true,
+    };
+
     /// <summary>Radians from horizontal (lines only).</summary>
     public float Angle { get; }
 
@@ -128,7 +166,7 @@ public sealed class Telegraph : Enemy
     public override float DespawnDistance => 1000f;
 
     /// <inheritdoc />
-    public override Vector4? Light => IsStriking ? new Vector4(1f, 0.45f, 0.2f, 14f) : new Vector4(1f, 0.25f, 0.15f, 5f);
+    public override Vector4? Light => !IsVisible ? null : IsStriking ? new Vector4(1f, 0.45f, 0.2f, 14f) : null;
 
     /// <summary>True if box point <paramref name="point"/> (with a margin of <paramref name="radius"/>) lies inside the shape.</summary>
     public bool Contains(Vector2 point, float radius)
@@ -156,18 +194,24 @@ public sealed class Telegraph : Enemy
         Position = new Vector3(Position.X, Position.Y, context.PlayerPosition.Z + lead + 0.5f);
         Velocity = new Vector3(0f, 0f, context.PlayerSpeed);
 
-        bool disc = Shape == TelegraphShape.Disc;
+        (int dim, int bright, int strike) = Shape switch
+        {
+            TelegraphShape.Disc => (DiscDim, DiscBright, DiscFilled),
+            TelegraphShape.Line => (LineDim, LineBright, LineBeam),
+            _ => (RectDim, RectBright, RectFilled),
+        };
         if (IsStriking)
         {
-            Frame = disc ? DiscFilled : RectFilled;
+            Frame = strike;
             StruckNow = !wasStriking;
         }
         else
         {
             StruckNow = false;
-            float blinkRate = 4f + (12f * WarnProgress);
-            bool bright = ((int)(Age * blinkRate) & 1) == 0;
-            Frame = disc ? (bright ? DiscBright : DiscDim) : (bright ? RectBright : RectDim);
+
+            // Mostly dim, with a short bright blink that comes faster as it closes in.
+            float blinkRate = 2.5f + (7f * WarnProgress);
+            Frame = (Age * blinkRate) % 1f < 0.25f ? bright : dim;
         }
 
         if (Age >= WarnSeconds + StrikeSeconds)
@@ -373,6 +417,20 @@ public sealed class BlackHole : Enemy
     /// <summary>How hard it's pulling the player right now (0..1), for effects.</summary>
     public float PullNow { get; private set; }
 
+    /// <summary>
+    /// True for a hole that comes for you (the Phantom's): it closes in along the rail and drifts across the screen
+    /// toward where you were when it was dropped (bending a little after you), until it's past. Keep moving.
+    /// </summary>
+    public bool Seeks { get; init; }
+
+    private Vector2? _aim;
+
+    /// <summary>How fast a seeking hole closes along the rail, relative to the player.</summary>
+    public const float SeekClosing = 11f;
+
+    /// <summary>How fast a seeking hole drifts across the screen toward the player.</summary>
+    public const float SeekDrift = 2.6f;
+
     /// <inheritdoc />
     public override bool IsShielded => true;
 
@@ -400,6 +458,20 @@ public sealed class BlackHole : Enemy
         Roll += deltaSeconds * 2.2f;
         Frame = (int)(Age * 8f) % 2;
         Velocity = _keepsPace ? new Vector3(0f, 0f, context.PlayerSpeed) : Vector3.Zero;
+        if (Seeks)
+        {
+            var ship = new Vector2(context.PlayerPosition.X, context.PlayerPosition.Y);
+            _aim ??= ship;
+            _aim = Vector2.Lerp(_aim.Value, ship, 1f - MathF.Exp(-0.35f * deltaSeconds));
+            Vector2 across = _aim.Value - new Vector2(Position.X, Position.Y);
+            Vector2 drift = across.LengthSquared() > 0.01f ? Vector2.Normalize(across) * MathF.Min(SeekDrift, across.Length() * 2f) : Vector2.Zero;
+            Velocity = new Vector3(drift, context.PlayerSpeed - SeekClosing);
+            if (Position.Z < context.PlayerPosition.Z - 20f)
+            {
+                Leave();
+                return;
+            }
+        }
 
         if (_lifetime > 0f && Age > _lifetime)
         {
@@ -638,7 +710,7 @@ public sealed class FireRing : Enemy
 
 /// <summary>
 /// A wall of lava rolling along the ground toward the player over half the screen (left or right). It rises out of the
-/// lava well ahead, with a red warning across its half; go over it, or switch to the other half.
+/// lava well ahead, spitting sparks; go over it, or switch to the other half.
 /// </summary>
 public sealed class LavaWave : Enemy
 {
@@ -698,7 +770,6 @@ public sealed class LavaWave : Enemy
         if (!_warned)
         {
             _warned = true;
-            context.Spawn(Telegraph.Half(_side < 0 ? 0 : 1, warnSeconds: 1.4f, strikeSeconds: 0.05f, damage: 0f, lead: 40f));
             context.Play(Sfx.LavaSpit, 1f, 0.6f);
         }
 

@@ -349,6 +349,23 @@
         "bonus": null
       },
       {
+        "kind": "JumpMine",
+        "at": 1380,
+        "count": 3,
+        "offset": {
+          "x": -8,
+          "y": 0
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 25,
+        "direction": 1,
+        "bonus": null
+      },
+      {
         "kind": "Splitter",
         "at": 1500,
         "count": 1,
@@ -468,6 +485,23 @@
         "bonus": null
       },
       {
+        "kind": "JumpMine",
+        "at": 3560,
+        "count": 4,
+        "offset": {
+          "x": -9,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
+      },
+      {
         "kind": "Weaver",
         "at": 3850,
         "count": 3,
@@ -515,6 +549,23 @@
         },
         "ahead": 140,
         "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "JumpMine",
+        "at": 4600,
+        "count": 4,
+        "offset": {
+          "x": -9,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 18,
         "direction": 1,
         "bonus": null
       },
@@ -629,7 +680,7 @@
       },
       {
         "speaker": "Hale",
-        "text": "There\u0027s a comet storm overhead. Watch the ground for where they\u0027ll land.",
+        "text": "Comets overhead, and jump mines in the dust. Watch for their lights.",
         "hold": 2.5
       },
       {

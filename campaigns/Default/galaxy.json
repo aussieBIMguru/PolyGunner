@@ -20,9 +20,9 @@
       "id": "verdance",
       "name": "Verdance",
       "position": {
-        "x": -30,
+        "x": -42,
         "y": 0,
-        "z": 10
+        "z": 14
       }
     },
     {
@@ -52,8 +52,8 @@
       "name": "Cinder Reach",
       "position": {
         "x": 0,
-        "y": 4,
-        "z": -18
+        "y": 5.6,
+        "z": -25.199999
       }
     },
     {
@@ -71,9 +71,9 @@
       "id": "veil",
       "name": "Veil Nebula",
       "position": {
-        "x": 2,
-        "y": -3,
-        "z": 22
+        "x": 2.8,
+        "y": -4.2,
+        "z": 30.8
       }
     },
     {
@@ -91,7 +91,7 @@
       "id": "ironhold",
       "name": "Ironhold Belt",
       "position": {
-        "x": 34,
+        "x": 47.6,
         "y": 0,
         "z": 0
       }
@@ -106,9 +106,9 @@
       "id": "kragg-fleet",
       "name": "Kragg\u0027s Armada",
       "position": {
-        "x": 40,
-        "y": 6,
-        "z": -10
+        "x": 56,
+        "y": 8.4,
+        "z": -14
       }
     },
     {
@@ -136,9 +136,9 @@
       "id": "ringed-giant",
       "name": "Thule",
       "position": {
-        "x": 40,
-        "y": -14,
-        "z": -64
+        "x": 56,
+        "y": -19.6,
+        "z": -89.6
       }
     },
     {
@@ -151,9 +151,9 @@
       "id": "fang-nest",
       "name": "Fang Nest",
       "position": {
-        "x": 52,
-        "y": 2,
-        "z": 8
+        "x": 72.799995,
+        "y": 2.8,
+        "z": 11.2
       }
     },
     {
@@ -182,9 +182,9 @@
       "id": "tidecrest",
       "name": "Tidecrest",
       "position": {
-        "x": 70,
-        "y": -4,
-        "z": 26
+        "x": 98,
+        "y": -5.6,
+        "z": 36.399998
       }
     },
     {
@@ -206,9 +206,9 @@
       "id": "neon-spire",
       "name": "Neon Spire",
       "position": {
-        "x": 96,
-        "y": 6,
-        "z": 6
+        "x": 134.4,
+        "y": 8.4,
+        "z": 8.4
       }
     },
     {
@@ -230,9 +230,9 @@
       "id": "frostfang",
       "name": "Frostfang",
       "position": {
-        "x": 98,
-        "y": -8,
-        "z": 44
+        "x": 137.2,
+        "y": -11.2,
+        "z": 61.6
       }
     },
     {
@@ -261,9 +261,9 @@
       "id": "ashfall",
       "name": "Ashfall",
       "position": {
-        "x": 150,
+        "x": 210,
         "y": 0,
-        "z": 20
+        "z": 28
       }
     },
     {
@@ -285,9 +285,9 @@
       "id": "arborea",
       "name": "Arborea",
       "position": {
-        "x": 4,
-        "y": 8,
-        "z": 52
+        "x": 5.6,
+        "y": 11.2,
+        "z": 72.799995
       }
     },
     {
@@ -305,9 +305,9 @@
       "id": "aquas",
       "name": "Aquas Nebula",
       "position": {
-        "x": 70,
-        "y": 8,
-        "z": -24
+        "x": 98,
+        "y": 11.2,
+        "z": -33.6
       }
     },
     {
@@ -320,9 +320,9 @@
       "id": "fangship",
       "name": "Fangship",
       "position": {
-        "x": 86,
+        "x": 120.4,
         "y": 0,
-        "z": 2
+        "z": 2.8
       }
     },
     {
@@ -344,9 +344,9 @@
       "id": "terra-nova",
       "name": "Terra Nova",
       "position": {
-        "x": 104,
-        "y": 4,
-        "z": -30
+        "x": 145.59999,
+        "y": 5.6,
+        "z": -42
       }
     },
     {
@@ -368,9 +368,9 @@
       "id": "lunar",
       "name": "Lunar",
       "position": {
-        "x": 126,
-        "y": 8,
-        "z": -8
+        "x": 176.4,
+        "y": 11.2,
+        "z": -11.2
       }
     },
     {
@@ -392,9 +392,9 @@
       "id": "ignus",
       "name": "Ignus",
       "position": {
-        "x": 128,
-        "y": -8,
-        "z": 46
+        "x": 179.2,
+        "y": -11.2,
+        "z": 64.4
       }
     },
     {
@@ -412,9 +412,9 @@
       "id": "dark-space",
       "name": "Dark Space",
       "position": {
-        "x": 172,
-        "y": 4,
-        "z": 4
+        "x": 240.8,
+        "y": 5.6,
+        "z": 5.6
       }
     },
     {
@@ -427,9 +427,9 @@
       "id": "fang-blockade",
       "name": "Fang Blockade",
       "position": {
-        "x": 194,
+        "x": 271.6,
         "y": 0,
-        "z": 22
+        "z": 30.8
       }
     }
   ],

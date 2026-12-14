@@ -9,7 +9,7 @@ public static partial class EnemyMeshes
 {
     /// <summary>
     /// The station at world scale, centred on the origin: an armoured hub with docking bays, a ring of hull on four
-    /// spokes, running lights and Fang-red trim. The guns are separate (<see cref="FangshipTurret"/>).
+    /// spokes, running lights and Fang-red trim. The vents are separate (<see cref="FangshipVent"/>).
     /// </summary>
     public static MeshData FangshipStation()
     {
@@ -64,30 +64,51 @@ public static partial class EnemyMeshes
     }
 
     /// <summary>
-    /// One of the station's guns, pointing along +Y: a turret base, a domed head and a twin barrel. Look 0 is normal,
-    /// 1 is the hit flash, 2 is the burnt-out wreck.
+    /// One of the station's reactor vents, facing along +Y: an armoured collar round a grille of glowing slats over a hot
+    /// core, with gas fins. Look 0 is normal (pulsing hot), 1 is the hit flash, 2 is the burnt-out wreck.
     /// </summary>
-    public static MeshData FangshipTurret(int look)
+    public static MeshData FangshipVent(int look)
     {
         var b = new MeshBuilder();
         bool wreck = look == 2;
-        Vector4 armour = wreck ? Palette.Hex(0x24221F) : look == 1 ? Palette.Glow(1f, 1f, 1f) : Palette.Hex(0x6A2026);
-        Vector4 armourDark = wreck ? Palette.Hex(0x161412) : look == 1 ? Palette.Glow(1f, 0.85f, 0.8f) : Palette.Hex(0x3A1216);
-        Vector4 barrel = wreck ? Palette.Hex(0x1A1A1A) : Palette.Hex(0x34363C);
-        Vector4 eye = wreck ? Palette.Hex(0x301010) : Palette.Glow(1f, 0.85f, 0.3f);
+        Vector4 collar = wreck ? Palette.Hex(0x24221F) : look == 1 ? Palette.Glow(1f, 1f, 1f) : Palette.Hex(0x6A2026);
+        Vector4 collarDark = wreck ? Palette.Hex(0x161412) : look == 1 ? Palette.Glow(1f, 0.85f, 0.8f) : Palette.Hex(0x3A1216);
+        Vector4 slat = wreck ? Palette.Hex(0x1A1A1A) : Palette.Hex(0x2A2C32);
+        Vector4 heat = wreck ? Palette.Hex(0x301010) : look == 1 ? Palette.Glow(1f, 1f, 0.9f) : Palette.Glow(1f, 0.55f, 0.15f);
+        Vector4 core = wreck ? Palette.Hex(0x200A08) : Palette.Glow(1f, 0.9f, 0.5f);
 
-        b.AddBox(new Vector3(-3.2f, -0.6f, -3.2f), new Vector3(3.2f, 1f, 3.2f), armourDark);
-        AddBall(b, new Vector3(0f, 1.6f, 0f), new Vector3(2.6f, 2f, 2.6f), armour, armourDark, 3, 8);
-        if (wreck)
+        // The collar: four armoured walls round the opening, sloped plates at the corners.
+        b.AddBox(new Vector3(-3.6f, -0.6f, -3.6f), new Vector3(3.6f, 0.4f, 3.6f), collarDark);
+        b.AddBox(new Vector3(-3.6f, 0.4f, -3.6f), new Vector3(3.6f, 1.6f, -2.6f), collar);
+        b.AddBox(new Vector3(-3.6f, 0.4f, 2.6f), new Vector3(3.6f, 1.6f, 3.6f), collar);
+        b.AddBox(new Vector3(-3.6f, 0.4f, -2.6f), new Vector3(-2.6f, 1.6f, 2.6f), collar);
+        b.AddBox(new Vector3(2.6f, 0.4f, -2.6f), new Vector3(3.6f, 1.6f, 2.6f), collar);
+
+        // The glowing heart down in the opening, and the slats across it.
+        b.AddBox(new Vector3(-2.6f, 0.3f, -2.6f), new Vector3(2.6f, 0.6f, 2.6f), wreck ? core : heat);
+        if (!wreck)
         {
-            AddBar(b, new Vector3(0.6f, 2f, 0f), new Vector3(2.8f, 3.2f, 1.6f), 0.35f, 0.35f, barrel);
-            return b.Build();
+            b.AddBox(new Vector3(-1.2f, 0.5f, -1.2f), new Vector3(1.2f, 0.8f, 1.2f), core);
         }
 
-        AddBar(b, new Vector3(-0.8f, 2.4f, 0f), new Vector3(-0.8f, 7.5f, 0f), 0.4f, 0.4f, barrel, Vector3.UnitZ);
-        AddBar(b, new Vector3(0.8f, 2.4f, 0f), new Vector3(0.8f, 7.5f, 0f), 0.4f, 0.4f, barrel, Vector3.UnitZ);
-        b.AddBox(new Vector3(-0.6f, 3.1f, -2.3f), new Vector3(0.6f, 3.7f, -2f), eye);
-        b.AddBox(new Vector3(-0.6f, 3.1f, 2f), new Vector3(0.6f, 3.7f, 2.3f), eye);
+        for (int i = 0; i < 4; i++)
+        {
+            float z = -2f + (i * 1.33f);
+            if (wreck && i % 2 == 1)
+            {
+                continue; // blown out
+            }
+
+            b.AddBox(new Vector3(-2.6f, 1f, z - 0.25f), new Vector3(2.6f, 1.3f, z + 0.25f), slat);
+        }
+
+        // Gas fins either side.
+        if (!wreck)
+        {
+            AddBar(b, new Vector3(-3.1f, 1.6f, 0f), new Vector3(-3.1f, 3.4f, 0f), 0.25f, 2.4f, collarDark, Vector3.UnitZ);
+            AddBar(b, new Vector3(3.1f, 1.6f, 0f), new Vector3(3.1f, 3.4f, 0f), 0.25f, 2.4f, collarDark, Vector3.UnitZ);
+        }
+
         return b.Build();
     }
 

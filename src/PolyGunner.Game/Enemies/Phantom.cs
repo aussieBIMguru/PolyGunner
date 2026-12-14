@@ -53,6 +53,7 @@ public sealed class Phantom : BossEnemy
     private int _count;
     private float _timer;
     private float _reveal;
+    private float _novaGlow;
     private int _phase;
     private Vector2 _drift;
     private readonly Random _random = new(13);
@@ -100,10 +101,17 @@ public sealed class Phantom : BossEnemy
     public override FogZone? FogOverride => Dark;
 
     /// <inheritdoc />
-    public override float FogOverrideWeight => 1f;
+    public override float FogOverrideWeight => 1f - (0.75f * _novaGlow);
 
     /// <inheritdoc />
-    public override Vector4? Light => _reveal > 0.05f ? new Vector4(0.6f, 0.4f, 1f, 12f * _reveal) : null;
+    public override float ScreenFlash => _novaGlow * 0.55f;
+
+    /// <summary>0..1: the nova's glow, flaring as it fires and fading after.</summary>
+    public float NovaGlow => _novaGlow;
+
+    /// <inheritdoc />
+    public override Vector4? Light => _novaGlow > 0.05f ? new Vector4(0.85f, 0.7f, 1f, 80f * _novaGlow)
+        : _reveal > 0.05f ? new Vector4(0.6f, 0.4f, 1f, 12f * _reveal) : null;
 
     /// <inheritdoc />
     protected override void Think(float deltaSeconds, EnemyContext context)
@@ -123,6 +131,7 @@ public sealed class Phantom : BossEnemy
         }
 
         _stateTime += deltaSeconds;
+        _novaGlow = MathF.Max(0f, _novaGlow - (deltaSeconds * 0.9f));
         float ahead = context.AheadOfPlayer(Position);
 
         // Shots passing near it light it up for a moment.
@@ -204,9 +213,10 @@ public sealed class Phantom : BossEnemy
                 if (_count < 1 + (_phase / 2))
                 {
                     _count++;
+                    // Dropped from its hull, the hole drifts at you: get clear of its pull before it arrives.
                     float side = (_random.Next(2) * 2) - 1;
-                    var at = new Vector3(side * (4f + (_random.NextSingle() * 5f)), (_random.NextSingle() * 7f) - 2f, context.PlayerPosition.Z + 45f);
-                    context.Spawn(new BlackHole(at, keepsPace: true, lifetime: 7f));
+                    var at = Position + new Vector3(side * 3f, -1f, -4f);
+                    context.Spawn(new BlackHole(at, keepsPace: true, lifetime: 12f) { Seeks = true });
                     context.Play(Sfx.Phase, 1f, 0.3f);
                     Callout("WARNING  BLACK HOLE", 1);
                 }
@@ -219,28 +229,41 @@ public sealed class Phantom : BossEnemy
                 break;
 
             case PhantomState.Nova:
-                const float charge = 2.6f;
+            {
+                // It charges at the centre of the screen, its core opening just before it fires; the nova blasts down a
+                // fat beam, lighting up the dark, and the core stays open a moment after.
+                const float charge = 3f, opensBefore = 1.3f, fires = 0.9f, staysOpen = 1.6f;
+                float radius = 5.5f + (_phase * 0.8f);
                 if (_count == 0)
                 {
                     _count = 1;
-                    context.Spawn(Telegraph.Disc(new Vector2(0f, 0.75f), 5.5f + (_phase * 0.8f), charge, strikeSeconds: 0.8f, damage: 34f, lead: 55f));
-                    _core?.Open(charge + 1.4f);
+                    context.Spawn(Telegraph.Disc(new Vector2(0f, 0.75f), radius, charge, strikeSeconds: fires, damage: 34f, lead: 55f).As(TelegraphStyle.Beam));
                     context.Play(Sfx.ChargeUp, 1f, 0.5f);
                     Callout("WARNING  NOVA LASER", 2);
                 }
 
-                if (_count == 1 && _stateTime > charge)
+                if (_count == 1 && _stateTime > charge - opensBefore)
                 {
                     _count = 2;
-                    context.Play(Sfx.BeamFire, 1f, 0.7f);
+                    _core?.Open(opensBefore + fires + staysOpen);
+                    Callout("CORE OPEN - FIRE!");
                 }
 
-                if (_stateTime > charge + 2f)
+                if (_count == 2 && _stateTime > charge)
+                {
+                    _count = 3;
+                    _novaGlow = 1f;
+                    context.Play(Sfx.BeamFire, 1f, 0.5f);
+                    context.Play(Sfx.ExplosionLarge, 0.8f, 0.6f);
+                }
+
+                if (_stateTime > charge + fires + staysOpen + 0.4f)
                 {
                     Begin(PhantomState.Stalk);
                 }
 
                 break;
+            }
         }
     }
 

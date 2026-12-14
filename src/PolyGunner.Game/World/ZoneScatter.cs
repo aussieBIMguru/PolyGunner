@@ -207,6 +207,35 @@ public static class ZoneScatter
     }
 
     /// <summary>
+    /// Just the canopy floor: rows of tree crowns either side of and under the path, <paramref name="rowSpacing"/> apart,
+    /// <paramref name="reach"/> crowns out each side. A boss arena gets this (no tall trees), so a boss fought over the
+    /// treetops has treetops under it.
+    /// </summary>
+    public static List<Prop> CanopyFloor(RailPath rail, float from, float to, int seed, float rowSpacing, int reach)
+    {
+        var props = new List<Prop>();
+        int row = (int)(from / rowSpacing);
+        for (float d = MathF.Max(from, 20f); d < MathF.Min(to, rail.Length - 20f); d += rowSpacing, row++)
+        {
+            RailFrame frame = rail.Evaluate(d);
+            float yaw = PropField.YawFacing(frame);
+            Vector3 foot = new(frame.Position.X, 0f, frame.Position.Z);
+            float floorTop = MathF.Max(2f, frame.Position.Y - 6.2f);
+            for (int i = -reach; i <= reach; i++)
+            {
+                float lateral = (i * 9f) + ((Hash.Unit(row, seed, 900 + i + 4) - 0.5f) * 5f) + ((row & 1) * 4.5f);
+                float width = 9f + (Hash.Unit(row, seed, 910 + i + 4) * 4f) + ((rowSpacing - 9f) * 0.6f);
+                float height = floorTop * (0.78f + (Hash.Unit(row, seed, 920 + i + 4) * 0.3f));
+                float at = d + ((Hash.Unit(row, seed, 930 + i + 4) - 0.5f) * 4f);
+                props.Add(new Prop(PropKind.Canopy, at, foot + (frame.Right * lateral), yaw + (Hash.Unit(row, seed, 940 + i + 4) * MathF.Tau),
+                    new Vector3(width, height, width)) { Phase = Hash.Unit(row, seed, 950 + i + 4) });
+            }
+        }
+
+        return props;
+    }
+
+    /// <summary>
     /// A jungle canopy: a floor of treetops just under the flight box (their crowns poke up into its bottom edge, so
     /// skimming low means weaving), with tall trees rising through it - some with their crowns above the box (round
     /// the trunk), some with their crowns in it (under or round them) - and more off to the sides.
@@ -220,24 +249,7 @@ public static class ZoneScatter
         }
 
         // The floor: rows of crowns either side and under the path.
-        const float rowSpacing = 9f;
-        int row = 0;
-        for (float d = MathF.Max(from, 20f); d < MathF.Min(to, rail.Length - 20f); d += rowSpacing, row++)
-        {
-            RailFrame frame = rail.Evaluate(d);
-            float yaw = PropField.YawFacing(frame);
-            Vector3 foot = new(frame.Position.X, 0f, frame.Position.Z);
-            float floorTop = MathF.Max(2f, frame.Position.Y - 6.2f);
-            for (int i = -4; i <= 4; i++)
-            {
-                float lateral = (i * 9f) + ((Hash.Unit(row, seed, 900 + i + 4) - 0.5f) * 5f) + ((row & 1) * 4.5f);
-                float width = 9f + (Hash.Unit(row, seed, 910 + i + 4) * 4f);
-                float height = floorTop * (0.78f + (Hash.Unit(row, seed, 920 + i + 4) * 0.3f));
-                float at = d + ((Hash.Unit(row, seed, 930 + i + 4) - 0.5f) * 4f);
-                props.Add(new Prop(PropKind.Canopy, at, foot + (frame.Right * lateral), yaw + (Hash.Unit(row, seed, 940 + i + 4) * MathF.Tau),
-                    new Vector3(width, height, width)) { Phase = Hash.Unit(row, seed, 950 + i + 4) });
-            }
-        }
+        props.AddRange(CanopyFloor(rail, from, to, seed, 9f, 4));
 
         // Tall trees: one in the path every so often, and more off to the sides.
         float spacing = 55f / Math.Clamp(density, 0.1f, 10f);

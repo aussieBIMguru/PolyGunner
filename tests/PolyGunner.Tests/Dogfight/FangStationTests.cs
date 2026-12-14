@@ -15,12 +15,12 @@ public class FangStationTests
     });
 
     [Fact]
-    public void StationFight_StartsWithTenGuns_AndTheAcesAboard()
+    public void StationFight_StartsWithTenVents_AndTheAcesAboard()
     {
         DogfightWorld world = StationFight();
 
         Assert.NotNull(world.Station);
-        Assert.Equal(FangStation.TurretCount, world.Station!.TurretsLeft);
+        Assert.Equal(FangStation.VentCount, world.Station!.VentsLeft);
         Assert.Empty(world.Aces);
         Assert.Equal(EnemyAces.All.Count, world.BenchedAces.Count);
         Assert.False(world.IsWon);
@@ -28,13 +28,13 @@ public class FangStationTests
     }
 
     [Fact]
-    public void AcesJoin_AsGunsFall()
+    public void AcesJoin_AsVentsFall()
     {
         DogfightWorld world = StationFight();
         int[] expected = [0, 1, 1, 2, 2, 3, 3, 4, 4, 4];
-        for (int down = 1; down <= FangStation.TurretCount; down++)
+        for (int down = 1; down <= FangStation.VentCount; down++)
         {
-            world.KnockOutTurret();
+            world.KnockOutVent();
             Assert.Equal(expected[down - 1], world.Aces.Count);
         }
 
@@ -43,49 +43,45 @@ public class FangStationTests
     }
 
     [Fact]
-    public void ShootingAGun_DamagesIt_AndTheHullEatsMisses()
+    public void ShootingAVent_DamagesIt()
     {
         DogfightWorld world = StationFight(new DogfightTuning { HoldFireSeconds = 100f });
         FangStation station = world.Station!;
         world.Update(Fight.Step, default, false);
-        StationTurret turret = station.Turrets[0];
+        StationVent vent = station.Vents[0];
 
-        // Sit just outside the gun, nose on it, and fire.
-        Vector3 from = turret.Position + (turret.Facing * 40f);
-        (float heading, float pitch) = Fighter.AnglesOf(turret.Position - from);
-        int before = turret.Health;
+        // Sit just outside the vent, nose on it, and fire.
+        Vector3 from = vent.Position + (vent.Facing * 40f);
+        (float heading, float pitch) = Fighter.AnglesOf(vent.Position - from);
+        int before = vent.Health;
         Fight.Run(world, 1.5f, default, Fight.Tapping, () =>
         {
             world.Player.Place(from, heading, pitch, 0f);
         });
 
-        Assert.True(turret.Health < before);
+        Assert.True(vent.Health < before);
     }
 
     [Fact]
-    public void Turrets_FireAtThePlayer()
+    public void Vents_NeverFire_OnlyTheDronesAndAcesDo()
     {
         DogfightWorld world = StationFight(new DogfightTuning { HoldFireSeconds = 0f });
         FangStation station = world.Station!;
         Fight.ParkWingmates(world);
-        StationTurret turret = station.Turrets[0];
-        Vector3 spot = turret.Position + (turret.Facing * 120f);
-        world.Player.Place(spot, 0f, 0f, 0f);
+        station.TractorTimer = float.MaxValue;
+        station.DroneTimer = float.MaxValue;
+        StationVent vent = station.Vents[0];
+        Vector3 spot = vent.Position + (vent.Facing * 120f);
 
-        bool aimedAtPlayer = false;
-        Fight.Run(world, 6f, default, null, () =>
+        int rivalShots = 0;
+        Fight.Run(world, 10f, default, null, () =>
         {
             world.Player.Place(spot, 0f, 0f, 0f);
-            foreach (DogfightShot shot in world.Shots.Where(s => s.Side == FighterSide.Rivals && s.Age < 0.02f))
-            {
-                Vector3 toPlayer = Vector3.Normalize(world.Player.Position - shot.Position);
-                aimedAtPlayer |= Vector3.Dot(Vector3.Normalize(shot.Velocity), toPlayer) > 0.9f;
-            }
+            rivalShots += world.Shots.Count(s => s.Side == FighterSide.Rivals && s.Age < 0.02f);
         });
 
-        Assert.True(aimedAtPlayer);
+        Assert.Equal(0, rivalShots);
     }
-
     [Fact]
     public void TractorBeam_LocksOn_AndBoostingBreaksIt()
     {
@@ -113,11 +109,6 @@ public class FangStationTests
         DogfightWorld world = StationFight(new DogfightTuning { HoldFireSeconds = 0f });
         FangStation station = world.Station!;
         Fight.ParkWingmates(world);
-        foreach (StationTurret turret in station.Turrets)
-        {
-            turret.Cooldown = 1000f; // only the beam hurts in this test
-        }
-
         station.TractorTimer = 0f;
         world.Player.Place(station.Centre + new Vector3(0f, 60f, 120f), 0f, 0f, 20f);
 

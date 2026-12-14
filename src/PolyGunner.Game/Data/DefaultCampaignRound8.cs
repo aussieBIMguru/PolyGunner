@@ -67,19 +67,19 @@ public static partial class DefaultCampaign
         [
             W8(EnemyKind.Butterfly, At(g, 0.04f), 2, -6f, 2f, 12f),
             W8(EnemyKind.CanopyLurker, At(g, 0.08f), 2, -6f, 2f, 12f, 0f, 150f, 20f),
-            W8(EnemyKind.JumpMine, At(g, 0.12f), 3, -8f, 0f, 8f, 0f, 150f, 25f),
+            W8(EnemyKind.CanopyLurker, At(g, 0.12f), 2, -7f, 1f, 14f, 0f, 150f, 25f),
             W8(EnemyKind.Dart, At(g, 0.16f), 3, -6f, 3f, 6f, 0f, 130f, 8f),
             W8(EnemyKind.CanopyLurker, At(g, 0.22f), 3, -8f, 1f, 8f, 0f, 150f, 15f),
             W8(EnemyKind.Helicopter, At(g, 0.27f)),
-            W8(EnemyKind.JumpMine, At(g, 0.31f), 4, -9f, 0f, 6f, 0f, 150f, 20f),
+            W8(EnemyKind.Dart, At(g, 0.31f), 4, -9f, 2f, 6f, 0f, 130f, 10f),
             W8(EnemyKind.Weaver, At(g, 0.36f), 3, -6f, 3f, 6f, 0f, 130f, 12f),
             W8(EnemyKind.CanopyLurker, At(g, 0.42f), 2, -5f, 3f, 10f, 0f, 150f, 30f),
             W8(EnemyKind.Phoenix, At(g, 0.46f), y: 3f),
-            W8(EnemyKind.JumpMine, At(g, 0.53f), 3, -6f, 0f, 6f, 0f, 150f, 30f),
+            W8(EnemyKind.CanopyLurker, At(g, 0.53f), 3, -6f, 2f, 6f, 0f, 150f, 30f),
             W8(EnemyKind.Butterfly, At(g, 0.57f), 2, -6f, 3f, 12f),
             W8(EnemyKind.CanopyLurker, At(g, 0.64f), 4, -9f, 1f, 6f, 0f, 150f, 12f),
             W8(EnemyKind.Gunship, At(g, 0.69f), y: 3f),
-            W8(EnemyKind.JumpMine, At(g, 0.77f), 4, -9f, 0f, 6f, 0f, 150f, 18f),
+            W8(EnemyKind.Helicopter, At(g, 0.77f)),
             W8(EnemyKind.CanopyLurker, At(g, 0.84f), 3, -7f, 2f, 7f, 0f, 150f, 20f),
             W8(EnemyKind.Kamikaze, At(g, 0.88f), 3, -7f, 0f, 7f, 2f, 130f, 15f),
         ]);
@@ -87,7 +87,7 @@ public static partial class DefaultCampaign
         level.Briefing.Lines =
         [
             new BriefingLine { Speaker = "Hale", Text = "Arborea. Kragg has bought himself a brawler: a gorilla called Kong, in a war mech.", Hold = 2.5f },
-            new BriefingLine { Speaker = "Hale", Text = "Fly low over the canopy. Things live in those leaves, and the ground mines jump.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Hale", Text = "Fly low over the canopy. Things live in those leaves, and they burst out at you.", Hold = 2.5f },
             new BriefingLine { Speaker = "Kragg", Text = "Kong will enjoy you. He breaks his toys.", Hold = 2f },
             new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Watch the treetops, wings. Anything that moves down there, shoot it.", Hold = 2f },
         ];
@@ -228,6 +228,7 @@ public static partial class DefaultCampaign
             W8(EnemyKind.Robot, At(g, 0.13f), ahead: 140f, direction: -1f),
             W8(EnemyKind.Comet, At(g, 0.17f), 2, 5f, 0f, -10f, 0f, 170f, 40f, -1f),
             W8(EnemyKind.Turret, At(g, 0.22f), 2, -12f, 0f, 24f),
+            W8(EnemyKind.JumpMine, At(g, 0.24f), 3, -8f, 0f, 8f, 0f, 150f, 25f),
             W8(EnemyKind.Splitter, At(g, 0.26f), y: 2f),
             W8(EnemyKind.Comet, At(g, 0.36f), 3, -6f, 0f, 6f, 0f, 170f, 35f),
             W8(EnemyKind.MissileTank, At(g, 0.4f), 2, -5f, 0f, 10f, 0f, 150f, 6f),
@@ -235,16 +236,18 @@ public static partial class DefaultCampaign
             W8(EnemyKind.PlasmaBaller, At(g, 0.5f), y: 3f),
             W8(EnemyKind.Comet, At(g, 0.55f), 2, 6f, 0f, -12f, 0f, 170f, 30f, -1f),
             W8(EnemyKind.Dino, At(g, 0.58f), x: 4f),
+            W8(EnemyKind.JumpMine, At(g, 0.62f), 4, -9f, 0f, 6f, 0f, 150f, 20f),
             W8(EnemyKind.Weaver, At(g, 0.67f), 3, -6f, 3f, 6f, 0f, 130f, 12f),
             W8(EnemyKind.Comet, At(g, 0.72f), 3, -6f, 0f, 6f, 0f, 170f, 25f),
             W8(EnemyKind.Robot, At(g, 0.77f), ahead: 140f),
+            W8(EnemyKind.JumpMine, At(g, 0.8f), 4, -9f, 0f, 6f, 0f, 150f, 18f),
             W8(EnemyKind.PlasmaBomb, At(g, 0.82f), 3, -6f, -1f, 6f, 2.5f, 150f, 35f),
             W8(EnemyKind.Comet, At(g, 0.87f), 2, -5f, 0f, 10f, 0f, 170f, 30f),
         ]);
         level.Briefing.Lines =
         [
             new BriefingLine { Speaker = "Hale", Text = "The Fangs are building something on the moon: five machines, shipped up in parts.", Hold = 2.5f },
-            new BriefingLine { Speaker = "Hale", Text = "There's a comet storm overhead. Watch the ground for where they'll land.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Hale", Text = "Comets overhead, and jump mines in the dust. Watch for their lights.", Hold = 2.5f },
             new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Break the parts before they can put themselves together. Go.", Hold = 2f },
         ];
         return level;

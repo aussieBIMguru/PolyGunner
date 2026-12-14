@@ -10,7 +10,7 @@ public enum CrabState
     /// <summary>Wading in through the lava.</summary>
     Arriving,
 
-    /// <summary>Lashing with one claw across its half of the screen; the other claw is raised, and open.</summary>
+    /// <summary>Flinging burning rocks from one claw; the other claw is raised, and open.</summary>
     Lash,
 
     /// <summary>Spouting globs of lava at you; with its claws gone, its head is open after.</summary>
@@ -21,10 +21,10 @@ public enum CrabState
 }
 
 /// <summary>
-/// The lava crab, Ignus's boss: a vast armoured crab half sunk in the lava ahead. It lashes with one claw across that
-/// half of the screen while the other claw is raised - and open to fire. With one claw left, that claw is open just after
-/// it lashes. With both gone its head comes up out of the lava, open after each spout. All the while it spouts lava
-/// at you and sends waves of it rolling down each half of the screen.
+/// The lava crab, Ignus's boss: a vast armoured crab half sunk in the lava ahead. It flings burning rocks with one claw
+/// at where you are while the other claw is raised - and open to fire. With one claw left, that claw is open for a while
+/// after it throws. With both gone its head comes up out of the lava, open after each spout. All the while it spouts
+/// lava at you and sends low waves of it rolling at you (go over them).
 /// </summary>
 public sealed class LavaCrab : BossEnemy
 {
@@ -187,12 +187,13 @@ public sealed class LavaCrab : BossEnemy
     }
 
     /// <summary>
-    /// Two lashes. Each: the lashing claw rears and sweeps its half of the screen; the other claw, if any, is raised and
-    /// open meanwhile. A lone claw is open for a moment after it lashes.
+    /// Two claw throws. Each: the throwing claw rears and flings a burning rock at where you are (a ring marks where it
+    /// lands; move out of it); the other claw, if any, is raised and open meanwhile. A lone claw is open for a good while
+    /// after it throws.
     /// </summary>
     private void UpdateLash(float deltaSeconds, EnemyContext context)
     {
-        const float warn = 1.3f, strike = 0.5f, after = 2.2f;
+        const float warn = 1.4f, strike = 0.35f, after = 3.6f, blastRadius = 3.8f;
         foreach (WeakPoint? claw in _claws)
         {
             if (claw is { IsActive: true } && !claw.IsOpen)
@@ -219,17 +220,21 @@ public sealed class LavaCrab : BossEnemy
             _lashing = pick;
             WeakPoint lasher = _claws[pick]!;
             WeakPoint? other = _claws[1 - pick];
-            context.Spawn(Telegraph.Half(pick == 0 ? 0 : 1, warn, strike, damage: 24f, lead: 40f));
+            var target = new Vector2(context.PlayerPosition.X, context.PlayerPosition.Y);
+            context.Spawn(Telegraph.Disc(target, blastRadius, warn, strike, damage: 24f, lead: 40f));
+            Vector3 hand = lasher.Position - new Vector3(0f, 0f, context.PlayerPosition.Z);
+            context.Spawn(new FlyingProp(PropLook.CometRock, hand, new Vector3(target, 0.5f), warn, scale: new Vector3(1.6f),
+                spin: new Vector3(3f, 2f, 4f), arc: 8f, explodes: true));
             lasher.ExtraRoll = pick == 0 ? -0.9f : 0.9f;
             context.Play(Sfx.Slash, 1f, 0.5f);
             if (other is { IsActive: true })
             {
-                other.Open(warn + strike + 0.6f);
+                other.Open(warn + strike + 2.4f);
                 other.ExtraRoll = pick == 0 ? -0.5f : 0.5f;
                 Callout("CLAW OPEN - FIRE!");
             }
 
-            _timer = warn + strike + (other is { IsActive: true } ? 0.8f : after + 0.4f);
+            _timer = warn + strike + (other is { IsActive: true } ? 2.4f : after + 0.4f);
             _count++;
         }
 
@@ -266,9 +271,9 @@ public sealed class LavaCrab : BossEnemy
         {
             if (ClawsLeft == 0 && _head is { IsOpen: false } && _stateTime < 12f)
             {
-                _head.Open(4.5f);
+                _head.Open(6.5f);
                 Callout("HEAD EXPOSED - FIRE!");
-                _timer = 4.5f;
+                _timer = 6.5f;
                 _count = 4;
                 return;
             }
