@@ -45,7 +45,8 @@
       "intensity": 0.75,
       "wind": 3,
       "lightning": true
-    }
+    },
+    "fogZones": []
   },
   "rail": {
     "controlPoints": [
@@ -204,6 +205,8 @@
   },
   "boss": "ultra-tank",
   "bossMusic": null,
+  "bossPilot": null,
+  "dogfightGoal": "Aces",
   "randomAssists": true,
   "placements": {
     "props": [

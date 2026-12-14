@@ -16,7 +16,7 @@ namespace PolyGunner.Game.Data;
 /// The JSON in the repo was written from this (<c>PolyGunner --write-default-campaign &lt;folder&gt;</c>), and a test
 /// checks the two still agree.
 /// </summary>
-public static class DefaultCampaign
+public static partial class DefaultCampaign
 {
     public const string TestRangeId = "test-range";
     public const string CinderReachId = "cinder-reach";
@@ -46,7 +46,7 @@ public static class DefaultCampaign
         LevelFile testRange = ShortenToGoal(CreateTestRange(), TestRangeShare);
         campaign.Levels[testRange.Id] = testRange;
 
-        foreach (LevelFile level in CreateVariations())
+        foreach (LevelFile level in CreateVariations().Concat(CreateRound8Levels()))
         {
             campaign.Levels[level.Id] = level;
         }
@@ -175,8 +175,9 @@ public static class DefaultCampaign
     }
 
     /// <summary>
-    /// The galaxy: Test Range leads to Cinder Reach or the Veil Nebula; both lead to Ironhold Belt, then Fang Ambush,
-    /// then the Tidecrest Sea.
+    /// The galaxy: Test Range leads to Cinder Reach, the Veil Nebula or Arborea; all three lead to Ironhold Belt, then
+    /// Fang Ambush; then the Tidecrest Sea or the Aquas Nebula, both to the Fangship; then Neon Rain, Frostfang Moon or
+    /// Terra Nova; then Lunar or Ignus; then Ashfall Crater, Dark Space and, last, the Fang Blockade.
     /// </summary>
     public static GalaxyFile CreateGalaxy() => new()
     {
@@ -234,8 +235,50 @@ public static class DefaultCampaign
             },
             new PlanetBody
             {
-                Id = "ashfall", Name = "Ashfall", Position = new Vec3(124f, 0f, 24f),
+                Id = "ashfall", Name = "Ashfall", Position = new Vec3(150f, 0f, 20f),
                 Planet = new PlanetParams { Radius = 6f, SpinSpeed = 12f, Primary = "#2E2422", Secondary = "#E05A10", Tertiary = "#5A4A44", Pattern = PlanetPattern.Lava, PatternSeed = 19, Atmosphere = "#C04010", Moons = [new MoonData { Radius = 0.6f, Distance = 9f, Speed = 26f, Colour = "#605048" }] },
+            },
+
+            // ---- Round 8 ----------------------------------------------------------------------------------
+            new PlanetBody
+            {
+                Id = "arborea", Name = "Arborea", Position = new Vec3(4f, 8f, 52f),
+                Planet = new PlanetParams { Radius = 5.5f, SpinSpeed = 9f, AxialTilt = 15f, Primary = "#1E5A24", Secondary = "#3E8A2E", Tertiary = "#8AC050", Pattern = PlanetPattern.Continents, PatternSeed = 23, Atmosphere = "#90E080" },
+            },
+            new NebulaBody
+            {
+                Id = "aquas", Name = "Aquas Nebula", Position = new Vec3(70f, 8f, -24f),
+                Size = new Vec3(16f, 6f, 11f), ColourA = "#20A070", ColourB = "#106050", PuffCount = 24, Density = 0.6f, Seed = 8,
+            },
+            new ArmadaBody
+            {
+                Id = "fangship", Name = "Fangship", Position = new Vec3(86f, 0f, 2f),
+                ShipCount = 1, Formation = ArmadaFormation.Cluster, Spread = 2f,
+            },
+            new PlanetBody
+            {
+                Id = "terra-nova", Name = "Terra Nova", Position = new Vec3(104f, 4f, -30f),
+                Planet = new PlanetParams { Radius = 5f, SpinSpeed = 8f, AxialTilt = 18f, Primary = "#E8EEF4", Secondary = "#4A8A50", Tertiary = "#3A6AB0", Pattern = PlanetPattern.Continents, PatternSeed = 29, Atmosphere = "#C0E0FF" },
+            },
+            new PlanetBody
+            {
+                Id = "lunar", Name = "Lunar", Position = new Vec3(126f, 8f, -8f),
+                Planet = new PlanetParams { Radius = 3.5f, SpinSpeed = 4f, Primary = "#A8A8A4", Secondary = "#7A7A76", Tertiary = "#C8C8C4", Pattern = PlanetPattern.Craters, PatternSeed = 31 },
+            },
+            new PlanetBody
+            {
+                Id = "ignus", Name = "Ignus", Position = new Vec3(128f, -8f, 46f),
+                Planet = new PlanetParams { Radius = 5f, SpinSpeed = 15f, Primary = "#4A1A10", Secondary = "#FF4A10", Tertiary = "#FFC040", Pattern = PlanetPattern.Lava, PatternSeed = 37, Atmosphere = "#FF3010" },
+            },
+            new NebulaBody
+            {
+                Id = "dark-space", Name = "Dark Space", Position = new Vec3(172f, 4f, 4f),
+                Size = new Vec3(15f, 6f, 10f), ColourA = "#14101E", ColourB = "#2A1A3A", PuffCount = 20, Density = 0.7f, Seed = 13,
+            },
+            new ArmadaBody
+            {
+                Id = "fang-blockade", Name = "Fang Blockade", Position = new Vec3(194f, 0f, 22f),
+                ShipCount = 7, Formation = ArmadaFormation.Wedge, Spread = 4f,
             },
         ],
         Nodes =
@@ -249,6 +292,14 @@ public static class DefaultCampaign
             new NodeData { Id = "node-neon", BodyId = "neon-spire", LevelId = NeonRainId },
             new NodeData { Id = "node-frostfang", BodyId = "frostfang", LevelId = FrostfangMoonId },
             new NodeData { Id = "node-ashfall", BodyId = "ashfall", LevelId = AshfallCraterId },
+            new NodeData { Id = "node-arborea", BodyId = "arborea", LevelId = ArboreaId },
+            new NodeData { Id = "node-aquas", BodyId = "aquas", LevelId = AquasNebulaId },
+            new NodeData { Id = "node-fangship", BodyId = "fangship", LevelId = FangshipId },
+            new NodeData { Id = "node-terra-nova", BodyId = "terra-nova", LevelId = TerraNovaId },
+            new NodeData { Id = "node-lunar", BodyId = "lunar", LevelId = LunarId },
+            new NodeData { Id = "node-ignus", BodyId = "ignus", LevelId = IgnusId },
+            new NodeData { Id = "node-dark-space", BodyId = "dark-space", LevelId = DarkSpaceId },
+            new NodeData { Id = "node-fang-blockade", BodyId = "fang-blockade", LevelId = FangBlockadeId },
         ],
         Links =
         [
@@ -257,11 +308,25 @@ public static class DefaultCampaign
             new LinkData { FromNodeId = "node-cinder", ToNodeId = "node-ironhold" },
             new LinkData { FromNodeId = "node-veil", ToNodeId = "node-ironhold" },
             new LinkData { FromNodeId = "node-ironhold", ToNodeId = "node-fang" },
+            new LinkData { FromNodeId = "node-test-range", ToNodeId = "node-arborea" },
+            new LinkData { FromNodeId = "node-arborea", ToNodeId = "node-ironhold" },
             new LinkData { FromNodeId = "node-fang", ToNodeId = "node-tidecrest" },
-            new LinkData { FromNodeId = "node-tidecrest", ToNodeId = "node-neon" },
-            new LinkData { FromNodeId = "node-tidecrest", ToNodeId = "node-frostfang" },
-            new LinkData { FromNodeId = "node-neon", ToNodeId = "node-ashfall" },
-            new LinkData { FromNodeId = "node-frostfang", ToNodeId = "node-ashfall" },
+            new LinkData { FromNodeId = "node-fang", ToNodeId = "node-aquas" },
+            new LinkData { FromNodeId = "node-tidecrest", ToNodeId = "node-fangship" },
+            new LinkData { FromNodeId = "node-aquas", ToNodeId = "node-fangship" },
+            new LinkData { FromNodeId = "node-fangship", ToNodeId = "node-neon" },
+            new LinkData { FromNodeId = "node-fangship", ToNodeId = "node-frostfang" },
+            new LinkData { FromNodeId = "node-fangship", ToNodeId = "node-terra-nova" },
+            new LinkData { FromNodeId = "node-neon", ToNodeId = "node-lunar" },
+            new LinkData { FromNodeId = "node-neon", ToNodeId = "node-ignus" },
+            new LinkData { FromNodeId = "node-frostfang", ToNodeId = "node-lunar" },
+            new LinkData { FromNodeId = "node-frostfang", ToNodeId = "node-ignus" },
+            new LinkData { FromNodeId = "node-terra-nova", ToNodeId = "node-lunar" },
+            new LinkData { FromNodeId = "node-terra-nova", ToNodeId = "node-ignus" },
+            new LinkData { FromNodeId = "node-lunar", ToNodeId = "node-ashfall" },
+            new LinkData { FromNodeId = "node-ignus", ToNodeId = "node-ashfall" },
+            new LinkData { FromNodeId = "node-ashfall", ToNodeId = "node-dark-space" },
+            new LinkData { FromNodeId = "node-dark-space", ToNodeId = "node-fang-blockade" },
         ],
     };
 
@@ -450,7 +515,7 @@ public static class DefaultCampaign
     }
 
     /// <summary>
-    /// Ashfall Crater, the last stop: a volcanic world under falling ash - lava plumes and hills - where the Fangs have
+    /// Ashfall Crater, before the push into Dark Space: a volcanic world under falling ash - lava plumes and hills - where the Fangs have
     /// bred their final bioweapon, the Hydra.
     /// </summary>
     public static LevelFile CreateAshfallCrater()
@@ -498,7 +563,7 @@ public static class DefaultCampaign
             new BriefingLine { Speaker = "Hale", Text = "The Hydra. Three heads, lava for blood. If it gets off-world, every colony falls.", Hold = 2.5f },
             new BriefingLine { Speaker = "Hale", Text = "The vents blow on a rhythm - count them, then go. Hit the beast from behind.", Hold = 2.5f },
             new BriefingLine { Speaker = "Kragg", Text = "Too late, Admiral. My Hydra wakes today, and your little squad burns with it.", Hold = 2.5f },
-            new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Last run, wings. No second chances. We end their weapon right here.", Hold = 2f },
+            new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Kill the Hydra, and Kragg has nothing left but his own flagship. Let's go.", Hold = 2f },
         ];
         return level;
     }

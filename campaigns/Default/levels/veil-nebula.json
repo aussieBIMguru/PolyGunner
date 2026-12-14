@@ -56,7 +56,8 @@
     "cullDistance": 140,
     "music": "nebula",
     "darkness": 0,
-    "weather": null
+    "weather": null,
+    "fogZones": []
   },
   "rail": {
     "controlPoints": [
@@ -215,6 +216,8 @@
   },
   "boss": "battlecruiser",
   "bossMusic": null,
+  "bossPilot": null,
+  "dogfightGoal": "Aces",
   "randomAssists": true,
   "placements": {
     "props": [

@@ -56,7 +56,8 @@
     "cullDistance": 140,
     "music": "armada",
     "darkness": 0,
-    "weather": null
+    "weather": null,
+    "fogZones": []
   },
   "rail": {
     "controlPoints": [
@@ -255,6 +256,8 @@
   },
   "boss": "asteroid-harvester",
   "bossMusic": null,
+  "bossPilot": null,
+  "dogfightGoal": "Aces",
   "randomAssists": true,
   "placements": {
     "props": [

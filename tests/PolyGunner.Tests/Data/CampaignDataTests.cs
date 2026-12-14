@@ -315,14 +315,74 @@ public class DefaultCampaignTests
     }
 
     [Fact]
-    public void Galaxy_HasNineLevels_WithTwoBranchesInTheMiddle_AndAnotherAfterTidecrest()
+    public void Galaxy_HasSeventeenLevels_BranchingAndMeeting_AndEndsAtTheFangBlockade()
     {
         Campaign campaign = DefaultCampaign.Create();
-        Assert.Equal(9, campaign.Levels.Count);
-        Assert.Equal(2, campaign.Galaxy.Links.Count(l => l.FromNodeId == campaign.Info.StartNodeId));
-        Assert.Equal(2, campaign.Galaxy.Links.Count(l => l.ToNodeId == "node-ironhold"));
-        Assert.Equal(2, campaign.Galaxy.Links.Count(l => l.FromNodeId == "node-tidecrest"));
-        Assert.Equal(2, campaign.Galaxy.Links.Count(l => l.ToNodeId == "node-ashfall"));
+        GalaxyFile galaxy = campaign.Galaxy;
+        Assert.Equal(17, campaign.Levels.Count);
+        Assert.Equal(17, galaxy.Nodes.Count);
+        Assert.All(galaxy.Nodes, n => Assert.True(campaign.Levels.ContainsKey(n.LevelId!), n.Id));
+        Assert.Equal(3, galaxy.Links.Count(l => l.FromNodeId == campaign.Info.StartNodeId));
+        Assert.Equal(3, galaxy.Links.Count(l => l.ToNodeId == "node-ironhold"));
+        Assert.Equal(2, galaxy.Links.Count(l => l.ToNodeId == "node-fangship"));
+        Assert.Equal(3, galaxy.Links.Count(l => l.FromNodeId == "node-fangship"));
+        Assert.Equal(2, galaxy.Links.Count(l => l.ToNodeId == "node-ashfall"));
+        Assert.DoesNotContain(galaxy.Links, l => l.FromNodeId == "node-fang-blockade");
+        Assert.Equal(FangClaw.Id, campaign.Levels[DefaultCampaign.FangBlockadeId].Boss);
+    }
+
+    [Fact]
+    public void Round8Levels_HaveTheirBossesFogAndNewEnemies()
+    {
+        Campaign campaign = DefaultCampaign.Create();
+        LevelFile Level(string id) => campaign.Levels[id];
+
+        Assert.Equal(Kongbot.Id, Level(DefaultCampaign.ArboreaId).Boss);
+        Assert.Equal(Squid.Id, Level(DefaultCampaign.AquasNebulaId).Boss);
+        Assert.Equal(Terraformer.Id, Level(DefaultCampaign.TerraNovaId).Boss);
+        Assert.Equal(Combiner.Id, Level(DefaultCampaign.LunarId).Boss);
+        Assert.Equal(LavaCrab.Id, Level(DefaultCampaign.IgnusId).Boss);
+        Assert.Equal(Phantom.Id, Level(DefaultCampaign.DarkSpaceId).Boss);
+        Assert.Equal("Kragg", Level(DefaultCampaign.FangBlockadeId).BossPilot?.Pilot);
+        Assert.Equal("Kong", Level(DefaultCampaign.ArboreaId).BossPilot?.Pilot);
+
+        LevelFile fangship = Level(DefaultCampaign.FangshipId);
+        Assert.Equal(LevelMode.Dogfight, fangship.Mode);
+        Assert.Equal(DogfightGoal.Station, fangship.DogfightGoal);
+
+        foreach (string id in new[] { DefaultCampaign.AquasNebulaId, DefaultCampaign.TerraNovaId, DefaultCampaign.IgnusId, DefaultCampaign.DarkSpaceId })
+        {
+            Assert.NotEmpty(Level(id).Environment.FogZones);
+        }
+
+        Assert.Contains(Level(DefaultCampaign.ArboreaId).Placements.Waves, w => w.Kind == EnemyKind.CanopyLurker);
+        Assert.Contains(Level(DefaultCampaign.ArboreaId).Placements.ScatterZones, z => z.Kinds.Contains(ScatterKind.Canopy));
+        Assert.Contains(Level(DefaultCampaign.AquasNebulaId).Placements.Waves, w => w.Kind == EnemyKind.SpaceWhale);
+        Assert.Contains(Level(DefaultCampaign.LunarId).Placements.Waves, w => w.Kind == EnemyKind.Comet);
+        Assert.Contains(Level(DefaultCampaign.IgnusId).Placements.Waves, w => w.Kind == EnemyKind.LavaWave);
+        Assert.Contains(Level(DefaultCampaign.DarkSpaceId).Placements.Waves, w => w.Kind == EnemyKind.BlackHole);
+    }
+
+    [Fact]
+    public void FangBlockade_HasThreeStations_OnAStraightRail_WithNoTailsInside()
+    {
+        LevelFile level = DefaultCampaign.Create().Levels[DefaultCampaign.FangBlockadeId];
+        var rail = new RailPath([.. level.Rail.ControlPoints.Select(p => p.ToVector3())]);
+        List<PropPlacement> stations = [.. level.Placements.Props.Where(p => p.Kind == PropPlacementKind.Station)];
+
+        Assert.Equal(3, stations.Count);
+        Assert.All(level.Rail.ControlPoints, p => Assert.Equal(0f, p.X));
+        foreach (PropPlacement station in stations)
+        {
+            (float start, _, float end) = LevelBuilder.StationSpan(station, rail);
+            Assert.True(end < level.Placements.Checkpoints.Goal - 200f);
+            Assert.DoesNotContain(level.Placements.Tails, t => t.At >= start - 50f && t.At <= end);
+            Assert.DoesNotContain(level.Placements.Waves, w => w.At + w.Ahead >= start && w.At <= end);
+        }
+
+        // Each station brings its own gates, reactor and escape shutter.
+        List<Wave> waves = LevelBuilder.Build(level).Waves.Where(w => w.Kind == EnemyKind.Reactor).ToList();
+        Assert.Equal(3, waves.Count);
     }
 
     [Fact]

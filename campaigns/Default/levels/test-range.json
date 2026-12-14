@@ -30,7 +30,8 @@
     "cullDistance": 140,
     "music": "action",
     "darkness": 0,
-    "weather": null
+    "weather": null,
+    "fogZones": []
   },
   "rail": {
     "controlPoints": [
@@ -349,6 +350,8 @@
   },
   "boss": "training-bot",
   "bossMusic": null,
+  "bossPilot": null,
+  "dogfightGoal": "Aces",
   "randomAssists": true,
   "placements": {
     "props": [],

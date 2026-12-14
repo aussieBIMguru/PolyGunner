@@ -23,7 +23,7 @@ public class RunStateTests
         Assert.Equal(campaign.Info.Settings.StartingLives, run.Lives);
         Assert.True(run.NeedsToPlayCurrent);
         Assert.Equal(3, run.WingmatesAlive.Count());
-        Assert.Equal(2, run.AvailableLinks(campaign.Galaxy).Count); // shown once the start node is cleared
+        Assert.Equal(3, run.AvailableLinks(campaign.Galaxy).Count); // shown once the start node is cleared
     }
 
     [Fact]
@@ -71,36 +71,22 @@ public class RunStateTests
         var run = new RunState(campaign.Info);
         GalaxyFile galaxy = campaign.Galaxy;
 
-        run.ClearLevel(Cleared());
-        IReadOnlyList<LinkData> branches = run.AvailableLinks(galaxy);
-        Assert.Equal(2, branches.Count);
         Assert.False(run.MoveTo(galaxy, "nowhere"));
 
-        Assert.True(run.MoveTo(galaxy, branches[0].ToNodeId));
-        run.ClearLevel(Cleared());
-        IReadOnlyList<LinkData> next = run.AvailableLinks(galaxy);
-        Assert.Single(next);
+        // The way through, as choices offered after each clear: three ways out of the Test Range, all meeting at
+        // Ironhold; Fang Ambush; Tidecrest or the Aquas Nebula; the Fangship; Neon Rain, Frostfang or Terra Nova;
+        // Lunar or Ignus; Ashfall; Dark Space; and the Fang Blockade, the last stop.
+        int[] choices = [3, 1, 1, 2, 1, 3, 2, 1, 1, 1];
+        for (int i = 0; i < choices.Length; i++)
+        {
+            run.ClearLevel(Cleared());
+            Assert.False(run.IsCampaignComplete(galaxy));
+            IReadOnlyList<LinkData> links = run.AvailableLinks(galaxy);
+            Assert.Equal(choices[i], links.Count);
+            Assert.True(run.MoveTo(galaxy, links[i % links.Count].ToNodeId));
+        }
 
-        Assert.True(run.MoveTo(galaxy, next[0].ToNodeId));
-        Assert.False(run.IsCampaignComplete(galaxy));
-        run.ClearLevel(Cleared());
-
-        // Ironhold leads on to the Fang dogfight, then the Tidecrest finale, the last stop.
-        Assert.False(run.IsCampaignComplete(galaxy));
-        Assert.True(run.MoveTo(galaxy, Assert.Single(run.AvailableLinks(galaxy)).ToNodeId));
-        run.ClearLevel(Cleared());
-        Assert.False(run.IsCampaignComplete(galaxy));
-        Assert.True(run.MoveTo(galaxy, Assert.Single(run.AvailableLinks(galaxy)).ToNodeId));
-        run.ClearLevel(Cleared());
-
-        // Past Tidecrest the map branches again (Neon Spire or Frostfang) and converges on Ashfall, the last stop.
-        Assert.False(run.IsCampaignComplete(galaxy));
-        IReadOnlyList<LinkData> secondBranch = run.AvailableLinks(galaxy);
-        Assert.Equal(2, secondBranch.Count);
-        Assert.True(run.MoveTo(galaxy, secondBranch[1].ToNodeId));
-        run.ClearLevel(Cleared());
-        Assert.False(run.IsCampaignComplete(galaxy));
-        Assert.True(run.MoveTo(galaxy, Assert.Single(run.AvailableLinks(galaxy)).ToNodeId));
+        Assert.Equal("node-fang-blockade", run.CurrentNodeId);
         run.ClearLevel(Cleared());
         Assert.True(run.IsCampaignComplete(galaxy));
     }

@@ -63,7 +63,8 @@
       "intensity": 0.6,
       "wind": 2.5,
       "lightning": false
-    }
+    },
+    "fogZones": []
   },
   "rail": {
     "controlPoints": [
@@ -232,6 +233,8 @@
   },
   "boss": "astro-spider",
   "bossMusic": null,
+  "bossPilot": null,
+  "dogfightGoal": "Aces",
   "randomAssists": true,
   "placements": {
     "props": [

@@ -47,7 +47,8 @@
     "cullDistance": 140,
     "music": "siege",
     "darkness": 0,
-    "weather": null
+    "weather": null,
+    "fogZones": []
   },
   "rail": {
     "controlPoints": [
@@ -66,6 +67,8 @@
   },
   "boss": "none",
   "bossMusic": null,
+  "bossPilot": null,
+  "dogfightGoal": "Aces",
   "randomAssists": true,
   "placements": {
     "props": [],

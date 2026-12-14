@@ -47,7 +47,8 @@
       "intensity": 0.7,
       "wind": 1.5,
       "lightning": false
-    }
+    },
+    "fogZones": []
   },
   "rail": {
     "controlPoints": [
@@ -226,6 +227,8 @@
   },
   "boss": "hydra",
   "bossMusic": null,
+  "bossPilot": null,
+  "dogfightGoal": "Aces",
   "randomAssists": true,
   "placements": {
     "props": [
@@ -745,7 +748,7 @@
       },
       {
         "speaker": "Lead",
-        "text": "Last run, wings. No second chances. We end their weapon right here.",
+        "text": "Kill the Hydra, and Kragg has nothing left but his own flagship. Let\u0027s go.",
         "hold": 2
       }
     ],

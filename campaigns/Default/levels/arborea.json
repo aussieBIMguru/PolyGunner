@@ -1,0 +1,708 @@
+{
+  "id": "arborea",
+  "name": "Arborea",
+  "planetName": null,
+  "mode": "Rail",
+  "environment": {
+    "preset": "Jungle",
+    "ground": {
+      "mode": "Planet",
+      "pattern": "Patchwork",
+      "scheme": null,
+      "colours": [
+        "#1E5A2A",
+        "#2A7034",
+        "#174A22",
+        "#3A8A3A"
+      ],
+      "patternScale": 14,
+      "seed": 1
+    },
+    "sky": {
+      "mode": "Gradient",
+      "top": "#4A8CC8",
+      "bottom": "#C8E0C0",
+      "horizonHaze": "#A8D0A0",
+      "fadeColour": "#7AA880",
+      "fadeStart": 0.5
+    },
+    "clouds": {
+      "height": 55,
+      "density": 0.3,
+      "sizeMin": 20,
+      "sizeMax": 50,
+      "colour": "#F2F4F8",
+      "shadowColour": "#B8C2D6",
+      "drift": 2,
+      "layer": "Above"
+    },
+    "backdrop": [
+      {
+        "kind": "Sun",
+        "colour": "#FFF2B0",
+        "glowColour": "#FFB040",
+        "glowSize": 2,
+        "azimuth": 20,
+        "elevation": 35,
+        "size": 6
+      }
+    ],
+    "stars": null,
+    "cullDistance": 140,
+    "music": "action",
+    "darkness": 0,
+    "weather": null,
+    "fogZones": [
+      {
+        "at": 2460,
+        "length": 860,
+        "ramp": 90,
+        "colour": "#8FAE8C",
+        "visibility": 90,
+        "darken": 0
+      }
+    ]
+  },
+  "rail": {
+    "controlPoints": [
+      {
+        "x": 0,
+        "y": 15,
+        "z": 0
+      },
+      {
+        "x": 0,
+        "y": 15,
+        "z": -200
+      },
+      {
+        "x": 0,
+        "y": 15,
+        "z": -400
+      },
+      {
+        "x": 0,
+        "y": 13.802412,
+        "z": -600
+      },
+      {
+        "x": 0.9656143,
+        "y": 14.87616,
+        "z": -800
+      },
+      {
+        "x": 19.36649,
+        "y": 15.974568,
+        "z": -1000
+      },
+      {
+        "x": 44.503994,
+        "y": 16.878935,
+        "z": -1200
+      },
+      {
+        "x": 63.677303,
+        "y": 17.409191,
+        "z": -1400
+      },
+      {
+        "x": 70.34606,
+        "y": 17.459766,
+        "z": -1600
+      },
+      {
+        "x": 67.876945,
+        "y": 17.020588,
+        "z": -1800
+      },
+      {
+        "x": 66.40146,
+        "y": 16.179096,
+        "z": -2000
+      },
+      {
+        "x": 75.014,
+        "y": 15.10284,
+        "z": -2200
+      },
+      {
+        "x": 94.71423,
+        "y": 14.006111,
+        "z": -2400
+      },
+      {
+        "x": 116.9874,
+        "y": 13.107267,
+        "z": -2600
+      },
+      {
+        "x": 129.06769,
+        "y": 12.58528,
+        "z": -2800
+      },
+      {
+        "x": 122.362686,
+        "y": 12.544076,
+        "z": -3000
+      },
+      {
+        "x": 98.336975,
+        "y": 12.991861,
+        "z": -3200
+      },
+      {
+        "x": 67.85042,
+        "y": 13.839478,
+        "z": -3400
+      },
+      {
+        "x": 44.364227,
+        "y": 14.918158,
+        "z": -3600
+      },
+      {
+        "x": 35.57135,
+        "y": 16.013138,
+        "z": -3800
+      },
+      {
+        "x": 39.058594,
+        "y": 16.906395,
+        "z": -4000
+      },
+      {
+        "x": 44.853207,
+        "y": 17.420078,
+        "z": -4200
+      },
+      {
+        "x": 43.025146,
+        "y": 17.451908,
+        "z": -4400
+      },
+      {
+        "x": 31.08603,
+        "y": 16.995552,
+        "z": -4600
+      },
+      {
+        "x": 16.084137,
+        "y": 16.141867,
+        "z": -4800
+      },
+      {
+        "x": 9.926743,
+        "y": 15.060829,
+        "z": -5000
+      },
+      {
+        "x": 21.099007,
+        "y": 13.96768,
+        "z": -5200
+      },
+      {
+        "x": 48.42958,
+        "y": 13.080074,
+        "z": -5400
+      },
+      {
+        "x": 81.19396,
+        "y": 12.574737,
+        "z": -5600
+      },
+      {
+        "x": 105.55913,
+        "y": 12.55228,
+        "z": -5800
+      },
+      {
+        "x": 113.078705,
+        "y": 13.017181,
+        "z": -6000
+      },
+      {
+        "x": 105.56029,
+        "y": 13.876875,
+        "z": -6200
+      }
+    ],
+    "baseSpeed": 40
+  },
+  "boss": "kongbot",
+  "bossMusic": null,
+  "bossPilot": {
+    "pilot": "Kong",
+    "lines": {}
+  },
+  "dogfightGoal": "Aces",
+  "randomAssists": true,
+  "placements": {
+    "props": [
+      {
+        "kind": "TallTree",
+        "at": 1110,
+        "x": -5,
+        "y": 0,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      },
+      {
+        "kind": "TallTree",
+        "at": 2030,
+        "x": 6,
+        "y": 0,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      },
+      {
+        "kind": "ShootGate",
+        "at": 2960,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      },
+      {
+        "kind": "TallTree",
+        "at": 3760,
+        "x": 0,
+        "y": 0,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      },
+      {
+        "kind": "TallTree",
+        "at": 4560,
+        "x": -7,
+        "y": 0,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      },
+      {
+        "kind": "CycleGate",
+        "at": 4930,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      }
+    ],
+    "waves": [
+      {
+        "kind": "Butterfly",
+        "at": 250,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 2
+        },
+        "step": {
+          "x": 12,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "CanopyLurker",
+        "at": 490,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 2
+        },
+        "step": {
+          "x": 12,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "JumpMine",
+        "at": 740,
+        "count": 3,
+        "offset": {
+          "x": -8,
+          "y": 0
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 25,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 990,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 3
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 8,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "CanopyLurker",
+        "at": 1360,
+        "count": 3,
+        "offset": {
+          "x": -8,
+          "y": 1
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 15,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Helicopter",
+        "at": 1660,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "JumpMine",
+        "at": 1910,
+        "count": 4,
+        "offset": {
+          "x": -9,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Weaver",
+        "at": 2220,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 3
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 12,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "CanopyLurker",
+        "at": 2590,
+        "count": 2,
+        "offset": {
+          "x": -5,
+          "y": 3
+        },
+        "step": {
+          "x": 10,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 30,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Phoenix",
+        "at": 2830,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 3
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "JumpMine",
+        "at": 3260,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 30,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Butterfly",
+        "at": 3510,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 3
+        },
+        "step": {
+          "x": 12,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "CanopyLurker",
+        "at": 3940,
+        "count": 4,
+        "offset": {
+          "x": -9,
+          "y": 1
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 12,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Gunship",
+        "at": 4250,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 3
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "JumpMine",
+        "at": 4740,
+        "count": 4,
+        "offset": {
+          "x": -9,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 18,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "CanopyLurker",
+        "at": 5170,
+        "count": 3,
+        "offset": {
+          "x": -7,
+          "y": 2
+        },
+        "step": {
+          "x": 7,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Kamikaze",
+        "at": 5420,
+        "count": 3,
+        "offset": {
+          "x": -7,
+          "y": 0
+        },
+        "step": {
+          "x": 7,
+          "y": 2
+        },
+        "ahead": 130,
+        "aheadStep": 15,
+        "direction": 1,
+        "bonus": null
+      }
+    ],
+    "tails": [
+      {
+        "at": 1700,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      },
+      {
+        "at": 4300,
+        "count": 1,
+        "offset": {
+          "x": -2,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      }
+    ],
+    "crewEvents": [
+      {
+        "at": 80,
+        "kind": "Intro",
+        "who": "Wolf"
+      },
+      {
+        "at": 753,
+        "kind": "Chase",
+        "who": "Maive"
+      },
+      {
+        "at": 2122,
+        "kind": "Rescue",
+        "who": "Lizzie"
+      },
+      {
+        "at": 3491,
+        "kind": "Chase",
+        "who": "Pedro"
+      },
+      {
+        "at": 4860,
+        "kind": "Rescue",
+        "who": "Maive"
+      }
+    ],
+    "assists": [],
+    "checkpoints": {
+      "midway": 3080,
+      "preBoss": 5240,
+      "goal": 6160
+    },
+    "scatterZones": [
+      {
+        "wholeLevel": true,
+        "at": 0,
+        "length": 600,
+        "seed": 101,
+        "density": 1,
+        "kinds": [
+          "Canopy"
+        ]
+      }
+    ]
+  },
+  "briefing": {
+    "lines": [
+      {
+        "speaker": "Hale",
+        "text": "Arborea. Kragg has bought himself a brawler: a gorilla called Kong, in a war mech.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Hale",
+        "text": "Fly low over the canopy. Things live in those leaves, and the ground mines jump.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Kragg",
+        "text": "Kong will enjoy you. He breaks his toys.",
+        "hold": 2
+      },
+      {
+        "speaker": "Lead",
+        "text": "Watch the treetops, wings. Anything that moves down there, shoot it.",
+        "hold": 2
+      }
+    ],
+    "planetZoomSeconds": 3
+  }
+}

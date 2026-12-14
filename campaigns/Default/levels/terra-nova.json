@@ -1,0 +1,706 @@
+{
+  "id": "terra-nova",
+  "name": "Terra Nova",
+  "planetName": null,
+  "mode": "Rail",
+  "environment": {
+    "preset": "SnowDay",
+    "ground": {
+      "mode": "Planet",
+      "pattern": "Patchwork",
+      "scheme": "Snow",
+      "colours": [
+        "#E8EEF4",
+        "#D0DCE8",
+        "#B8C8DA"
+      ],
+      "patternScale": 22,
+      "seed": 1
+    },
+    "sky": {
+      "mode": "Gradient",
+      "top": "#8098C0",
+      "bottom": "#E8EEF4",
+      "horizonHaze": "#F0F4F8",
+      "fadeColour": "#DCE4EE",
+      "fadeStart": 0.5
+    },
+    "clouds": {
+      "height": 50,
+      "density": 0.55,
+      "sizeMin": 20,
+      "sizeMax": 50,
+      "colour": "#F0F2F6",
+      "shadowColour": "#B8C2D2",
+      "drift": 2,
+      "layer": "Above"
+    },
+    "backdrop": [],
+    "stars": null,
+    "cullDistance": 140,
+    "music": "frontier",
+    "darkness": 0,
+    "weather": {
+      "kind": "Snow",
+      "intensity": 0.45,
+      "wind": 2,
+      "lightning": false
+    },
+    "fogZones": [
+      {
+        "at": 860,
+        "length": 860,
+        "ramp": 90,
+        "colour": "#DCE4EC",
+        "visibility": 60,
+        "darken": 0
+      },
+      {
+        "at": 3440,
+        "length": 1110,
+        "ramp": 90,
+        "colour": "#E4EAF0",
+        "visibility": 50,
+        "darken": 0
+      }
+    ]
+  },
+  "rail": {
+    "controlPoints": [
+      {
+        "x": 0,
+        "y": 8,
+        "z": 0
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -200
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -400
+      },
+      {
+        "x": 0,
+        "y": 8.597041,
+        "z": -600
+      },
+      {
+        "x": -8.996048,
+        "y": 7.481657,
+        "z": -800
+      },
+      {
+        "x": -32.361507,
+        "y": 6.4694743,
+        "z": -1000
+      },
+      {
+        "x": -58.158226,
+        "y": 5.7620287,
+        "z": -1200
+      },
+      {
+        "x": -75.07339,
+        "y": 5.5001783,
+        "z": -1400
+      },
+      {
+        "x": -79.44014,
+        "y": 5.7360563,
+        "z": -1600
+      },
+      {
+        "x": -76.8857,
+        "y": 6.422696,
+        "z": -1800
+      },
+      {
+        "x": -77.57687,
+        "y": 7.4233894,
+        "z": -2000
+      },
+      {
+        "x": -88.396576,
+        "y": 8.53889,
+        "z": -2200
+      },
+      {
+        "x": -107.46977,
+        "y": 9.54709,
+        "z": -2400
+      },
+      {
+        "x": -124.84687,
+        "y": 10.247259,
+        "z": -2600
+      },
+      {
+        "x": -128.94371,
+        "y": 10.499985,
+        "z": -2800
+      },
+      {
+        "x": -114.39428,
+        "y": 10.254949,
+        "z": -3000
+      },
+      {
+        "x": -85.97784,
+        "y": 9.560938,
+        "z": -3200
+      },
+      {
+        "x": -55.92121,
+        "y": 8.55614,
+        "z": -3400
+      },
+      {
+        "x": -36.34987,
+        "y": 7.440611,
+        "z": -3600
+      },
+      {
+        "x": -31.939285,
+        "y": 6.4364557,
+        "z": -3800
+      },
+      {
+        "x": -37.667503,
+        "y": 5.743612,
+        "z": -4000
+      },
+      {
+        "x": -43.095444,
+        "y": 5.5000296,
+        "z": -4200
+      },
+      {
+        "x": -40.172386,
+        "y": 5.7542057,
+        "z": -4400
+      },
+      {
+        "x": -29.180935,
+        "y": 6.45553,
+        "z": -4600
+      },
+      {
+        "x": -18.728947,
+        "y": 7.4643707,
+        "z": -4800
+      },
+      {
+        "x": -19.773521,
+        "y": 8.579858,
+        "z": -5000
+      },
+      {
+        "x": -37.754616,
+        "y": 9.579892,
+        "z": -5200
+      },
+      {
+        "x": -68.23162,
+        "y": 10.26536,
+        "z": -5400
+      },
+      {
+        "x": -99.06309,
+        "y": 10.49978,
+        "z": -5600
+      },
+      {
+        "x": -117.736885,
+        "y": 10.236481,
+        "z": -5800
+      },
+      {
+        "x": -118.96641,
+        "y": 9.527885,
+        "z": -6000
+      },
+      {
+        "x": -107.485916,
+        "y": 8.515077,
+        "z": -6200
+      }
+    ],
+    "baseSpeed": 40
+  },
+  "boss": "terraformer",
+  "bossMusic": null,
+  "bossPilot": {
+    "pilot": "Talon",
+    "lines": {}
+  },
+  "dogfightGoal": "Aces",
+  "randomAssists": true,
+  "placements": {
+    "props": [
+      {
+        "kind": "ShootGate",
+        "at": 620,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      },
+      {
+        "kind": "Shutter",
+        "at": 1050,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 2
+      },
+      {
+        "kind": "Hill",
+        "at": 1350,
+        "x": 32,
+        "y": 0,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      },
+      {
+        "kind": "CycleGate",
+        "at": 1850,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      },
+      {
+        "kind": "Shutter",
+        "at": 2340,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      },
+      {
+        "kind": "ShootGate",
+        "at": 3080,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      },
+      {
+        "kind": "Hill",
+        "at": 3380,
+        "x": -30,
+        "y": 0,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      },
+      {
+        "kind": "Shutter",
+        "at": 3870,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 3
+      },
+      {
+        "kind": "CycleGate",
+        "at": 4430,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      },
+      {
+        "kind": "Shutter",
+        "at": 4920,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 1
+      }
+    ],
+    "waves": [
+      {
+        "kind": "Dart",
+        "at": 250,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 2
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 8,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "MissileTank",
+        "at": 800,
+        "count": 2,
+        "offset": {
+          "x": -5,
+          "y": 0
+        },
+        "step": {
+          "x": 10,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 6,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Butterfly",
+        "at": 1230,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 2
+        },
+        "step": {
+          "x": 12,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Robot",
+        "at": 1600,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "StealthShip",
+        "at": 2090,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 2
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Weaver",
+        "at": 2580,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 3
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 12,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "BombTank",
+        "at": 2830,
+        "count": 1,
+        "offset": {
+          "x": 3,
+          "y": 0
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Helicopter",
+        "at": 3260,
+        "count": 1,
+        "offset": {
+          "x": -3,
+          "y": 0
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "MissileAsteroid",
+        "at": 3570,
+        "count": 1,
+        "offset": {
+          "x": 4,
+          "y": 3
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Dino",
+        "at": 4060,
+        "count": 1,
+        "offset": {
+          "x": -4,
+          "y": 0
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Gunship",
+        "at": 4240,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 3
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "MissileTank",
+        "at": 4670,
+        "count": 3,
+        "offset": {
+          "x": -8,
+          "y": 0
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 6,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Kamikaze",
+        "at": 5170,
+        "count": 3,
+        "offset": {
+          "x": -7,
+          "y": 0
+        },
+        "step": {
+          "x": 7,
+          "y": 2
+        },
+        "ahead": 130,
+        "aheadStep": 15,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "StealthShip",
+        "at": 5410,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 2
+        },
+        "step": {
+          "x": 12,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 10,
+        "direction": 1,
+        "bonus": null
+      }
+    ],
+    "tails": [
+      {
+        "at": 1700,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      },
+      {
+        "at": 4300,
+        "count": 1,
+        "offset": {
+          "x": -2,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      }
+    ],
+    "crewEvents": [
+      {
+        "at": 80,
+        "kind": "Intro",
+        "who": "Wolf"
+      },
+      {
+        "at": 752,
+        "kind": "Chase",
+        "who": "Maive"
+      },
+      {
+        "at": 2118,
+        "kind": "Rescue",
+        "who": "Lizzie"
+      },
+      {
+        "at": 3485,
+        "kind": "Chase",
+        "who": "Pedro"
+      },
+      {
+        "at": 4852,
+        "kind": "Rescue",
+        "who": "Maive"
+      }
+    ],
+    "assists": [],
+    "checkpoints": {
+      "midway": 3080,
+      "preBoss": 5230,
+      "goal": 6150
+    },
+    "scatterZones": [
+      {
+        "wholeLevel": true,
+        "at": 0,
+        "length": 600,
+        "seed": 121,
+        "density": 0.9,
+        "kinds": [
+          "Boulders"
+        ]
+      }
+    ]
+  },
+  "briefing": {
+    "lines": [
+      {
+        "speaker": "Hale",
+        "text": "Terra Nova was meant to be our next colony. The Fangs got there first.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Hale",
+        "text": "They\u0027ve stolen a terraformer. It can remake the weather around itself, so stay sharp.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Lead",
+        "text": "Snowstorms ahead. Shoot the gate locks and read the shutter arrows early.",
+        "hold": 2
+      }
+    ],
+    "planetZoomSeconds": 3
+  }
+}
