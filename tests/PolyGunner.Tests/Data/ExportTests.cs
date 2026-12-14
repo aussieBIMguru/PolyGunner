@@ -41,7 +41,8 @@ public sealed class ExportTests : IDisposable
         ExportResult result = GameExporter.Export(DefaultCampaign.Create(), Build, Output, "Star Run");
 
         Assert.True(result.Ok, string.Join("; ", result.Problems));
-        Assert.True(File.Exists(Path.Combine(Output, "PolyGunner.exe")));
+        Assert.True(File.Exists(Path.Combine(Output, "Star Run.exe")));
+        Assert.False(File.Exists(Path.Combine(Output, "PolyGunner.exe")));
         Assert.True(File.Exists(Path.Combine(Output, "runtimes", "win-x64", "native.dll")));
         Assert.False(File.Exists(Path.Combine(Output, "PolyGunner.pdb")));
         Assert.False(File.Exists(Path.Combine(Output, "crash.log")));
@@ -109,4 +110,11 @@ public sealed class ExportTests : IDisposable
     {
         Assert.Null(GameExporter.ReadManifest(Build));
     }
+    [Theory]
+    [InlineData("Star Run", "Star Run.exe")]
+    [InlineData("  Brine: The Return? ", "Brine The Return.exe")]
+    [InlineData("...", "PolyGunner.exe")]
+    [InlineData("", "PolyGunner.exe")]
+    public void ExeNameFor_UsesTheTitle_WithoutCharactersWindowsRefuses(string title, string expected) =>
+        Assert.Equal(expected, GameExporter.ExeNameFor(title));
 }

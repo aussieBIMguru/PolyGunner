@@ -73,6 +73,29 @@ public sealed class PolyGunnerApp : IDisposable
     /// </summary>
     public string? GameTitle { get; init; }
 
+    /// <summary>The PolyGunner icon on the window and taskbar (raw RGBA images embedded by tools/icon/make-icon.ps1).</summary>
+    private void SetWindowIcon()
+    {
+        var images = new List<Silk.NET.Core.RawImage>();
+        foreach (int size in (int[])[32, 48, 64, 128])
+        {
+            using Stream? stream = typeof(PolyGunnerApp).Assembly.GetManifestResourceStream($"PolyGunner.Assets.window-icon-{size}.rgba");
+            if (stream is null || stream.Length != size * size * 4)
+            {
+                continue;
+            }
+
+            var pixels = new byte[size * size * 4];
+            stream.ReadExactly(pixels);
+            images.Add(new Silk.NET.Core.RawImage(size, size, pixels));
+        }
+
+        if (images.Count > 0)
+        {
+            _window.SetWindowIcon([.. images]);
+        }
+    }
+
     /// <summary>Runs the main loop until the window closes.</summary>
     public void Run()
     {
@@ -86,6 +109,7 @@ public sealed class PolyGunnerApp : IDisposable
 
     private void OnLoad()
     {
+        SetWindowIcon();
         _gl = GL.GetApi(_window);
         IInputContext inputContext = _window.CreateInput();
         _input = new InputState(inputContext);

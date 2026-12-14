@@ -15,6 +15,9 @@ namespace PolyGunner.Editor;
 /// </summary>
 internal static class InspectorPanel
 {
+    /// <summary>A tab to bring to the front once ("Level", "Environment" or "Briefing"), for documentation screenshots.</summary>
+    public static string? ShowTab { get; set; }
+
     public static void Draw(EditorDocument doc, LevelViewport viewport, Action previewBriefing, MusicPicker music)
     {
         if (doc.Level is not { } level)
@@ -38,26 +41,40 @@ internal static class InspectorPanel
 
         if (ImGui.BeginTabBar("##levelTabs"))
         {
-            if (ImGui.BeginTabItem("Level"))
+            if (Tab("Level"))
             {
                 DrawLevel(doc, level, viewport, music);
                 ImGui.EndTabItem();
             }
 
-            if (ImGui.BeginTabItem("Environment"))
+            if (Tab("Environment"))
             {
                 DrawEnvironment(doc, level, music);
                 ImGui.EndTabItem();
             }
 
-            if (ImGui.BeginTabItem("Briefing"))
+            if (Tab("Briefing"))
             {
                 BriefingPanel.Draw(doc, level, previewBriefing);
                 ImGui.EndTabItem();
             }
 
             ImGui.EndTabBar();
+            ShowTab = null;
         }
+    }
+
+    // A tab item; brought to the front on the one frame ShowTab names it. (ImGui.NET only takes flags with an open
+    // flag, which adds a close button, so that overload is used for that one frame only.)
+    private static bool Tab(string label)
+    {
+        if (!string.Equals(ShowTab, label, StringComparison.OrdinalIgnoreCase))
+        {
+            return ImGui.BeginTabItem(label);
+        }
+
+        bool open = true;
+        return ImGui.BeginTabItem(label, ref open, ImGuiTabItemFlags.SetSelected);
     }
 
     // ---- One item -------------------------------------------------------------------------------------

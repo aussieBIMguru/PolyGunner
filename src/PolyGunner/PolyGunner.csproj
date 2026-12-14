@@ -1,8 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- Exe (with console) during development for log output. Switch to WinExe for release builds later. -->
+    <!-- Exe (with a console, for log output) while developing; a windowed app for release builds. -->
     <OutputType>Exe</OutputType>
+    <OutputType Condition="'$(Configuration)' == 'Release'">WinExe</OutputType>
+    <ApplicationIcon>Assets\PolyGunner.ico</ApplicationIcon>
+    <Description>PolyGunner: a retro polygon rail shooter and campaign editor</Description>
     <RootNamespace>PolyGunner</RootNamespace>
     <AssemblyName>PolyGunner</AssemblyName>
     <!-- ImGui.NET's native pointers (turning off imgui.ini). -->
@@ -12,6 +15,15 @@
   <ItemGroup>
     <!-- Shipped campaigns, copied beside the exe (a dev checkout reads and saves the repo's copy instead). -->
     <None Include="..\..\campaigns\**\*.json" Exclude="..\..\campaigns\**\*.bak;..\..\campaigns\**\*.tmp" CopyToOutputDirectory="PreserveNewest" LinkBase="campaigns" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The window icon (raw RGBA, made by tools/icon/make-icon.ps1). -->
+    <EmbeddedResource Include="Assets\window-icon-*.rgba" LogicalName="PolyGunner.Assets.%(Filename)%(Extension)" />
+    <!-- Licence files go out with every build (and so with every exported game). -->
+    <None Include="..\..\LICENSE" CopyToOutputDirectory="PreserveNewest" Link="LICENSE" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" Link="THIRD-PARTY-NOTICES.md" />
+    <None Include="..\..\licenses\*.txt" CopyToOutputDirectory="PreserveNewest" LinkBase="licenses" />
   </ItemGroup>
 
   <ItemGroup>

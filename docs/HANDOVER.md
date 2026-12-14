@@ -1,9 +1,37 @@
 # PolyGunner: Handover
 
-*Updated 14 Dec 2026 (Round 8 below); first written after Round 4 ("the Game Maker", `docs/EDITOR_BRIEF.md`). Read it with `docs/BRIEF.md` (the game's
+*Updated 15 Dec 2026 (release 1.0.0 below); first written after Round 4 ("the Game Maker", `docs/EDITOR_BRIEF.md`). Read it with `docs/BRIEF.md` (the game's
 design), `docs/EDITOR_BRIEF.md` (the editor's) and `docs/DECISIONS.md` (every judgement call made while you were away).
 `docs/R4_PROGRESS.md` is the phase-by-phase log.*
 
+## Release 1.0.0: icon, installer, sharing, docs (15 Dec 2026)
+
+- **Version 1.0.0** (`Directory.Build.props`). Release builds are WinExe (no console); Debug keeps the console.
+- **Icon:** `tools/icon/make-icon.ps1` draws it (fighter over a checker floor under a reticle) into `src/PolyGunner/Assets/`:
+  - `PolyGunner.ico` is the exe, installer and file-association icon;
+  - `window-icon-*.rgba` are embedded and set on the window by `PolyGunnerApp.SetWindowIcon`.
+
+  `make-installer-art.ps1` draws the wizard bitmaps in `installer/`.
+- **Installed layout:** `CampaignLocator` has two roots.
+  - `ShippedCampaignsRoot`: the repo's `campaigns/` in a dev checkout, else `<exe>/campaigns`, which is read-only once installed.
+  - `CampaignsRoot`, which the editor opens and saves in: the repo in a dev checkout, else `Documents\PolyGunner\Campaigns`.
+  - `EditableDefaultFolder()` copies Default there on the editor's first run.
+- **Sharing:** `CampaignPackage` (`.pgcampaign` = zip of the campaign JSON).
+  - In the editor: **File > Share campaign...** and **Import campaign...**.
+  - `PolyGunner.exe file.pgcampaign` imports the file and opens it in the editor; `--play file.pgcampaign` plays it from the file.
+- **Export** names the exe after the game (`GameExporter.ExeNameFor`). Builds and exports carry LICENSE, THIRD-PARTY-NOTICES.md and `licenses/`.
+- **Release:** `publish.bat` / `build/publish.ps1` runs the tests, publishes self-contained to `artifacts/app`, and compiles `installer/PolyGunner.iss` into `artifacts/PolyGunner-Setup-1.0.0.exe` (with a SHA-256 file). The installer:
+  - installs per user, with no admin;
+  - adds Start menu **PolyGunner** (`--play`) and **PolyGunner Editor**;
+  - registers `.pgcampaign` with Open (editor) and Play verbs.
+- **Docs:**
+  - `README.md` is rewritten: editor-first, with influences and a non-affiliation statement.
+  - `docs/EDITOR_GUIDE.md` is new.
+  - `docs/images/` holds the screenshots for both.
+- **Screenshots without stealing focus:**
+  - `POLYGUNNER_EDITOR_SHOW` opens the editor on a view, e.g. `page=galaxy`, `level=ignus;tab=briefing`, `dialog=share` (or export, import, saveas, open).
+  - Captures use `PrintWindow` on the game's window, and keys are posted to it with `PostMessage`. Nothing touches the foreground window or the real keyboard.
+- **Tests:** 689.
 ## The squad is whoever the player picks (14 Dec 2026)
 
 - **The level title strap** reads "<LEAD> SQUADRON - ALL WINGS" with the lead's name. It was hard-coded "GRIZZ SQUADRON".
