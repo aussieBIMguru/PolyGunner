@@ -591,14 +591,33 @@ public static partial class EnemyMeshes
                 break;
 
             case 1:
-                b.AddBox(new Vector3(-1.2f, -1.4f, -2f), new Vector3(0.2f, 1.4f, 2f), metal, red);
+            {
+                // A chunky missile pod standing proud of the flank: red-and-yellow hazard bands, a beacon on top, and
+                // six tube mouths that glow warm even shut (hot, ready to fire) and blaze when it's open.
+                Vector4 hazard = Palette.Hex(0xE0B020), mouth = state == 0 ? Palette.Glow(1f, 0.45f, 0.15f) : glow;
+                b.AddBox(new Vector3(-2.8f, -2.2f, -2.8f), new Vector3(0.4f, 2.2f, 2.8f), metal, red);
+                for (int i = 0; i < 4; i++)
+                {
+                    float z0 = -2.8f + (i * 1.4f);
+                    b.AddBox(new Vector3(-2.9f, 2f, z0), new Vector3(0.5f, 2.4f, z0 + 0.7f), (i & 1) == 0 ? hazard : dark);
+                }
+
+                b.AddBox(new Vector3(-1.6f, 2.4f, -0.5f), new Vector3(-0.6f, 3.2f, 0.5f), Palette.Glow(1f, 0.75f, 0.2f));
                 for (int i = 0; i < 6; i++)
                 {
-                    float y = (i % 2 == 0) ? -0.8f : 0.3f, z = -1.5f + ((i / 2) * 1.1f);
-                    b.AddBox(new Vector3(-1.4f, y, z), new Vector3(-1.2f, y + 0.6f, z + 0.8f), state == 0 ? dark : glow);
+                    float y = (i % 2 == 0) ? -1.4f : 0.4f, z = -2.2f + ((i / 2) * 1.6f);
+                    b.AddBox(new Vector3(-3.1f, y, z), new Vector3(-2.8f, y + 1f, z + 1.2f), mouth);
+                    b.AddBox(new Vector3(0.4f, y, z), new Vector3(0.7f, y + 1f, z + 1.2f), mouth);
+                }
+
+                // Yellow hazard frames down both ends, so it stands out from the dark hull at any angle.
+                foreach (float z in (float[])[-3f, 2.8f])
+                {
+                    b.AddBox(new Vector3(-3f, -2.4f, z), new Vector3(0.6f, 2.4f, z + 0.25f), hazard);
                 }
 
                 break;
+            }
 
             default:
                 AddBall(b, Vector3.Zero, new Vector3(2.8f), state == 0 ? metal : Palette.Glow(0.7f, 0.9f, 1f), state == 2 ? Palette.Glow(1f, 1f, 1f) : dark, 3, 10);

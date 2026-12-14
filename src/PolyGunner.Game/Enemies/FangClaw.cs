@@ -47,7 +47,8 @@ public sealed class FangClaw : BossEnemy
     private const float TurnSeconds = 2.2f;
 
     private static readonly Vector3[] TurretMounts = [new(0f, 3.4f, -14f), new(-4.2f, 2.6f, -8f), new(4.2f, 2.6f, -8f)];
-    private static readonly Vector3[] LauncherMounts = [new(-6.4f, 1.2f, -3f), new(-6.4f, 1.2f, 6f)];
+    // On the flank that faces you broadside on (+x turns toward the player at a quarter turn), standing out from the hull.
+    private static readonly Vector3[] LauncherMounts = [new(9.2f, 1.2f, -3f), new(9.2f, 1.2f, 6f)];
     private static readonly Vector3 CoreMount = new(0f, 0.8f, 20f);
 
     private readonly WeakPoint?[] _turrets = new WeakPoint?[3];
@@ -189,7 +190,7 @@ public sealed class FangClaw : BossEnemy
 
         for (int i = 0; i < _launchers.Length; i++)
         {
-            _launchers[i] = new WeakPoint(EnemyKind.FangClawPart, LauncherHealth, radius: 2.4f, look: 1);
+            _launchers[i] = new WeakPoint(EnemyKind.FangClawPart, LauncherHealth, radius: 3.4f, look: 1) { HitOffset = new Vector3(-1.2f, 0f, 0f) };
         }
 
         _core = new WeakPoint(EnemyKind.FangClawPart, CoreHealth, radius: 3f, look: 2, explosionSize: 5f);

@@ -33,10 +33,10 @@ public sealed class Squid : BossEnemy
     public const string Id = "squid";
 
     /// <summary>Hits the eye takes.</summary>
-    public const int EyeHealth = 60;
+    public const int EyeHealth = 80;
 
     /// <summary>Hits each tentacle takes.</summary>
-    public const int TentacleHealth = 8;
+    public const int TentacleHealth = 10;
 
     /// <summary>How far ahead it hangs.</summary>
     public const float StationDistance = 80f;

@@ -4,6 +4,41 @@
 design), `docs/EDITOR_BRIEF.md` (the editor's) and `docs/DECISIONS.md` (every judgement call made while you were away).
 `docs/R4_PROGRESS.md` is the phase-by-phase log.*
 
+## After Round 8: second round of feedback (14 Dec 2026)
+
+**Crab claws couldn't be hit.**
+- **Cause:** a claw's hit sphere sat on the shoulder it pivots on, while the pincer you aim at is drawn about 9 units up and out along the arm.
+- **Fix:** enemies now have a `HitCentre`, and `WeakPoint.HitOffset` puts it where the part is drawn, turning with the part. Shots, charge splash and the plain-laser test all use it.
+- The crab's claws meet shots at the pincer (sphere 3.8, was 2.8).
+
+**Squid** is a bit tougher: eye 80 (was 60), tentacles 10 (were 8).
+
+**Fang Claw's missile launchers** are easier to spot:
+- They were on the flank facing *away* from you broadside on, so only their tips showed. They're now on the near flank.
+- They're chunky pods with yellow hazard bands, a beacon and glowing orange tube mouths.
+- Hit sphere 3.4 (was 2.4).
+
+**Fangship fights:** at most 4 rival ships in the air at once, aces and drones together (`DogfightWorld.MaxRivalsFlying`). An ace whose turn comes waits in the bay for a free slot; drones never take a slot an ace is waiting for.
+
+**Combiner** parts doubled: limbs 28 (were 14), torso 48 (was 24). Joints are unchanged at 16.
+
+**Phantom:**
+- **The nova works like the Fang Claw's warp beam:** it fixes on where you are (ring marker), the core opens 1.3 s before, and a thin beam lances down through the ring. The core stays open 1.6 s after.
+- The flash is softer (0.3, was 0.55).
+- **The black holes and the nova never overlap.** The nova waits until every hole has gone past.
+- Holes close in faster (16 u/s, was 11) so that wait isn't long.
+
+**Galaxy map** re-laid as clean columns:
+- One column per campaign tier, 34 apart (× 1.15 spread).
+- Branches fanned out about 35–40 apart in depth.
+- The decorative armada and Thule are moved out of the way.
+
+**Tests:** 672 (new: the claw's pincer hit point, black holes pass before the nova, never more than 4 rivals).
+
+**Seen on screen:** the launchers, the nova following the holes, and the map's start view.
+
+**Not seen on screen:** the crab claws taking laser fire in game (only the tests check it), and the map mid-campaign.
+
 ## After Round 8: your play-test feedback (14 Dec 2026, done while you were away)
 
 `dotnet build` 0 warnings, **669/669 tests**. Smoke-run and screenshotted (`docs/screenshots/r8/fb-*.png`). Committed locally on `develop`, not pushed.

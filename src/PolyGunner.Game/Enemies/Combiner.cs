@@ -48,7 +48,7 @@ public sealed class Combiner : BossEnemy
     public const string Id = "combiner";
 
     /// <summary>Hits a leg or arm takes, the torso, and each joint of the giant.</summary>
-    public const int LimbHealth = 14, TorsoHealth = 24, JointHealth = 16;
+    public const int LimbHealth = 28, TorsoHealth = 48, JointHealth = 16;
 
     /// <summary>Total hits for the whole fight.</summary>
     public const int TotalHealth = (LimbHealth * 4) + TorsoHealth + (JointHealth * 4);

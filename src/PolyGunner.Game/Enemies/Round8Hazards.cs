@@ -426,7 +426,7 @@ public sealed class BlackHole : Enemy
     private Vector2? _aim;
 
     /// <summary>How fast a seeking hole closes along the rail, relative to the player.</summary>
-    public const float SeekClosing = 11f;
+    public const float SeekClosing = 16f;
 
     /// <summary>How fast a seeking hole drifts across the screen toward the player.</summary>
     public const float SeekDrift = 2.6f;

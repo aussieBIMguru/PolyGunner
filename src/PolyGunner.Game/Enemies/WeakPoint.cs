@@ -31,6 +31,27 @@ public sealed class WeakPoint : VulnerablePart
     /// <summary>An extra roll on top of the boss's (a claw raised, a launcher tilted).</summary>
     public float ExtraRoll { get; set; }
 
+    /// <summary>
+    /// Where (in its mesh space, as drawn: -Z toward the player) the part you aim at sits, if its mesh reaches out
+    /// from its pivot: shots are met there, turning with the part. Zero for a part centred on its pivot.
+    /// </summary>
+    public Vector3 HitOffset { get; init; }
+
+    /// <inheritdoc />
+    public override Vector3 HitCentre
+    {
+        get
+        {
+            if (HitOffset == Vector3.Zero)
+            {
+                return Position;
+            }
+
+            Vector3 turned = Vector3.Transform(HitOffset * VisualScale, Matrix4x4.CreateFromYawPitchRoll(Yaw, Pitch, Roll));
+            return Position + (turned with { X = -turned.X }); // drawn facing back down the rail, which mirrors X
+        }
+    }
+
     /// <summary>True to show even when shut (false hides it while shut: a hatch that's flush with the hull).</summary>
     public bool ShowsShut { get; init; } = true;
 

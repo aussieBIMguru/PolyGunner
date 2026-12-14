@@ -756,6 +756,12 @@ public abstract class Enemy
     public virtual bool StopsShots => true;
 
     /// <summary>
+    /// The middle of what shots hit (a sphere of <see cref="Radius"/> round it): usually its position, but a part whose
+    /// mesh reaches out from its pivot (a crab's claw on its arm) puts it where the part you aim at is drawn.
+    /// </summary>
+    public virtual Vector3 HitCentre => Position;
+
+    /// <summary>
     /// True if it's touching a player sphere at <paramref name="player"/> (rail space). Most enemies are a sphere of
     /// <see cref="Radius"/>; long thin things (slash waves) override this.
     /// </summary>

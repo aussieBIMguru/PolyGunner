@@ -54,6 +54,8 @@ public sealed class Phantom : BossEnemy
     private float _timer;
     private float _reveal;
     private float _novaGlow;
+    private readonly List<BlackHole> _holes = [];
+    private Vector2 _novaAt;
     private int _phase;
     private Vector2 _drift;
     private readonly Random _random = new(13);
@@ -101,10 +103,10 @@ public sealed class Phantom : BossEnemy
     public override FogZone? FogOverride => Dark;
 
     /// <inheritdoc />
-    public override float FogOverrideWeight => 1f - (0.75f * _novaGlow);
+    public override float FogOverrideWeight => 1f - (0.6f * _novaGlow);
 
     /// <inheritdoc />
-    public override float ScreenFlash => _novaGlow * 0.55f;
+    public override float ScreenFlash => _novaGlow * 0.3f;
 
     /// <summary>0..1: the nova's glow, flaring as it fires and fading after.</summary>
     public float NovaGlow => _novaGlow;
@@ -216,12 +218,16 @@ public sealed class Phantom : BossEnemy
                     // Dropped from its hull, the hole drifts at you: get clear of its pull before it arrives.
                     float side = (_random.Next(2) * 2) - 1;
                     var at = Position + new Vector3(side * 3f, -1f, -4f);
-                    context.Spawn(new BlackHole(at, keepsPace: true, lifetime: 12f) { Seeks = true });
+                    var hole = new BlackHole(at, keepsPace: true, lifetime: 12f) { Seeks = true };
+                    _holes.Add(hole);
+                    context.Spawn(hole);
                     context.Play(Sfx.Phase, 1f, 0.3f);
                     Callout("WARNING  BLACK HOLE", 1);
                 }
 
-                if (_stateTime > 4f)
+                // The nova waits until every hole has gone past: the two never overlap.
+                _holes.RemoveAll(h => !h.IsActive);
+                if (_stateTime > 3f && _holes.Count == 0)
                 {
                     Begin(PhantomState.Nova);
                 }
@@ -230,14 +236,14 @@ public sealed class Phantom : BossEnemy
 
             case PhantomState.Nova:
             {
-                // It charges at the centre of the screen, its core opening just before it fires; the nova blasts down a
-                // fat beam, lighting up the dark, and the core stays open a moment after.
-                const float charge = 3f, opensBefore = 1.3f, fires = 0.9f, staysOpen = 1.6f;
-                float radius = 5.5f + (_phase * 0.8f);
+                // Like a warp beam: it fixes on where you are (a ring marks it), its core opening just before it fires;
+                // the nova lances down through the ring, lighting up the dark, and the core stays open a moment after.
+                const float charge = 2.4f, opensBefore = 1.3f, fires = 1f, staysOpen = 1.6f, radius = 3.6f;
                 if (_count == 0)
                 {
                     _count = 1;
-                    context.Spawn(Telegraph.Disc(new Vector2(0f, 0.75f), radius, charge, strikeSeconds: fires, damage: 34f, lead: 55f).As(TelegraphStyle.Beam));
+                    _novaAt = new Vector2(context.PlayerPosition.X, context.PlayerPosition.Y);
+                    context.Spawn(Telegraph.Disc(_novaAt, radius, charge, strikeSeconds: fires, damage: 34f, lead: 55f).As(TelegraphStyle.Beam));
                     context.Play(Sfx.ChargeUp, 1f, 0.5f);
                     Callout("WARNING  NOVA LASER", 2);
                 }
@@ -254,7 +260,11 @@ public sealed class Phantom : BossEnemy
                     _count = 3;
                     _novaGlow = 1f;
                     context.Play(Sfx.BeamFire, 1f, 0.5f);
-                    context.Play(Sfx.ExplosionLarge, 0.8f, 0.6f);
+                    var from = new Vector3(_novaAt, -10f);
+                    var beam = new FlyingProp(PropLook.Beam, from, from, fires, scale: new Vector3(radius * 0.35f, radius * 0.35f, ahead + 4f));
+                    (float yaw, float pitch) = FlyingProp.AimAlong(new Vector3(Position.X - _novaAt.X, Position.Y - _novaAt.Y, ahead + 10f));
+                    beam.SetAttitude(yaw, pitch, 0f);
+                    context.Spawn(beam);
                 }
 
                 if (_stateTime > charge + fires + staysOpen + 0.4f)

@@ -848,6 +848,7 @@ public sealed class DogfightWorld
             return;
         }
 
+        LaunchWaitingAces();
         LaunchDrones(station, deltaSeconds);
         UpdateTractor(station, deltaSeconds);
         KeepClearOfStation(station);
@@ -868,7 +869,7 @@ public sealed class DogfightWorld
         }
 
         station.DroneTimer = FangStation.DroneInterval;
-        int count = Math.Min(DronesPerWave, MaxDrones - DronesFlying);
+        int count = Math.Min(Math.Min(DronesPerWave, MaxDrones - DronesFlying), MaxRivalsFlying - RivalsFlying - AcesWaiting);
         if (count <= 0)
         {
             return;
@@ -1067,9 +1068,32 @@ public sealed class DogfightWorld
             return;
         }
 
-        // The aces scramble from the bays as the guns fall.
-        while (_benchedAces.Count > 0 && _acesJoined < FangStation.AceJoinAt.Length && Station.VentsDown >= FangStation.AceJoinAt[_acesJoined])
+        // The aces scramble from the bays as the vents fall (once there's room in the air).
+        LaunchWaitingAces();
+    }
+
+    /// <summary>Most rival ships in the air at once in a station fight (aces and drones together).</summary>
+    public const int MaxRivalsFlying = 4;
+
+    /// <summary>Rival ships in the air now (aces and drones).</summary>
+    public int RivalsFlying => _fighters.Count(f => f.Side == FighterSide.Rivals && f.IsFlying);
+
+    /// <summary>Aces whose vent count has come up but who are waiting in the bay for a free slot.</summary>
+    public int AcesWaiting => Station is null ? 0
+        : Math.Min(_benchedAces.Count, FangStation.AceJoinAt.Skip(_acesJoined).Count(at => Station.VentsDown >= at));
+
+    /// <summary>Launches every ace whose turn has come, while there's room in the air for them (at most <see cref="MaxRivalsFlying"/>).</summary>
+    private void LaunchWaitingAces()
+    {
+        if (Station is null)
         {
+            return;
+        }
+
+        while (_benchedAces.Count > 0 && _acesJoined < FangStation.AceJoinAt.Length && Station.VentsDown >= FangStation.AceJoinAt[_acesJoined] &&
+               RivalsFlying < MaxRivalsFlying)
+        {
+
             Fighter ace = _benchedAces[0];
             _benchedAces.RemoveAt(0);
             Vector3 bay = Station.Bay(Player.Position) + new Vector3(0f, 10f * _acesJoined, 0f);

@@ -180,7 +180,7 @@ public static partial class DefaultCampaign
     /// Terra Nova; then Lunar or Ignus; then Ashfall Crater, Dark Space and, last, the Fang Blockade.
     /// </summary>
     /// <summary>How much the default galaxy's layout is spread out from its drawn positions (bodies keep their size).</summary>
-    public const float GalaxySpread = 1.4f;
+    public const float GalaxySpread = 1.15f;
 
     /// <summary>The default galaxy, spread out by <see cref="GalaxySpread"/> so the bodies have room between them.</summary>
     public static GalaxyFile CreateGalaxy()
@@ -210,99 +210,99 @@ public static partial class DefaultCampaign
         [
             new PlanetBody
             {
-                Id = "verdance", Name = "Verdance", Position = new Vec3(-30f, 0f, 10f),
+                Id = "verdance", Name = "Verdance", Position = new Vec3(0f, 0f, 0f),
                 Planet = new PlanetParams { Radius = 6f, Primary = "#3A7AC8", Secondary = "#3F8F4A", Tertiary = "#E8EEF4", Pattern = PlanetPattern.Continents, PatternSeed = 3, Atmosphere = "#A0D0FF" },
             },
             new PlanetBody
             {
-                Id = "cinder", Name = "Cinder Reach", Position = new Vec3(0f, 4f, -18f),
+                Id = "cinder", Name = "Cinder Reach", Position = new Vec3(34f, 4f, -34f),
                 Planet = new PlanetParams { Radius = 5f, SpinSpeed = 14f, Primary = "#3A2420", Secondary = "#FF6A10", Tertiary = "#FFB030", Pattern = PlanetPattern.Lava, PatternSeed = 7, Atmosphere = "#FF5010", Moons = [new MoonData { Radius = 0.8f, Distance = 9f, Speed = 30f, Colour = "#806050" }] },
             },
             new NebulaBody
             {
-                Id = "veil", Name = "Veil Nebula", Position = new Vec3(2f, -3f, 22f),
+                Id = "veil", Name = "Veil Nebula", Position = new Vec3(34f, -3f, 36f),
                 Size = new Vec3(18f, 7f, 12f), ColourA = "#8040C0", ColourB = "#30A0D0", PuffCount = 26, Density = 0.55f, Seed = 3,
             },
             new AsteroidBeltBody
             {
-                Id = "ironhold", Name = "Ironhold Belt", Position = new Vec3(34f, 0f, 0f),
+                Id = "ironhold", Name = "Ironhold Belt", Position = new Vec3(70f, 0f, 0f),
                 Shape = BeltShape.Ring, Radius = 10f, Width = 4f, RockCount = 48, RockSizeMin = 0.5f, RockSizeMax = 1.3f, Colour = "#A09080", Seed = 5,
             },
             new ArmadaBody
             {
-                Id = "kragg-fleet", Name = "Kragg's Armada", Position = new Vec3(40f, 6f, -10f),
+                Id = "kragg-fleet", Name = "Kragg's Armada", Position = new Vec3(62f, 14f, -56f),
                 ShipCount = 5, Formation = ArmadaFormation.Wedge, Spread = 4f,
             },
             new PlanetBody
             {
-                Id = "ringed-giant", Name = "Thule", Position = new Vec3(40f, -14f, -64f),
+                Id = "ringed-giant", Name = "Thule", Position = new Vec3(160f, -16f, -86f),
                 Planet = new PlanetParams { Radius = 9f, SpinSpeed = 6f, AxialTilt = 25f, Primary = "#C8A070", Secondary = "#A07850", Tertiary = "#E8D0A0", Pattern = PlanetPattern.Gas, Rings = new PlanetRings() },
             },
             new ArmadaBody
             {
-                Id = "fang-nest", Name = "Fang Nest", Position = new Vec3(52f, 2f, 8f),
+                Id = "fang-nest", Name = "Fang Nest", Position = new Vec3(104f, 2f, 0f),
                 ShipCount = 4, Formation = ArmadaFormation.Wedge, Spread = 3f,
             },
             new PlanetBody
             {
-                Id = "tidecrest", Name = "Tidecrest", Position = new Vec3(70f, -4f, 26f),
+                Id = "tidecrest", Name = "Tidecrest", Position = new Vec3(138f, -4f, 30f),
                 Planet = new PlanetParams { Radius = 6.5f, SpinSpeed = 9f, AxialTilt = 12f, Primary = "#1A5AB0", Secondary = "#2A9AC8", Tertiary = "#F0F6FF", Pattern = PlanetPattern.Continents, PatternSeed = 11, Atmosphere = "#70C0FF", Moons = [new MoonData { Radius = 0.7f, Distance = 10f, Speed = 22f, Colour = "#C8D0D8" }] },
             },
             new PlanetBody
             {
-                Id = "neon-spire", Name = "Neon Spire", Position = new Vec3(96f, 6f, 6f),
+                Id = "neon-spire", Name = "Neon Spire", Position = new Vec3(206f, 6f, 0f),
                 Planet = new PlanetParams { Radius = 5.5f, SpinSpeed = 10f, Primary = "#1A1E2A", Secondary = "#30E0FF", Tertiary = "#FF40C0", Pattern = PlanetPattern.Bands, PatternSeed = 13, Atmosphere = "#6040C0" },
             },
             new PlanetBody
             {
-                Id = "frostfang", Name = "Frostfang", Position = new Vec3(98f, -8f, 44f),
+                Id = "frostfang", Name = "Frostfang", Position = new Vec3(206f, -8f, 40f),
                 Planet = new PlanetParams { Radius = 4.5f, SpinSpeed = 7f, AxialTilt = 20f, Primary = "#D0DCE8", Secondary = "#8AA8C8", Tertiary = "#F4F8FF", Pattern = PlanetPattern.Ice, PatternSeed = 17, Atmosphere = "#A0C8FF" },
             },
             new PlanetBody
             {
-                Id = "ashfall", Name = "Ashfall", Position = new Vec3(150f, 0f, 20f),
+                Id = "ashfall", Name = "Ashfall", Position = new Vec3(274f, 0f, 0f),
                 Planet = new PlanetParams { Radius = 6f, SpinSpeed = 12f, Primary = "#2E2422", Secondary = "#E05A10", Tertiary = "#5A4A44", Pattern = PlanetPattern.Lava, PatternSeed = 19, Atmosphere = "#C04010", Moons = [new MoonData { Radius = 0.6f, Distance = 9f, Speed = 26f, Colour = "#605048" }] },
             },
 
             // ---- Round 8 ----------------------------------------------------------------------------------
             new PlanetBody
             {
-                Id = "arborea", Name = "Arborea", Position = new Vec3(4f, 8f, 52f),
+                Id = "arborea", Name = "Arborea", Position = new Vec3(34f, 6f, 0f),
                 Planet = new PlanetParams { Radius = 5.5f, SpinSpeed = 9f, AxialTilt = 15f, Primary = "#1E5A24", Secondary = "#3E8A2E", Tertiary = "#8AC050", Pattern = PlanetPattern.Continents, PatternSeed = 23, Atmosphere = "#90E080" },
             },
             new NebulaBody
             {
-                Id = "aquas", Name = "Aquas Nebula", Position = new Vec3(70f, 8f, -24f),
+                Id = "aquas", Name = "Aquas Nebula", Position = new Vec3(138f, 8f, -30f),
                 Size = new Vec3(16f, 6f, 11f), ColourA = "#20A070", ColourB = "#106050", PuffCount = 24, Density = 0.6f, Seed = 8,
             },
             new ArmadaBody
             {
-                Id = "fangship", Name = "Fangship", Position = new Vec3(86f, 0f, 2f),
+                Id = "fangship", Name = "Fangship", Position = new Vec3(172f, 0f, 0f),
                 ShipCount = 1, Formation = ArmadaFormation.Cluster, Spread = 2f,
             },
             new PlanetBody
             {
-                Id = "terra-nova", Name = "Terra Nova", Position = new Vec3(104f, 4f, -30f),
+                Id = "terra-nova", Name = "Terra Nova", Position = new Vec3(206f, 4f, -40f),
                 Planet = new PlanetParams { Radius = 5f, SpinSpeed = 8f, AxialTilt = 18f, Primary = "#E8EEF4", Secondary = "#4A8A50", Tertiary = "#3A6AB0", Pattern = PlanetPattern.Continents, PatternSeed = 29, Atmosphere = "#C0E0FF" },
             },
             new PlanetBody
             {
-                Id = "lunar", Name = "Lunar", Position = new Vec3(126f, 8f, -8f),
+                Id = "lunar", Name = "Lunar", Position = new Vec3(240f, 8f, -24f),
                 Planet = new PlanetParams { Radius = 3.5f, SpinSpeed = 4f, Primary = "#A8A8A4", Secondary = "#7A7A76", Tertiary = "#C8C8C4", Pattern = PlanetPattern.Craters, PatternSeed = 31 },
             },
             new PlanetBody
             {
-                Id = "ignus", Name = "Ignus", Position = new Vec3(128f, -8f, 46f),
+                Id = "ignus", Name = "Ignus", Position = new Vec3(240f, -8f, 24f),
                 Planet = new PlanetParams { Radius = 5f, SpinSpeed = 15f, Primary = "#4A1A10", Secondary = "#FF4A10", Tertiary = "#FFC040", Pattern = PlanetPattern.Lava, PatternSeed = 37, Atmosphere = "#FF3010" },
             },
             new NebulaBody
             {
-                Id = "dark-space", Name = "Dark Space", Position = new Vec3(172f, 4f, 4f),
+                Id = "dark-space", Name = "Dark Space", Position = new Vec3(308f, 4f, 0f),
                 Size = new Vec3(15f, 6f, 10f), ColourA = "#14101E", ColourB = "#2A1A3A", PuffCount = 20, Density = 0.7f, Seed = 13,
             },
             new ArmadaBody
             {
-                Id = "fang-blockade", Name = "Fang Blockade", Position = new Vec3(194f, 0f, 22f),
+                Id = "fang-blockade", Name = "Fang Blockade", Position = new Vec3(342f, 0f, 0f),
                 ShipCount = 7, Formation = ArmadaFormation.Wedge, Spread = 4f,
             },
         ],

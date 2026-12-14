@@ -567,12 +567,12 @@ public sealed class CombatWorld
         foreach (Enemy enemy in _enemies)
         {
             if (!enemy.IsHittable || enemy.Radius <= 0f || !enemy.StopsShots ||
-                !Collision.SegmentVsSphere(from, to, enemy.Position, shotRadius + enemy.Radius))
+                !Collision.SegmentVsSphere(from, to, enemy.HitCentre, shotRadius + enemy.Radius))
             {
                 continue;
             }
 
-            float along = Vector3.Dot(enemy.Position - from, path) / lengthSquared;
+            float along = Vector3.Dot(enemy.HitCentre - from, path) / lengthSquared;
             if (!enemy.IsShielded)
             {
                 if (along < openAlong)
@@ -599,7 +599,7 @@ public sealed class CombatWorld
         foreach (Enemy enemy in _enemies)
         {
             if (enemy.IsHittable && enemy.Radius > 0f && enemy.StopsShots && !enemy.IsShielded &&
-                Collision.SegmentVsSphere(to, reach, enemy.Position, shotRadius + enemy.Radius))
+                Collision.SegmentVsSphere(to, reach, enemy.HitCentre, shotRadius + enemy.Radius))
             {
                 return null;
             }
@@ -615,7 +615,7 @@ public sealed class CombatWorld
         foreach (Enemy enemy in _enemies)
         {
             if (enemy != direct && enemy.IsActive && enemy.StopsShots &&
-                Vector3.Distance(enemy.Position, position) < ChargeSplashRadius + enemy.Radius)
+                Vector3.Distance(enemy.HitCentre, position) < ChargeSplashRadius + enemy.Radius)
             {
                 enemy.TakeDamage(splash);
             }

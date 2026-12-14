@@ -161,4 +161,21 @@ public class FangStationTests
         Assert.False(station.IsInside(new Vector3(0f, 0f, (FangStation.HubRadius + FangStation.RingRadius) / 2f)));
         Assert.False(station.IsInside(new Vector3(0f, 40f, FangStation.RingRadius)));
     }
+    [Fact]
+    public void NoMoreThanFourRivals_AreEverInTheAir()
+    {
+        DogfightWorld world = StationFight(new DogfightTuning { HoldFireSeconds = 0f });
+        Fight.ParkWingmates(world);
+        int most = 0;
+        for (int down = 1; down < FangStation.VentCount; down++)
+        {
+            world.KnockOutVent();
+            Fight.Run(world, 40f, default, default, () =>
+            {
+                most = Math.Max(most, world.RivalsFlying);
+            });
+        }
+
+        Assert.InRange(most, 1, DogfightWorld.MaxRivalsFlying);
+    }
 }

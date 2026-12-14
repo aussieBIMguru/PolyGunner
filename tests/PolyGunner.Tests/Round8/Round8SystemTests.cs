@@ -162,6 +162,42 @@ public class Round8FeedbackTests
     }
 
     [Fact]
+    public void TheCrabsClaw_IsHitAtThePincer_NotTheShoulder()
+    {
+        var bench = new Bench(untouchable: true);
+        var fight = new BossFight(LavaCrab.Id);
+        fight.Start(bench.World, bench.Ship);
+        bench.Run(6f, () => fight.Update(Bench.Step, bench.World, bench.Ship, squad: null));
+        var crab = (LavaCrab)fight.Boss!;
+        WeakPoint claw = crab.Claws[0]!;
+
+        // The pincer is drawn well up and out from the shoulder the claw pivots on: that's where shots meet it.
+        Assert.True(Vector3.Distance(claw.HitCentre, claw.Position) > 6f);
+        Assert.True(claw.HitCentre.Y > claw.Position.Y + 4f);
+    }
+
+    [Fact]
+    public void ThePhantom_LetsItsBlackHolesPass_BeforeTheNovaTakesAim()
+    {
+        var bench = new Bench(untouchable: true);
+        var fight = new BossFight(Phantom.Id);
+        fight.Start(bench.World, bench.Ship);
+        bool sawNova = false;
+        for (int i = 0; i < 60 * 90 && !sawNova; i++)
+        {
+            bench.Ship.Update(Bench.Step, FlightControls.None);
+            bench.World.Update(Bench.Step, bench.Ship, false);
+            fight.Update(Bench.Step, bench.World, bench.Ship, squad: null);
+            if (((Phantom)fight.Boss!).State == PhantomState.Nova)
+            {
+                sawNova = true;
+                Assert.DoesNotContain(bench.World.Enemies, e => e is BlackHole { IsActive: true });
+            }
+        }
+
+        Assert.True(sawNova);
+    }
+    [Fact]
     public void ThePhantomsNova_Fires_LightingUpTheDark_WithTheCoreOpenJustBeforeAndAfter()
     {
         var bench = new Bench(untouchable: true);
@@ -184,7 +220,7 @@ public class Round8FeedbackTests
             if (phantom.NovaGlow > 0.9f && fired < 0f)
             {
                 fired = time;
-                Assert.True(phantom.ScreenFlash > 0.3f);
+                Assert.True(phantom.ScreenFlash > 0.2f);
                 Assert.True(phantom.FogOverrideWeight < 0.5f);
             }
 
@@ -409,8 +445,8 @@ public class Round8BossTests
 
                 var shipVelocity = new Vector3(0f, 0f, bench.Ship.Speed);
                 Vector3 relative = enemy.Velocity - shipVelocity;
-                float time = Vector3.Distance(enemy.Position, muzzle) / tuning.LaserSpeed;
-                Vector3 aim = Vector3.Normalize(enemy.Position + (relative * time) - muzzle);
+                float time = Vector3.Distance(enemy.HitCentre, muzzle) / tuning.LaserSpeed;
+                Vector3 aim = Vector3.Normalize(enemy.HitCentre + (relative * time) - muzzle);
                 bench.World.Projectiles.Spawn(new Projectile
                 {
                     Kind = ProjectileKind.Laser,

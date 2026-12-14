@@ -163,7 +163,13 @@ public sealed class LavaCrab : BossEnemy
         for (int i = 0; i < 2; i++)
         {
             // Claw 0 is on the player's left (rail -x), which is the mesh's +x side.
-            var claw = new WeakPoint(EnemyKind.CrabClaw, ClawHealth, radius: 2.8f, look: i, explosionSize: 4f) { FollowsAttitude = false };
+            // Shots meet the pincer at the end of the arm (where the glow is), not the shoulder it pivots on.
+            float meshSide = i == 0 ? 1f : -1f;
+            var claw = new WeakPoint(EnemyKind.CrabClaw, ClawHealth, radius: 3.8f, look: i, explosionSize: 4f)
+            {
+                FollowsAttitude = false,
+                HitOffset = new Vector3(meshSide * 5.8f, 7.4f, -4f),
+            };
             claw.AttachTo(this, new Vector3(i == 0 ? -9f : 9f, 2f, -5f));
             _claws[i] = claw;
             context.Spawn(claw);

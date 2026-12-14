@@ -107,3 +107,7 @@ Judgement calls made while Gavin was away. Each entry: date, question, choice, w
 | 2026-12-14 | Fangship difficulty. | Turrets are gone: ten vents that don't shoot, 10 hits each. Drones 2 per wave every 30 s (max 4), tractor every 34 s. | "No turrets, just weak spots, vents." |
 | 2026-12-14 | Reactor strength. | 12 hits (was 40), and one shoot gate per station instead of two. | Gavin never killed one; the second gate also blocked shots at the reactor. |
 | 2026-12-14 | Galaxy map focus. | Positions spread 1.4×; the camera frames the current node and its route options (or the leg being flown), easing between; other routes and nodes very faint. | "Spread it out, zoom in on current pathways, focus on current options." |
+| 2026-12-14 | Crab claws unhittable. | Enemies get a `HitCentre`; a `WeakPoint.HitOffset` puts it where the part is drawn (the pincer), turning with it. | Hit spheres sat on the pivot, about 9 units from the pincer. |
+| 2026-12-14 | Fang station drone overload. | At most 4 rivals (aces plus drones) in the air; waiting aces get the next free slot ahead of drones. | Gavin's cap. |
+| 2026-12-14 | Phantom nova. | Works like the Fang Claw's warp beam (ring on your position, then a thin beam); the nova waits until all black holes have passed. | "Make it like the warp beam; don't overlap the two phases." |
+| 2026-12-14 | Galaxy map clutter. | Re-laid as tier columns 34 apart with branches fanned out in depth; spread 1.15. | Bodies overlapped in the organic layout. |
