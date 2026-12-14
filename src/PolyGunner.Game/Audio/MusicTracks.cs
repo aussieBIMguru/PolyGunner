@@ -179,6 +179,18 @@ public static class MusicTracks
     /// <summary>"Three Heads": the Hydra boss theme.</summary>
     public const string BossHydra = "boss-hydra";
 
+    /// <summary>"Canopy Crash": the Kongbot boss theme.</summary>
+    public const string BossKong = "boss-kong";
+
+    /// <summary>"Abyss": the deep-dark boss theme (the squid, the Phantom).</summary>
+    public const string BossAbyss = "boss-abyss";
+
+    /// <summary>"Colossus": the giant-machine boss theme (the Terraformer, the Combiner).</summary>
+    public const string BossColossus = "boss-colossus";
+
+    /// <summary>"Warlord": the Fang Claw boss theme (the campaign finale).</summary>
+    public const string BossFang = "boss-fang";
+
     /// <summary>"Dreadnought": the armada level track.</summary>
     public const string Armada = "armada";
 
@@ -210,6 +222,10 @@ public static class MusicTracks
             SilkTrapTrack(),
             IronTreadsTrack(),
             ThreeHeadsTrack(),
+            CanopyCrashTrack(),
+            AbyssTrack(),
+            ColossusTrack(),
+            WarlordTrack(),
         ];
         _presets = All.ToDictionary(t => t.Id, t => new Lazy<SfxPreset>(() => Build(t)), StringComparer.OrdinalIgnoreCase);
     }
@@ -246,6 +262,11 @@ public static class MusicTracks
         "astro-spider" => BossSpider,
         "ultra-tank" => BossTank,
         "hydra" => BossHydra,
+        "kongbot" => BossKong,
+        "squid" or "phantom" => BossAbyss,
+        "lava-crab" => BossHarvester,
+        "terraformer" or "combiner" => BossColossus,
+        "fang-claw" => BossFang,
         _ => null,
     };
 
@@ -977,6 +998,127 @@ public static class MusicTracks
             Stabs = [0, 6, 12],
             StabVolume = 0.06f,
             LeadDuty = 0.5f,
+            LeadVolume = 0.28f,
+        };
+    }
+
+    /// <summary>"Canopy Crash": 168 BPM in D minor, 8 bars. Galloping bass and taiko drums; Kongbot.</summary>
+    private static MusicTrack CanopyCrashTrack()
+    {
+        string[] dm = ["D3", "F3", "A3", "D4"];
+        string[] bb = ["D3", "F3", "Bb3", "D4"];
+        string[] c = ["C3", "E3", "G3", "C4"];
+        string[] a = ["C#3", "E3", "A3", "C#4"];
+        return new MusicTrack(
+            BossKong, "Canopy Crash", "168 BPM, D minor. Thumping and primal; the Kongbot boss.", 168f,
+            [("D2", dm), ("D2", dm), ("Bb1", bb), ("C2", c), ("D2", dm), ("D2", dm), ("Bb1", bb), ("A1", a)],
+            [
+                "D5:2 R:2 D5:2 F5:2 A5:4 G5:4",
+                "F5:2 E5:2 D5:4 A4:8",
+                "Bb4:2 D5:2 F5:2 Bb5:2 A5:4 F5:4",
+                "G5:4 E5:4 C5:8",
+                "D6:2 R:2 D6:2 C6:2 A5:4 F5:4",
+                "G5:2 A5:2 F5:2 E5:2 D5:8",
+                "Bb5:4 A5:2 G5:2 F5:4 D5:4",
+                "C#5:2 E5:2 A5:2 C#6:2 E6:4 A5:4",
+            ])
+        {
+            Bass = BassStyle.Gallop,
+            Drums = DrumStyle.Taiko,
+            Stabs = [0, 6, 10],
+            StabVolume = 0.05f,
+            LeadDuty = 0.25f,
+            LeadVolume = 0.28f,
+        };
+    }
+
+    /// <summary>"Abyss": 132 BPM in E minor, 8 bars. Droning bass, half-time drums, a slow pad; the squid and the Phantom.</summary>
+    private static MusicTrack AbyssTrack()
+    {
+        string[] em = ["E3", "G3", "B3", "E4"];
+        string[] c = ["E3", "G3", "C4", "E4"];
+        string[] am = ["C3", "E3", "A3", "C4"];
+        string[] b = ["D#3", "F#3", "B3", "D#4"];
+        return new MusicTrack(
+            BossAbyss, "Abyss", "132 BPM, E minor. Cold and looming; the squid and the Phantom.", 132f,
+            [("E2", em), ("E2", em), ("C2", c), ("B1", b), ("E2", em), ("E2", em), ("A1", am), ("B1", b)],
+            [
+                "E5:6 G5:2 B5:8",
+                "A5:4 G5:4 F#5:8",
+                "E5:4 G5:4 C6:6 B5:2",
+                "B5:8 D#5:8",
+                "E6:6 D6:2 B5:8",
+                "C6:4 B5:4 G5:8",
+                "A5:4 C6:4 E6:4 C6:4",
+                "B5:4 A5:2 F#5:2 D#5:8",
+            ])
+        {
+            Bass = BassStyle.Drone,
+            Drums = DrumStyle.Half,
+            ArpStep = 2,
+            ArpVolume = 0.07f,
+            PadVolume = 0.06f,
+            LeadDuty = 0.125f,
+            LeadVolume = 0.26f,
+        };
+    }
+
+    /// <summary>"Colossus": 160 BPM in G minor, 8 bars. Driving bass, machine drums; the Terraformer and the Combiner.</summary>
+    private static MusicTrack ColossusTrack()
+    {
+        string[] gm = ["G3", "Bb3", "D4", "G4"];
+        string[] eb = ["G3", "Bb3", "Eb4", "G4"];
+        string[] f = ["F3", "A3", "C4", "F4"];
+        string[] d = ["F#3", "A3", "D4", "F#4"];
+        return new MusicTrack(
+            BossColossus, "Colossus", "160 BPM, G minor. Huge and mechanical; the Terraformer and the Combiner.", 160f,
+            [("G1", gm), ("G1", gm), ("Eb2", eb), ("F2", f), ("G1", gm), ("G1", gm), ("Eb2", eb), ("D2", d)],
+            [
+                "G5:4 D5:4 G5:2 A5:2 Bb5:4",
+                "A5:2 G5:2 F5:4 D5:8",
+                "Eb5:4 G5:4 Bb5:4 Eb6:4",
+                "D6:4 C6:4 A5:8",
+                "G6:4 F6:2 D6:2 Bb5:4 G5:4",
+                "A5:2 Bb5:2 C6:2 D6:2 G5:8",
+                "Eb6:2 D6:2 C6:2 Bb5:2 C6:4 Eb6:4",
+                "D6:2 A5:2 F#5:2 A5:2 D6:8",
+            ])
+        {
+            Bass = BassStyle.Drive,
+            Drums = DrumStyle.Machine,
+            Stabs = [0, 4, 10],
+            StabVolume = 0.05f,
+            LeadDuty = 0.25f,
+            LeadVolume = 0.28f,
+        };
+    }
+
+    /// <summary>"Warlord": 182 BPM in F# minor, 8 bars. Hammering bass, surging drums and stabs; the Fang Claw and the finale.</summary>
+    private static MusicTrack WarlordTrack()
+    {
+        string[] fsm = ["F#3", "A3", "C#4", "F#4"];
+        string[] d = ["D3", "F#3", "A3", "D4"];
+        string[] e = ["E3", "G#3", "B3", "E4"];
+        string[] cs = ["C#3", "F3", "G#3", "C#4"];
+        return new MusicTrack(
+            BossFang, "Warlord", "182 BPM, F# minor. Furious and final; the Fang Claw.", 182f,
+            [("F#1", fsm), ("F#1", fsm), ("D2", d), ("E2", e), ("F#1", fsm), ("F#1", fsm), ("D2", d), ("C#2", cs)],
+            [
+                "F#5:2 F#5:2 A5:2 C#6:2 F#6:4 E6:4",
+                "C#6:2 A5:2 F#5:4 C#5:8",
+                "D6:2 F#6:2 A6:2 F#6:2 D6:4 A5:4",
+                "B5:2 G#5:2 E5:4 G#5:4 B5:4",
+                "F#6:3 E6:3 C#6:2 A5:4 C#6:4",
+                "F#6:4 G#6:2 A6:2 F#6:8",
+                "A6:2 F#6:2 D6:2 A5:2 B5:4 D6:4",
+                "C#6:2 F5:2 G#5:2 C#6:2 F6:4 G#6:4",
+            ])
+        {
+            Bass = BassStyle.Hammer,
+            Drums = DrumStyle.Surge,
+            Stabs = [0, 3, 6, 10],
+            StabVolume = 0.05f,
+            LeadDuty = 0.25f,
             LeadVolume = 0.28f,
         };
     }

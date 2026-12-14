@@ -378,6 +378,13 @@ public static class BossCatalog
         (AstroSpider.Id, "Astro Spider"),
         (UltraTank.Id, "Ultra Tank"),
         (Hydra.Id, "Hydra"),
+        (Kongbot.Id, "Kongbot"),
+        (Squid.Id, "Abyssal Squid"),
+        (LavaCrab.Id, "Magma Crab"),
+        (Phantom.Id, "The Phantom"),
+        (Terraformer.Id, "Terraformer"),
+        (Combiner.Id, "Combiner"),
+        (FangClaw.Id, "Fang Claw"),
     ];
 
     /// <summary>The enemy kind whose mesh stands for a boss in the editor.</summary>
@@ -390,6 +397,13 @@ public static class BossCatalog
         AstroSpider.Id => EnemyKind.AstroSpider,
         UltraTank.Id => EnemyKind.UltraTank,
         Hydra.Id => EnemyKind.Hydra,
+        Kongbot.Id => EnemyKind.Kongbot,
+        Squid.Id => EnemyKind.Squid,
+        LavaCrab.Id => EnemyKind.LavaCrab,
+        Phantom.Id => EnemyKind.Phantom,
+        Terraformer.Id => EnemyKind.Terraformer,
+        Combiner.Id => EnemyKind.Combiner,
+        FangClaw.Id => EnemyKind.FangClaw,
         _ => EnemyKind.BossCore,
     };
 

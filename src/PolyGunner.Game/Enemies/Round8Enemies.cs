@@ -32,7 +32,7 @@ public static class Round8Enemies
             EnemyKind.Derelict => new Derelict(position, seed),
             EnemyKind.Comet => new Comet(position with { Y = ground }, side),
             EnemyKind.FireRing => new FireRing(position),
-            EnemyKind.LavaWave => new LavaWave(position, side < 0f ? 0 : 1),
+            EnemyKind.LavaWave => new LavaWave(position with { Y = ground }, side < 0f ? -1 : 1),
             EnemyKind.Firebird => new Firebird(position, ground, phase: index * 0.9f),
             EnemyKind.LavaLeaper => new LavaLeaper(position, ground, side: ((index & 1) == 0 ? 1f : -1f) * side, delay: index * 0.6f),
             EnemyKind.Drone => new Drone(position, seed),
@@ -48,6 +48,11 @@ public static class Round8Enemies
 /// </summary>
 public sealed class CanopyLurker : Enemy
 {
+    private float _playerSpeed;
+
+    /// <inheritdoc />
+    public override Vector3 Heading => Velocity - new Vector3(0f, 0f, _playerSpeed);
+
     /// <summary>How close (ahead) the player gets before it bursts out.</summary>
     public const float EmergeAhead = 62f;
 
@@ -92,6 +97,7 @@ public sealed class CanopyLurker : Enemy
     /// <inheritdoc />
     protected override void Think(float deltaSeconds, EnemyContext context)
     {
+        _playerSpeed = context.PlayerSpeed;
         _stateTime += deltaSeconds;
         float ahead = context.AheadOfPlayer(Position);
         Frame = (int)(Age * 10f) & 1;
@@ -258,6 +264,11 @@ public sealed class JumpMine : Enemy
 /// <summary>A little fish-shaped ship swimming in a school: a sinuous weave toward you, the odd shot from its mouth.</summary>
 public sealed class FishShip : Enemy
 {
+    private float _playerSpeed;
+
+    /// <inheritdoc />
+    public override Vector3 Heading => Velocity - new Vector3(0f, 0f, _playerSpeed);
+
     private readonly float _phase;
     private readonly float _baseX;
     private readonly float _baseY;
@@ -282,6 +293,7 @@ public sealed class FishShip : Enemy
     /// <inheritdoc />
     protected override void Think(float deltaSeconds, EnemyContext context)
     {
+        _playerSpeed = context.PlayerSpeed;
         float t = Age + _phase;
         Frame = (int)(t * 8f) % 3;
         float ahead = context.AheadOfPlayer(Position);
@@ -355,6 +367,11 @@ public sealed class SpaceWhale : Enemy
 /// </summary>
 public sealed class SpaceShark : Enemy
 {
+    private float _playerSpeed;
+
+    /// <inheritdoc />
+    public override Vector3 Heading => Velocity - new Vector3(0f, 0f, _playerSpeed);
+
     /// <summary>Seconds it circles before charging.</summary>
     public const float LurkSeconds = 2.8f;
 
@@ -387,6 +404,7 @@ public sealed class SpaceShark : Enemy
     /// <inheritdoc />
     protected override void Think(float deltaSeconds, EnemyContext context)
     {
+        _playerSpeed = context.PlayerSpeed;
         float ahead = context.AheadOfPlayer(Position);
         if (!_charging)
         {
@@ -482,6 +500,11 @@ public sealed class Firebird : Enemy
 /// <summary>A ship that leaps from the lava: a ballistic arc across the path ahead, a fan of shots at the top, and back under.</summary>
 public sealed class LavaLeaper : Enemy
 {
+    private float _playerSpeed;
+
+    /// <inheritdoc />
+    public override Vector3 Heading => Velocity - new Vector3(0f, 0f, _playerSpeed);
+
     private const float Gravity = 22f;
     private readonly float _ground;
     private readonly float _side;
@@ -519,6 +542,7 @@ public sealed class LavaLeaper : Enemy
     /// <inheritdoc />
     protected override void Think(float deltaSeconds, EnemyContext context)
     {
+        _playerSpeed = context.PlayerSpeed;
         float ahead = context.AheadOfPlayer(Position);
         if (!_launched)
         {
@@ -559,6 +583,11 @@ public sealed class LavaLeaper : Enemy
 /// <summary>A small, quick Fang drone: swoops in from ahead, weaves, fires short bursts, and peels away.</summary>
 public sealed class Drone : Enemy
 {
+    private float _playerSpeed;
+
+    /// <inheritdoc />
+    public override Vector3 Heading => Velocity - new Vector3(0f, 0f, _playerSpeed);
+
     private readonly float _phase;
     private float _cooldown;
 
@@ -579,6 +608,7 @@ public sealed class Drone : Enemy
     /// <inheritdoc />
     protected override void Think(float deltaSeconds, EnemyContext context)
     {
+        _playerSpeed = context.PlayerSpeed;
         float t = Age + _phase;
         float ahead = context.AheadOfPlayer(Position);
         Frame = (int)(t * 10f) & 1;
