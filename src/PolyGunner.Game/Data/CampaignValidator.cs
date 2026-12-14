@@ -72,6 +72,11 @@ public static class CampaignValidator
             return;
         }
 
+        if (level.DogfightGoal != DogfightGoal.Aces)
+        {
+            Add(IssueSeverity.Warning, "dogfightGoal", "The dogfight goal only matters in a dogfight level.");
+        }
+
         // ---- Rail ------------------------------------------------------------------------------------
         if (level.Rail.ControlPoints.Count < 2)
         {
@@ -240,6 +245,8 @@ public static class CampaignValidator
             Add(IssueSeverity.Warning, "placements.checkpoints.preBoss", "A boss level should have a pre-boss ring to respawn at.");
         }
 
+        ValidateBossPilot(level, Add);
+        ValidateStations(level, Add);
         ValidateSurroundings(level, settings, Add);
 
         void CheckAt(float at, string path)
@@ -247,6 +254,88 @@ public static class CampaignValidator
             if (at < 0f || at > length)
             {
                 Add(IssueSeverity.Warning, path, $"At {at:0} is off the rail (0 to {length:0}).");
+            }
+        }
+    }
+
+    /// <summary>The boss's pilot: a known pilot, known cues, and lines short enough for the comms window.</summary>
+    private static void ValidateBossPilot(LevelFile level, Action<IssueSeverity, string, string> add)
+    {
+        if (level.BossPilot is not { } data)
+        {
+            return;
+        }
+
+        if (!BossCatalog.HasBoss(level.Boss))
+        {
+            add(IssueSeverity.Warning, "bossPilot", "This level has no boss, so its boss pilot never speaks.");
+        }
+
+        if (data.Pilot is { Length: > 0 } pilot && pilot != BossPilots.None && !BossPilots.IsKnown(pilot))
+        {
+            add(IssueSeverity.Error, "bossPilot.pilot", $"Unknown boss pilot '{pilot}'.");
+        }
+
+        foreach ((string cue, List<string> lines) in data.Lines)
+        {
+            if (!Enum.TryParse(cue, out BossPilotCue _))
+            {
+                add(IssueSeverity.Warning, $"bossPilot.lines.{cue}", $"'{cue}' isn't a pilot cue; those lines are never said.");
+            }
+
+            for (int i = 0; i < lines.Count; i++)
+            {
+                if (lines[i].Length > CrewLines.MaxLength)
+                {
+                    add(IssueSeverity.Error, $"bossPilot.lines.{cue}[{i}]", $"Line is {lines[i].Length} characters; the most is {CrewLines.MaxLength}.");
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Stations: their tunnels are built section by section along the rail, so the rail should run nearly straight
+    /// through them, and they should end before the goal.
+    /// </summary>
+    private static void ValidateStations(LevelFile level, Action<IssueSeverity, string, string> add)
+    {
+        List<PropPlacement> props = level.Placements.Props;
+        if (!props.Any(p => p.Kind == PropPlacementKind.Station))
+        {
+            return;
+        }
+
+        var rail = new RailPath([.. level.Rail.ControlPoints.Select(p => p.ToVector3())]);
+        for (int i = 0; i < props.Count; i++)
+        {
+            if (props[i].Kind != PropPlacementKind.Station)
+            {
+                continue;
+            }
+
+            string path = $"placements.props[{i}]";
+            (float start, _, float end) = LevelBuilder.StationSpan(props[i], rail);
+            if (end > level.Placements.Checkpoints.Goal)
+            {
+                add(IssueSeverity.Warning, path, "The station runs past the goal; the boss fight will start inside it.");
+            }
+
+            float bend = 0f;
+            System.Numerics.Vector3 entrance = rail.Evaluate(start).Forward;
+            for (float d = start + 20f; d <= end; d += 20f)
+            {
+                float cosine = Math.Clamp(System.Numerics.Vector3.Dot(rail.Evaluate(d).Forward, entrance), -1f, 1f);
+                bend = MathF.Max(bend, MathF.Acos(cosine));
+            }
+
+            if (bend > 15f * MathF.PI / 180f)
+            {
+                add(IssueSeverity.Warning, path, $"The rail bends {bend * 180f / MathF.PI:0} degrees inside this station; its walls will kink. Straighten the rail here.");
+            }
+
+            if (level.Placements.Tails.Any(t => t.At >= start - 50f && t.At <= end))
+            {
+                add(IssueSeverity.Warning, path, "Tail chasers spawn inside this station; nothing should chase you through a tunnel.");
             }
         }
     }
@@ -278,6 +367,31 @@ public static class CampaignValidator
         if (env.Backdrop.Count > EnvironmentData.MaxBackdrop)
         {
             Add(IssueSeverity.Error, "environment.backdrop", $"At most {EnvironmentData.MaxBackdrop} backdrop items.");
+        }
+
+        for (int i = 0; i < env.FogZones.Count; i++)
+        {
+            FogZone zone = env.FogZones[i];
+            string path = $"environment.fogZones[{i}]";
+            if (zone.Length <= 0f)
+            {
+                Add(IssueSeverity.Error, path, "A fog zone needs a length above zero.");
+            }
+
+            if (zone.Visibility < FogZone.MinVisibility)
+            {
+                Add(IssueSeverity.Warning, path, $"Visibility under {FogZone.MinVisibility:0} is raised to it in play.");
+            }
+
+            if (zone.Darken is < 0f or > 1f)
+            {
+                Add(IssueSeverity.Error, path, "Darken runs from 0 to 1.");
+            }
+
+            if (!HexColour.TryParse(zone.Colour, out _))
+            {
+                Add(IssueSeverity.Error, path, $"'{zone.Colour}' isn't a #RRGGBB colour.");
+            }
         }
 
         if (!Audio.MusicTracks.IsKnown(env.Music))

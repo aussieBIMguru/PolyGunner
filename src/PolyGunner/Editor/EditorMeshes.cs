@@ -57,6 +57,8 @@ internal sealed class EditorMeshes : IDisposable
         _props[PropPlacementKind.ShootGate] = Upload(EnemyMeshes.GateFrame(0f, cycling: false));
         _props[PropPlacementKind.CycleGate] = Upload(EnemyMeshes.GateFrame(0f, cycling: true));
         _props[PropPlacementKind.LavaPlume] = Upload(EnemyMeshes.LavaColumn(0));
+        _props[PropPlacementKind.TallTree] = Upload(Round8PropMeshes.TallTree(41));
+        _props[PropPlacementKind.Station] = Upload(Round8PropMeshes.StationSection(alarm: false));
         foreach (ShutterArrow arrow in Enum.GetValues<ShutterArrow>())
         {
             _shutters[arrow] = Upload(EnemyMeshes.ShutterFrame(arrow, 0f));

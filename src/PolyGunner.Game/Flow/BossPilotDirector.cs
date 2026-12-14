@@ -105,13 +105,11 @@ public sealed class BossPilotDirector
             return;
         }
 
-        if (health <= _hurtMark - HurtStep)
+        // The mark only moves once the growl is actually said, so a hit inside the cooldown is answered after it.
+        if (health <= _hurtMark - HurtStep && Say(comms, pilot, BossPilotCue.Hurt, CommsPriority.Reaction))
         {
             _hurtMark = health;
-            if (Say(comms, pilot, BossPilotCue.Hurt, CommsPriority.Reaction))
-            {
-                return;
-            }
+            return;
         }
 
         if (playerHitByBoss && Say(comms, pilot, BossPilotCue.Struck, CommsPriority.Banter))

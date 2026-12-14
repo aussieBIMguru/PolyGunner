@@ -355,6 +355,14 @@ internal sealed class LevelViewport : IDisposable
         }
 
         Vector3 position = PropBase(prop, hasGround);
+        if (prop.Kind == PropPlacementKind.Station)
+        {
+            // One long tunnel from the entrance (its sections follow the rail in the game), centred on the opening.
+            size.Z = MathF.Max(LevelBuilder.StationSection * 3f, size.Z);
+            position.X += size.Z * 0.5f;
+            position.Y = prop.Y + Placements.MidBoxY; // box-centred, like the game's sections
+        }
+
         return Matrix4x4.CreateScale(size) * Matrix4x4.CreateRotationY(prop.Yaw * MathF.PI / 180f) * StraightView.FacingAlongRail * Matrix4x4.CreateTranslation(position);
     }
 
