@@ -1,8 +1,120 @@
 # PolyGunner: Handover
 
-*Updated 5 Dec 2026 (Round 7 below); first written after Round 4 ("the Game Maker", `docs/EDITOR_BRIEF.md`). Read it with `docs/BRIEF.md` (the game's
+*Updated 14 Dec 2026 (Round 8 below); first written after Round 4 ("the Game Maker", `docs/EDITOR_BRIEF.md`). Read it with `docs/BRIEF.md` (the game's
 design), `docs/EDITOR_BRIEF.md` (the editor's) and `docs/DECISIONS.md` (every judgement call made while you were away).
 `docs/R4_PROGRESS.md` is the phase-by-phase log.*
+
+## Round 8: eight new levels, seven bosses with pilots, fog, the Fangship, the Fang Blockade finale (14 Dec 2026, done while Gavin was away)
+
+`dotnet build` 0 warnings, **656/656 tests**. Smoke runs done (you OK'd launching and screenshots this round); see "Seen on
+screen". Every number is a first guess. Committed locally on `develop` in phases (`c119df5` … the docs commit), not pushed.
+
+**Your answers to the brief's questions** (all the recommended option):
+1. The new levels expand the galaxy graph (nothing replaced): 17 nodes.
+2. Kragg flies the Fang Claw in the Fang Blockade, which is now the finale.
+3. Boss pilots are optional and data-driven: Kong, the Fangs and Kragg have one now; any boss can be given one in JSON or the editor.
+4. Fog is per rail stretch (fog zones) and blends in and out.
+5. The Fangship is a dogfight round a station.
+6. The Fang Blockade flies into stations, shoots the reactor and escapes.
+7. Lunar's Combiner fights as five parts, then merges into a giant.
+
+**Galaxy** (`DefaultCampaign.cs`, `DefaultCampaignRound8.cs`):
+- Test Range → Cinder / Veil / **Arborea** → Ironhold → Fang → Tidecrest / **Aquas Nebula** → **Fangship**.
+- Fangship → Neon Rain / Frostfang / **Terra Nova** → **Lunar** / **Ignus** → Ashfall.
+- Ashfall → **Dark Space** → **Fang Blockade** (the last stop; Ashfall's lead line now points at Kragg's flagship).
+
+**Systems** (`Data/FogZone.cs`, `Enemies/Round8Hazards.cs`, `Crew/BossPilots.cs`, `Flow/BossPilotDirector.cs`):
+- **Fog zones** (`environment.fogZones`): `at`, `length`, `ramp`, `colour`, `visibility`, `darken`. Inside one, everything fades into the colour by `visibility` units, in the level's hard bands. Bosses can bring their own fog (`BossEnemy.FogOverride`): the squid's murk and ink, the Phantom's dark.
+- **Telegraphs:** a blinking outline slides in from ahead, then fills and strikes. They're shared by thrown trees, nautiloids, tentacles, lava waves and beams. Shots pass through.
+- **Black holes:** they pull the ship in, and touching the horizon hurts and throws you out. They can't be destroyed.
+- **Boss pilots** (`bossPilot`: `pilot`, `lines` per cue): they announce, taunt, react to landing hits, growl as health falls, call phase changes and give dying words.
+  - Default pilots: Kongbot → Kong, Terraformer → Talon, Combiner → Gnash, Lava Crab → Krunch, Phantom → Vex, Fang Claw → Kragg.
+  - The squid has no pilot.
+  - A level can choose another pilot, Nobody, or override any line.
+
+**New enemies and hazards** (`Enemies/Round8Enemies.cs`):
+
+| Kind | Level |
+|---|---|
+| Canopy lurker, jump mine | Arborea |
+| Fish ship, space whale (harmless, eats shots), space shark | Aquas Nebula |
+| Comets | Lunar |
+| Fire rings, lava waves, firebirds, lava leapers | Ignus |
+| Black holes, derelicts | Dark Space |
+| Station reactors and drones | Fang Blockade |
+
+**Bosses** (one class each in `Enemies/`):
+
+| Boss | Level | How it plays |
+|---|---|---|
+| **Kongbot** | Arborea | Leaps about the treetops, fires its fists, hurls trees along telegraphed lines, then opens its two shoulder launchers (the weak points). Losing one restarts its round; the second time, finish it. |
+| **Abyssal Squid** | Aquas Nebula | Nautiloids strike the four screen quarters in turn, then its eye opens. Tentacle lashes along marked lines (shoot a tentacle to sever it), ink that thickens the murk, and fish ship schools. |
+| **Terraformer** | Terra Nova | A ring round a core that reshapes the world four times (ice, magma, ocean, grassland), each with its own attacks. The core opens after each round. |
+| **Combiner** | Lunar | Legs, then arms, then torso fight in waves. Beaten parts drift back dark; when all five are down they lock into a giant whose shoulder and hip joints open in pairs. |
+| **Magma Crab** | Ignus | Half sunk in lava. One claw lashes its half of the screen while the other is raised and open. Then the head comes up after each spout. Lava waves throughout. |
+| **Phantom** | Dark Space | Invisible except where shots light it up. Opens black holes and charges a nova laser; its core glows while charging, and the core moves each quarter. |
+| **Fang Claw** | Fang Blockade | Kragg's flagship turns each face in turn. Nose: three turrets open while firing. Broadside: two launchers and drones. Stern: a half-screen warp beam with the drive core open. |
+
+**The Fangship** (`Dogfight/FangStation.cs`; level `dogfightGoal: Station`): a dogfight round a spinning station (hub plus ring).
+- **Health:** its 10 guns are its health bar; each one fired upon goes down after 12 hits.
+- **Aces:** they start aboard and launch from the bay as guns fall (after 2, 4, 6 and 8).
+- **Drones:** waves of 3 every 25 s, at most 6 flying.
+- **Tractor beam:** every 30 s it charges for 1.6 s, then locks on and reels you in.
+  - **BOOST AWAY!** shows a 1.2 s grace bar. Boost inside it and you break free.
+  - If you don't, you're slammed into the hull for 30 damage.
+- **Win:** destroy the last gun.
+- **Hull:** bumping it hurts like the ground and bounces you off, up or down out of the ring's plane.
+
+**The Fang Blockade:**
+- A straight rail with three enclosed stations (`Station` prop) at 14%, 43% and 70%.
+- In each station, a reactor's spinning cage throws plasma rings. Kill the core and the station starts to blow, so get out down the escape run.
+- If you reach the reactor while it's still standing, you ram it: it blows and takes a big bite out of your shield.
+- No tail chasers inside stations. Armada and derelict zones between them.
+
+**Editor:**
+- In Dogfight mode the Inspector has a **Dogfight goal** setting.
+- The boss section has a **Pilot** combo (the boss's own / Nobody / any pilot) and per-cue line overrides.
+- A **Fog zones** header lets you add, edit and remove zones.
+- Tall trees and stations have meshes in the viewport.
+
+**Validator:**
+- Errors: unknown pilot, pilot line over 90 characters, bad fog numbers.
+- Warnings: unknown cue, dogfight goal on a non-dogfight level, a station past the goal, a station on a rail bending more than 15°, tail chasers inside a station.
+
+**Smoke-run fixes:**
+- The squid and the Phantom were hidden inside their own fog (they sit 70–80 ahead, but their fog shut out everything past 50–78). Their fog now reaches 100–130, and the level fog zones were thinned to 80–100 to match.
+- Terra Nova's snow fog is a greyer white so the HUD stays readable.
+- The **SHIELD LOW** warning now drops below a boss bar instead of printing over the boss's name (this affected every boss).
+- Flying into the Fangship's hull now glances you off. It used to ping-pong you between the hub and the ring until you died.
+- The tractor beam is half as wide.
+- The tractor lock no longer triggers a misleading "bandit on your six" call.
+
+**Seen on screen** (`docs/screenshots/r8/`):
+- Arborea's canopy and tall trees; Kongbot landing and throwing a tree, with Kong on the radio.
+- The squid with its eye open and the nautiloid quarter telegraphs.
+- The Fangship with the beam locked, BOOST AWAY! and drones launching.
+- The Terraformer in its ice world with Talon.
+- Lunar's surface; the Combiner's legs, with Gnash.
+- Ignus's lava; the Magma Crab with a claw open, with Krunch.
+- Dark Space; the Phantom lit up, with Vex.
+- The Blockade: a station tunnel, the reactor core, the reactor blowing.
+- The Fang Claw, with Kragg.
+
+**Not seen:**
+- A boss beaten by hand (the tests do that for all seven).
+- The Combiner merging.
+- The Terraformer's later worlds.
+- An escape run all the way out.
+- The Fangship's aces launching.
+- The new boss themes being heard.
+
+**Assumptions to check:**
+- All the numbers.
+- Fog thickness: it's easy to make fog that hides what you need to see.
+- Whether the Phantom is too hard to find.
+- How much the reactor ram hurts.
+- The tractor beam's 1.2 s grace window.
+- The Fang Claw looks small at its fighting distance.
 
 ## After Round 7: rebalancing, the hangar scramble, three tense tracks, the bioweapon finale (5 Dec 2026)
 

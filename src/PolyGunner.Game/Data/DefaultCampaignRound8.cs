@@ -197,8 +197,8 @@ public static partial class DefaultCampaign
             W8(EnemyKind.Kamikaze, At(g, 0.84f), 3, -7f, 0f, 7f, 2f, 130f, 15f),
             W8(EnemyKind.StealthShip, At(g, 0.88f), 2, -6f, 2f, 12f, 0f, 140f, 10f),
         ]);
-        level.Environment.FogZones.Add(Fog(g, 0.14f, 0.14f, "#DCE4EC", 90f));
-        level.Environment.FogZones.Add(Fog(g, 0.56f, 0.18f, "#E4EAF0", 80f));
+        level.Environment.FogZones.Add(Fog(g, 0.14f, 0.14f, "#A8B8C8", 90f));
+        level.Environment.FogZones.Add(Fog(g, 0.56f, 0.18f, "#B0BECC", 80f));
         level.Briefing.Lines =
         [
             new BriefingLine { Speaker = "Hale", Text = "Terra Nova was meant to be our next colony. The Fangs got there first.", Hold = 2.5f },

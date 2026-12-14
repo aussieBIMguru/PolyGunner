@@ -51,7 +51,7 @@
         "at": 860,
         "length": 860,
         "ramp": 90,
-        "colour": "#DCE4EC",
+        "colour": "#A8B8C8",
         "visibility": 90,
         "darken": 0
       },
@@ -59,7 +59,7 @@
         "at": 3440,
         "length": 1110,
         "ramp": 90,
-        "colour": "#E4EAF0",
+        "colour": "#B0BECC",
         "visibility": 80,
         "darken": 0
       }
