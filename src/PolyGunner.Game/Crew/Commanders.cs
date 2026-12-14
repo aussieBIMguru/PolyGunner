@@ -53,7 +53,7 @@ public static class Commanders
     public static BriefingSpeaker Hale { get; } = new("Hale", "ADMIRAL HALE", Sfx.VoiceHale, 24f, 3, 0.85f, 1.1f,
         Portraits.Hale, new Vector4(1f, 0.82f, 0.35f, 1f), true);
 
-    /// <summary>Warlord Kragg: a cybernetic crocodile, the villain. Breaks in with taunts and threats.</summary>
+    /// <summary>Warlord Kragg: a cybernetic komodo dragon, the villain. Breaks in with taunts and threats.</summary>
     public static BriefingSpeaker Kragg { get; } = new("Kragg", "WARLORD KRAGG", Sfx.VoiceKragg, 20f, 3, 0.8f, 1.05f,
         Portraits.Kragg, new Vector4(1f, 0.3f, 0.3f, 1f), true);
 

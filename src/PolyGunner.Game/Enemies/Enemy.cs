@@ -275,16 +275,16 @@ public enum EnemyKind
 
     // ---- Round 8 bosses and their pieces ------------------------------------------------------------
 
-    /// <summary>The Kongbot: a gorilla mech piloted by Kong.</summary>
-    Kongbot,
+    /// <summary>The Silverback: a gorilla mech piloted by Gorrak.</summary>
+    Silverback,
 
-    /// <summary>One of the Kongbot's rocket fists.</summary>
-    KongFist,
+    /// <summary>One of the Silverback's rocket fists.</summary>
+    SilverbackFist,
 
-    /// <summary>One of the Kongbot's shoulder missile launchers (its weak points).</summary>
-    KongLauncher,
+    /// <summary>One of the Silverback's shoulder missile launchers (its weak points).</summary>
+    SilverbackLauncher,
 
-    /// <summary>The robot squid of the Aquas Nebula.</summary>
+    /// <summary>The robot squid of the Brine Nebula.</summary>
     Squid,
 
     /// <summary>One of the squid's tentacles (a sweeping hazard).</summary>

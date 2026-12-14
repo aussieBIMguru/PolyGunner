@@ -451,19 +451,19 @@ public sealed class CombatWorld
     private void FireLasers(PlayerShip ship, Vector3 player)
     {
         LaserTier tier = ship.LaserTier;
-        bool hyper = tier == LaserTier.Hyper;
+        bool plasma = tier == LaserTier.Plasma;
         Vector3 velocity = (AimDirection(ship) * Tuning.LaserSpeed) + new Vector3(0f, 0f, ship.Speed);
         Vector3 muzzle = player + new Vector3(0f, 0f, Tuning.MuzzleForward);
 
         var bolt = new Projectile
         {
-            Kind = hyper ? ProjectileKind.HyperLaser : ProjectileKind.Laser,
+            Kind = plasma ? ProjectileKind.PlasmaLaser : ProjectileKind.Laser,
             Owner = ProjectileOwner.Player,
             Velocity = velocity,
-            Radius = hyper ? Tuning.HyperRadius : Tuning.LaserRadius,
+            Radius = plasma ? Tuning.PlasmaLaserRadius : Tuning.LaserRadius,
             Damage = tier switch
             {
-                LaserTier.Hyper => Tuning.HyperDamage,
+                LaserTier.Plasma => Tuning.PlasmaLaserDamage,
                 LaserTier.Twin => Tuning.TwinDamage,
                 _ => Tuning.LaserDamage,
             },
@@ -485,7 +485,7 @@ public sealed class CombatWorld
         Vector3 wing = new Vector3(MathF.Cos(roll), MathF.Sin(roll), 0f) * Tuning.WingGunSpacing;
         Projectiles.Spawn(bolt with { Position = muzzle - wing });
         Projectiles.Spawn(bolt with { Position = muzzle + wing });
-        Sounds.Play(hyper ? Sfx.LaserHyper : Sfx.LaserTwin);
+        Sounds.Play(plasma ? Sfx.LaserPlasma : Sfx.LaserTwin);
     }
 
     // ---- Collisions ---------------------------------------------------------------------------
@@ -807,7 +807,7 @@ public sealed class CombatWorld
                 PickupKind? drop = byPlayer ? ChooseDrop(enemy, fullShootDown) : null;
                 if (drop is { } kind)
                 {
-                    if (kind == PickupKind.LaserUpgrade && ship.LaserTier == LaserTier.Hyper)
+                    if (kind == PickupKind.LaserUpgrade && ship.LaserTier == LaserTier.Plasma)
                     {
                         kind = PickupKind.LargeShield;
                     }
@@ -892,7 +892,7 @@ public sealed class CombatWorld
                 if (ship.LaserTier != before)
                 {
                     // The ship's computer announces the new guns.
-                    Sounds.Play(ship.LaserTier == LaserTier.Hyper ? Sfx.VoiceHyperLasers : Sfx.VoiceTwinLasers);
+                    Sounds.Play(ship.LaserTier == LaserTier.Plasma ? Sfx.VoicePlasmaLasers : Sfx.VoiceTwinLasers);
                 }
 
                 break;

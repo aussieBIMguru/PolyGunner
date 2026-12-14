@@ -1,4 +1,4 @@
-﻿// PolyGunner ship-computer voice processor (file-based .NET 10 app, no dependencies).
+// PolyGunner ship-computer voice processor (file-based .NET 10 app, no dependencies).
 //
 // Turns plain Windows TTS speech into a gritty 90s-arcade robot announcer:
 //   channel vocoder (speech modulates a buzzy saw/pulse carrier at a fixed pitch)
@@ -16,7 +16,7 @@ using System.Text;
 
 const int Fs = 22050;
 
-string[] names = ["twin-lasers", "hyper-lasers", "critical-damage", "checkpoint", "boss-approaching"];
+string[] names = ["twin-lasers", "plasma-lasers", "critical-damage", "checkpoint", "boss-approaching"];
 
 if (args.Length < 2)
 {

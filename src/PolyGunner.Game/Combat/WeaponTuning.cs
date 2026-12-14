@@ -18,7 +18,7 @@ public sealed record WeaponTuning
 
     public float LaserRadius { get; init; } = 0.45f;
 
-    public float HyperRadius { get; init; } = 0.7f;
+    public float PlasmaLaserRadius { get; init; } = 0.7f;
 
     /// <summary>Damage per bolt from the single laser.</summary>
     public float LaserDamage { get; init; } = 1f;
@@ -26,8 +26,8 @@ public sealed record WeaponTuning
     /// <summary>Damage per bolt from the twin laser: two bolts a shot, so 1.5x a single shot (part points carry over between hits).</summary>
     public float TwinDamage { get; init; } = 0.75f;
 
-    /// <summary>Damage per bolt from the hyper laser: two bolts a shot, so 2x a single shot.</summary>
-    public float HyperDamage { get; init; } = 1f;
+    /// <summary>Damage per bolt from the plasma laser: two bolts a shot, so 2x a single shot.</summary>
+    public float PlasmaLaserDamage { get; init; } = 1f;
 
     /// <summary>How far out from the centre line the wingtip guns sit.</summary>
     public float WingGunSpacing { get; init; } = 1.3f;

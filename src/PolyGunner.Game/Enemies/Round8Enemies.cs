@@ -7,7 +7,7 @@ namespace PolyGunner.Game.Enemies;
 
 /// <summary>
 /// Builds the Round 8 enemies and hazards from a wave: canopy lurkers (Arborea), jump mines (Lunar), fish ships, the whale
-/// and the shark (Aquas), black holes and derelicts (Dark Space), comets (Lunar), fire rings, lava waves, firebirds and
+/// and the shark (Brine), black holes and derelicts (Dark Space), comets (Lunar), fire rings, lava waves, firebirds and
 /// lava leapers (Ignus), drones and station reactors (the Fang Blockade).
 /// </summary>
 public static class Round8Enemies

@@ -101,7 +101,7 @@ public sealed class BossFight
         AstroSpider.Id => new AstroSpider(playerPosition),
         UltraTank.Id => new UltraTank(playerPosition),
         Hydra.Id => new Hydra(playerPosition),
-        Kongbot.Id => new Kongbot(playerPosition),
+        Silverback.Id => new Silverback(playerPosition),
         Squid.Id => new Squid(playerPosition),
         LavaCrab.Id => new LavaCrab(playerPosition),
         Phantom.Id => new Phantom(playerPosition),

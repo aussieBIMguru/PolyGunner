@@ -302,8 +302,8 @@
       "puffCount": 24,
       "density": 0.6,
       "seed": 8,
-      "id": "aquas",
-      "name": "Aquas Nebula",
+      "id": "brine",
+      "name": "Brine Nebula",
       "position": {
         "x": 158.7,
         "y": 9.2,
@@ -545,10 +545,10 @@
       }
     },
     {
-      "id": "node-aquas",
-      "bodyId": "aquas",
+      "id": "node-brine",
+      "bodyId": "brine",
       "position": null,
-      "levelId": "aquas-nebula",
+      "levelId": "brine-nebula",
       "iconOffset": {
         "x": 0,
         "y": 3,
@@ -657,14 +657,14 @@
     },
     {
       "fromNodeId": "node-fang",
-      "toNodeId": "node-aquas"
+      "toNodeId": "node-brine"
     },
     {
       "fromNodeId": "node-tidecrest",
       "toNodeId": "node-fangship"
     },
     {
-      "fromNodeId": "node-aquas",
+      "fromNodeId": "node-brine",
       "toNodeId": "node-fangship"
     },
     {

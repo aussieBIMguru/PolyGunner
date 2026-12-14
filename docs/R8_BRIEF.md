@@ -9,8 +9,8 @@ plan; `docs/HANDOVER.md` records what was actually built.*
 |---|---|
 | Where do the new levels go? | **Expand the graph.** All nine existing levels stay; the eight new ones become new nodes and branches. |
 | Who is the "big bad"? | **Warlord Kragg** himself, piloting the **Fang Claw** at the end of **Fang Blockade**, the new campaign finale. |
-| Which bosses get pilots? | **Optional, data-driven.** A pilot is a data block any boss can carry. Kong (Kongbot), Kragg (Fang Claw) and the Fang aces (Fangship) ship with one; others can be given one in JSON or the editor. |
-| How do fog zones work? | **Rail-segment zones** that blend in and out, using the existing banded distance fade (the Super FX look). |
+| Which bosses get pilots? | **Optional, data-driven.** A pilot is a data block any boss can carry. Gorrak (Silverback), Kragg (Fang Claw) and the Fang aces (Fangship) ship with one; others can be given one in JSON or the editor. |
+| How do fog zones work? | **Rail-segment zones** that blend in and out, using the existing banded distance fade (the retro look). |
 | How is Fangship built? | **Dogfight mode plus a station** in the middle of the arena. Turrets make up its health bar; aces and drones join in waves; a tractor beam you boost away from. |
 | Fang Blockade reactors | **Shoot the core, then an escape run.** If you don't kill it, you ram it at the end of the room and take a heavy hit. |
 | Lunar's combiner | **5 parts, then a merge.** Legs, then arms, then torso. Each beaten part is disabled; once all are down they form the giant robot, whose weak points are its joints. |
@@ -23,7 +23,7 @@ Test Range
   -> Cinder Reach | Veil Nebula | ARBOREA
   -> Ironhold Belt
   -> Fang Ambush
-  -> Tidecrest Sea | AQUAS NEBULA
+  -> Tidecrest Sea | BRINE NEBULA
   -> FANGSHIP                  (dogfight + station)
   -> Neon Rain | Frostfang Moon | TERRA NOVA
   -> LUNAR | IGNUS
@@ -32,7 +32,7 @@ Test Range
   -> FANG BLOCKADE             (finale: Kragg in the Fang Claw)
 ```
 
-Map bodies: Arborea (jungle planet), Aquas (green nebula), Fangship (armada body), Terra Nova (ice planet), Lunar
+Map bodies: Arborea (jungle planet), Brine (green nebula), Fangship (armada body), Terra Nova (ice planet), Lunar
 (Selene, a cratered moon), Ignus (lava planet), Dark Space (a black nebula), Fang Blockade (reuses the unused "Kragg's
 Armada" body). The bodies for Neon, Frostfang and Ashfall move east to make room.
 
@@ -44,7 +44,7 @@ Armada" body). The bodies for Neon, Frostfang and Ashfall move east to make room
 
 - **Data:** `LevelFile.bossPilot` is optional:
   ```json
-  "bossPilot": { "pilot": "Kong", "lines": { "Intro": ["..."], "Taunt": [...], "Hurt": [...], "Struck": [...], "Phase": [...], "Defeat": [...] } }
+  "bossPilot": { "pilot": "Gorrak", "lines": { "Intro": ["..."], "Taunt": [...], "Hurt": [...], "Struck": [...], "Phase": [...], "Defeat": [...] } }
   ```
   - `null` means use the boss's built-in pilot (`BossPilots.DefaultFor(bossId)`), if it has one.
   - `pilot: "none"` silences it.
@@ -58,12 +58,12 @@ Armada" body). The bodies for Neon, Frostfang and Ashfall move east to make room
   - The fight's own WARNING banners still show.
 - **Speakers:**
   - New pilot profiles that aren't selectable for the squad:
-    - Kong: a silverback gorilla, voiced by a deep Brock-style voice.
-    - Kragg: the existing crocodile portrait and voice.
+    - Gorrak: a silverback gorilla, voiced by a deep Brock-style voice.
+    - Kragg: the existing komodo dragon portrait and voice.
   - `Roster.Profile` knows them, so the comms window shows them on the hostile red window.
 - **Runtime:** a pure `BossPilotDirector` watches `BossFight` (started, health, callouts, player hits, defeat) and
   says lines on the squad's comms channel, with a cooldown.
-- **Editor:** the Level tab's Boss section gets a "Pilot" combo (Default / None / Kong / Kragg / Vex...) and a text
+- **Editor:** the Level tab's Boss section gets a "Pilot" combo (Default / None / Gorrak / Kragg / Vex...) and a text
   box per cue.
 - **Validator:** warns about an unknown pilot id and errors on a line over 90 characters.
 - **Fang aces** in Fangship use the existing `AceLines` plus new cues for joining the fight.
@@ -88,7 +88,7 @@ A shared hazard. It warns first (a blinking glow outline), then strikes.
   `Disc` (a comet's landing spot) and `Ring`.
 - **Strike:** it deals contact damage while active if the player is inside the shape at the strike depth.
 - **Used by:**
-  - Kong's tree throw
+  - Gorrak's tree throw
   - Nautiloid quadrant strikes
   - Lunar comets and lava waves
   - Phantom's nova laser (a disc in the middle of the screen)
@@ -139,7 +139,7 @@ Every level:
 - reuses existing music tracks unless it says otherwise
 - ends with its boss's own theme from the existing set
 
-### L1 Arborea: over the jungle canopy, the **Kongbot**
+### L1 Arborea: over the jungle canopy, the **Silverback**
 
 - **Look:** a `Jungle` environment preset.
   - Deep green patchwork ground with green haze.
@@ -150,7 +150,7 @@ Every level:
     3 hits.
   - **Jump Mine:** a glinting marker that shimmers in the canopy (the rough indicator). When you near it, it leaps up to
     your height and bursts into a plasma ring. Shoot the marker to clear it.
-- **Kongbot** (grey/red gorilla mech, Kong piloting):
+- **Silverback** (grey/red gorilla mech, Gorrak piloting):
   - **Leap:** jumps about the screen between canopy perches.
   - **Fist rocket:** fires a fist at you on a chain, which then retracts. You can't hurt it.
   - **Tree throw:** uproots a tree. A `Line` telegraph shows the throw path across the screen, then the trunk flies
@@ -159,9 +159,9 @@ Every level:
     points**, and only exposed in this phase.
   - **Two-launcher rule:** destroying one launcher early ends the phase and starts it again. Health is the two
     launchers; both must go down, so you face the barrage at least twice.
-  - **Pilot:** Kong.
+  - **Pilot:** Gorrak.
 
-### L2 Aquas Nebula: an ocean in space, the **Squid**
+### L2 Brine Nebula: an ocean in space, the **Squid**
 
 - **Look:** a green nebula with no ground. Murky fog zones cover most of the level (visibility 70–110), with clear
   gaps.
@@ -280,7 +280,7 @@ Every level:
 1. The spec (this file).
 2. Systems S1–S7 with tests.
 3. Levels with bosses, each a commit:
-   Arborea/Kongbot, Aquas/Squid, Ignus/Crab, Dark Space/Phantom, Terra Nova/Terraformer, Lunar/Combiner, Fang
+   Arborea/Silverback, Brine/Squid, Ignus/Crab, Dark Space/Phantom, Terra Nova/Terraformer, Lunar/Combiner, Fang
    Blockade/Fang Claw, then Fangship (dogfight).
 4. Campaign graph, briefings, editor palette and validator, regenerate `campaigns/Default`.
 5. Smoke runs and screenshots (`docs/screenshots/r8/`), the handover, DECISIONS.

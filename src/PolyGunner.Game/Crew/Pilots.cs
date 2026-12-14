@@ -8,22 +8,22 @@ using PolyGunner.Game.Meshes;
 namespace PolyGunner.Game.Crew;
 
 /// <summary>
-/// A pilot, by the id campaign files use ("Wolf", "Sable"...). The built-in pilots have static members;
+/// A pilot, by the id campaign files use ("Grizz", "Sable"...). The built-in pilots have static members;
 /// <see cref="Roster"/> holds their profiles.
 /// </summary>
 /// <param name="Value">The id, case-sensitive.</param>
 public readonly record struct PilotId(string Value)
 {
-    /// <summary>Grizzled grey wolf with an eye patch. Reckless, ruthless, superb pilot. The default lead.</summary>
-    public static readonly PilotId Wolf = new("Wolf");
+    /// <summary>Old brown bear with a greying muzzle, a scar and a broken tooth. Reckless, ruthless, superb pilot. The default lead.</summary>
+    public static readonly PilotId Grizz = new("Grizz");
 
-    /// <summary>Green and blue chameleon. Cautious, motherly; forgiving of a stolen kill, very grateful for a save.</summary>
+    /// <summary>Grey goose in a blue headscarf. Cautious, motherly; forgiving of a stolen kill, very grateful for a save.</summary>
     public static readonly PilotId Lizzie = new("Lizzie");
 
-    /// <summary>Brown and pink boar. The brains: analytical, snide about stolen kills, thankful for a save.</summary>
+    /// <summary>Grey raccoon with a black mask. The brains: analytical, snide about stolen kills, thankful for a save.</summary>
     public static readonly PilotId Pedro = new("Pedro");
 
-    /// <summary>Brown ape. Arrogant, blunt, takes no orders; hates kill-stealing, insists she "had it" when saved.</summary>
+    /// <summary>Shaggy ginger highland bull. Arrogant, blunt, takes no orders; hates kill-stealing, insists she "had it" when saved.</summary>
     public static readonly PilotId Maive = new("Maive");
 
     /// <summary>Grey-gold lynx. Alternate squad lead: calm, decisive, quietly funny; trusts the squad, takes the blame.</summary>
@@ -69,7 +69,7 @@ public sealed record PilotProfile(
     Portrait Portrait,
     Vector4 MarkerColour)
 {
-    /// <summary>The name as it reads in a sentence ("Wolf").</summary>
+    /// <summary>The name as it reads in a sentence ("Grizz").</summary>
     public string SpokenName => Id.Value;
 }
 
@@ -78,13 +78,13 @@ public static class Roster
 {
     private static readonly Dictionary<PilotId, PilotProfile> _profiles = new PilotProfile[]
     {
-        new(PilotId.Wolf, "WOLF", "Grey wolf with an eye patch", "Reckless, ruthless, superb pilot.",
-            Sfx.VoiceWolf, 26f, 2, 0.85f, 1.05f, ShipMeshes.PlayerLivery, Portraits.Wolf, new Vector4(0.85f, 0.88f, 0.95f, 1f)),
-        new(PilotId.Lizzie, "LIZZIE", "Green and blue chameleon", "Cautious and motherly; very grateful for a save.",
+        new(PilotId.Grizz, "GRIZZ", "Old brown bear, greying muzzle, broken tooth", "Reckless, ruthless, superb pilot.",
+            Sfx.VoiceGrizz, 26f, 2, 0.85f, 1.05f, ShipMeshes.PlayerLivery, Portraits.Grizz, new Vector4(0.85f, 0.88f, 0.95f, 1f)),
+        new(PilotId.Lizzie, "LIZZIE", "Grey goose in a blue headscarf", "Cautious and motherly; very grateful for a save.",
             Sfx.VoiceLizzie, 34f, 2, 0.9f, 1.3f, ShipMeshes.LizzieLivery, Portraits.Lizzie, new Vector4(0.4f, 0.95f, 0.45f, 1f)),
-        new(PilotId.Pedro, "PEDRO", "Brown and pink boar", "The brains: analytical, snide about stolen kills.",
+        new(PilotId.Pedro, "PEDRO", "Grey raccoon with a black mask", "The brains: analytical, snide about stolen kills.",
             Sfx.VoicePedro, 24f, 2, 0.85f, 1.15f, ShipMeshes.PedroLivery, Portraits.Pedro, new Vector4(1f, 0.65f, 0.7f, 1f)),
-        new(PilotId.Maive, "MAIVE", "Brown ape", "Arrogant and blunt; takes no orders, always 'had it'.",
+        new(PilotId.Maive, "MAIVE", "Shaggy ginger highland bull with a nose ring", "Arrogant and blunt; takes no orders, always 'had it'.",
             Sfx.VoiceMaive, 30f, 3, 0.8f, 1.4f, ShipMeshes.MaiveLivery, Portraits.Maive, new Vector4(1f, 0.65f, 0.3f, 1f)),
         new(PilotId.Sable, "SABLE", "Grey-gold lynx, black ear tufts, navy jacket", "Alternate lead: calm, decisive, quietly funny.",
             Sfx.VoiceSable, 28f, 2, 0.9f, 1.1f, ShipMeshes.SableLivery, Portraits.Sable, new Vector4(1f, 0.85f, 0.35f, 1f)),
@@ -98,7 +98,7 @@ public static class Roster
 
     /// <summary>Every built-in pilot, in roster order.</summary>
     public static IReadOnlyList<PilotId> All { get; } =
-        [PilotId.Wolf, PilotId.Lizzie, PilotId.Pedro, PilotId.Maive, PilotId.Sable, PilotId.Rook, PilotId.Brock, PilotId.Rivet];
+        [PilotId.Grizz, PilotId.Lizzie, PilotId.Pedro, PilotId.Maive, PilotId.Sable, PilotId.Rook, PilotId.Brock, PilotId.Rivet];
 
     /// <summary>
     /// Profile for a pilot, including the rival aces (<see cref="EnemyAces"/>); an unknown id gets the lead's profile
@@ -118,7 +118,7 @@ public static class Roster
 
         return BossPilots.TryProfile(pilot, out PilotProfile? boss)
             ? boss
-            : _profiles[PilotId.Wolf] with { Id = pilot, Name = pilot.ToString().ToUpperInvariant() };
+            : _profiles[PilotId.Grizz] with { Id = pilot, Name = pilot.ToString().ToUpperInvariant() };
     }
 
     /// <summary>True if <paramref name="pilotId"/> names a built-in pilot.</summary>
@@ -127,7 +127,8 @@ public static class Roster
     /// <summary>Looks up a pilot by id (case-sensitive, as stored in campaign files).</summary>
     public static bool TryParse(string? pilotId, out PilotId pilot)
     {
-        pilot = pilotId is null ? default : new PilotId(pilotId);
+        // Campaigns saved before the lead was renamed still name him "Wolf".
+        pilot = pilotId is null ? default : new PilotId(pilotId == "Wolf" ? "Grizz" : pilotId);
         return pilotId is not null && _profiles.ContainsKey(pilot);
     }
 }
@@ -138,8 +139,8 @@ public static class Roster
 /// <param name="ShipClass">The class the whole squad flies.</param>
 public sealed record SquadSetup(PilotId Lead, IReadOnlyList<PilotId> Wingmates, ShipClass ShipClass = ShipClass.Interceptor)
 {
-    /// <summary>Wolf leading Lizzie, Pedro and Maive in Interceptors.</summary>
-    public static SquadSetup Default { get; } = new(PilotId.Wolf, [PilotId.Lizzie, PilotId.Pedro, PilotId.Maive]);
+    /// <summary>Grizz leading Lizzie, Pedro and Maive in Interceptors.</summary>
+    public static SquadSetup Default { get; } = new(PilotId.Grizz, [PilotId.Lizzie, PilotId.Pedro, PilotId.Maive]);
 
     /// <summary>
     /// The squad a campaign's settings ask for. Unknown or repeated pilots are replaced from the roster so a bad
@@ -147,7 +148,7 @@ public sealed record SquadSetup(PilotId Lead, IReadOnlyList<PilotId> Wingmates, 
     /// </summary>
     public static SquadSetup From(CampaignSettings settings)
     {
-        PilotId lead = Roster.TryParse(settings.LeadPilot, out PilotId l) ? l : PilotId.Wolf;
+        PilotId lead = Roster.TryParse(settings.LeadPilot, out PilotId l) ? l : PilotId.Grizz;
         var wingmates = new List<PilotId>();
         foreach (string id in settings.Wingmates)
         {

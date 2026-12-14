@@ -6,13 +6,13 @@ using PolyGunner.Game.Flight;
 namespace PolyGunner.Game.Data;
 
 /// <summary>
-/// Round 8's levels: Arborea, the Aquas Nebula, the Fangship, Terra Nova, Lunar, Ignus, Dark Space and the Fang
+/// Round 8's levels: Arborea, the Brine Nebula, the Fangship, Terra Nova, Lunar, Ignus, Dark Space and the Fang
 /// Blockade (the finale, with Warlord Kragg in the Fang Claw).
 /// </summary>
 public static partial class DefaultCampaign
 {
     public const string ArboreaId = "arborea";
-    public const string AquasNebulaId = "aquas-nebula";
+    public const string BrineNebulaId = "brine-nebula";
     public const string FangshipId = "fangship";
     public const string TerraNovaId = "terra-nova";
     public const string LunarId = "lunar";
@@ -23,7 +23,7 @@ public static partial class DefaultCampaign
     /// <summary>Every Round 8 level.</summary>
     public static IEnumerable<LevelFile> CreateRound8Levels() =>
     [
-        CreateArborea(), CreateAquasNebula(), CreateFangship(), CreateTerraNova(),
+        CreateArborea(), CreateBrineNebula(), CreateFangship(), CreateTerraNova(),
         CreateLunar(), CreateIgnus(), CreateDarkSpace(), CreateFangBlockade(),
     ];
 
@@ -45,12 +45,12 @@ public static partial class DefaultCampaign
     private static void Lift(LevelFile level, float dy) =>
         level.Rail.ControlPoints = [.. level.Rail.ControlPoints.Select(p => p with { Y = p.Y + dy })];
 
-    /// <summary>Kong's jungle: a deep canopy of tall trees, lurkers bursting out of the leaves, and the Kongbot.</summary>
+    /// <summary>Gorrak's jungle: a deep canopy of tall trees, lurkers bursting out of the leaves, and the Silverback.</summary>
     public static LevelFile CreateArborea()
     {
-        LevelFile level = CreateRound7Base(ArboreaId, "Arborea", 10, 32, EnvironmentPreset.Jungle, Kongbot.Id, MusicTracks.Action);
+        LevelFile level = CreateRound7Base(ArboreaId, "Arborea", 10, 32, EnvironmentPreset.Jungle, Silverback.Id, MusicTracks.Action);
         Lift(level, 7f); // over the treetops: the canopy floor sits just under the screen
-        level.BossPilot = new BossPilotData { Pilot = BossPilots.Kong.Value };
+        level.BossPilot = new BossPilotData { Pilot = BossPilots.Gorrak.Value };
         float g = level.Placements.Checkpoints.Goal;
         PlacementsData p = level.Placements;
         p.ScatterZones.Add(new ScatterZone { WholeLevel = true, Seed = 101, Density = 1f, Kinds = [ScatterKind.Canopy] });
@@ -86,18 +86,18 @@ public static partial class DefaultCampaign
         level.Environment.FogZones.Add(Fog(g, 0.4f, 0.14f, "#8FAE8C", 90f));
         level.Briefing.Lines =
         [
-            new BriefingLine { Speaker = "Hale", Text = "Arborea. Kragg has bought himself a brawler: a gorilla called Kong, in a war mech.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Hale", Text = "Arborea. Kragg has bought himself a brawler: a gorilla called Gorrak, in a war mech.", Hold = 2.5f },
             new BriefingLine { Speaker = "Hale", Text = "Fly low over the canopy. Things live in those leaves, and they burst out at you.", Hold = 2.5f },
-            new BriefingLine { Speaker = "Kragg", Text = "Kong will enjoy you. He breaks his toys.", Hold = 2f },
+            new BriefingLine { Speaker = "Kragg", Text = "Gorrak will enjoy you. He breaks his toys.", Hold = 2f },
             new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Watch the treetops, wings. Anything that moves down there, shoot it.", Hold = 2f },
         ];
         return level;
     }
 
     /// <summary>A green space-sea: fish ships, a whale, a shark, murk to fly through, and the Abyssal Squid.</summary>
-    public static LevelFile CreateAquasNebula()
+    public static LevelFile CreateBrineNebula()
     {
-        LevelFile level = CreateRound7Base(AquasNebulaId, "Aquas Nebula", 11, 30, EnvironmentPreset.SpaceOcean, Squid.Id, "nebula");
+        LevelFile level = CreateRound7Base(BrineNebulaId, "Brine Nebula", 11, 30, EnvironmentPreset.SpaceOcean, Squid.Id, "nebula");
         float g = level.Placements.Checkpoints.Goal;
         PlacementsData p = level.Placements;
         p.ScatterZones.Add(new ScatterZone { At = At(g, 0.55f), Length = At(g, 0.2f), Seed = 111, Density = 0.5f, Kinds = [ScatterKind.Asteroids] });
@@ -124,7 +124,7 @@ public static partial class DefaultCampaign
         level.Environment.FogZones.Add(Fog(g, 0.6f, 0.16f, "#245C46", 90f));
         level.Briefing.Lines =
         [
-            new BriefingLine { Speaker = "Hale", Text = "The Aquas Nebula. The gas is thick as seawater, and things swim in it.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Hale", Text = "The Brine Nebula. The gas is thick as seawater, and things swim in it.", Hold = 2.5f },
             new BriefingLine { Speaker = "Hale", Text = "Leave the whales be; they're harmless. Sharks are not. Something bigger lives below.", Hold = 2.5f },
             new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Sensors will drop out in the murk. Keep close and watch the scanner.", Hold = 2f },
         ];

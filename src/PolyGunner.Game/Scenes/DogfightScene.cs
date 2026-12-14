@@ -76,7 +76,7 @@ public sealed class DogfightScene : ILevelSession
     private DogfightComms _comms;
     private SoundBoard? _sounds;
     private Mesh? _laserMesh;
-    private Mesh? _hyperMesh;
+    private Mesh? _plasmaMesh;
     private Mesh? _allyLaserMesh;
     private Mesh? _rivalLaserMesh;
     private Mesh? _chargeMesh;
@@ -217,7 +217,7 @@ public sealed class DogfightScene : ILevelSession
 
         // ---- Shots, debris, stars (full-bright) --------------------------------------------------------
         _laserMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(0.4f, 1f, 0.4f), Palette.Glow(0.8f, 1f, 0.8f)));
-        _hyperMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(0.35f, 0.6f, 1f), Palette.Glow(0.8f, 0.9f, 1f)));
+        _plasmaMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(0.35f, 0.6f, 1f), Palette.Glow(0.8f, 0.9f, 1f)));
         _allyLaserMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(1f, 0.65f, 0.2f), Palette.Glow(1f, 0.9f, 0.6f)));
         _rivalLaserMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(1f, 0.2f, 0.4f), Palette.Glow(1f, 0.75f, 0.85f)));
         _chargeMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(1f, 0.95f, 0.4f), Palette.Glow(1f, 0.6f, 0.15f)));
@@ -448,7 +448,7 @@ public sealed class DogfightScene : ILevelSession
         if (input.ConsumePress(Key.F8))
         {
             PlayerShip status = _world.Status;
-            status.LaserTier = status.LaserTier == LaserTier.Hyper ? LaserTier.Single : status.LaserTier.Upgraded();
+            status.LaserTier = status.LaserTier == LaserTier.Plasma ? LaserTier.Single : status.LaserTier.Upgraded();
             Console.WriteLine($"Laser tier: {status.LaserTier}");
         }
 
@@ -821,7 +821,7 @@ public sealed class DogfightScene : ILevelSession
 
             (Mesh mesh, Vector3 scale) = shot.Kind switch
             {
-                DogfightShotKind.HyperLaser => (_hyperMesh!, new Vector3(0.25f, 0.25f, 3.2f)),
+                DogfightShotKind.PlasmaLaser => (_plasmaMesh!, new Vector3(0.25f, 0.25f, 3.2f)),
                 DogfightShotKind.AllyLaser => (_allyLaserMesh!, new Vector3(0.16f, 0.16f, 2.8f)),
                 DogfightShotKind.RivalLaser => (_rivalLaserMesh!, new Vector3(0.22f, 0.22f, 3f)),
                 _ => (_laserMesh!, new Vector3(0.14f, 0.14f, 2.6f)),

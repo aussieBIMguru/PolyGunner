@@ -337,27 +337,27 @@ public class DefaultCampaignTests
         Campaign campaign = DefaultCampaign.Create();
         LevelFile Level(string id) => campaign.Levels[id];
 
-        Assert.Equal(Kongbot.Id, Level(DefaultCampaign.ArboreaId).Boss);
-        Assert.Equal(Squid.Id, Level(DefaultCampaign.AquasNebulaId).Boss);
+        Assert.Equal(Silverback.Id, Level(DefaultCampaign.ArboreaId).Boss);
+        Assert.Equal(Squid.Id, Level(DefaultCampaign.BrineNebulaId).Boss);
         Assert.Equal(Terraformer.Id, Level(DefaultCampaign.TerraNovaId).Boss);
         Assert.Equal(Combiner.Id, Level(DefaultCampaign.LunarId).Boss);
         Assert.Equal(LavaCrab.Id, Level(DefaultCampaign.IgnusId).Boss);
         Assert.Equal(Phantom.Id, Level(DefaultCampaign.DarkSpaceId).Boss);
         Assert.Equal("Kragg", Level(DefaultCampaign.FangBlockadeId).BossPilot?.Pilot);
-        Assert.Equal("Kong", Level(DefaultCampaign.ArboreaId).BossPilot?.Pilot);
+        Assert.Equal("Gorrak", Level(DefaultCampaign.ArboreaId).BossPilot?.Pilot);
 
         LevelFile fangship = Level(DefaultCampaign.FangshipId);
         Assert.Equal(LevelMode.Dogfight, fangship.Mode);
         Assert.Equal(DogfightGoal.Station, fangship.DogfightGoal);
 
-        foreach (string id in new[] { DefaultCampaign.AquasNebulaId, DefaultCampaign.TerraNovaId, DefaultCampaign.IgnusId, DefaultCampaign.DarkSpaceId })
+        foreach (string id in new[] { DefaultCampaign.BrineNebulaId, DefaultCampaign.TerraNovaId, DefaultCampaign.IgnusId, DefaultCampaign.DarkSpaceId })
         {
             Assert.NotEmpty(Level(id).Environment.FogZones);
         }
 
         Assert.Contains(Level(DefaultCampaign.ArboreaId).Placements.Waves, w => w.Kind == EnemyKind.CanopyLurker);
         Assert.Contains(Level(DefaultCampaign.ArboreaId).Placements.ScatterZones, z => z.Kinds.Contains(ScatterKind.Canopy));
-        Assert.Contains(Level(DefaultCampaign.AquasNebulaId).Placements.Waves, w => w.Kind == EnemyKind.SpaceWhale);
+        Assert.Contains(Level(DefaultCampaign.BrineNebulaId).Placements.Waves, w => w.Kind == EnemyKind.SpaceWhale);
         Assert.Contains(Level(DefaultCampaign.LunarId).Placements.Waves, w => w.Kind == EnemyKind.Comet);
         Assert.Contains(Level(DefaultCampaign.IgnusId).Placements.Waves, w => w.Kind == EnemyKind.LavaWave);
         Assert.Contains(Level(DefaultCampaign.DarkSpaceId).Placements.Waves, w => w.Kind == EnemyKind.BlackHole);
@@ -476,7 +476,7 @@ public class CampaignValidatorTests
     public void ChaseForTheLead_IsAWarning()
     {
         Campaign campaign = DefaultCampaign.Create();
-        TestRange(campaign).Placements.CrewEvents.Add(new CrewEventPlacement { At = 500f, Kind = CrewEventPlacementKind.Chase, Who = "Wolf" });
+        TestRange(campaign).Placements.CrewEvents.Add(new CrewEventPlacement { At = 500f, Kind = CrewEventPlacementKind.Chase, Who = "Grizz" });
         Assert.Contains(CampaignValidator.Validate(campaign), e => e.Severity == IssueSeverity.Warning && e.Target.Path.StartsWith("placements.crewEvents"));
     }
 
@@ -549,8 +549,8 @@ public class CampaignValidatorTests
     public void BadSquadSettings_AreErrors()
     {
         Campaign campaign = DefaultCampaign.Create();
-        campaign.Info.Settings.LeadPilot = "Wolf";
-        campaign.Info.Settings.Wingmates = ["Lizzie", "Lizzie", "Wolf"];
+        campaign.Info.Settings.LeadPilot = "Grizz";
+        campaign.Info.Settings.Wingmates = ["Lizzie", "Lizzie", "Grizz"];
         List<ValidationIssue> errors = Errors(campaign);
         Assert.Contains(errors, e => e.Message.Contains("different pilot"));
         Assert.Contains(errors, e => e.Message.Contains("lead pilot"));

@@ -179,8 +179,8 @@ public static class MusicTracks
     /// <summary>"Three Heads": the Hydra boss theme.</summary>
     public const string BossHydra = "boss-hydra";
 
-    /// <summary>"Canopy Crash": the Kongbot boss theme.</summary>
-    public const string BossKong = "boss-kong";
+    /// <summary>"Canopy Crash": the Silverback boss theme.</summary>
+    public const string BossSilverback = "boss-silverback";
 
     /// <summary>"Abyss": the deep-dark boss theme (the squid, the Phantom).</summary>
     public const string BossAbyss = "boss-abyss";
@@ -262,7 +262,7 @@ public static class MusicTracks
         "astro-spider" => BossSpider,
         "ultra-tank" => BossTank,
         "hydra" => BossHydra,
-        "kongbot" => BossKong,
+        "silverback" => BossSilverback,
         "squid" or "phantom" => BossAbyss,
         "lava-crab" => BossHarvester,
         "terraformer" or "combiner" => BossColossus,
@@ -1002,7 +1002,7 @@ public static class MusicTracks
         };
     }
 
-    /// <summary>"Canopy Crash": 168 BPM in D minor, 8 bars. Galloping bass and taiko drums; Kongbot.</summary>
+    /// <summary>"Canopy Crash": 168 BPM in D minor, 8 bars. Galloping bass and taiko drums; Silverback.</summary>
     private static MusicTrack CanopyCrashTrack()
     {
         string[] dm = ["D3", "F3", "A3", "D4"];
@@ -1010,7 +1010,7 @@ public static class MusicTracks
         string[] c = ["C3", "E3", "G3", "C4"];
         string[] a = ["C#3", "E3", "A3", "C#4"];
         return new MusicTrack(
-            BossKong, "Canopy Crash", "168 BPM, D minor. Thumping and primal; the Kongbot boss.", 168f,
+            BossSilverback, "Canopy Crash", "168 BPM, D minor. Thumping and primal; the Silverback boss.", 168f,
             [("D2", dm), ("D2", dm), ("Bb1", bb), ("C2", c), ("D2", dm), ("D2", dm), ("Bb1", bb), ("A1", a)],
             [
                 "D5:2 R:2 D5:2 F5:2 A5:4 G5:4",

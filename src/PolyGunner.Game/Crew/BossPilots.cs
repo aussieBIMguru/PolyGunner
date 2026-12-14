@@ -42,8 +42,8 @@ public static class BossPilots
     /// <summary>Id that silences a boss that would otherwise have a pilot.</summary>
     public const string None = "none";
 
-    /// <summary>Kong: a silverback gorilla, the jungle's brawler, piloting the Kongbot.</summary>
-    public static readonly PilotId Kong = new("Kong");
+    /// <summary>Gorrak: a silverback gorilla, the jungle's brawler, piloting the Silverback.</summary>
+    public static readonly PilotId Gorrak = new("Gorrak");
 
     /// <summary>Warlord Kragg himself, flying his flagship.</summary>
     public static readonly PilotId Kragg = new("Kragg");
@@ -52,19 +52,19 @@ public static class BossPilots
 
     private static readonly Dictionary<PilotId, PilotProfile> _profiles = new PilotProfile[]
     {
-        new(Kong, "KONG", "Silverback gorilla with a scarred brow", "Jungle brawler: loud, proud, loves to smash.",
+        new(Gorrak, "GORRAK", "Silverback gorilla with a scarred brow", "Jungle brawler: loud, proud, loves to smash.",
             Sfx.VoiceBrock, 20f, 3, 0.55f, 0.75f, new ShipMeshes.Livery(Palette.Hex(0x6A6A72), Palette.Hex(0x3A3A40), Palette.Hex(0xC02828)),
-            BossPortraits.Kong, _hostile),
-        new(Kragg, "KRAGG", "Cybernetic crocodile warlord", "The villain: cold, gloating, sure of his victory.",
+            BossPortraits.Gorrak, _hostile),
+        new(Kragg, "KRAGG", "Cybernetic komodo dragon warlord", "The villain: cold, gloating, sure of his victory.",
             Sfx.VoiceKragg, 20f, 3, 0.8f, 1.05f, new ShipMeshes.Livery(Palette.Hex(0x26262C), Palette.Hex(0x101014), Palette.Hex(0x9A1A24)),
             Portraits.Kragg, _hostile),
     }.ToDictionary(p => p.Id);
 
     /// <summary>Every boss pilot with a profile of its own (the Fang aces are in <see cref="EnemyAces"/>).</summary>
-    public static IReadOnlyList<PilotId> All { get; } = [Kong, Kragg];
+    public static IReadOnlyList<PilotId> All { get; } = [Gorrak, Kragg];
 
     /// <summary>Every pilot id the editor offers for a boss: the boss pilots and the Fang aces.</summary>
-    public static IReadOnlyList<PilotId> Choosable { get; } = [Kong, Kragg, .. EnemyAces.All];
+    public static IReadOnlyList<PilotId> Choosable { get; } = [Gorrak, Kragg, .. EnemyAces.All];
 
     /// <summary>True if <paramref name="pilot"/> is a boss pilot (not an ace).</summary>
     public static bool IsBossPilot(PilotId? pilot) => pilot is { } id && _profiles.ContainsKey(id);
@@ -81,7 +81,7 @@ public static class BossPilots
     /// <summary>The pilot a boss carries when its level says nothing, or null for a silent machine.</summary>
     public static PilotId? DefaultFor(string? bossId) => bossId switch
     {
-        Kongbot.Id => Kong,
+        Silverback.Id => Gorrak,
         FangClaw.Id => Kragg,
         _ => null,
     };
@@ -146,26 +146,26 @@ public static class BossPilots
 
     private static readonly Dictionary<(PilotId, BossPilotCue), string[]> _lines = new()
     {
-        // ---- Kong: the jungle brawler ---------------------------------------------------------------------
-        [(Kong, BossPilotCue.Intro)] =
+        // ---- Gorrak: the jungle brawler ---------------------------------------------------------------------
+        [(Gorrak, BossPilotCue.Intro)] =
         [
-            "This is MY jungle, little birds! Kong smash you flat!",
-            "You flew into the wrong canopy, {lead}. Kongbot, UP!",
+            "This is MY jungle, little birds! Gorrak flatten you!",
+            "You flew into the wrong canopy, {lead}. Silverback, UP!",
         ],
-        [(Kong, BossPilotCue.Taunt)] =
+        [(Gorrak, BossPilotCue.Taunt)] =
         [
             "Hoo hoo! Too slow!",
-            "Come closer! Kong has a fist for each of you!",
+            "Come closer! Gorrak has a fist for each of you!",
             "Swing, jump, SMASH! That's how we do it here!",
-            "You call that flying? Kong has seen better from coconuts.",
+            "You call that flying? Gorrak has seen better from coconuts.",
         ],
-        [(Kong, BossPilotCue.Struck)] = ["BAM! Right in the beak!", "Ha! Felt that one, didn't you?", "Kong never misses!"],
-        [(Kong, BossPilotCue.Hurt)] = ["Hey! That's my good launcher!", "Grr... lucky shot, bird.", "Kongbot is DENTED! Now Kong is mad!"],
-        [(Kong, BossPilotCue.Phase)] = ["Missiles! All the missiles!", "Okay, no more playing nice!"],
-        [(Kong, BossPilotCue.Defeat)] =
+        [(Gorrak, BossPilotCue.Struck)] = ["BAM! Right in the beak!", "Ha! Felt that one, didn't you?", "Gorrak never misses!"],
+        [(Gorrak, BossPilotCue.Hurt)] = ["Hey! That's my good launcher!", "Grr... lucky shot, bird.", "Silverback is DENTED! Now Gorrak is mad!"],
+        [(Gorrak, BossPilotCue.Phase)] = ["Missiles! All the missiles!", "Okay, no more playing nice!"],
+        [(Gorrak, BossPilotCue.Defeat)] =
         [
-            "No... not my Kongbot! The jungle... remembers...",
-            "Kong... going down... to the trees...",
+            "No... not my Silverback! The jungle... remembers...",
+            "Gorrak... going down... to the trees...",
         ],
 
         // ---- Kragg: the warlord, in his flagship ------------------------------------------------------------
@@ -208,8 +208,8 @@ public sealed record BossPilotData
 /// <summary>Comms faces for the boss pilots (the same 16×16 format as <see cref="Portraits"/>).</summary>
 public static class BossPortraits
 {
-    /// <summary>Kong: a black-faced silverback with a grey brow, scarred, wearing a red flight harness.</summary>
-    public static Portrait Kong { get; } = new(
+    /// <summary>Gorrak: a black-faced silverback with a grey brow, scarred, wearing a red flight harness.</summary>
+    public static Portrait Gorrak { get; } = new(
         [
             "....kkkkkkkk....",
             "...kssssssssk...",

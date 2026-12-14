@@ -228,10 +228,10 @@
     ],
     "baseSpeed": 40
   },
-  "boss": "kongbot",
+  "boss": "silverback",
   "bossMusic": null,
   "bossPilot": {
-    "pilot": "Kong",
+    "pilot": "Gorrak",
     "lines": {}
   },
   "dogfightGoal": "Aces",
@@ -638,7 +638,7 @@
       {
         "at": 80,
         "kind": "Intro",
-        "who": "Wolf"
+        "who": "Grizz"
       },
       {
         "at": 753,
@@ -684,7 +684,7 @@
     "lines": [
       {
         "speaker": "Hale",
-        "text": "Arborea. Kragg has bought himself a brawler: a gorilla called Kong, in a war mech.",
+        "text": "Arborea. Kragg has bought himself a brawler: a gorilla called Gorrak, in a war mech.",
         "hold": 2.5
       },
       {
@@ -694,7 +694,7 @@
       },
       {
         "speaker": "Kragg",
-        "text": "Kong will enjoy you. He breaks his toys.",
+        "text": "Gorrak will enjoy you. He breaks his toys.",
         "hold": 2
       },
       {

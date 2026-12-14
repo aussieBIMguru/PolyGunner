@@ -176,7 +176,7 @@ public static partial class DefaultCampaign
 
     /// <summary>
     /// The galaxy: Test Range leads to Cinder Reach, the Veil Nebula or Arborea; all three lead to Ironhold Belt, then
-    /// Fang Ambush; then the Tidecrest Sea or the Aquas Nebula, both to the Fangship; then Neon Rain, Frostfang Moon or
+    /// Fang Ambush; then the Tidecrest Sea or the Brine Nebula, both to the Fangship; then Neon Rain, Frostfang Moon or
     /// Terra Nova; then Lunar or Ignus; then Ashfall Crater, Dark Space and, last, the Fang Blockade.
     /// </summary>
     /// <summary>How much the default galaxy's layout is spread out from its drawn positions (bodies keep their size).</summary>
@@ -272,7 +272,7 @@ public static partial class DefaultCampaign
             },
             new NebulaBody
             {
-                Id = "aquas", Name = "Aquas Nebula", Position = new Vec3(138f, 8f, -30f),
+                Id = "brine", Name = "Brine Nebula", Position = new Vec3(138f, 8f, -30f),
                 Size = new Vec3(16f, 6f, 11f), ColourA = "#20A070", ColourB = "#106050", PuffCount = 24, Density = 0.6f, Seed = 8,
             },
             new ArmadaBody
@@ -318,7 +318,7 @@ public static partial class DefaultCampaign
             new NodeData { Id = "node-frostfang", BodyId = "frostfang", LevelId = FrostfangMoonId },
             new NodeData { Id = "node-ashfall", BodyId = "ashfall", LevelId = AshfallCraterId },
             new NodeData { Id = "node-arborea", BodyId = "arborea", LevelId = ArboreaId },
-            new NodeData { Id = "node-aquas", BodyId = "aquas", LevelId = AquasNebulaId },
+            new NodeData { Id = "node-brine", BodyId = "brine", LevelId = BrineNebulaId },
             new NodeData { Id = "node-fangship", BodyId = "fangship", LevelId = FangshipId },
             new NodeData { Id = "node-terra-nova", BodyId = "terra-nova", LevelId = TerraNovaId },
             new NodeData { Id = "node-lunar", BodyId = "lunar", LevelId = LunarId },
@@ -336,9 +336,9 @@ public static partial class DefaultCampaign
             new LinkData { FromNodeId = "node-test-range", ToNodeId = "node-arborea" },
             new LinkData { FromNodeId = "node-arborea", ToNodeId = "node-ironhold" },
             new LinkData { FromNodeId = "node-fang", ToNodeId = "node-tidecrest" },
-            new LinkData { FromNodeId = "node-fang", ToNodeId = "node-aquas" },
+            new LinkData { FromNodeId = "node-fang", ToNodeId = "node-brine" },
             new LinkData { FromNodeId = "node-tidecrest", ToNodeId = "node-fangship" },
-            new LinkData { FromNodeId = "node-aquas", ToNodeId = "node-fangship" },
+            new LinkData { FromNodeId = "node-brine", ToNodeId = "node-fangship" },
             new LinkData { FromNodeId = "node-fangship", ToNodeId = "node-neon" },
             new LinkData { FromNodeId = "node-fangship", ToNodeId = "node-frostfang" },
             new LinkData { FromNodeId = "node-fangship", ToNodeId = "node-terra-nova" },

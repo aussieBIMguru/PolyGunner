@@ -30,7 +30,7 @@ public sealed class BossPilotDirector
     private bool _defeated;
 
     /// <summary>Creates the director for <paramref name="pilot"/> (null: a silent boss, and the director does nothing).</summary>
-    public BossPilotDirector(PilotId? pilot, BossPilotData? data, string leadName = "Wolf", int seed = 5)
+    public BossPilotDirector(PilotId? pilot, BossPilotData? data, string leadName = "Grizz", int seed = 5)
     {
         Pilot = pilot;
         _data = data;

@@ -8,8 +8,8 @@ public enum DogfightShotKind
     /// <summary>The player's laser.</summary>
     Laser,
 
-    /// <summary>The player's Hyper laser: fatter, blue, double damage.</summary>
-    HyperLaser,
+    /// <summary>The player's Plasma laser: fatter, blue, double damage.</summary>
+    PlasmaLaser,
 
     /// <summary>The player's charge shot: a big ball that homes on an ace.</summary>
     ChargeShot,

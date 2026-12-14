@@ -260,7 +260,7 @@ public class Round8FeedbackTests
     [Fact]
     public void NoBossThrowsHalfTheScreenAtYou_AnyMore()
     {
-        foreach (string id in new[] { Kongbot.Id, Squid.Id, LavaCrab.Id, Phantom.Id, Terraformer.Id, Combiner.Id, FangClaw.Id })
+        foreach (string id in new[] { Silverback.Id, Squid.Id, LavaCrab.Id, Phantom.Id, Terraformer.Id, Combiner.Id, FangClaw.Id })
         {
             var bench = new Bench(untouchable: true);
             var fight = new BossFight(id);
@@ -308,27 +308,27 @@ public class BossPilotTests
         {
             foreach (string line in BossPilots.Lines(pilot, cue))
             {
-                string said = CrewLines.Fill(line, "Wolf");
+                string said = CrewLines.Fill(line, "Grizz");
                 Assert.True(said.Length <= CrewLines.MaxLength, $"{pilot} {cue}: '{said}' is {said.Length} characters");
             }
         }
     }
 
     [Fact]
-    public void KongbotAndTheFangClaw_HaveTheirPilots_AndAnyBossCanBeGivenOne()
+    public void SilverbackAndTheFangClaw_HaveTheirPilots_AndAnyBossCanBeGivenOne()
     {
-        Assert.Equal(BossPilots.Kong, BossPilots.Resolve(Kongbot.Id, null));
+        Assert.Equal(BossPilots.Gorrak, BossPilots.Resolve(Silverback.Id, null));
         Assert.Equal(BossPilots.Kragg, BossPilots.Resolve(FangClaw.Id, null));
         Assert.Null(BossPilots.Resolve(Squid.Id, null));
         Assert.Equal(EnemyAces.Vex, BossPilots.Resolve(Squid.Id, new BossPilotData { Pilot = "Vex" }));
-        Assert.Null(BossPilots.Resolve(Kongbot.Id, new BossPilotData { Pilot = BossPilots.None }));
+        Assert.Null(BossPilots.Resolve(Silverback.Id, new BossPilotData { Pilot = BossPilots.None }));
     }
 
     [Fact]
     public void TheDirector_Introduces_Taunts_GrowlsWhenHurt_AndSaysItsDyingLine()
     {
         var comms = new CommsChannel();
-        var director = new BossPilotDirector(BossPilots.Kong, null);
+        var director = new BossPilotDirector(BossPilots.Gorrak, null);
         director.Update(0.1f, comms, fighting: true, defeated: false, health: 1f, playerHitByBoss: false, phaseCalled: false);
         Assert.Equal(1, director.LinesSaid);
 
@@ -345,7 +345,7 @@ public class BossPilotTests
 
         // The level's own lines replace the built-in ones.
         var own = new BossPilotData { Lines = { ["Intro"] = ["Hello from the level file, {lead}."] } };
-        var custom = new BossPilotDirector(BossPilots.Kong, own, leadName: "Sable");
+        var custom = new BossPilotDirector(BossPilots.Gorrak, own, leadName: "Sable");
         var radio = new CommsChannel();
         custom.Update(0.1f, radio, true, false, 1f, false, false);
         Assert.Equal("Hello from the level file, Sable.", radio.Current?.Text ?? radio.History.LastOrDefault()?.Text);
@@ -363,7 +363,7 @@ public class BossPilotTests
 /// <summary>Each Round 8 boss, fought in a bare world by a ship that hits everything it can every few frames.</summary>
 public class Round8BossTests
 {
-    public static TheoryData<string> Bosses => [Kongbot.Id, Squid.Id, LavaCrab.Id, Phantom.Id, Terraformer.Id, Combiner.Id, FangClaw.Id];
+    public static TheoryData<string> Bosses => [Silverback.Id, Squid.Id, LavaCrab.Id, Phantom.Id, Terraformer.Id, Combiner.Id, FangClaw.Id];
 
     [Theory]
     [MemberData(nameof(Bosses))]

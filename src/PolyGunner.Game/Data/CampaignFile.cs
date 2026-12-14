@@ -36,7 +36,7 @@ public sealed record CampaignSettings
     public ShipClass ShipClass { get; set; } = ShipClass.Interceptor;
 
     /// <summary>The player's pilot.</summary>
-    public string LeadPilot { get; set; } = "Wolf";
+    public string LeadPilot { get; set; } = "Grizz";
 
     /// <summary>Three distinct pilots, none of them the lead.</summary>
     public List<string> Wingmates { get; set; } = ["Lizzie", "Pedro", "Maive"];

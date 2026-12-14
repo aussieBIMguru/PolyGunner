@@ -70,7 +70,7 @@ public class MeshBuilderTests
 public class ShipMeshTests
 {
     [Fact]
-    public void PlayerFighter_IsWithinSuperFxStyleBudget()
+    public void PlayerFighter_IsWithinRetroPolygonBudget()
     {
         MeshData ship = ShipMeshes.PlayerFighter();
 

@@ -38,7 +38,7 @@ internal sealed class EditorMeshes : IDisposable
             }
         }
 
-        Player = _ships[(ShipClass.Interceptor, PilotId.Wolf)];
+        Player = _ships[(ShipClass.Interceptor, PilotId.Grizz)];
 
         _props[PropPlacementKind.Pillar] = Upload(TerrainMeshes.Pillar(Palette.Hex(0x9AA3B5), Palette.Hex(0xE0A030)));
         _props[PropPlacementKind.Block] = Upload(TerrainMeshes.Pillar(Palette.Hex(0x8A5A44), Palette.Hex(0xD04030)));
@@ -80,7 +80,7 @@ internal sealed class EditorMeshes : IDisposable
 
     /// <summary>A pilot's ship of the given class (the default ship for an unknown pilot).</summary>
     public Mesh Ship(ShipClass shipClass, PilotId pilot) =>
-        _ships.TryGetValue((shipClass, pilot), out Mesh? mesh) ? mesh : _ships[(shipClass, PilotId.Wolf)];
+        _ships.TryGetValue((shipClass, pilot), out Mesh? mesh) ? mesh : _ships[(shipClass, PilotId.Grizz)];
 
     /// <summary>A placement kind's mesh (a pillar for any kind without one).</summary>
     public Mesh Prop(PropPlacementKind kind) => _props.TryGetValue(kind, out Mesh? mesh) ? mesh : _props[PropPlacementKind.Pillar];

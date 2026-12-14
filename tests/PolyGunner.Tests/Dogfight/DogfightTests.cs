@@ -15,7 +15,7 @@ internal static class Fight
 {
     public const float Step = 1f / 60f;
 
-    /// <summary>A fight with the default squad (Wolf, Lizzie, Pedro, Maive) in space.</summary>
+    /// <summary>A fight with the default squad (Grizz, Lizzie, Pedro, Maive) in space.</summary>
     public static DogfightWorld World(DogfightTuning? tuning = null, IReadOnlyList<PilotId>? aces = null, bool ground = false) => new(new DogfightSetup
     {
         Tuning = tuning ?? new DogfightTuning(),
@@ -60,7 +60,7 @@ public class DogfightFlightTests
     [Fact]
     public void Fighter_FliesAlongMinusZ_AtHeadingZero()
     {
-        var fighter = new Fighter(FighterSide.Squad, PilotId.Wolf, _handling, 1);
+        var fighter = new Fighter(FighterSide.Squad, PilotId.Grizz, _handling, 1);
         fighter.Place(Vector3.Zero, 0f, 0f, 40f);
 
         for (int i = 0; i < 60; i++)
@@ -75,7 +75,7 @@ public class DogfightFlightTests
     [Fact]
     public void Fighter_TurnRight_GoesRight_AndBanksRight()
     {
-        var fighter = new Fighter(FighterSide.Squad, PilotId.Wolf, _handling, 1);
+        var fighter = new Fighter(FighterSide.Squad, PilotId.Grizz, _handling, 1);
         fighter.Place(Vector3.Zero, 0f, 0f, 40f);
 
         for (int i = 0; i < 60; i++)
@@ -91,7 +91,7 @@ public class DogfightFlightTests
     [Fact]
     public void Fighter_Climb_PitchesUp_AndClampsAtMaxPitch()
     {
-        var fighter = new Fighter(FighterSide.Squad, PilotId.Wolf, _handling, 1);
+        var fighter = new Fighter(FighterSide.Squad, PilotId.Grizz, _handling, 1);
         fighter.Place(Vector3.Zero, 0f, 0f, 40f);
 
         for (int i = 0; i < 180; i++)
@@ -484,7 +484,7 @@ public class DogfightSceneTests
         Assert.Equal(3, scene.Result.Wingmates.Count);
         Assert.Equal(run.Lives, scene.Result.Lives);
         Assert.False(scene.IsFinished, "a short victory beat first");
-        Assert.True(scene.Comms.Said(PilotId.Wolf, SquadDogfightCue.Victory));
+        Assert.True(scene.Comms.Said(PilotId.Grizz, SquadDogfightCue.Victory));
 
         for (int i = 0; i < 60 * 10 && !scene.IsFinished; i++)
         {
@@ -546,12 +546,12 @@ public class DogfightSceneTests
         }
 
         IReadOnlyList<DogfightLine> history = scene.Comms.History;
-        Assert.Equal(PilotId.Wolf, history[0].Speaker);
+        Assert.Equal(PilotId.Grizz, history[0].Speaker);
         Assert.Equal(CrewCue.Intro, history[0].Cue);
         Assert.True(scene.Comms.Said(PilotId.Lizzie, CrewCue.CheckIn));
         Assert.Equal(EnemyAces.Vex, history[1].Speaker);
         Assert.Equal(AceCue.Intro, history[1].Cue);
-        Assert.True(scene.Comms.Said(PilotId.Wolf, CrewCue.FormUp));
+        Assert.True(scene.Comms.Said(PilotId.Grizz, CrewCue.FormUp));
     }
 }
 
@@ -641,7 +641,7 @@ public class EnemyAceContentTests
     public void Geometry_OnTail_NeedsToBeBehindAndPointingAtIt()
     {
         var handling = new FighterHandling(1f, 1f, 1f, 0.5f);
-        var prey = new Fighter(FighterSide.Squad, PilotId.Wolf, handling, 1);
+        var prey = new Fighter(FighterSide.Squad, PilotId.Grizz, handling, 1);
         var hunter = new Fighter(FighterSide.Rivals, EnemyAces.Vex, handling, 1);
         prey.Place(Vector3.Zero, 0f, 0f, 40f);
 

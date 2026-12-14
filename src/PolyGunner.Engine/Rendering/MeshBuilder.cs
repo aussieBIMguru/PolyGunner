@@ -34,7 +34,7 @@ public sealed record MeshData(float[] Vertices, int VertexCount)
 
 /// <summary>
 /// Builds flat-shaded low-poly meshes in code. Every triangle gets its own three vertices
-/// carrying the face normal, which gives hard Super FX-style facets with no smoothing.
+/// carrying the face normal, which gives hard retro-style facets with no smoothing.
 /// </summary>
 /// <remarks>
 /// Winding: <see cref="AddTriangle"/> treats counter-clockwise (seen from outside) as the front face.

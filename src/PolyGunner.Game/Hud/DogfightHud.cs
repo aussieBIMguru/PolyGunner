@@ -37,7 +37,7 @@ public static class DogfightHud
     private static readonly Vector4 _pipEmpty = new(0f, 0f, 0f, 0.5f);
     private static readonly Vector4 _single = new(0.45f, 1f, 0.45f, 1f);
     private static readonly Vector4 _twin = new(0.45f, 1f, 0.85f, 1f);
-    private static readonly Vector4 _hyper = new(0.45f, 0.65f, 1f, 1f);
+    private static readonly Vector4 _plasma = new(0.45f, 0.65f, 1f, 1f);
     private static readonly Vector4 _caption = new(1f, 0.85f, 0.3f, 1f);
 
     /// <summary>
@@ -227,7 +227,7 @@ public static class DogfightHud
         Vector4 colour = tier switch
         {
             LaserTier.Twin => _twin,
-            LaserTier.Hyper => _hyper,
+            LaserTier.Plasma => _plasma,
             _ => _single,
         };
 

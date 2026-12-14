@@ -5,7 +5,7 @@ using PolyGunner.Game.Enemies;
 namespace PolyGunner.Game.Meshes;
 
 /// <summary>
-/// Meshes for the Round 8 bosses and their parts: Kongbot, the squid, the magma crab, the Phantom, the Terraformer, the
+/// Meshes for the Round 8 bosses and their parts: Silverback, the squid, the magma crab, the Phantom, the Terraformer, the
 /// Combiner and the Fang Claw. Bosses face -Z (toward the player). Weak points have three frames per look: shut, open,
 /// and open-bright (they flicker between the last two).
 /// </summary>
@@ -13,9 +13,9 @@ public static partial class EnemyMeshes
 {
     private static MeshData[]? Round8BossFrames(EnemyKind kind) => kind switch
     {
-        EnemyKind.Kongbot => [.. Enumerable.Range(0, Kongbot.PoseFrames).Select(KongbotMesh)],
-        EnemyKind.KongFist => [KongFist()],
-        EnemyKind.KongLauncher => [KongLauncher(0), KongLauncher(1), KongLauncher(2)],
+        EnemyKind.Silverback => [.. Enumerable.Range(0, Silverback.PoseFrames).Select(SilverbackMesh)],
+        EnemyKind.SilverbackFist => [SilverbackFist()],
+        EnemyKind.SilverbackLauncher => [SilverbackLauncher(0), SilverbackLauncher(1), SilverbackLauncher(2)],
         EnemyKind.Squid => [SquidBody(0), SquidBody(1), SquidBody(2)],
         EnemyKind.SquidTentacle => [SquidTentacle(0), SquidTentacle(1), SquidTentacle(2)],
         EnemyKind.SquidEye => [SquidEye(0), SquidEye(1), SquidEye(2)],
@@ -42,13 +42,13 @@ public static partial class EnemyMeshes
         _ => Palette.Glow(1f, 0.75f, 0.35f),
     };
 
-    // ---- Kongbot --------------------------------------------------------------------------------------------
+    // ---- Silverback --------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// Kongbot in a pose: 0 idle (knuckle-walking), 1 crouched, 2 arms up (a tree overhead), 3 arms out with the fists
+    /// Silverback in a pose: 0 idle (knuckle-walking), 1 crouched, 2 arms up (a tree overhead), 3 arms out with the fists
     /// fired off, 4 roaring with its arms spread. A hulking grey gorilla mech with red armour and glowing red eyes.
     /// </summary>
-    public static MeshData KongbotMesh(int pose)
+    public static MeshData SilverbackMesh(int pose)
     {
         var b = new MeshBuilder();
         Vector4 grey = Palette.Hex(0x8A8E96), dark = Palette.Hex(0x5A5E66), red = Palette.Hex(0xC02020), redDark = Palette.Hex(0x801818);
@@ -113,7 +113,7 @@ public static partial class EnemyMeshes
     }
 
     /// <summary>A rocket fist: a red armoured fist, knuckles toward -Z, trailing a cable stub and thruster glow.</summary>
-    private static MeshData KongFist()
+    private static MeshData SilverbackFist()
     {
         var b = new MeshBuilder();
         Vector4 red = Palette.Hex(0xC02020), grey = Palette.Hex(0x8A8E96), dark = Palette.Hex(0x5A5E66);
@@ -131,7 +131,7 @@ public static partial class EnemyMeshes
     }
 
     /// <summary>A shoulder missile pod: armoured shut; open, four glowing tubes.</summary>
-    private static MeshData KongLauncher(int state)
+    private static MeshData SilverbackLauncher(int state)
     {
         var b = new MeshBuilder();
         Vector4 grey = Palette.Hex(0x8A8E96), dark = Palette.Hex(0x5A5E66), red = Palette.Hex(0xC02020);

@@ -126,9 +126,9 @@ public sealed class LevelScene : ILevelSession
     private Mesh? _gateMesh;
     private Mesh? _riseTowerMesh;
     private Mesh? _crossBarMesh;
-    private Mesh? _plasmaMesh;
+    private Mesh? _plasmaLaserMesh;
     private Mesh? _laserMesh;
-    private Mesh? _hyperMesh;
+    private Mesh? _plasmaMesh;
     private Mesh? _deflectedMesh;
     private Mesh? _chargeMesh;
     private Mesh? _enemyBoltMesh;
@@ -344,7 +344,7 @@ public sealed class LevelScene : ILevelSession
 
         // ---- Shots, debris and pickups (full-bright so they read at a glance) -------------------
         _laserMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(0.4f, 1f, 0.4f), Palette.Glow(0.8f, 1f, 0.8f)));
-        _hyperMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(0.35f, 0.6f, 1f), Palette.Glow(0.8f, 0.9f, 1f)));
+        _plasmaLaserMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(0.35f, 0.6f, 1f), Palette.Glow(0.8f, 0.9f, 1f)));
         _deflectedMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(0.3f, 1f, 1f), Palette.Glow(1f, 1f, 1f)));
         _chargeMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(1f, 0.95f, 0.4f), Palette.Glow(1f, 0.6f, 0.15f)));
         _allyLaserMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(1f, 0.65f, 0.2f), Palette.Glow(1f, 0.9f, 0.6f)));
@@ -706,7 +706,7 @@ public sealed class LevelScene : ILevelSession
         var shadow = new Vector4(0f, 0f, 0f, 0.6f * fade);
 
         string name = _level.Level.Name.ToUpperInvariant();
-        const string strap = "WOLF SQUADRON - ALL WINGS";
+        const string strap = "GRIZZ SQUADRON - ALL WINGS";
         float y = (HudRenderer.CanvasHeight / 2f) - 14f;
         PixelFont.Draw(hud, (HudRenderer.CanvasWidth - PixelFont.Measure(name, 3)) / 2f, y, name, title, 3, shadow);
         PixelFont.Draw(hud, (HudRenderer.CanvasWidth - PixelFont.Measure(strap)) / 2f, y + 22f, strap, subtitle, 1, shadow);
@@ -785,7 +785,7 @@ public sealed class LevelScene : ILevelSession
             switch (shot.Kind)
             {
                 case ProjectileKind.Laser:
-                case ProjectileKind.HyperLaser:
+                case ProjectileKind.PlasmaLaser:
                 case ProjectileKind.Deflected:
                 case ProjectileKind.AllyLaser:
                 {
@@ -793,7 +793,7 @@ public sealed class LevelScene : ILevelSession
                     Vector3 direction = RailSpace.DirectionToWorld(frame, shot.Velocity);
                     (Mesh mesh, Vector3 scale) = shot.Kind switch
                     {
-                        ProjectileKind.HyperLaser => (_hyperMesh!, new Vector3(0.25f, 0.25f, 3.2f)),
+                        ProjectileKind.PlasmaLaser => (_plasmaLaserMesh!, new Vector3(0.25f, 0.25f, 3.2f)),
                         ProjectileKind.Deflected => (_deflectedMesh!, new Vector3(0.35f, 0.35f, 1.6f)),
                         ProjectileKind.AllyLaser => (_allyLaserMesh!, new Vector3(0.14f, 0.14f, 2.6f)),
                         _ => (_laserMesh!, new Vector3(0.14f, 0.14f, 2.6f)),
@@ -937,7 +937,7 @@ public sealed class LevelScene : ILevelSession
             (Vector3 colour, float radius) = shot.Kind switch
             {
                 ProjectileKind.Laser => (new Vector3(0.4f, 1f, 0.4f), 9f),
-                ProjectileKind.HyperLaser => (new Vector3(0.4f, 0.6f, 1f), 11f),
+                ProjectileKind.PlasmaLaser => (new Vector3(0.4f, 0.6f, 1f), 11f),
                 ProjectileKind.AllyLaser => (new Vector3(1f, 0.65f, 0.25f), 8f),
                 ProjectileKind.ChargeShot => (new Vector3(1f, 0.9f, 0.4f), 16f),
                 ProjectileKind.Deflected => (new Vector3(0.4f, 1f, 1f), 9f),
@@ -1013,7 +1013,7 @@ public sealed class LevelScene : ILevelSession
 
         if (input.ConsumePress(Key.F8))
         {
-            _ship.LaserTier = _ship.LaserTier == LaserTier.Hyper ? LaserTier.Single : _ship.LaserTier.Upgraded();
+            _ship.LaserTier = _ship.LaserTier == LaserTier.Plasma ? LaserTier.Single : _ship.LaserTier.Upgraded();
             Console.WriteLine($"Laser tier: {_ship.LaserTier}");
         }
 

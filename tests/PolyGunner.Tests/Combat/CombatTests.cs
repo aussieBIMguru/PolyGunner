@@ -147,7 +147,7 @@ public class LaserTests
     [Fact]
     public void Tiers_FireOneOrTwoBolts()
     {
-        foreach ((LaserTier tier, int bolts) in new[] { (LaserTier.Single, 1), (LaserTier.Twin, 2), (LaserTier.Hyper, 2) })
+        foreach ((LaserTier tier, int bolts) in new[] { (LaserTier.Single, 1), (LaserTier.Twin, 2), (LaserTier.Plasma, 2) })
         {
             CombatWorld world = Arena.World();
             var ship = new PlayerShip { LaserTier = tier };
@@ -159,14 +159,14 @@ public class LaserTests
     }
 
     [Fact]
-    public void Hyper_HitsHarder()
+    public void Plasma_HitsHarder()
     {
         CombatWorld world = Arena.World();
-        var ship = new PlayerShip { LaserTier = LaserTier.Hyper };
+        var ship = new PlayerShip { LaserTier = LaserTier.Plasma };
 
         world.Update(Arena.Step, ship, fireHeld: true);
 
-        Assert.All(world.Projectiles.Active.ToArray(), p => Assert.Equal(world.Tuning.HyperDamage, p.Damage));
+        Assert.All(world.Projectiles.Active.ToArray(), p => Assert.Equal(world.Tuning.PlasmaLaserDamage, p.Damage));
     }
 
     [Fact]
@@ -344,10 +344,10 @@ public class EnemyTests
     }
 
     [Fact]
-    public void LaserUpgradeAtHyper_BecomesLargeShield()
+    public void LaserUpgradeAtPlasma_BecomesLargeShield()
     {
         CombatWorld world = Arena.World();
-        var ship = new PlayerShip { LaserTier = LaserTier.Hyper };
+        var ship = new PlayerShip { LaserTier = LaserTier.Plasma };
         var gunship = new Gunship(new Vector3(0f, 0f, 20f));
         world.Add(gunship);
 
@@ -374,7 +374,7 @@ public class EnemyTests
     [Fact]
     public void Crash_DropsOneLaserTier()
     {
-        var ship = new PlayerShip(new FlightTuning { InvulnerableSeconds = 0f }) { LaserTier = LaserTier.Hyper };
+        var ship = new PlayerShip(new FlightTuning { InvulnerableSeconds = 0f }) { LaserTier = LaserTier.Plasma };
 
         ship.ApplyHit(Vector2.Zero, 0f, 500f);
 

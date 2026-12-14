@@ -4,8 +4,8 @@ using PolyGunner.Game.Combat;
 
 namespace PolyGunner.Game.Enemies;
 
-/// <summary>What Kongbot is doing.</summary>
-public enum KongState
+/// <summary>What Silverback is doing.</summary>
+public enum SilverbackState
 {
     /// <summary>Bounding in over the treetops.</summary>
     Arriving,
@@ -24,15 +24,15 @@ public enum KongState
 }
 
 /// <summary>
-/// Kongbot, Arborea's boss: a grey and red gorilla mech piloted by Kong, crashing about on the treetops ahead. It leaps
+/// Silverback, Arborea's boss: a grey and red gorilla mech piloted by Gorrak, crashing about on the treetops ahead. It leaps
 /// from spot to spot, fires its fists at you (they reel back in), rips trees out of the canopy and hurls them along
 /// lines projected across the screen, then squares up and opens its two shoulder missile launchers - its weak points.
 /// Knock one launcher out and it roars and starts the whole round again; the second time, finish the other.
 /// </summary>
-public sealed class Kongbot : BossEnemy
+public sealed class Silverback : BossEnemy
 {
     /// <summary>The id levels use to ask for this boss.</summary>
-    public const string Id = "kongbot";
+    public const string Id = "silverback";
 
     /// <summary>Hits each launcher takes.</summary>
     public const int LauncherHealth = 26;
@@ -62,13 +62,13 @@ public sealed class Kongbot : BossEnemy
     private readonly List<ThrownFist> _fists = [];
 
     /// <summary>Creates the mech well ahead of <paramref name="playerPosition"/>.</summary>
-    public Kongbot(Vector3 playerPosition)
-        : base(EnemyKind.Kongbot, playerPosition + new Vector3(0f, 2f, ArrivalDistance), health: 1, radius: 7f)
+    public Silverback(Vector3 playerPosition)
+        : base(EnemyKind.Silverback, playerPosition + new Vector3(0f, 2f, ArrivalDistance), health: 1, radius: 7f)
     {
     }
 
     /// <summary>What it's doing now.</summary>
-    public KongState State { get; private set; } = KongState.Arriving;
+    public SilverbackState State { get; private set; } = SilverbackState.Arriving;
 
     /// <summary>Launchers still standing.</summary>
     public int LaunchersLeft => _launchers.Count(l => l is { IsActive: true });
@@ -80,7 +80,7 @@ public sealed class Kongbot : BossEnemy
     public IReadOnlyList<WeakPoint?> Launchers => _launchers;
 
     /// <inheritdoc />
-    public override string DisplayName => "KONGBOT";
+    public override string DisplayName => "SILVERBACK";
 
     /// <inheritdoc />
     public override float HealthFraction =>
@@ -116,7 +116,7 @@ public sealed class Kongbot : BossEnemy
             for (int i = 0; i < 2; i++)
             {
                 // Shoulder pods; local ±x is mirrored in rail space.
-                var launcher = new WeakPoint(EnemyKind.KongLauncher, LauncherHealth, radius: 2.2f, look: 0);
+                var launcher = new WeakPoint(EnemyKind.SilverbackLauncher, LauncherHealth, radius: 2.2f, look: 0);
                 launcher.AttachTo(this, new Vector3(i == 0 ? 4.6f : -4.6f, 7.6f, -0.5f));
                 _launchers[i] = launcher;
                 context.Spawn(launcher);
@@ -139,30 +139,30 @@ public sealed class Kongbot : BossEnemy
 
         switch (State)
         {
-            case KongState.Arriving:
+            case SilverbackState.Arriving:
                 Frame = (int)(Age * 3f) % 2;
                 Position = Position with { Y = rest + (MathF.Abs(MathF.Sin(Age * 3f)) * 6f) };
                 if (ahead < StationDistance + 30f)
                 {
-                    Callout("WARNING  KONGBOT", 2);
+                    Callout("WARNING  SILVERBACK", 2);
                     StartJump(context);
                 }
 
                 break;
 
-            case KongState.Jumping:
+            case SilverbackState.Jumping:
                 UpdateJump(context, rest);
                 break;
 
-            case KongState.Fists:
+            case SilverbackState.Fists:
                 UpdateFists(context, rest);
                 break;
 
-            case KongState.Trees:
+            case SilverbackState.Trees:
                 UpdateTrees(context, rest);
                 break;
 
-            case KongState.Missiles:
+            case SilverbackState.Missiles:
                 UpdateMissiles(deltaSeconds, context, rest);
                 break;
         }
@@ -176,12 +176,12 @@ public sealed class Kongbot : BossEnemy
         {
             float angle = i * MathF.Tau / 6f;
             var drift = new Vector3(MathF.Cos(angle) * 7f, (MathF.Sin(angle) * 5f) + 4f, context.PlayerSpeed * 0.75f);
-            context.Spawn(new Wreckage(EnemyKind.Kongbot, Position + (drift * 0.3f), drift, i % PoseFrames, new Vector3(0.25f),
+            context.Spawn(new Wreckage(EnemyKind.Silverback, Position + (drift * 0.3f), drift, i % PoseFrames, new Vector3(0.25f),
                 sinkRate: 14f, lifetime: 2.2f + (i * 0.2f), spin: new Vector3(1.2f, 0.8f, 1.9f) * (i % 2 == 0 ? 1f : -1f)));
         }
     }
 
-    private void Enter(KongState state)
+    private void Enter(SilverbackState state)
     {
         State = state;
         _stateTime = 0f;
@@ -191,7 +191,7 @@ public sealed class Kongbot : BossEnemy
 
     private void StartJump(EnemyContext context)
     {
-        Enter(KongState.Jumping);
+        Enter(SilverbackState.Jumping);
         _jumpFromX = Position.X;
         float side = Position.X > 0f ? -1f : 1f;
         _jumpToX = Math.Clamp((side * (4f + ((float)_random.NextDouble() * 6f))) + (context.PlayerPosition.X * 0.3f), -10f, 10f);
@@ -229,14 +229,14 @@ public sealed class Kongbot : BossEnemy
             switch (_step % 4)
             {
                 case 1:
-                    Enter(KongState.Fists);
+                    Enter(SilverbackState.Fists);
                     Callout("WARNING  ROCKET FISTS", 1);
                     break;
                 case 2:
                     StartJump(context);
                     break;
                 case 3:
-                    Enter(KongState.Trees);
+                    Enter(SilverbackState.Trees);
                     break;
                 default:
                     StartMissiles(context);
@@ -254,7 +254,7 @@ public sealed class Kongbot : BossEnemy
         {
             float side = (_count & 1) == 0 ? 1f : -1f;
             var target = new Vector2(context.PlayerPosition.X, context.PlayerPosition.Y);
-            var fist = new ThrownFist(EnemyKind.KongFist, this, new Vector3(side * 6.5f, 1f, -3f), target, outSeconds: 1f);
+            var fist = new ThrownFist(EnemyKind.SilverbackFist, this, new Vector3(side * 6.5f, 1f, -3f), target, outSeconds: 1f);
             _fists.Add(fist);
             context.Spawn(fist);
             context.Spawn(Telegraph.Disc(target, 2.6f, warnSeconds: 1f, strikeSeconds: 0.2f, damage: 0f, lead: 40f));
@@ -334,7 +334,7 @@ public sealed class Kongbot : BossEnemy
 
     private void StartMissiles(EnemyContext context)
     {
-        Enter(KongState.Missiles);
+        Enter(SilverbackState.Missiles);
         MissileRounds++;
         _launchersAtStart = LaunchersLeft;
         _salvoTimer = 1.4f;

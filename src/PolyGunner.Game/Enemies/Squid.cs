@@ -22,7 +22,7 @@ public enum SquidState
 }
 
 /// <summary>
-/// The squid, Aquas Nebula's boss: a huge robot squid hanging in the green murk ahead. Its nautiloid missiles strike the
+/// The squid, Brine Nebula's boss: a huge robot squid hanging in the green murk ahead. Its nautiloid missiles strike the
 /// four quarters of the screen in turn, each marked first; when the volley's done its great eye opens - that's the weak
 /// point. Then it lashes its tentacles along marked lines (shoot a tentacle while it's out to sever it), and squirts ink
 /// that thickens the murk and lets loose a school of fish ships.

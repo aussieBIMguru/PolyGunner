@@ -1,5 +1,5 @@
 #version 330 core
-// Flat-shaded mesh vertex shader with optional Super FX-style vertex snapping.
+// Flat-shaded mesh vertex shader with optional retro-style vertex snapping.
 
 layout(location = 0) in vec3 aPosition;
 layout(location = 1) in vec3 aNormal;

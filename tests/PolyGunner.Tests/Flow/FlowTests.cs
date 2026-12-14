@@ -74,7 +74,7 @@ public class RunStateTests
         Assert.False(run.MoveTo(galaxy, "nowhere"));
 
         // The way through, as choices offered after each clear: three ways out of the Test Range, all meeting at
-        // Ironhold; Fang Ambush; Tidecrest or the Aquas Nebula; the Fangship; Neon Rain, Frostfang or Terra Nova;
+        // Ironhold; Fang Ambush; Tidecrest or the Brine Nebula; the Fangship; Neon Rain, Frostfang or Terra Nova;
         // Lunar or Ignus; Ashfall; Dark Space; and the Fang Blockade, the last stop.
         int[] choices = [3, 1, 1, 2, 1, 3, 2, 1, 1, 1];
         for (int i = 0; i < choices.Length; i++)

@@ -1,6 +1,6 @@
 # PolyGunner
 
-A behind-the-ship polygonal rail shooter with a deliberately janky Super FX-style render pipeline, and a built-in game maker:
+A behind-the-ship polygonal rail shooter with a deliberately janky retro-style render pipeline, and a built-in game maker:
 build levels, a galaxy map and briefings in the editor, then export a stand-alone game. C# / .NET 10 on Silk.NET, OpenGL 3.3
 and OpenAL, with an ImGui editor.
 

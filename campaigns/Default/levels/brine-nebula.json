@@ -1,6 +1,6 @@
 {
-  "id": "aquas-nebula",
-  "name": "Aquas Nebula",
+  "id": "brine-nebula",
+  "name": "Brine Nebula",
   "planetName": null,
   "mode": "Rail",
   "environment": {
@@ -542,7 +542,7 @@
       {
         "at": 80,
         "kind": "Intro",
-        "who": "Wolf"
+        "who": "Grizz"
       },
       {
         "at": 904,
@@ -583,7 +583,7 @@
     "lines": [
       {
         "speaker": "Hale",
-        "text": "The Aquas Nebula. The gas is thick as seawater, and things swim in it.",
+        "text": "The Brine Nebula. The gas is thick as seawater, and things swim in it.",
         "hold": 2.5
       },
       {

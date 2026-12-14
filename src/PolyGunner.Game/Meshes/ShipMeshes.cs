@@ -18,7 +18,7 @@ public static class ShipMeshes
     /// <param name="Accent">Spine, wingtip panels and fins.</param>
     public readonly record struct Livery(Vector4 Hull, Vector4 HullDark, Vector4 Accent);
 
-    /// <summary>Wolf's ship: silver with blue trim.</summary>
+    /// <summary>Grizz's ship: silver with blue trim.</summary>
     public static Livery PlayerLivery { get; } = new(Palette.Hex(0xC8CCD6), Palette.Hex(0x7A8090), Palette.Hex(0x2F62E0));
 
     /// <summary>Lizzie: green with blue trim.</summary>
@@ -137,7 +137,7 @@ public static class ShipMeshes
 
     /// <summary>
     /// The squad's fighter: a dart fuselage with swept wings that dip down at the tips and twin tail fins.
-    /// About 40 triangles - well inside a Super FX budget. Wingmates fly the same ship in their own colours.
+    /// About 40 triangles - well inside a retro polygon budget. Wingmates fly the same ship in their own colours.
     /// </summary>
     public static MeshData PlayerFighter(Livery? livery = null)
     {

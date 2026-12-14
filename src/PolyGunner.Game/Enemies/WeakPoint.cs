@@ -3,7 +3,7 @@ using System.Numerics;
 namespace PolyGunner.Game.Enemies;
 
 /// <summary>
-/// A Round 8 boss's weak point or armoured piece, ridden on its boss: Kongbot's missile launchers, the squid's eye,
+/// A Round 8 boss's weak point or armoured piece, ridden on its boss: Silverback's missile launchers, the squid's eye,
 /// the crab's claws and head, the Fang Claw's turrets. Armoured until its boss opens it. One enemy kind can have several
 /// looks; the mesh frame is <c>look × 3 + state</c>, state 0 shut, 1 and 2 open (it flickers between them).
 /// </summary>
@@ -87,7 +87,7 @@ public sealed class WeakPoint : VulnerablePart
 }
 
 /// <summary>
-/// A boss's thrown limb (Kongbot's fist, the combiner's rocket fist): it flies out from a hand to where the player was,
+/// A boss's thrown limb (Silverback's fist, the combiner's rocket fist): it flies out from a hand to where the player was,
 /// and is drawn back in. It can't be shot; it hurts to be hit by.
 /// </summary>
 public sealed class ThrownFist : Enemy

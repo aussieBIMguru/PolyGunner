@@ -15,7 +15,7 @@ public static class DogfightSquadLines
 {
     private static readonly Dictionary<(PilotId, SquadDogfightCue), string[]> _lines = new()
     {
-        [(PilotId.Wolf, SquadDogfightCue.Victory)] = ["Fang Squadron's done. Good hunting, all wings.", "That's the last of them. Form up, we're going home."],
+        [(PilotId.Grizz, SquadDogfightCue.Victory)] = ["Fang Squadron's done. Good hunting, all wings.", "That's the last of them. Form up, we're going home."],
         [(PilotId.Lizzie, SquadDogfightCue.Victory)] = ["That's all of them! Oh, well done, everyone!", "Fangs down. Let's go home, my dears."],
         [(PilotId.Pedro, SquadDogfightCue.Victory)] = ["All hostiles eliminated. As calculated.", "Enemy squad down. Statistically impressive."],
         [(PilotId.Maive, SquadDogfightCue.Victory)] = ["Ha! Every last one! Told you we'd win!", "That's how it's done! Ooh-ooh!"],

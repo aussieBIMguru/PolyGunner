@@ -1,7 +1,7 @@
 namespace PolyGunner.Engine.Core;
 
 /// <summary>
-/// Decides when the 3D scene is redrawn. The Super FX chip updated the polygon scene at
+/// Decides when the 3D scene is redrawn. Early 90s polygon hardware updated the 3D scene at
 /// roughly 15–20 fps while the console ran at 60, which gives the characteristic choppy look.
 /// The game simulates and presents every frame; only the 3D redraw is throttled.
 /// </summary>

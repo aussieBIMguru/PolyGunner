@@ -19,7 +19,7 @@ public enum ProjectileOwner
 public enum ProjectileKind
 {
     Laser,
-    HyperLaser,
+    PlasmaLaser,
     ChargeShot,
     EnemyBolt,
 

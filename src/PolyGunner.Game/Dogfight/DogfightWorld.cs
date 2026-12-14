@@ -432,16 +432,16 @@ public sealed class DogfightWorld
         switch (Status.LaserTier)
         {
             case LaserTier.Twin:
-            case LaserTier.Hyper:
+            case LaserTier.Plasma:
             {
-                bool hyper = Status.LaserTier == LaserTier.Hyper;
-                DogfightShotKind kind = hyper ? DogfightShotKind.HyperLaser : DogfightShotKind.Laser;
-                float damage = hyper ? Weapons.HyperDamage : Weapons.TwinDamage;
-                float radius = hyper ? Weapons.HyperRadius : Weapons.LaserRadius;
+                bool plasma = Status.LaserTier == LaserTier.Plasma;
+                DogfightShotKind kind = plasma ? DogfightShotKind.PlasmaLaser : DogfightShotKind.Laser;
+                float damage = plasma ? Weapons.PlasmaLaserDamage : Weapons.TwinDamage;
+                float radius = plasma ? Weapons.PlasmaLaserRadius : Weapons.LaserRadius;
                 Vector3 offset = right * Weapons.WingGunSpacing;
                 AddShot(muzzle - offset, velocity, kind, FighterSide.Squad, Player, damage, radius, life);
                 AddShot(muzzle + offset, velocity, kind, FighterSide.Squad, Player, damage, radius, life);
-                Sounds.Play(hyper ? Sfx.LaserHyper : Sfx.LaserTwin);
+                Sounds.Play(plasma ? Sfx.LaserPlasma : Sfx.LaserTwin);
                 break;
             }
 
