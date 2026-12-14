@@ -1,0 +1,154 @@
+using System.Numerics;
+using PolyGunner.Game.Crew;
+using PolyGunner.Game.Dogfight;
+using PolyGunner.Game.Flight;
+
+namespace PolyGunner.Tests.Dogfight;
+
+public class FangStationTests
+{
+    private static DogfightWorld StationFight(DogfightTuning? tuning = null) => new(new DogfightSetup
+    {
+        Tuning = tuning ?? new DogfightTuning(),
+        Aces = EnemyAces.All,
+        Station = true,
+    });
+
+    [Fact]
+    public void StationFight_StartsWithTenGuns_AndTheAcesAboard()
+    {
+        DogfightWorld world = StationFight();
+
+        Assert.NotNull(world.Station);
+        Assert.Equal(FangStation.TurretCount, world.Station!.TurretsLeft);
+        Assert.Empty(world.Aces);
+        Assert.Equal(EnemyAces.All.Count, world.BenchedAces.Count);
+        Assert.False(world.IsWon);
+        Assert.False(world.Station.IsInside(world.Player.Position, 20f));
+    }
+
+    [Fact]
+    public void AcesJoin_AsGunsFall()
+    {
+        DogfightWorld world = StationFight();
+        int[] expected = [0, 1, 1, 2, 2, 3, 3, 4, 4, 4];
+        for (int down = 1; down <= FangStation.TurretCount; down++)
+        {
+            world.KnockOutTurret();
+            Assert.Equal(expected[down - 1], world.Aces.Count);
+        }
+
+        Assert.True(world.Station!.IsDestroyed);
+        Assert.True(world.IsWon);
+    }
+
+    [Fact]
+    public void ShootingAGun_DamagesIt_AndTheHullEatsMisses()
+    {
+        DogfightWorld world = StationFight(new DogfightTuning { HoldFireSeconds = 100f });
+        FangStation station = world.Station!;
+        world.Update(Fight.Step, default, false);
+        StationTurret turret = station.Turrets[0];
+
+        // Sit just outside the gun, nose on it, and fire.
+        Vector3 from = turret.Position + (turret.Facing * 40f);
+        (float heading, float pitch) = Fighter.AnglesOf(turret.Position - from);
+        int before = turret.Health;
+        Fight.Run(world, 1.5f, default, Fight.Tapping, () =>
+        {
+            world.Player.Place(from, heading, pitch, 0f);
+        });
+
+        Assert.True(turret.Health < before);
+    }
+
+    [Fact]
+    public void Turrets_FireAtThePlayer()
+    {
+        DogfightWorld world = StationFight(new DogfightTuning { HoldFireSeconds = 0f });
+        FangStation station = world.Station!;
+        Fight.ParkWingmates(world);
+        StationTurret turret = station.Turrets[0];
+        Vector3 spot = turret.Position + (turret.Facing * 120f);
+        world.Player.Place(spot, 0f, 0f, 0f);
+
+        bool aimedAtPlayer = false;
+        Fight.Run(world, 6f, default, null, () =>
+        {
+            world.Player.Place(spot, 0f, 0f, 0f);
+            foreach (DogfightShot shot in world.Shots.Where(s => s.Side == FighterSide.Rivals && s.Age < 0.02f))
+            {
+                Vector3 toPlayer = Vector3.Normalize(world.Player.Position - shot.Position);
+                aimedAtPlayer |= Vector3.Dot(Vector3.Normalize(shot.Velocity), toPlayer) > 0.9f;
+            }
+        });
+
+        Assert.True(aimedAtPlayer);
+    }
+
+    [Fact]
+    public void TractorBeam_LocksOn_AndBoostingBreaksIt()
+    {
+        DogfightWorld world = StationFight(new DogfightTuning { HoldFireSeconds = 0f });
+        FangStation station = world.Station!;
+        station.TractorTimer = 0f;
+        Vector3 spot = station.Centre + new Vector3(0f, 80f, 150f);
+        world.Player.Place(spot, MathF.PI, 0f, 30f);
+
+        // Hold still in range until it locks.
+        Fight.Run(world, FangStation.TractorChargeSeconds + 0.2f, default, null, () => world.Player.Place(spot, MathF.PI, 0f, 30f));
+        Assert.Equal(TractorState.Locked, station.Tractor);
+
+        // Boost: free.
+        bool broke = false;
+        Fight.Run(world, 0.5f, new FlightControls { Boost = true }, null,
+            () => broke |= world.Events.Any(e => e.Kind == DogfightEventKind.TractorBroken));
+        Assert.True(broke);
+        Assert.Equal(TractorState.Idle, station.Tractor);
+    }
+
+    [Fact]
+    public void TractorBeam_ReelsYouIn_AndSlamsYouIntoTheHub()
+    {
+        DogfightWorld world = StationFight(new DogfightTuning { HoldFireSeconds = 0f });
+        FangStation station = world.Station!;
+        Fight.ParkWingmates(world);
+        foreach (StationTurret turret in station.Turrets)
+        {
+            turret.Cooldown = 1000f; // only the beam hurts in this test
+        }
+
+        station.TractorTimer = 0f;
+        world.Player.Place(station.Centre + new Vector3(0f, 60f, 120f), 0f, 0f, 20f);
+
+        bool slammed = false;
+        float shieldBefore = world.Status.Shield;
+        Fight.Run(world, 10f, default, null, () => slammed |= world.Events.Any(e => e.Kind == DogfightEventKind.TractorSlammed));
+
+        Assert.True(slammed);
+        Assert.True(world.Status.Shield <= shieldBefore - FangStation.TractorDamage + 0.01f || world.Status.Crashes > 0);
+        Assert.False(station.IsInside(world.Player.Position));
+    }
+
+    [Fact]
+    public void Drones_Launch_OnATimer()
+    {
+        DogfightWorld world = StationFight(new DogfightTuning { HoldFireSeconds = 0f });
+        world.Station!.DroneTimer = 0.1f;
+        Fight.Run(world, 0.5f);
+
+        Assert.Equal(DogfightWorld.DronesPerWave, world.DronesFlying);
+        Assert.All(world.Fighters.Where(f => f.IsDrone), d => Assert.Equal(FighterSide.Rivals, d.Side));
+    }
+
+    [Fact]
+    public void SurfaceDistance_SeesTheHubAndTheRing()
+    {
+        var station = new FangStation(Vector3.Zero);
+
+        Assert.True(station.IsInside(Vector3.Zero));
+        Assert.True(station.IsInside(new Vector3(0f, 0f, FangStation.RingRadius)));
+        Assert.False(station.IsInside(new Vector3(0f, 0f, (FangStation.HubRadius + FangStation.RingRadius) / 2f)));
+        Assert.False(station.IsInside(new Vector3(0f, 40f, FangStation.RingRadius)));
+    }
+}

@@ -80,6 +80,9 @@ public sealed class Fighter
 
     public PilotId Pilot { get; }
 
+    /// <summary>True for a station drone: a nameless rival with no lines on the radio.</summary>
+    public bool IsDrone { get; init; }
+
     public FighterHandling Handling { get; set; }
 
     public bool IsPlayer { get; }

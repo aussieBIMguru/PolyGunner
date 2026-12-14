@@ -4,6 +4,16 @@ using PolyGunner.Game.Enemies;
 namespace PolyGunner.Game.Data;
 
 /// <summary>How a level is played.</summary>
+/// <summary>What a dogfight level is won by.</summary>
+public enum DogfightGoal
+{
+    /// <summary>Shoot down every ace.</summary>
+    Aces,
+
+    /// <summary>Knock out every gun on the Fangship station at the middle of the arena; the aces join as guns fall.</summary>
+    Station,
+}
+
 public enum LevelMode
 {
     /// <summary>On rails: the level scrolls along a rail and the player moves in a screen box.</summary>
@@ -193,6 +203,9 @@ public sealed record LevelFile
     /// it has one.
     /// </summary>
     public Crew.BossPilotData? BossPilot { get; set; }
+
+    /// <summary>In a dogfight level, what has to fall to win: the aces, or the Fangship station's guns.</summary>
+    public DogfightGoal DogfightGoal { get; set; } = DogfightGoal.Aces;
 
     /// <summary>When true, wingmates also drop in to help at random moments.</summary>
     public bool RandomAssists { get; set; } = true;

@@ -77,6 +77,13 @@ public sealed class DogfightComms
 
         // The lead calls for a check-in and the Fang leader cuts in on the channel before anyone can answer.
         _sequence.Enqueue((_squad.Lead, CrewCue.Intro));
+        if (aces.Count == 0 && world.BenchedAces.Count > 0)
+        {
+            // The Fangship: the aces are still aboard, but their leader gets a word in from the bridge.
+            _sequence.Enqueue((world.BenchedAces[0].Pilot, AceCue.Intro));
+            aces = [];
+        }
+
         if (aces.Count > 0)
         {
             _sequence.Enqueue((aces[0].Pilot, AceCue.Intro));
@@ -144,6 +151,29 @@ public sealed class DogfightComms
         {
             switch (e.Kind)
             {
+                case DogfightEventKind.Downed or DogfightEventKind.Hit when e.Subject.IsDrone:
+                    break; // drones have nothing to say
+
+                case DogfightEventKind.AceJoined:
+                    SayAce(e.Subject.Pilot, AceCue.Intro, CommsPriority.Urgent);
+                    break;
+
+                case DogfightEventKind.TurretDown when e.Subject.IsPlayer && _random.NextSingle() < 0.35f:
+                    if (RandomAlive(world) is { } cheerer)
+                    {
+                        SayCrew(cheerer.Pilot, CrewCue.Assist, CommsPriority.Banter);
+                    }
+
+                    break;
+
+                case DogfightEventKind.TractorLocked:
+                    if (RandomAlive(world) is { } warner)
+                    {
+                        SayCrew(warner.Pilot, CrewCue.BogeyOnSix, CommsPriority.Critical);
+                    }
+
+                    break;
+
                 case DogfightEventKind.Downed when e.Subject.IsPlayer:
                     if (RandomAlive(world) is { } shouter)
                     {
