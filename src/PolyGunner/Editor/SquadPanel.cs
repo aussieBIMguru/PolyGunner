@@ -37,6 +37,9 @@ internal sealed class SquadPanel : IDisposable
 
         ImGui.SeparatorText("Campaign");
         Widgets.Text(doc, "Title##campaign", doc.Campaign.Info.Title, v => doc.Campaign.Info.Title = v);
+        Widgets.Text(doc, "Epilogue##campaign", string.Join(" / ", doc.Campaign.Info.Epilogue),
+            v => doc.Campaign.Info.Epilogue = string.IsNullOrWhiteSpace(v) ? [] : [.. v.Split('/').Select(line => line.Trim())], 512);
+        ImGui.TextDisabled("Shown when the campaign is won. Separate lines with /; an empty line is a gap.");
 
         ImGui.SeparatorText("Ship");
         Widgets.Enum(doc, "Class##ship", s.ShipClass, v => s.ShipClass = v);

@@ -680,6 +680,11 @@
       },
       {
         "speaker": "Hale",
+        "text": "Gnash is running the assembly. You\u0027ll hear him laughing on every channel.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Hale",
         "text": "Comets overhead, and jump mines in the dust. Watch for their lights.",
         "hold": 2.5
       },

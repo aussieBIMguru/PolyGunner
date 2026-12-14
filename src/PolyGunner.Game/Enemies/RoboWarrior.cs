@@ -18,7 +18,7 @@ public enum WarriorState
 }
 
 /// <summary>
-/// The Robo Warrior, the finale's boss: a towering angular samurai mech wading through the sea ahead. It opens with
+/// The Robo Warrior, Tidecrest's boss: a towering angular samurai mech wading through the sea ahead. It opens with
 /// four katana swings, each sending a line of energy at the player at the angle of the blade. Then it launches
 /// missiles, more each salvo, while its eye visor glows: the visor is its weak point. Every quarter of its health
 /// knocked off, it goes back to four katana swings, then back to missiles; in its third and fourth missile phases it

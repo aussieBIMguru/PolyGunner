@@ -198,7 +198,7 @@ public static class CrewLines
         [(PilotId.Maive, CrewCue.TailReminder)] = ["Brake already! He's chewing your tail!", "Hit the brakes, {lead}! Are you deaf?"],
         [(PilotId.Maive, CrewCue.Overshot)] = ["Ha! Sucker flew right past you! Smoke him!", "He overshot! Light him up!"],
         [(PilotId.Maive, CrewCue.ChaseStart)] = ["Out of my way, {lead}. This one's mine!", "Ha! He's running. He won't get far."],
-        [(PilotId.Maive, CrewCue.ChaseGotIt)] = ["Too easy! Ooh-ooh!", "Scratch one. Did you see that, {lead}?"],
+        [(PilotId.Maive, CrewCue.ChaseGotIt)] = ["Too easy! Hrrmph!", "Scratch one. Did you see that, {lead}?"],
         [(PilotId.Maive, CrewCue.KillStolen)] = ["Hey! That was MY kill!", "Keep your paws off my targets, {lead}!"],
         [(PilotId.Maive, CrewCue.RescuePlea)] = ["Get this creep off me! Now, {lead}!", "{lead}! Stop sightseeing and shoot him!"],
         [(PilotId.Maive, CrewCue.RescueHit)] = ["Argh! He clipped me!", "That's coming out of your pay, {lead}!"],

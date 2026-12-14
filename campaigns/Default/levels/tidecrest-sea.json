@@ -709,7 +709,7 @@
     "lines": [
       {
         "speaker": "Hale",
-        "text": "Kragg has fallen back to Tidecrest. Nothing but ocean down there, and his last card.",
+        "text": "Kragg\u0027s fleet is falling back over Tidecrest. He\u0027s left something big to cover them.",
         "hold": 2.5
       },
       {
@@ -719,7 +719,7 @@
       },
       {
         "speaker": "Lead",
-        "text": "Everything\u0027s got a weak spot. Find it. Wings, on me, one last time.",
+        "text": "Everything\u0027s got a weak spot. Find it, and we chase that fleet home.",
         "hold": 2
       }
     ],

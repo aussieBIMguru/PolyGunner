@@ -970,7 +970,12 @@
     "lines": [
       {
         "speaker": "Hale",
-        "text": "Morning, squad. The range on Verdance is set up for live fire. Targets are real.",
+        "text": "Morning, squad. Kragg\u0027s Fangs are raiding the frontier, and you\u0027re who we send.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Hale",
+        "text": "First, the range on Verdance. It\u0027s set up for live fire. Targets are real.",
         "hold": 2.5
       },
       {

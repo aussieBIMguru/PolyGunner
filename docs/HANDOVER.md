@@ -4,6 +4,42 @@
 design), `docs/EDITOR_BRIEF.md` (the editor's) and `docs/DECISIONS.md` (every judgement call made while you were away).
 `docs/R4_PROGRESS.md` is the phase-by-phase log.*
 
+## Release clean-up: names, characters, voice and story (14 Dec 2026)
+
+**Why:** a check for anything too close to Star Fox or Starwing (or anyone else's IP) before release.
+
+**What changed:**
+- **The Grizz squad** (formerly Wolf, a grey wolf with an eye patch, leading a chameleon, a boar and an ape) matched Star Fox 64's Star Wolf team. It's now:
+  - **Grizz**, an old brown bear (greying muzzle, scar, broken tooth). His lines are unchanged except "Ready to hunt", which is now "Ready to maul something".
+  - **Lizzie**, a grey goose in a blue headscarf.
+  - **Pedro**, a raccoon.
+  - **Maive**, a shaggy highland bull with a nose ring. She has a new low, huffing voice, and her ape calls are gone.
+  - Old campaigns that say `"Wolf"` still load as Grizz.
+  - Portraits: `docs/screenshots/r8/ip-portraits.png`.
+- **Kong / Kongbot** (Donkey Kong, King Kong) are now **Gorrak / SILVERBACK**. The boss id is `silverback`.
+- **Aquas Nebula** (a Star Fox 64 planet) is now the **Brine Nebula** (`brine-nebula`).
+- **Hyper lasers** (Star Fox 64's name) are now **Plasma lasers**, in code (`LaserTier.Plasma`) and on the HUD.
+- **Kragg** is a cyborg komodo dragon, not a crocodile, to keep clear of King K. Rool. The portrait is recoloured and talks with a forked tongue.
+- **"Smash" lines** for Krunch and Gorrak are now "crush" and "stomp", to keep clear of "Hulk smash".
+- **Trademarks:** "Super FX", "SNES" and "Starwing" are gone from the code, README and docs. The resolution preset is now "16-bit 256x224".
+- **Ship computer voice:** regenerated with **eSpeak NG** (GPL program; its output is ours to ship). Microsoft's David voice is gone from the pipeline, because voicegen mixed 20% of the source voice into every clip. `tools/voicegen` is updated. **They need a listen.**
+
+**Story sweep:**
+- **Test Range** sets the stakes (Kragg's Fangs raiding the frontier).
+- **Veil** names Kragg's supply route.
+- **Tidecrest** is no longer "his last card" or "one last time": it's the fleet's rearguard.
+- **Brine Nebula** says the Fangs' carrier lies beyond it.
+- **Fangship** talks about vents, not guns, and explains that the Fang aces survived the belt and are aboard.
+- Talon, Gnash, Krunch and Vex are **named in the briefings** where they pilot bosses: Terra Nova, Lunar, Ignus and Dark Space.
+- **Ashfall** is no longer "This is it": it's Kragg's last weapon, and the Hydra's fall leads on to his flagship.
+- A **campaign epilogue** (`campaign.json` `epilogue`, editable in the editor's Campaign settings) shows on the CAMPAIGN COMPLETE screen. It reads "Kragg has fallen. The Fangs are scattered, and the frontier is free. Well flown, squad."
+- Stale "finale" comments on Tidecrest and the Robo Warrior are fixed.
+- **Tests:** 675 (new: the epilogue fits the screen, only the finale talks like the last mission, old "Wolf" saves still load).
+
+**Still open:**
+- Listen to the new voice clips.
+- Gnash and Kragg still taunt with Star Fox-flavoured *situations* (an ace on your tail), but no lines are borrowed.
+- Several older levels' crew events name the Grizz squad while the campaign flies Sable's. Stand-ins take those events (an existing warning, unchanged).
 ## After Round 8: second round of feedback (14 Dec 2026)
 
 **Crab claws couldn't be hit.**

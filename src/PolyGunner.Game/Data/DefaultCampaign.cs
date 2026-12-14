@@ -10,9 +10,10 @@ namespace PolyGunner.Game.Data;
 /// <summary>
 /// Builds the shipped <c>campaigns/Default</c> campaign from code: the original test range, converted from its code
 /// builders (rail, scatter, waves, chasers and crew cues), three shorter variations on two branches, the Fang
-/// Ambush dogfight, and the Tidecrest Sea finale. Each rail level ends with its own boss: the Training Bot on the test
+/// Ambush dogfight, the Tidecrest Sea, and the Round 8 levels through to the Fang Blockade finale (in
+/// <c>DefaultCampaignRound8</c>). Each rail level ends with its own boss: the Training Bot on the test
 /// range, the Pirate Station at Cinder Reach, the Battlecruiser in the Veil, the Asteroid Harvester at Ironhold and the
-/// Robo Warrior over Tidecrest.
+/// Robo Warrior over Tidecrest (the Round 8 bosses are listed there).
 /// The JSON in the repo was written from this (<c>PolyGunner --write-default-campaign &lt;folder&gt;</c>), and a test
 /// checks the two still agree.
 /// </summary>
@@ -38,6 +39,7 @@ public static partial class DefaultCampaign
                 Id = "Default",
                 Title = "PolyGunner",
                 StartNodeId = "node-test-range",
+                Epilogue = ["KRAGG HAS FALLEN.", "THE FANGS ARE SCATTERED,", "AND THE FRONTIER IS FREE.", "", "WELL FLOWN, SQUAD."],
                 Settings = new CampaignSettings { LeadPilot = "Sable", Wingmates = ["Rook", "Brock", "Rivet"] },
             },
             Galaxy = CreateGalaxy(),
@@ -165,7 +167,8 @@ public static partial class DefaultCampaign
             PlanetZoomSeconds = 3f,
             Lines =
             [
-                new BriefingLine { Speaker = "Hale", Text = "Morning, squad. The range on Verdance is set up for live fire. Targets are real.", Hold = 2.5f },
+                new BriefingLine { Speaker = "Hale", Text = "Morning, squad. Kragg's Fangs are raiding the frontier, and you're who we send.", Hold = 2.5f },
+                new BriefingLine { Speaker = "Hale", Text = "First, the range on Verdance. It's set up for live fire. Targets are real.", Hold = 2.5f },
                 new BriefingLine { Speaker = "Hale", Text = "Watch your six out there. If something sits on your tail, brake and let it pass.", Hold = 2.5f },
                 new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Copy, Admiral. Wings, keep it tight and try not to embarrass me.", Hold = 2f },
             ],
@@ -355,7 +358,7 @@ public static partial class DefaultCampaign
         ],
     };
 
-    /// <summary>The short follow-on levels, each made from the test range with a different look, the dogfight, and the finale.</summary>
+    /// <summary>The short follow-on levels, each made from the test range with a different look, the dogfight, and Tidecrest.</summary>
     public static IEnumerable<LevelFile> CreateVariations()
     {
         // ---- Cinder Reach: lava world with two suns ------------------------------------------------
@@ -379,7 +382,7 @@ public static partial class DefaultCampaign
         veil.Boss = Battlecruiser.Id;
         veil.Briefing.Lines =
         [
-            new BriefingLine { Speaker = "Hale", Text = "The Veil hides a supply route. No ground out there, so nothing to hide behind.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Hale", Text = "The Veil hides Kragg's supply route. No ground out there, so nothing to hide behind.", Hold = 2.5f },
             new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Stay close, everyone. Sensors go fuzzy in the gas.", Hold = 2f },
             new BriefingLine { Speaker = "Hale", Text = "Something big is guarding that route. If it's a capital ship, find a way inside.", Hold = 2.5f },
         ];
@@ -404,16 +407,16 @@ public static partial class DefaultCampaign
             new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Let's not keep him waiting. Wings, on me.", Hold = 2f },
         ];
 
-        // ---- Tidecrest Sea: the finale, low over an ocean world --------------------------------------------
+        // ---- Tidecrest Sea: low over an ocean world, the Fangs' rearguard --------------------------------------------
         LevelFile tidecrest = LevelEditing.CreateVariation(CreateTestRange(), TidecrestSeaId, "Tidecrest Sea", seed: 5, pointCount: 36, EnvironmentPreset.Ocean);
         tidecrest.Environment.Music = MusicTracks.Action;
         tidecrest.Boss = RoboWarrior.Id;
         tidecrest.Environment.Backdrop.Add(new SunBackdrop { Azimuth = -25f, Elevation = 18f, Size = 4f, Colour = "#FFF8E8", GlowColour = "#FFD890", GlowSize = 1.6f });
         tidecrest.Briefing.Lines =
         [
-            new BriefingLine { Speaker = "Hale", Text = "Kragg has fallen back to Tidecrest. Nothing but ocean down there, and his last card.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Hale", Text = "Kragg's fleet is falling back over Tidecrest. He's left something big to cover them.", Hold = 2.5f },
             new BriefingLine { Speaker = "Kragg", Text = "You've met my fleet. Now meet my champion. Steel does not bleed, pups.", Hold = 2.5f },
-            new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Everything's got a weak spot. Find it. Wings, on me, one last time.", Hold = 2f },
+            new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Everything's got a weak spot. Find it, and we chase that fleet home.", Hold = 2f },
         ];
 
         return [cinder, veil, ironhold, CreateFangAmbush(), tidecrest, CreateNeonRain(), CreateFrostfangMoon(), CreateAshfallCrater()];
@@ -584,9 +587,9 @@ public static partial class DefaultCampaign
         ]);
         level.Briefing.Lines =
         [
-            new BriefingLine { Speaker = "Hale", Text = "This is it. The Fangs have been breeding a bioweapon in the Ashfall caldera.", Hold = 2.5f },
-            new BriefingLine { Speaker = "Hale", Text = "The Hydra. Three heads, lava for blood. If it gets off-world, every colony falls.", Hold = 2.5f },
-            new BriefingLine { Speaker = "Hale", Text = "The vents blow on a rhythm - count them, then go. Hit the beast from behind.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Hale", Text = "His carrier's gone and his fleet is breaking up. Kragg's down to one weapon.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Hale", Text = "In the Ashfall caldera, the Fangs bred the Hydra. Three heads, lava for blood.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Hale", Text = "If it gets off-world, every colony falls. The vents blow on a rhythm: count, then go.", Hold = 2.5f },
             new BriefingLine { Speaker = "Kragg", Text = "Too late, Admiral. My Hydra wakes today, and your little squad burns with it.", Hold = 2.5f },
             new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Kill the Hydra, and Kragg has nothing left but his own flagship. Let's go.", Hold = 2f },
         ];
@@ -612,7 +615,7 @@ public static partial class DefaultCampaign
         level.Placements.Checkpoints.Goal = 390f;
         level.Briefing.Lines =
         [
-            new BriefingLine { Speaker = "Hale", Text = "Fang Squadron is waiting past the belt. Four aces, no escorts. Take them all down.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Hale", Text = "Fang Squadron is waiting past the belt. Four aces, Kragg's best. Take them all down.", Hold = 2.5f },
             new BriefingLine { Speaker = "Kragg", Text = "My Fangs will pick your little squad apart.", Hold = 2f },
             new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Four on four. Pick a target and stay on it.", Hold = 2f },
         ];

@@ -125,6 +125,7 @@ public static partial class DefaultCampaign
         level.Briefing.Lines =
         [
             new BriefingLine { Speaker = "Hale", Text = "The Brine Nebula. The gas is thick as seawater, and things swim in it.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Hale", Text = "Fang Squadron's carrier is hiding somewhere past it. Find the way through.", Hold = 2.5f },
             new BriefingLine { Speaker = "Hale", Text = "Leave the whales be; they're harmless. Sharks are not. Something bigger lives below.", Hold = 2.5f },
             new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Sensors will drop out in the murk. Keep close and watch the scanner.", Hold = 2f },
         ];
@@ -151,10 +152,10 @@ public static partial class DefaultCampaign
         level.Placements.Checkpoints.Goal = 390f;
         level.Briefing.Lines =
         [
-            new BriefingLine { Speaker = "Hale", Text = "Fang Squadron's carrier is parked past the sea. Ten guns ring that station.", Hold = 2.5f },
-            new BriefingLine { Speaker = "Hale", Text = "Knock them all out. The aces will launch as it weakens, and it has a tractor beam.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Hale", Text = "We've found Fang Squadron's carrier. Ten exhaust vents ring it: they're its weak spots.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Hale", Text = "The aces we downed at the belt survived. They're aboard, and launch as it weakens.", Hold = 2.5f },
             new BriefingLine { Speaker = "Kragg", Text = "Fly close, pups. My Fangship loves a visitor. It never lets them leave.", Hold = 2.5f },
-            new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "If that beam grabs you, burn the boosters. Don't let it reel you in.", Hold = 2f },
+            new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Watch for that tractor beam. If it grabs you, burn the boosters. Don't get reeled in.", Hold = 2f },
         ];
         return level;
     }
@@ -203,6 +204,7 @@ public static partial class DefaultCampaign
         [
             new BriefingLine { Speaker = "Hale", Text = "Terra Nova was meant to be our next colony. The Fangs got there first.", Hold = 2.5f },
             new BriefingLine { Speaker = "Hale", Text = "They've stolen a terraformer. It can remake the weather around itself, so stay sharp.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Hale", Text = "Talon's at the controls. He got off the carrier before it blew.", Hold = 2.5f },
             new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Snowstorms ahead. Shoot the gate locks and read the shutter arrows early.", Hold = 2f },
         ];
         return level;
@@ -247,6 +249,7 @@ public static partial class DefaultCampaign
         level.Briefing.Lines =
         [
             new BriefingLine { Speaker = "Hale", Text = "The Fangs are building something on the moon: five machines, shipped up in parts.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Hale", Text = "Gnash is running the assembly. You'll hear him laughing on every channel.", Hold = 2.5f },
             new BriefingLine { Speaker = "Hale", Text = "Comets overhead, and jump mines in the dust. Watch for their lights.", Hold = 2.5f },
             new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Break the parts before they can put themselves together. Go.", Hold = 2f },
         ];
@@ -298,7 +301,7 @@ public static partial class DefaultCampaign
         [
             new BriefingLine { Speaker = "Hale", Text = "Ignus is a world of molten rock. Kragg mines it for his warships' armour.", Hold = 2.5f },
             new BriefingLine { Speaker = "Hale", Text = "Fly through the fire rings, not into them. And when the lava rolls, change sides.", Hold = 2.5f },
-            new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Something's guarding the lava lake. Big and armoured, like a crab.", Hold = 2f },
+            new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Krunch is down there guarding the lava lake. Big, armoured, and built like a crab.", Hold = 2f },
         ];
         return level;
     }
@@ -336,6 +339,7 @@ public static partial class DefaultCampaign
         [
             new BriefingLine { Speaker = "Hale", Text = "Kragg's flagship hides past the edge of the charts, where the stars give out.", Hold = 2.5f },
             new BriefingLine { Speaker = "Hale", Text = "Black holes, old wrecks, and something that doesn't show on scanners. Shoot to see it.", Hold = 2.5f },
+            new BriefingLine { Speaker = "Hale", Text = "Vex is out there too, flying Kragg's rearguard. The last of the Fangs.", Hold = 2.5f },
             new BriefingLine { Speaker = BriefingLine.LeadSpeaker, Text = "Lights on, wings. If the dark starts glowing, get to the edges.", Hold = 2f },
         ];
         return level;

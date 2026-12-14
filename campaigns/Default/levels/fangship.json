@@ -107,12 +107,12 @@
     "lines": [
       {
         "speaker": "Hale",
-        "text": "Fang Squadron\u0027s carrier is parked past the sea. Ten guns ring that station.",
+        "text": "We\u0027ve found Fang Squadron\u0027s carrier. Ten exhaust vents ring it: they\u0027re its weak spots.",
         "hold": 2.5
       },
       {
         "speaker": "Hale",
-        "text": "Knock them all out. The aces will launch as it weakens, and it has a tractor beam.",
+        "text": "The aces we downed at the belt survived. They\u0027re aboard, and launch as it weakens.",
         "hold": 2.5
       },
       {
@@ -122,7 +122,7 @@
       },
       {
         "speaker": "Lead",
-        "text": "If that beam grabs you, burn the boosters. Don\u0027t let it reel you in.",
+        "text": "Watch for that tractor beam. If it grabs you, burn the boosters. Don\u0027t get reeled in.",
         "hold": 2
       }
     ],

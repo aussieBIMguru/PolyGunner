@@ -167,7 +167,7 @@ public static class MusicTracks
     /// <summary>"Trench Run": the Battlecruiser boss theme.</summary>
     public const string BossCruiser = "boss-cruiser";
 
-    /// <summary>"Steel Ronin": the Robo Warrior boss theme (the campaign finale).</summary>
+    /// <summary>"Steel Ronin": the Robo Warrior boss theme (over Tidecrest).</summary>
     public const string BossWarrior = "boss-warrior";
 
     /// <summary>"Silk Trap": the Astro Spider boss theme.</summary>
@@ -1181,7 +1181,7 @@ public static class MusicTracks
     /// <summary>
     /// "Steel Ronin": 184 BPM in A minor, 24 bars, the lead in the hirajoshi scale (A B C E F) with fast 16th runs.
     /// Octave bass, taiko drums and stabs. A: Am–F–E5; B: F–E5–Dm with a harmonic-minor climb; C: the theme an octave
-    /// up. The Robo Warrior and the campaign finale.
+    /// up. The Robo Warrior over Tidecrest.
     /// </summary>
     private static MusicTrack SteelRoninTrack()
     {
@@ -1192,7 +1192,7 @@ public static class MusicTracks
         string[] dm = ["D3", "F3", "A3", "D4"];
         string[] e = ["E3", "G#3", "B3", "E4"];
         return new MusicTrack(
-            BossWarrior, "Steel Ronin", "184 BPM, A hirajoshi. Martial, fierce and fast; the Robo Warrior finale.", 184f,
+            BossWarrior, "Steel Ronin", "184 BPM, A hirajoshi. Martial, fierce and fast; the Robo Warrior.", 184f,
             [
                 ("A1", am), ("A1", am), ("F1", f), ("E2", e5), ("A1", am), ("A1", am), ("F1", fmaj7), ("E2", e5),
                 ("F1", f), ("F1", f), ("E2", e5), ("E2", e5), ("D2", dm), ("D2", dm), ("E2", e5), ("E2", e),

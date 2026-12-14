@@ -156,7 +156,7 @@ public static class BossPilots
         [
             "Hoo hoo! Too slow!",
             "Come closer! Gorrak has a fist for each of you!",
-            "Swing, jump, SMASH! That's how we do it here!",
+            "Swing, jump, STOMP! That's how we do it here!",
             "You call that flying? Gorrak has seen better from coconuts.",
         ],
         [(Gorrak, BossPilotCue.Struck)] = ["BAM! Right in the beak!", "Ha! Felt that one, didn't you?", "Gorrak never misses!"],

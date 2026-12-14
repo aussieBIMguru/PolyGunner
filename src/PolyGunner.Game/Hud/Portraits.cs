@@ -112,7 +112,7 @@ public static class Portraits
         },
         new Dictionary<int, string>
         {
-            [6] = "..kggGggggGggk..",
+            [6] = "..kggggggggggk..",
         });
     /// <summary>Pedro: a grey raccoon with a black mask, ringed ears and a white muzzle.</summary>
     public static Portrait Pedro { get; } = new(
@@ -159,17 +159,16 @@ public static class Portraits
             ".kffffffffffffk.",
             "..kfnnnnnnnnfk..",
             "..kfnNnnnnNnfk..",
-            "..kfnnnrrnnnfk..",
-            "...kfnkkkknfk...",
-            "....kffffffk....",
+            "..kfnnrnnrnnfk..",
+            "...kfnrrrrnfk...",
+            "....kfkkkkfk....",
             "...kkFFFFFFkk...",
             "..cccccccccccc..",
         ],
-        Colours(('k', 0x24140C), ('f', 0xC0682A), ('F', 0x8A4418), ('h', 0xE8DCC0), ('n', 0x5A3A2A), ('N', 0x101010),
+        Colours(('k', 0x24140C), ('f', 0xC0682A), ('F', 0x8A4418), ('h', 0xE8DCC0), ('n', 0xD8A890), ('N', 0x3A2018),
             ('e', 0xF0B030), ('r', 0xE8C040), ('m', 0x601818)),
         new Dictionary<int, string>
         {
-            [12] = "...kfnmmmmnfk...",
             [13] = "....kfmmmmfk....",
         },
         new Dictionary<int, string>
@@ -421,7 +420,7 @@ public static class Portraits
             "kaaaaaaaaaaaaaaaaaaaaaaaaaaaaaak",
             "kaaaaaaaaaaaaaaaaaaaaaaaaaaaaaak",
         ],
-        Colours(('k', 0x101014), ('G', 0x5A4A36), ('g', 0x7A6A4E), ('y', 0xB0A27A), ('e', 0xE8D040), ('p', 0x101010), ('f', 0xE8C040),
+        Colours(('k', 0x101014), ('G', 0x3E3428), ('g', 0x5E5242), ('y', 0x7E7258), ('e', 0xE8D040), ('p', 0x101010), ('f', 0xE8C040),
             ('x', 0x8A8E96), ('R', 0xFF2020), ('t', 0xF0F0E0), ('a', 0x26262C), ('r', 0x9A1A24), ('s', 0xB0B0B8),
             ('m', 0x5A1010)),
         new Dictionary<int, string>

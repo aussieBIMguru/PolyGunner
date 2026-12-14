@@ -143,7 +143,7 @@ public static class AceLines
         ],
 
         // ---- Krunch: the brute -----------------------------------------------------------------------
-        [(EnemyAces.Krunch, AceCue.Intro)] = ["KRUNCH SMASH LITTLE SHIPS!", "Krunch here. Krunch is hungry for scrap."],
+        [(EnemyAces.Krunch, AceCue.Intro)] = ["KRUNCH CRUSH LITTLE SHIPS!", "Krunch here. Krunch is hungry for scrap."],
         [(EnemyAces.Krunch, AceCue.Taunt)] =
         [
             "Hold still so Krunch can squash you!",

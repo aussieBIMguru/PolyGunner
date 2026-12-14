@@ -588,6 +588,11 @@
       },
       {
         "speaker": "Hale",
+        "text": "Fang Squadron\u0027s carrier is hiding somewhere past it. Find the way through.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Hale",
         "text": "Leave the whales be; they\u0027re harmless. Sharks are not. Something bigger lives below.",
         "hold": 2.5
       },
