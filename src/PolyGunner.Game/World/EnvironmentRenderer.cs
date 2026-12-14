@@ -91,10 +91,13 @@ public sealed class EnvironmentRenderer : IDisposable
         _streak += (streakTarget - _streak) * (1f - MathF.Exp(-8f * deltaSeconds));
     }
 
-    /// <summary>The sky dome and backdrop, centred on the camera. Draw first.</summary>
-    public void DrawBackground(FlatRenderer flat, Vector3 cameraPosition)
+    /// <summary>
+    /// The sky dome and backdrop, centred on the camera. Draw first. <paramref name="fogged"/>: thick fog, so the sky
+    /// fades like everything else (into the fog colour) instead of showing through.
+    /// </summary>
+    public void DrawBackground(FlatRenderer flat, Vector3 cameraPosition, bool fogged = false)
     {
-        flat.SetFadeEnabled(false);
+        flat.SetFadeEnabled(fogged);
 
         if (_dome is not null)
         {

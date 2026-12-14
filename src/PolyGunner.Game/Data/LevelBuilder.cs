@@ -56,6 +56,8 @@ public static class LevelBuilder
         PropPlacementKind.Hangar or PropPlacementKind.HangarDoor => new Vector3(15f, 22f, 90f),
         PropPlacementKind.ShootGate or PropPlacementKind.CycleGate or PropPlacementKind.Shutter => new Vector3(9f, 6.5f, 1f),
         PropPlacementKind.LavaPlume => new Vector3(3.5f, 30f, 1f),
+        PropPlacementKind.TallTree => new Vector3(11f, 34f, 11f),
+        PropPlacementKind.Station => new Vector3(StationHalfWidth, StationHalfHeight, 600f),
         _ => new Vector3(11f, 8f, 1f), // gate: half-size of an opening a little bigger than the screen box
     };
 
@@ -67,6 +69,15 @@ public static class LevelBuilder
 
     /// <summary>How far ahead of the player capital ships appear.</summary>
     public const float ArmadaAhead = 260f;
+
+    /// <summary>A station's default half-width and half-height: its opening is a little inside the screen box.</summary>
+    public const float StationHalfWidth = 10.8f, StationHalfHeight = 8f;
+
+    /// <summary>A station is built of sections this long.</summary>
+    public const float StationSection = 60f;
+
+    /// <summary>Where along a station its reactor stands (the rest is the escape run).</summary>
+    public const float StationReactorShare = 0.7f;
 
     /// <summary>Builds everything.</summary>
     public static LevelRuntime Build(LevelFile level)
@@ -167,6 +178,11 @@ public static class LevelBuilder
             {
                 props.AddRange(ZoneScatter.Skyscrapers(rail, from, to, zone.Seed, zone.Density, hasGround));
             }
+
+            if (zone.Kinds.Contains(ScatterKind.Canopy))
+            {
+                props.AddRange(ZoneScatter.Canopy(rail, from, to, zone.Seed, zone.Density, hasGround));
+            }
         }
 
         ClearRoundPlacements(props, level.Placements.Props, rail);
@@ -177,6 +193,10 @@ public static class LevelBuilder
             if (placement.Kind == PropPlacementKind.HangarDoor)
             {
                 props.Add(ToProp(placement with { Kind = PropPlacementKind.Hangar }, rail, hasGround));
+            }
+            else if (placement.Kind == PropPlacementKind.Station)
+            {
+                props.AddRange(StationSections(placement, rail));
             }
             else if (!PropPlacementKinds.IsInteractive(placement.Kind))
             {
@@ -197,9 +217,9 @@ public static class LevelBuilder
         foreach (PropPlacement placement in placements)
         {
             if (placement.Kind is PropPlacementKind.Gate or PropPlacementKind.ShootGate or PropPlacementKind.CycleGate
-                or PropPlacementKind.Shutter or PropPlacementKind.Hangar or PropPlacementKind.HangarDoor)
+                or PropPlacementKind.Shutter or PropPlacementKind.Hangar or PropPlacementKind.HangarDoor or PropPlacementKind.Station)
             {
-                float half = placement.Kind is PropPlacementKind.Hangar or PropPlacementKind.HangarDoor
+                float half = placement.Kind is PropPlacementKind.Hangar or PropPlacementKind.HangarDoor or PropPlacementKind.Station
                     ? DefaultSize(placement.Kind).Z * placement.Scale.Z * 0.5f
                     : 0f;
                 clear.Add((placement.At - half - 45f, placement.At + half + 45f));
@@ -213,7 +233,7 @@ public static class LevelBuilder
 
         props.RemoveAll(prop =>
         {
-            if (prop.Kind is not (PropKind.Boulder or PropKind.Hill or PropKind.Skyscraper) ||
+            if (prop.Kind is not (PropKind.Boulder or PropKind.Hill or PropKind.Skyscraper or PropKind.TallTree) ||
                 !clear.Any(c => prop.RailDistance >= c.From && prop.RailDistance <= c.To))
             {
                 return false;
@@ -310,7 +330,102 @@ public static class LevelBuilder
             waves.AddRange(LavaPlumeWaves(from, to, zone.Seed, zone.Density));
         }
 
+        foreach (ScatterZone zone in level.Placements.ScatterZones.Where(z => z.Kinds.Contains(ScatterKind.Derelicts)))
+        {
+            (float from, float to) = zone.Span(limit);
+            waves.AddRange(DerelictWaves(from, to, zone.Seed, zone.Density));
+        }
+
         waves.AddRange(level.Placements.Props.Where(p => PropPlacementKinds.IsInteractive(p.Kind)).Select(p => ObstacleWave(p, rail)));
+        foreach (PropPlacement station in level.Placements.Props.Where(p => p.Kind == PropPlacementKind.Station))
+        {
+            waves.AddRange(StationWaves(station, rail));
+        }
+
+        return waves;
+    }
+
+    /// <summary>A station's span along the rail: (entrance, reactor, exit).</summary>
+    public static (float Start, float Reactor, float End) StationSpan(PropPlacement station, RailPath rail)
+    {
+        float length = MathF.Max(StationSection * 3f, DefaultSize(PropPlacementKind.Station).Z * station.Scale.Z);
+        float start = Math.Clamp(station.At, 0f, rail.Length);
+        float end = MathF.Min(rail.Length, start + length);
+        return (start, start + ((end - start) * StationReactorShare), end);
+    }
+
+    /// <summary>
+    /// A station's tunnel: sections end to end from its entrance, each following the rail, the ones past the reactor
+    /// in meltdown red.
+    /// </summary>
+    public static List<Prop> StationSections(PropPlacement station, RailPath rail)
+    {
+        var props = new List<Prop>();
+        (float start, float reactor, float end) = StationSpan(station, rail);
+        Vector3 size = DefaultSize(PropPlacementKind.Station) * station.Scale.ToVector3();
+        for (float d = start; d < end - 1f; d += StationSection)
+        {
+            float length = MathF.Min(StationSection, end - d);
+            float middle = d + (length * 0.5f);
+            RailFrame frame = rail.Evaluate(middle);
+            Vector3 centre = frame.ToWorld(new Vector2(station.X, 0.75f + station.Y));
+            PropKind kind = middle > reactor ? PropKind.StationAlarm : PropKind.Station;
+            props.Add(new Prop(kind, middle, centre, PropField.YawFacing(frame), new Vector3(size.X, size.Y, length + 0.4f)));
+        }
+
+        return props;
+    }
+
+    /// <summary>
+    /// What happens inside a station: two shoot-gates on the way in, the reactor across the tunnel, and debris
+    /// (shutters) in the escape run. No tail chasers follow you in.
+    /// </summary>
+    public static List<Wave> StationWaves(PropPlacement station, RailPath rail)
+    {
+        var waves = new List<Wave>();
+        (float start, float reactor, float end) = StationSpan(station, rail);
+        float inside = reactor - start;
+        foreach (float share in new[] { 0.3f, 0.65f })
+        {
+            waves.Add(ObstacleWave(new PropPlacement { Kind = PropPlacementKind.ShootGate, At = start + (inside * share), X = station.X, Y = station.Y + 0.75f }, rail));
+        }
+
+        waves.Add(new Wave(reactor - Obstacles.SpawnAhead, EnemyKind.Reactor)
+        {
+            Offset = new Vector2(station.X, station.Y + 0.75f),
+            Ahead = Obstacles.SpawnAhead,
+            Seed = (int)start,
+        });
+
+        float run = end - reactor;
+        if (run > 90f)
+        {
+            waves.Add(ObstacleWave(new PropPlacement { Kind = PropPlacementKind.Shutter, At = reactor + (run * 0.45f), X = station.X, Y = station.Y + 0.75f, Variant = 1 }, rail));
+        }
+
+        return waves;
+    }
+
+    /// <summary>A derelict zone's hulks: one every 70 units (divided by density), drifting in and around the path.</summary>
+    public static List<Wave> DerelictWaves(float from, float to, int seed, float density)
+    {
+        var waves = new List<Wave>();
+        float spacing = 70f / Math.Clamp(density, 0.1f, 10f);
+        int hulk = 0;
+        for (float d = MathF.Max(from, 120f) + (spacing * 0.5f); d < to; d += spacing, hulk++)
+        {
+            bool inPath = (hulk % 3) == 1;
+            float side = Hash.Unit(hulk, seed, 1000) < 0.5f ? -1f : 1f;
+            float lateral = inPath ? side * (3f + (Hash.Unit(hulk, seed, 1001) * 5f)) : side * (18f + (Hash.Unit(hulk, seed, 1002) * 20f));
+            float height = -4f + (Hash.Unit(hulk, seed, 1003) * 10f);
+            waves.Add(new Wave(d - 160f, EnemyKind.Derelict)
+            {
+                Offset = new Vector2(lateral, height),
+                Ahead = 160f,
+                Seed = (int)Hash.Mix(hulk, seed, 1004),
+            });
+        }
+
         return waves;
     }
 
@@ -428,6 +543,8 @@ public static class LevelBuilder
         PropPlacementKind.Hill => PropKind.Hill,
         PropPlacementKind.Skyscraper => PropKind.Skyscraper,
         PropPlacementKind.Hangar or PropPlacementKind.HangarDoor => PropKind.Hangar,
+        PropPlacementKind.TallTree => PropKind.TallTree,
+        PropPlacementKind.Station => PropKind.Station,
         _ => PropKind.Pillar,
     };
 }

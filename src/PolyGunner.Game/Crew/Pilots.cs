@@ -111,8 +111,13 @@ public static class Roster
             return profile;
         }
 
-        return EnemyAces.TryProfile(pilot, out PilotProfile? ace)
-            ? ace
+        if (EnemyAces.TryProfile(pilot, out PilotProfile? ace))
+        {
+            return ace;
+        }
+
+        return BossPilots.TryProfile(pilot, out PilotProfile? boss)
+            ? boss
             : _profiles[PilotId.Wolf] with { Id = pilot, Name = pilot.ToString().ToUpperInvariant() };
     }
 

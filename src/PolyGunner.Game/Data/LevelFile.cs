@@ -66,6 +66,16 @@ public enum PropPlacementKind
 
     /// <summary>A ground vent that blasts a column of lava up on a cycle (scale = column radius, height).</summary>
     LavaPlume,
+
+    /// <summary>A tall jungle tree standing up through the flight box (scale = crown width, height, crown depth).</summary>
+    TallTree,
+
+    /// <summary>
+    /// An enclosed station: a tunnel (walls, roof and floor) with shoot-gates inside, a reactor to destroy at
+    /// 70% of its length, and an alarm-lit escape run after it (scale = half-width, half-height, length). Ram the
+    /// reactor instead of shooting it and it costs heavy damage.
+    /// </summary>
+    Station,
 }
 
 /// <summary>Facts about prop placement kinds.</summary>
@@ -124,6 +134,12 @@ public enum ScatterKind
 
     /// <summary>Lava vents across the path that blast columns of lava up in turn.</summary>
     LavaPlumes,
+
+    /// <summary>A jungle canopy: a floor of treetops under the flight box, and tall trees rising through it.</summary>
+    Canopy,
+
+    /// <summary>Drifting derelict hulks in and around the path, to fly round.</summary>
+    Derelicts,
 }
 
 /// <summary>Kinds of scripted crew moment that can be placed.</summary>
@@ -171,6 +187,12 @@ public sealed record LevelFile
     /// <c>MusicTracks.BossThemeFor</c>). Set it to override the theme for this level.
     /// </summary>
     public string? BossMusic { get; set; }
+
+    /// <summary>
+    /// Who flies the boss and what they say (see <see cref="Crew.BossPilots"/>), or null for the boss's own pilot, if
+    /// it has one.
+    /// </summary>
+    public Crew.BossPilotData? BossPilot { get; set; }
 
     /// <summary>When true, wingmates also drop in to help at random moments.</summary>
     public bool RandomAssists { get; set; } = true;

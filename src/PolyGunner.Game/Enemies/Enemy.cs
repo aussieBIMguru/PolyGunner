@@ -220,6 +220,114 @@ public enum EnemyKind
 
     /// <summary>The shootable lock or arrow on a gate, hangar door or shutter.</summary>
     ObstacleLock,
+
+    // ---- Round 8: shared hazards (spawned, never placed) ------------------------------------------
+
+    /// <summary>A telegraphed strike: a glowing outline that warns, then hurts whoever is inside it.</summary>
+    Telegraph,
+
+    /// <summary>A thrown or flying prop that only looks the part (a tree, a nautiloid); never collides.</summary>
+    Prop8,
+
+    // ---- Round 8 placeable enemies and hazards --------------------------------------------------
+
+    /// <summary>A jungle fighter that bursts out of the canopy, then charges or hovers and shoots.</summary>
+    CanopyLurker,
+
+    /// <summary>A mine lurking in the canopy (a glint gives it away) that leaps up and bursts.</summary>
+    JumpMine,
+
+    /// <summary>A small darting fish-shaped fighter that swims in schools.</summary>
+    FishShip,
+
+    /// <summary>A harmless, huge, solid space whale drifting across the path.</summary>
+    SpaceWhale,
+
+    /// <summary>A space shark that lurks ahead, bares its jaws and charges straight down the player's line.</summary>
+    SpaceShark,
+
+    /// <summary>A black hole that pulls the player in; its horizon hurts.</summary>
+    BlackHole,
+
+    /// <summary>A drifting derelict hulk to fly round.</summary>
+    Derelict,
+
+    /// <summary>A comet that falls on a projected trail and blasts a crater where it lands.</summary>
+    Comet,
+
+    /// <summary>A ring of fire hanging in the path: thread the hole, don't touch the rim.</summary>
+    FireRing,
+
+    /// <summary>A wall of lava rolling along the ground over one half of the screen.</summary>
+    LavaWave,
+
+    /// <summary>A burning bird that leaps out of the lava.</summary>
+    Firebird,
+
+    /// <summary>A ship that bursts out of the lava, arcs up and dives at the player.</summary>
+    LavaLeaper,
+
+    /// <summary>A station reactor: shoot it (or ram it) and run.</summary>
+    Reactor,
+
+    /// <summary>A small station drone fighter.</summary>
+    Drone,
+
+    // ---- Round 8 bosses and their pieces ------------------------------------------------------------
+
+    /// <summary>The Kongbot: a gorilla mech piloted by Kong.</summary>
+    Kongbot,
+
+    /// <summary>One of the Kongbot's rocket fists.</summary>
+    KongFist,
+
+    /// <summary>One of the Kongbot's shoulder missile launchers (its weak points).</summary>
+    KongLauncher,
+
+    /// <summary>The robot squid of the Aquas Nebula.</summary>
+    Squid,
+
+    /// <summary>One of the squid's tentacles (a sweeping hazard).</summary>
+    SquidTentacle,
+
+    /// <summary>The squid's eye: its weak point.</summary>
+    SquidEye,
+
+    /// <summary>One of the Combiner's five vehicles, or a limb of the merged robot.</summary>
+    CombinerPart,
+
+    /// <summary>The merged Combiner robot's body.</summary>
+    Combiner,
+
+    /// <summary>A joint or the chest core of the merged Combiner (its weak points).</summary>
+    CombinerJoint,
+
+    /// <summary>The Terraformer platform.</summary>
+    Terraformer,
+
+    /// <summary>The Terraformer's core vents (its weak point).</summary>
+    TerraformerCore,
+
+    /// <summary>The Phantom: a cloaked ship in the dark.</summary>
+    Phantom,
+
+    /// <summary>The Phantom's core.</summary>
+    PhantomCore,
+
+    /// <summary>The Lava Crab's body.</summary>
+    LavaCrab,
+
+    /// <summary>One of the Lava Crab's claws.</summary>
+    CrabClaw,
+
+    /// <summary>The Lava Crab's head (its last weak point).</summary>
+    CrabHead,
+
+    /// <summary>The Fang Claw warship, Kragg's flagship.</summary>
+    FangClaw,
+
+    /// <summary>A turret, launcher or core on the Fang Claw.</summary>
+    FangClawPart,
 }
 
 /// <summary>Facts about enemy kinds the editor and validator need.</summary>
@@ -231,7 +339,8 @@ public static class EnemyKinds
          kind is not (EnemyKind.Bandit or EnemyKind.Dummy or EnemyKind.Missile or EnemyKind.SplitterShard or EnemyKind.Crate
              or EnemyKind.KamikazeWreck or EnemyKind.Window or EnemyKind.MountedTurret or EnemyKind.MountedLauncher
              or EnemyKind.BossCore or EnemyKind.BossGenerator or EnemyKind.BossHangar or EnemyKind.Wreckage)) ||
-        kind is >= EnemyKind.StealthShip and <= EnemyKind.BombTank;
+        kind is >= EnemyKind.StealthShip and <= EnemyKind.BombTank ||
+        (kind is >= EnemyKind.CanopyLurker and <= EnemyKind.Drone && kind != EnemyKind.Reactor);
 
     /// <summary>True for the interactive obstacles (gates, shutters, lava plumes): placed as props, run as enemies.</summary>
     public static bool IsObstacle(EnemyKind kind) => kind is (>= EnemyKind.ShootGate and <= EnemyKind.LavaPlume) or EnemyKind.ObstacleLock;
@@ -239,7 +348,8 @@ public static class EnemyKinds
     /// <summary>True if the kind sits on the ground (warned about in levels with none).</summary>
     public static bool NeedsGround(EnemyKind kind) =>
         kind is EnemyKind.Turret or EnemyKind.MissileLauncher or EnemyKind.Robot or EnemyKind.MissileTank or EnemyKind.BombTank
-            or EnemyKind.Dino;
+            or EnemyKind.Dino or EnemyKind.CanopyLurker or EnemyKind.JumpMine or EnemyKind.Comet or EnemyKind.LavaWave
+            or EnemyKind.Firebird or EnemyKind.LavaLeaper;
 }
 
 /// <summary>
@@ -273,6 +383,31 @@ public sealed class EnemyContext
 
     /// <summary>Adds an enemy at the end of this step (a split, a launch, a dropped crate).</summary>
     public void Spawn(Enemy enemy) => Spawned.Add(enemy);
+
+    /// <summary>Box-space drift (units per second) enemies are pulling the player with this step (black holes).</summary>
+    public Vector2 Pull { get; private set; }
+
+    /// <summary>Tugs the player through the screen box at <paramref name="velocity"/> (units per second) this step.</summary>
+    public void PullPlayer(Vector2 velocity) => Pull += velocity;
+
+    /// <summary>Banners an enemy has raised this step ("REACTOR DOWN - GET OUT!"); the scene shows and clears them.</summary>
+    public List<string> Announcements { get; } = [];
+
+    /// <summary>Raises a banner across the screen.</summary>
+    public void Announce(string text) => Announcements.Add(text);
+
+    /// <summary>Forgets last step's pull (the combat world does this before enemies think).</summary>
+    internal void ClearPull() => Pull = Vector2.Zero;
+
+    /// <summary>
+    /// How dark the scene is around enemies that hide in it (0 = lit as usual). Set by the scene; the Phantom reads it.
+    /// </summary>
+    public float Darkness { get; internal set; }
+
+    /// <summary>Where recent player shots are (rail space), for enemies that are lit up by them.</summary>
+    public IReadOnlyList<Vector3> PlayerShotPositions => ShotPositions;
+
+    internal List<Vector3> ShotPositions { get; } = [];
 
     /// <summary>Requests a sound.</summary>
     public void Play(Sfx sfx, float volume = 1f, float pitch = 1f) => Sounds.Play(sfx, volume, pitch);

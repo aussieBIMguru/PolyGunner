@@ -77,6 +77,9 @@ public sealed record EnvironmentData
     /// <summary>Rain, snow or ash falling through the level, or null for clear weather.</summary>
     public WeatherData? Weather { get; set; }
 
+    /// <summary>Stretches of the level swallowed by fog, haze or murk (see <see cref="FogZone"/>).</summary>
+    public List<FogZone> FogZones { get; set; } = [];
+
     /// <summary>Most backdrop items allowed.</summary>
     public const int MaxBackdrop = 6;
 

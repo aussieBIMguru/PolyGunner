@@ -47,6 +47,24 @@ public abstract class BossEnemy : Enemy
     /// </summary>
     public virtual int Stage => 0;
 
+    /// <summary>
+    /// Fog the boss throws over its fight (the squid's murk, the Phantom's darkness), or null. The scene blends it in
+    /// by <see cref="FogOverrideWeight"/>.
+    /// </summary>
+    public virtual Data.FogZone? FogOverride => null;
+
+    /// <summary>0..1: how thick <see cref="FogOverride"/> is right now.</summary>
+    public virtual float FogOverrideWeight => FogOverride is null ? 0f : 1f;
+
+    /// <summary>
+    /// A whole new look for the level, for a boss that reshapes the world around it (the Terraformer), or null to keep
+    /// the level's own. Bump <see cref="EnvironmentVersion"/> each time it changes so the scene rebuilds it.
+    /// </summary>
+    public virtual Data.EnvironmentData? EnvironmentOverride => null;
+
+    /// <summary>Goes up by one each time <see cref="EnvironmentOverride"/> changes.</summary>
+    public int EnvironmentVersion { get; protected set; }
+
     /// <inheritdoc />
     public override bool IsTough => true;
 

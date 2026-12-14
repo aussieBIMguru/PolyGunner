@@ -137,6 +137,15 @@ public sealed class CombatWorld
         }
 
         _context.PlayerFiring = _sinceLastShot < FiringMemory;
+        _context.ClearPull();
+        _context.ShotPositions.Clear();
+        foreach (ref readonly Projectile shot in Projectiles.Active)
+        {
+            if (shot.Owner != ProjectileOwner.Enemy)
+            {
+                _context.ShotPositions.Add(shot.Position);
+            }
+        }
 
         ChaserEvents chaserEvents = ChaserEvents.None;
         foreach (Enemy enemy in _enemies)
@@ -153,6 +162,12 @@ public sealed class CombatWorld
         }
 
         AddSpawned();
+
+        // Black holes and tractor fields drag the ship through the box.
+        if (flying && _context.Pull.LengthSquared() > 1e-6f)
+        {
+            ship.Nudge(_context.Pull * deltaSeconds);
+        }
 
         if (flying && chaserEvents.HasFlag(ChaserEvents.OnTail))
         {

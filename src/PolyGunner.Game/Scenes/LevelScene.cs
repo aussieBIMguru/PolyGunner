@@ -147,10 +147,26 @@ public sealed class LevelScene : ILevelSession
     private readonly List<Mesh> _skyscraperMeshes = [];
     private Mesh? _hillMesh;
     private Mesh? _hangarMesh;
+    private readonly List<Mesh> _canopyMeshes = [];
+    private readonly List<Mesh> _tallTreeMeshes = [];
+    private Mesh? _stationMesh;
+    private Mesh? _stationAlarmMesh;
     private Mesh? _lavaMesh;
     private Mesh? _bombPickupMesh;
-    private readonly WeatherRenderer _weather;
+    private WeatherRenderer _weather;
     private readonly List<PointLight> _lights = [];
+
+    // ---- Round 8: fog zones, boss pilots, bosses that reshape the world ------------------------------
+    private FogField _fog;
+    private FogState _fogState;
+    private float _bossFogWeight;
+    private readonly BossPilotDirector? _pilotDirector;
+    private bool _playerHitThisStep;
+    private int _environmentVersion;
+    private EnvironmentData? _pendingEnvironment;
+    private EnvironmentData _liveEnvironment;
+    private float _environmentFlash;
+    private GL? _gl;
     private readonly List<(float Distance, PointLight Light)> _lightCandidates = [];
     private float _bombFlash;
 
@@ -207,10 +223,21 @@ public sealed class LevelScene : ILevelSession
         _ship = new PlayerShip(tuning);
         _environment = new EnvironmentRenderer(level.Environment, _rail);
         _weather = new WeatherRenderer(level.Environment.Weather);
+        _liveEnvironment = level.Environment;
+        _fog = new FogField(level.Environment);
+        _fogState = _fog.At(start);
+        if (_boss is not null)
+        {
+            PilotId? pilot = BossPilots.Resolve(level.Boss, level.BossPilot);
+            _pilotDirector = pilot is null ? null : new BossPilotDirector(pilot, level.BossPilot, Roster.Profile(_squadSetup.Lead).SpokenName);
+        }
     }
 
     /// <inheritdoc />
-    public Vector3 ClearColour => _environment.ClearColour;
+    public Vector3 ClearColour => _fogState.HidesSky ? _fogState.Colour : _environment.ClearColour;
+
+    /// <summary>The fog where the player is (tests read it).</summary>
+    public FogState Fog => _fogState;
 
     /// <summary>How the level has gone so far.</summary>
     public LevelOutcome Outcome { get; private set; }
@@ -241,6 +268,7 @@ public sealed class LevelScene : ILevelSession
     /// <inheritdoc />
     public void Load(GL gl)
     {
+        _gl = gl;
         _props = _level.Props;
         _combat = new CombatWorld(_rail, _props, _level.Waves, ShipClasses.Weapons(_squadSetup.ShipClass)) { HasGround = _level.HasGround };
         _squad = new Squadron(_level.CrewCues, squad: _squadSetup) { AssistsEnabled = _level.Level.RandomAssists };
@@ -290,6 +318,14 @@ public sealed class LevelScene : ILevelSession
         _hillMesh = Upload(LandmarkMeshes.Hill(new Vector4(groundA * 0.9f, 1f), new Vector4(groundB * 0.75f, 1f), Palette.Hex(0x6A6058)));
         _hangarMesh = Upload(LandmarkMeshes.Hangar(Palette.Hex(0x5C6470), Palette.Hex(0x7A8290), Palette.Hex(0x3A4048),
             Palette.Hex(0xE0B020), Palette.Hex(0x202020), Palette.Glow(1f, 0.95f, 0.75f)));
+        for (int i = 0; i < 3; i++)
+        {
+            _canopyMeshes.Add(Upload(Round8PropMeshes.CanopyCrown(31 + (i * 7))));
+            _tallTreeMeshes.Add(Upload(Round8PropMeshes.TallTree(41 + (i * 5))));
+        }
+
+        _stationMesh = Upload(Round8PropMeshes.StationSection(alarm: false));
+        _stationAlarmMesh = Upload(Round8PropMeshes.StationSection(alarm: true));
         _weather.Load(gl);
 
         // ---- Enemies, every frame of each with a white hit-flash twin ------------------------
@@ -380,7 +416,15 @@ public sealed class LevelScene : ILevelSession
             _ship.ForceCrash();
         }
 
+        _combat.Context.Darkness = _liveEnvironment.Darkness;
         CombatStepResult combat = _combat.Update(deltaSeconds, _ship, _outro is null && input.IsHeld(GameAction.Fire));
+        _playerHitThisStep = combat.PlayerHit;
+        foreach (string announcement in _combat.Context.Announcements)
+        {
+            ShowBanner(announcement);
+        }
+
+        _combat.Context.Announcements.Clear();
         _run.Bombs += _combat.TakeBombsCollected();
         _bombFlash = MathF.Max(0f, _bombFlash - (deltaSeconds * 2.5f));
         if (input.WasPressed(GameAction.Bomb) && _outro is null && _ship.IsFlying && _run.Bombs > 0)
@@ -441,6 +485,7 @@ public sealed class LevelScene : ILevelSession
         bool arrivalBoost = _arrivalTime is >= 0f and < 1.4f;
         _environment.Update(deltaSeconds, _ship.RailDistance, arrivalBoost ? BoostMode.Boost : _ship.BoostMode);
         _weather.Update(deltaSeconds);
+        UpdateFogAndWorld(deltaSeconds);
         if (_weather.ThunderNow)
         {
             _combat.Sounds.Play(Sfx.Thunder, 0.8f, 0.85f + (0.3f * Hash.Unit((int)(_time * 10f), 7, 1)));
@@ -472,17 +517,20 @@ public sealed class LevelScene : ILevelSession
 
         FlatRenderer flat = context.Flat;
         Camera camera = _chase.Camera;
-        // A dark level dims the sun; lightning and a smart bomb flash it bright again for a moment.
-        EnvironmentData environment = _level.Level.Environment;
-        float flash = MathF.Max(_weather.Flash, _bombFlash);
-        float brightness = MathF.Min(1.6f, environment.LightBrightness + (flash * 1.1f));
-        flat.Begin(camera, context.Aspect, context.TargetSize, _lighting with { Brightness = brightness }, context.Settings, _environment.Fade);
+        ApplyPendingEnvironment();
+
+        // A dark level dims the sun; lightning and a smart bomb flash it bright again for a moment; black fog dims it.
+        EnvironmentData environment = _liveEnvironment;
+        float flash = MathF.Max(MathF.Max(_weather.Flash, _bombFlash), _environmentFlash);
+        float brightness = MathF.Min(1.6f, (environment.LightBrightness * (1f - (0.75f * _fogState.Darken))) + (flash * 1.1f));
+        flat.Begin(camera, context.Aspect, context.TargetSize, _lighting with { Brightness = brightness }, context.Settings, _fogState.Fade);
 
         // Sky and backdrop first (unlit by the scene's point lights), then the ground, clouds and stars around the player.
+        // Thick fog swallows the sky as well.
         float distance = _ship.RailDistance;
-        _environment.DrawBackground(flat, camera.Position);
-        float drawLimit = distance + environment.CullDistance;
-        if (environment.IsDark)
+        _environment.DrawBackground(flat, camera.Position, fogged: _fogState.HidesSky);
+        float drawLimit = distance + _fogState.CullDistance;
+        if (environment.IsDark || _fogState.Darken > 0.05f)
         {
             GatherLights(camera.Position, drawLimit);
             flat.SetPointLights(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_lights));
@@ -507,6 +555,10 @@ public sealed class LevelScene : ILevelSession
                 PropKind.Hill => _hillMesh!,
                 PropKind.Skyscraper => _skyscraperMeshes[(int)(prop.Phase * 997f) % _skyscraperMeshes.Count],
                 PropKind.Hangar => _hangarMesh!,
+                PropKind.Canopy => _canopyMeshes[(int)(prop.Phase * 997f) % _canopyMeshes.Count],
+                PropKind.TallTree => _tallTreeMeshes[(int)(prop.Phase * 997f) % _tallTreeMeshes.Count],
+                PropKind.Station => _stationMesh!,
+                PropKind.StationAlarm => _stationAlarmMesh!,
                 _ => _pillarMesh,
             };
             flat.Draw(mesh, prop.ModelAt(propTime));
@@ -549,8 +601,8 @@ public sealed class LevelScene : ILevelSession
     {
         float goal = MathF.Max(1f, _level.Goal);
         (float?, float?) rings = (_progress.Midway / goal, _progress.PreBoss / goal);
-        // Lightning and smart bombs wash the screen white for a moment.
-        float flash = MathF.Max(_weather.Flash * 0.45f, _bombFlash * 0.8f);
+        // Lightning, smart bombs and a boss reshaping the world wash the screen white for a moment.
+        float flash = MathF.Max(MathF.Max(_weather.Flash * 0.45f, _bombFlash * 0.8f), _environmentFlash);
         if (flash > 0.01f)
         {
             hud.Rect(0, 0, HudRenderer.CanvasWidth, HudRenderer.CanvasHeight, new Vector4(0.92f, 0.95f, 1f, flash));
@@ -1134,6 +1186,7 @@ public sealed class LevelScene : ILevelSession
         Outcome = LevelOutcome.Playing;
         _outro = null;
         _boss?.Restart();
+        _pilotDirector?.Reset();
         _ship.GodMode = false;
         _ship.IsUntouchable = false;
         if (_bossMusicOn)
@@ -1231,6 +1284,7 @@ public sealed class LevelScene : ILevelSession
         float checkpoint = _progress.CheckpointDistance;
         _progress.ResetTo(checkpoint);
         _boss?.Reset(); // the fight starts afresh when they reach the goal again
+        _pilotDirector?.Reset();
         StartAt(checkpoint);
         _banner = null;
         if (_bossMusicOn)
@@ -1332,6 +1386,14 @@ public sealed class LevelScene : ILevelSession
             }
         }
 
+        // The boss's pilot, if it has one, on the radio.
+        if (_pilotDirector is not null && _squad is not null)
+        {
+            bool defeated = _boss.Phase is BossPhase.Defeated or BossPhase.Done;
+            _pilotDirector.Update(deltaSeconds, _squad.Comms, _boss.Phase == BossPhase.Fighting, defeated, _boss.HealthFraction,
+                _playerHitThisStep && _ship.IsFlying, _boss.Callouts.Count > 0);
+        }
+
         if (events.HasFlag(BossEvents.Defeated))
         {
             ShowBanner(_boss.Name + " DESTROYED");
@@ -1344,6 +1406,51 @@ public sealed class LevelScene : ILevelSession
             _chase.Shake(1f);
             StartOutro(combat, "MISSION COMPLETE");
         }
+    }
+
+    /// <summary>
+    /// The fog where the player is (the level's zones, and the boss's own fog eased in and out), and a boss that
+    /// reshapes the world: its new environment is picked up here and built at the next redraw.
+    /// </summary>
+    private void UpdateFogAndWorld(float deltaSeconds)
+    {
+        _environmentFlash = MathF.Max(0f, _environmentFlash - (deltaSeconds * 1.5f));
+        BossEnemy? boss = _boss is { Phase: BossPhase.Fighting } fight ? fight.Boss : null;
+        float target = boss?.FogOverrideWeight ?? 0f;
+        _bossFogWeight += (target - _bossFogWeight) * (1f - MathF.Exp(-1.5f * deltaSeconds));
+        _fogState = _fog.At(_ship.RailDistance, boss?.FogOverride, _bossFogWeight);
+
+        int version = boss?.EnvironmentVersion ?? 0;
+        if (boss?.EnvironmentOverride is { } world && version != _environmentVersion)
+        {
+            _environmentVersion = version;
+            _pendingEnvironment = world;
+            _environmentFlash = 1f;
+            _chase.Shake(0.8f);
+        }
+        else if (boss is null && _environmentVersion != 0 && _boss is { Phase: BossPhase.Waiting })
+        {
+            // Respawned before the boss: the level's own world comes back.
+            _environmentVersion = 0;
+            _pendingEnvironment = _level.Level.Environment;
+        }
+    }
+
+    /// <summary>Builds the environment a boss asked for (needs GL, so it's done at a redraw).</summary>
+    private void ApplyPendingEnvironment()
+    {
+        if (_pendingEnvironment is not { } world || _gl is null)
+        {
+            return;
+        }
+
+        _pendingEnvironment = null;
+        _liveEnvironment = world;
+        _environment.Rebuild(world, _ship.RailDistance);
+        _weather.Dispose();
+        _weather = new WeatherRenderer(world.Weather);
+        _weather.Load(_gl);
+        _fog = new FogField(world);
     }
 
     /// <summary>
