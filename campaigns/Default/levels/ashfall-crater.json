@@ -47,7 +47,8 @@
       "intensity": 0.7,
       "wind": 1.5,
       "lightning": false
-    }
+    },
+    "fogZones": []
   },
   "rail": {
     "controlPoints": [
@@ -226,6 +227,8 @@
   },
   "boss": "hydra",
   "bossMusic": null,
+  "bossPilot": null,
+  "dogfightGoal": "Aces",
   "randomAssists": true,
   "placements": {
     "props": [
@@ -659,27 +662,27 @@
       {
         "at": 80,
         "kind": "Intro",
-        "who": "Wolf"
+        "who": "Lead"
       },
       {
         "at": 802,
         "kind": "Chase",
-        "who": "Maive"
+        "who": "Wingmate 3"
       },
       {
         "at": 2260,
         "kind": "Rescue",
-        "who": "Lizzie"
+        "who": "Wingmate 1"
       },
       {
         "at": 3717,
         "kind": "Chase",
-        "who": "Pedro"
+        "who": "Wingmate 2"
       },
       {
         "at": 5175,
         "kind": "Rescue",
-        "who": "Maive"
+        "who": "Wingmate 3"
       }
     ],
     "assists": [],
@@ -725,17 +728,17 @@
     "lines": [
       {
         "speaker": "Hale",
-        "text": "This is it. The Fangs have been breeding a bioweapon in the Ashfall caldera.",
+        "text": "His carrier\u0027s gone and his fleet is breaking up. Kragg\u0027s down to one weapon.",
         "hold": 2.5
       },
       {
         "speaker": "Hale",
-        "text": "The Hydra. Three heads, lava for blood. If it gets off-world, every colony falls.",
+        "text": "In the Ashfall caldera, the Fangs bred the Hydra. Three heads, lava for blood.",
         "hold": 2.5
       },
       {
         "speaker": "Hale",
-        "text": "The vents blow on a rhythm - count them, then go. Hit the beast from behind.",
+        "text": "If it gets off-world, every colony falls. The vents blow on a rhythm: count, then go.",
         "hold": 2.5
       },
       {
@@ -745,7 +748,7 @@
       },
       {
         "speaker": "Lead",
-        "text": "Last run, wings. No second chances. We end their weapon right here.",
+        "text": "Kill the Hydra, and Kragg has nothing left but his own flagship. Let\u0027s go.",
         "hold": 2
       }
     ],

@@ -148,7 +148,8 @@ public sealed class SpawnScript
                 EnemyKind.PlasmaBomb => new PlasmaBomb(position),
                 EnemyKind.Phoenix => new Phoenix(position),
                 EnemyKind.CapitalShip => new CapitalShip(position, wave.Seed + (i * 7919)),
-                _ => Round7Enemies.Create(wave, i, position, rail) ?? Obstacles.Create(wave, position, rail) ?? new DummyEnemy(position),
+                _ => Round7Enemies.Create(wave, i, position, rail) ?? Round8Enemies.Create(wave, i, position, rail)
+                    ?? Obstacles.Create(wave, position, rail) ?? new DummyEnemy(position),
             };
         }
     }

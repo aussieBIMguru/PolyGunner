@@ -1,0 +1,614 @@
+{
+  "id": "fang-blockade",
+  "name": "Fang Blockade",
+  "planetName": null,
+  "mode": "Rail",
+  "environment": {
+    "preset": "StationSpace",
+    "ground": {
+      "mode": "None",
+      "pattern": "Flat",
+      "scheme": "Metal",
+      "colours": [
+        "#5A6270",
+        "#6E7684",
+        "#485060"
+      ],
+      "patternScale": 20,
+      "seed": 1
+    },
+    "sky": {
+      "mode": "Off",
+      "top": "#000000",
+      "bottom": "#000000",
+      "horizonHaze": null,
+      "fadeColour": null,
+      "fadeStart": 0.6
+    },
+    "clouds": null,
+    "backdrop": [
+      {
+        "kind": "Planet",
+        "planet": {
+          "radius": 9,
+          "spinSpeed": 10,
+          "axialTilt": 15,
+          "primary": "#5A2A20",
+          "secondary": "#8A3A20",
+          "tertiary": "#C07040",
+          "pattern": "Gas",
+          "patternSeed": 1,
+          "detail": 2,
+          "atmosphere": null,
+          "rings": null,
+          "moons": []
+        },
+        "azimuth": 25,
+        "elevation": -15,
+        "size": 34
+      },
+      {
+        "kind": "Sun",
+        "colour": "#FFE8D0",
+        "glowColour": "#FF8040",
+        "glowSize": 2,
+        "azimuth": -50,
+        "elevation": 20,
+        "size": 5
+      }
+    ],
+    "stars": {
+      "density": 1.1,
+      "layers": 3,
+      "colour": "#FFE0D0",
+      "twinkle": 0.3,
+      "streak": 1
+    },
+    "cullDistance": 140,
+    "music": "last-stand",
+    "darkness": 0,
+    "weather": null,
+    "fogZones": []
+  },
+  "rail": {
+    "controlPoints": [
+      {
+        "x": 0,
+        "y": 8,
+        "z": 0
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -200
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -400
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -600
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -800
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -1000
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -1200
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -1400
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -1600
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -1800
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -2000
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -2200
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -2400
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -2600
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -2800
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -3000
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -3200
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -3400
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -3600
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -3800
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -4000
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -4200
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -4400
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -4600
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -4800
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -5000
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -5200
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -5400
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -5600
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -5800
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -6000
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -6200
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -6400
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -6600
+      }
+    ],
+    "baseSpeed": 40
+  },
+  "boss": "fang-claw",
+  "bossMusic": null,
+  "bossPilot": {
+    "pilot": "Kragg",
+    "lines": {}
+  },
+  "dogfightGoal": "Aces",
+  "randomAssists": true,
+  "placements": {
+    "props": [
+      {
+        "kind": "Station",
+        "at": 920,
+        "x": 0,
+        "y": 0,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      },
+      {
+        "kind": "Station",
+        "at": 2810,
+        "x": 0,
+        "y": 0,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      },
+      {
+        "kind": "Station",
+        "at": 4580,
+        "x": 0,
+        "y": 0,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      }
+    ],
+    "waves": [
+      {
+        "kind": "Drone",
+        "at": 200,
+        "count": 4,
+        "offset": {
+          "x": -7,
+          "y": 2
+        },
+        "step": {
+          "x": 4.5,
+          "y": 0.5
+        },
+        "ahead": 140,
+        "aheadStep": 6,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 460,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 2
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 8,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Drone",
+        "at": 1900,
+        "count": 4,
+        "offset": {
+          "x": -7,
+          "y": 2
+        },
+        "step": {
+          "x": 4.5,
+          "y": 0.5
+        },
+        "ahead": 140,
+        "aheadStep": 6,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Weaver",
+        "at": 2160,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 3
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 12,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Drone",
+        "at": 2420,
+        "count": 4,
+        "offset": {
+          "x": -7,
+          "y": 2
+        },
+        "step": {
+          "x": 4.5,
+          "y": 0.5
+        },
+        "ahead": 140,
+        "aheadStep": 6,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Gunship",
+        "at": 3790,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 3
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Drone",
+        "at": 4050,
+        "count": 4,
+        "offset": {
+          "x": -7,
+          "y": 2
+        },
+        "step": {
+          "x": 4.5,
+          "y": 0.5
+        },
+        "ahead": 140,
+        "aheadStep": 6,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "StealthShip",
+        "at": 4320,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 2
+        },
+        "step": {
+          "x": 12,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 10,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Drone",
+        "at": 5560,
+        "count": 4,
+        "offset": {
+          "x": -7,
+          "y": 2
+        },
+        "step": {
+          "x": 4.5,
+          "y": 0.5
+        },
+        "ahead": 140,
+        "aheadStep": 6,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Kamikaze",
+        "at": 5760,
+        "count": 3,
+        "offset": {
+          "x": -7,
+          "y": 0
+        },
+        "step": {
+          "x": 7,
+          "y": 2
+        },
+        "ahead": 130,
+        "aheadStep": 15,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Phoenix",
+        "at": 5950,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 3
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      }
+    ],
+    "tails": [
+      {
+        "at": 1700,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      },
+      {
+        "at": 4300,
+        "count": 1,
+        "offset": {
+          "x": -2,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      }
+    ],
+    "crewEvents": [
+      {
+        "at": 80,
+        "kind": "Intro",
+        "who": "Lead"
+      },
+      {
+        "at": 802,
+        "kind": "Chase",
+        "who": "Wingmate 3"
+      },
+      {
+        "at": 2260,
+        "kind": "Rescue",
+        "who": "Wingmate 1"
+      },
+      {
+        "at": 3717,
+        "kind": "Chase",
+        "who": "Wingmate 2"
+      },
+      {
+        "at": 5175,
+        "kind": "Rescue",
+        "who": "Wingmate 3"
+      }
+    ],
+    "assists": [],
+    "checkpoints": {
+      "midway": 3270,
+      "preBoss": 5760,
+      "goal": 6540
+    },
+    "scatterZones": [
+      {
+        "wholeLevel": false,
+        "at": 200,
+        "length": 590,
+        "seed": 161,
+        "density": 1,
+        "kinds": [
+          "Armada"
+        ]
+      },
+      {
+        "wholeLevel": false,
+        "at": 2090,
+        "length": 520,
+        "seed": 162,
+        "density": 1,
+        "kinds": [
+          "Armada"
+        ]
+      },
+      {
+        "wholeLevel": false,
+        "at": 3920,
+        "length": 460,
+        "seed": 163,
+        "density": 0.6,
+        "kinds": [
+          "Derelicts"
+        ]
+      },
+      {
+        "wholeLevel": false,
+        "at": 5620,
+        "length": 520,
+        "seed": 164,
+        "density": 1,
+        "kinds": [
+          "Armada"
+        ]
+      }
+    ]
+  },
+  "briefing": {
+    "lines": [
+      {
+        "speaker": "Hale",
+        "text": "This is the one, squad. Kragg\u0027s blockade: three stations, and his flagship behind.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Hale",
+        "text": "Fly through each station, shoot out its reactor, and get out before it goes up.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Kragg",
+        "text": "So the pups come to my door at last. Come in. I\u0027ll be waiting in the Claw.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Lead",
+        "text": "Last run, wings. No second chances. We end this war right here.",
+        "hold": 2
+      }
+    ],
+    "planetZoomSeconds": 3
+  }
+}

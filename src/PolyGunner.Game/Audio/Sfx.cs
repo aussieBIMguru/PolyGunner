@@ -5,7 +5,7 @@ public enum Sfx
 {
     LaserSingle,
     LaserTwin,
-    LaserHyper,
+    LaserPlasma,
     ChargeUp,
     ChargeReady,
     ChargeShot,
@@ -59,7 +59,7 @@ public enum Sfx
     CommsClose,
 
     /// <summary>Garble-voice syllables, one per character. Played at varying pitch while a line types out.</summary>
-    VoiceWolf,
+    VoiceGrizz,
     VoiceLizzie,
     VoicePedro,
     VoiceMaive,
@@ -125,7 +125,7 @@ public enum Sfx
 
     // ---- Ship computer voice (baked WAVs, see Audio/Voice) -----------------------------------
     VoiceTwinLasers,
-    VoiceHyperLasers,
+    VoicePlasmaLasers,
     VoiceCriticalDamage,
     VoiceCheckpoint,
     VoiceBossApproaching,

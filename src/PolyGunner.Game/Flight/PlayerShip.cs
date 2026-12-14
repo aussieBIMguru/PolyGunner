@@ -285,6 +285,21 @@ public sealed class PlayerShip
         return true;
     }
 
+    /// <summary>
+    /// Drags the ship through the screen box by <paramref name="displacement"/> (a black hole's pull), kept inside the
+    /// box. Does nothing unless the ship is flying and can be touched.
+    /// </summary>
+    public void Nudge(Vector2 displacement)
+    {
+        if (State != ShipState.Flying || IsUntouchable)
+        {
+            return;
+        }
+
+        Offset += displacement;
+        ClampToBox();
+    }
+
     /// <summary>Debug: takes the shield straight to zero and starts the crash.</summary>
     public void ForceCrash()
     {

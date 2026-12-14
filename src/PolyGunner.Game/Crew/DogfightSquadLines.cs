@@ -15,10 +15,10 @@ public static class DogfightSquadLines
 {
     private static readonly Dictionary<(PilotId, SquadDogfightCue), string[]> _lines = new()
     {
-        [(PilotId.Wolf, SquadDogfightCue.Victory)] = ["Fang Squadron's done. Good hunting, all wings.", "That's the last of them. Form up, we're going home."],
+        [(PilotId.Grizz, SquadDogfightCue.Victory)] = ["Fang Squadron's done. Good hunting, all wings.", "That's the last of them. Form up, we're going home."],
         [(PilotId.Lizzie, SquadDogfightCue.Victory)] = ["That's all of them! Oh, well done, everyone!", "Fangs down. Let's go home, my dears."],
         [(PilotId.Pedro, SquadDogfightCue.Victory)] = ["All hostiles eliminated. As calculated.", "Enemy squad down. Statistically impressive."],
-        [(PilotId.Maive, SquadDogfightCue.Victory)] = ["Ha! Every last one! Told you we'd win!", "That's how it's done! Ooh-ooh!"],
+        [(PilotId.Maive, SquadDogfightCue.Victory)] = ["Ha! Every last one! Told you we'd win!", "That's how it's done! Hah!"],
         [(PilotId.Sable, SquadDogfightCue.Victory)] = ["All four down. Nicely done, everyone.", "That's the Fangs grounded. Form up."],
         [(PilotId.Rook, SquadDogfightCue.Victory)] = ["Scoreboard says we win! Fangs down!", "All of them! Did someone count my kills?"],
         [(PilotId.Brock, SquadDogfightCue.Victory)] = ["That's the lot. Steady work, all of you.", "Enemy squad's finished. Bring it home."],

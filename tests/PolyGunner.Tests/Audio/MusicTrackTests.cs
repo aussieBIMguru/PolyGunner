@@ -40,9 +40,9 @@ public class MusicTrackTests
     };
 
     [Fact]
-    public void ThereAreSixteenTracks_WithUniqueIdsAndNames()
+    public void ThereAreTwentyTracks_WithUniqueIdsAndNames()
     {
-        Assert.Equal(16, MusicTracks.All.Count);
+        Assert.Equal(20, MusicTracks.All.Count);
         Assert.Equal(MusicTracks.All.Count, MusicTracks.All.Select(t => t.Id.ToLowerInvariant()).Distinct().Count());
         Assert.Equal(MusicTracks.All.Count, MusicTracks.All.Select(t => t.Name).Distinct().Count());
         Assert.DoesNotContain(MusicTracks.All, t => t.Id == MusicTracks.None);

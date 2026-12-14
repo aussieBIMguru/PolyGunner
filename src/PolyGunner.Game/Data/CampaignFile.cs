@@ -28,6 +28,9 @@ public sealed record CampaignFile
 
     /// <summary>The galaxy node the run starts at.</summary>
     public string StartNodeId { get; set; } = string.Empty;
+
+    /// <summary>Short lines shown on the campaign-complete screen (the story's last word), in order. Empty for none.</summary>
+    public List<string> Epilogue { get; set; } = [];
 }
 
 /// <summary>Who flies, in what, and with how many lives and bombs.</summary>
@@ -36,7 +39,7 @@ public sealed record CampaignSettings
     public ShipClass ShipClass { get; set; } = ShipClass.Interceptor;
 
     /// <summary>The player's pilot.</summary>
-    public string LeadPilot { get; set; } = "Wolf";
+    public string LeadPilot { get; set; } = "Grizz";
 
     /// <summary>Three distinct pilots, none of them the lead.</summary>
     public List<string> Wingmates { get; set; } = ["Lizzie", "Pedro", "Maive"];

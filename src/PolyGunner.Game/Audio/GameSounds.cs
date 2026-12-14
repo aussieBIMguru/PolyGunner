@@ -25,7 +25,7 @@ public static class GameSounds
             new SynthVoice { Wave = Waveform.Noise, Frequency = 7000f, Decay = 0.025f, Sustain = 0f, Hold = 0f, Release = 0.01f, Volume = 0.25f },
         ]) { Volume = 0.72f },
 
-        [Sfx.LaserHyper] = new("laser-hyper",
+        [Sfx.LaserPlasma] = new("laser-plasma",
         [
             new SynthVoice { Wave = Waveform.Saw, Frequency = 950f, Sweep = 0.22f, Decay = 0.08f, Sustain = 0.4f, Hold = 0.04f, Release = 0.08f, Volume = 0.45f, Lowpass = 4000f },
             new SynthVoice { Wave = Waveform.Square, Frequency = 1900f, Sweep = 0.25f, Duty = 0.125f, Decay = 0.07f, Sustain = 0.3f, Hold = 0.03f, Release = 0.07f, Volume = 0.3f, Lowpass = 5000f },
@@ -238,8 +238,8 @@ public static class GameSounds
         ]) { Volume = 0.3f, BitDepth = 8 },
 
         // Garble voices: one syllable each, pitched per character as the line types out.
-        // Wolf: gruff, low and gravelly.
-        [Sfx.VoiceWolf] = new("voice-wolf",
+        // Grizz: gruff, low and gravelly (a growling old bear).
+        [Sfx.VoiceGrizz] = new("voice-grizz",
         [
             new SynthVoice { Wave = Waveform.Saw, Frequency = 125f, Sweep = 0.85f, Attack = 0.005f, Decay = 0.03f, Sustain = 0.7f, Hold = 0.04f, Release = 0.03f, Volume = 0.8f, Lowpass = 1100f },
             new SynthVoice { Wave = Waveform.Square, Frequency = 250f, Sweep = 0.85f, Duty = 0.3f, Attack = 0.005f, Decay = 0.03f, Sustain = 0.6f, Hold = 0.04f, Release = 0.03f, Volume = 0.25f, Lowpass = 1400f },
@@ -260,12 +260,13 @@ public static class GameSounds
             new SynthVoice { Wave = Waveform.Sine, Frequency = 184f, Sweep = 0.9f, Attack = 0.01f, Decay = 0.04f, Sustain = 0.7f, Hold = 0.05f, Release = 0.04f, Volume = 0.6f },
         ]) { Volume = 0.6f, BitDepth = 8 },
 
-        // Maive: hooting, each syllable swooping upward.
+        // Maive: low and huffing, each syllable snorted out and dropping (a highland bull).
         [Sfx.VoiceMaive] = new("voice-maive",
         [
-            new SynthVoice { Wave = Waveform.Sine, Frequency = 290f, Sweep = 1.7f, Attack = 0.01f, Decay = 0.03f, Sustain = 0.8f, Hold = 0.05f, Release = 0.04f, Volume = 0.8f, VibratoRate = 7f, VibratoDepth = 0.03f },
-            new SynthVoice { Wave = Waveform.Triangle, Frequency = 580f, Sweep = 1.7f, Attack = 0.01f, Decay = 0.03f, Sustain = 0.6f, Hold = 0.05f, Release = 0.04f, Volume = 0.35f },
-        ]) { Volume = 0.45f },
+            new SynthVoice { Wave = Waveform.Triangle, Frequency = 175f, Sweep = 0.75f, Attack = 0.008f, Decay = 0.03f, Sustain = 0.75f, Hold = 0.05f, Release = 0.04f, Volume = 0.8f, Lowpass = 1200f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 350f, Sweep = 0.75f, Duty = 0.35f, Attack = 0.008f, Decay = 0.03f, Sustain = 0.5f, Hold = 0.05f, Release = 0.04f, Volume = 0.2f, Lowpass = 1500f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 900f, Attack = 0.004f, Decay = 0.05f, Sustain = 0.2f, Hold = 0.03f, Release = 0.05f, Volume = 0.35f, Lowpass = 1200f },
+        ]) { Volume = 0.5f },
 
         // Sable: low-middle and smooth, an even purr under each syllable.
         [Sfx.VoiceSable] = new("voice-sable",
@@ -425,7 +426,7 @@ public static class GameSounds
 
         // Ship computer: stand-in chirps, replaced by the baked voice clips when they load (SoundBoard).
         [Sfx.VoiceTwinLasers] = ComputerChirp("voice-twin", 880f),
-        [Sfx.VoiceHyperLasers] = ComputerChirp("voice-hyper", 1046f),
+        [Sfx.VoicePlasmaLasers] = ComputerChirp("voice-plasma", 1046f),
         [Sfx.VoiceCriticalDamage] = ComputerChirp("voice-critical", 440f),
         [Sfx.VoiceCheckpoint] = ComputerChirp("voice-checkpoint", 659f),
         [Sfx.VoiceBossApproaching] = ComputerChirp("voice-boss", 330f),
@@ -435,7 +436,7 @@ public static class GameSounds
     public static IReadOnlyDictionary<Sfx, string> VoiceClips { get; } = new Dictionary<Sfx, string>
     {
         [Sfx.VoiceTwinLasers] = "twin-lasers",
-        [Sfx.VoiceHyperLasers] = "hyper-lasers",
+        [Sfx.VoicePlasmaLasers] = "plasma-lasers",
         [Sfx.VoiceCriticalDamage] = "critical-damage",
         [Sfx.VoiceCheckpoint] = "checkpoint",
         [Sfx.VoiceBossApproaching] = "boss-approaching",

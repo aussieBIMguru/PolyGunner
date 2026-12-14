@@ -33,6 +33,12 @@ public sealed record DogfightSetup
 
     /// <summary>Random seed (AI decisions, shot spread, debris).</summary>
     public int Seed { get; init; } = 11;
+
+    /// <summary>
+    /// True for the Fangship fight: the <see cref="FangStation"/> sits at the middle, its vents are the target, and the
+    /// aces join from its bays as the vents fall instead of starting in the air.
+    /// </summary>
+    public bool Station { get; init; }
 }
 
 /// <summary>
@@ -57,7 +63,12 @@ public sealed class DogfightWorld
     private readonly List<FighterBrain> _brains = [];
     private readonly List<DogfightShot> _shots = [];
     private readonly List<DogfightEvent> _events = [];
+    private readonly List<Fighter> _benchedAces = [];
     private readonly Random _random;
+    private readonly FighterHandling _aiHandling;
+    private readonly Fighter? _stationGun;
+    private int _acesJoined;
+    private bool _victory;
     private float _trailTimer;
     private Fighter? _lastPlayerAttacker;
 
@@ -87,6 +98,12 @@ public sealed class DogfightWorld
         var playerHandling = new FighterHandling(t.PlayerTurnRate, t.PlayerPitchRate, t.MaxPitch, t.TurnBank,
             StickResponse: 9f, SpeedResponse: 40f, AutoLevel: t.PlayerAutoLevel);
         var aiHandling = new FighterHandling(t.AiTurnRate, t.AiPitchRate, t.MaxPitch, t.TurnBank);
+        _aiHandling = aiHandling;
+        if (setup.Station)
+        {
+            Station = new FangStation(Arena.Centre);
+            _stationGun = new Fighter(FighterSide.Rivals, StationPilot, aiHandling, 1);
+        }
 
         Player = new Fighter(FighterSide.Squad, setup.Squad.Lead, playerHandling, 1, isPlayer: true);
         _fighters.Add(Player);
@@ -108,6 +125,12 @@ public sealed class DogfightWorld
         foreach (PilotId pilot in setup.Aces)
         {
             var ace = new Fighter(FighterSide.Rivals, pilot, aiHandling, t.AceHealth);
+            if (Station is not null)
+            {
+                _benchedAces.Add(ace); // waits in the station's bays until enough guns fall
+                continue;
+            }
+
             _aces.Add(ace);
             _fighters.Add(ace);
             _brains.Add(new FighterBrain(ace, t, _random));
@@ -116,7 +139,31 @@ public sealed class DogfightWorld
         PlaceStart();
     }
 
+    /// <summary>The pilot id the station's guns fire under (it has no lines on the radio).</summary>
+    public static readonly PilotId StationPilot = new("fangship");
+
+    /// <summary>The pilot id drones fly under.</summary>
+    public static readonly PilotId DronePilot = new("drone");
+
+    /// <summary>Drones launched per wave.</summary>
+    public const int DronesPerWave = 2;
+
+    /// <summary>At most this many drones fly at once.</summary>
+    public const int MaxDrones = 4;
+
     public DogfightSetup Setup { get; }
+
+    /// <summary>The Fangship, in a station fight; null otherwise.</summary>
+    public FangStation? Station { get; }
+
+    /// <summary>Aces still waiting in the station's bays.</summary>
+    public IReadOnlyList<Fighter> BenchedAces => _benchedAces;
+
+    /// <summary>True when the fight is won: every ace down, or in a station fight, every vent.</summary>
+    public bool IsWon => Station is { } station ? station.IsDestroyed : AllAcesDown;
+
+    /// <summary>Drones in the air.</summary>
+    public int DronesFlying => _fighters.Count(f => f.IsDrone && f.IsFlying);
 
     public DogfightTuning Tuning { get; }
 
@@ -193,6 +240,7 @@ public sealed class DogfightWorld
 
         UpdatePlayer(deltaSeconds, controls, fireHeld);
         UpdateAi(deltaSeconds);
+        UpdateStation(deltaSeconds);
         UpdateTailing(deltaSeconds);
         UpdateShots(deltaSeconds);
         UpdateWrecks(deltaSeconds);
@@ -204,6 +252,13 @@ public sealed class DogfightWorld
     /// <summary>The fight is won: the player can't be touched (no damage, no crash) and the wingmates can't be shot down.</summary>
     public void SecureVictory()
     {
+        _victory = true;
+        if (Station is { } station)
+        {
+            station.Tractor = TractorState.Idle;
+            station.TractorTimer = float.MaxValue;
+        }
+
         Status.GodMode = true;
         Status.IsUntouchable = true;
         foreach (Fighter wingmate in _wingmates)
@@ -377,16 +432,16 @@ public sealed class DogfightWorld
         switch (Status.LaserTier)
         {
             case LaserTier.Twin:
-            case LaserTier.Hyper:
+            case LaserTier.Plasma:
             {
-                bool hyper = Status.LaserTier == LaserTier.Hyper;
-                DogfightShotKind kind = hyper ? DogfightShotKind.HyperLaser : DogfightShotKind.Laser;
-                float damage = hyper ? Weapons.HyperDamage : Weapons.TwinDamage;
-                float radius = hyper ? Weapons.HyperRadius : Weapons.LaserRadius;
+                bool plasma = Status.LaserTier == LaserTier.Plasma;
+                DogfightShotKind kind = plasma ? DogfightShotKind.PlasmaLaser : DogfightShotKind.Laser;
+                float damage = plasma ? Weapons.PlasmaLaserDamage : Weapons.TwinDamage;
+                float radius = plasma ? Weapons.PlasmaLaserRadius : Weapons.LaserRadius;
                 Vector3 offset = right * Weapons.WingGunSpacing;
                 AddShot(muzzle - offset, velocity, kind, FighterSide.Squad, Player, damage, radius, life);
                 AddShot(muzzle + offset, velocity, kind, FighterSide.Squad, Player, damage, radius, life);
-                Sounds.Play(hyper ? Sfx.LaserHyper : Sfx.LaserTwin);
+                Sounds.Play(plasma ? Sfx.LaserPlasma : Sfx.LaserTwin);
                 break;
             }
 
@@ -404,17 +459,33 @@ public sealed class DogfightWorld
         Vector3? best = null;
         float bestAngle = Tuning.AimAssistCone;
 
-        foreach (Fighter ace in _aces)
+        foreach (Fighter rival in _fighters)
         {
-            if (!ace.IsFlying || Vector3.DistanceSquared(ace.Position, Player.Position) > 320f * 320f)
+            if (rival.Side != FighterSide.Rivals || !rival.IsFlying || Vector3.DistanceSquared(rival.Position, Player.Position) > 320f * 320f)
             {
                 continue;
             }
 
-            Vector3 toLead = DogfightGeometry.LeadPoint(Player.Position, shotSpeed, ace) - Player.Position;
+            Consider(DogfightGeometry.LeadPoint(Player.Position, shotSpeed, rival));
+        }
+
+        if (Station is { } station)
+        {
+            foreach (StationVent vent in station.Vents)
+            {
+                if (vent.IsUp && Vector3.DistanceSquared(vent.Position, Player.Position) < 320f * 320f)
+                {
+                    Consider(vent.Position);
+                }
+            }
+        }
+
+        void Consider(Vector3 point)
+        {
+            Vector3 toLead = point - Player.Position;
             if (toLead.LengthSquared() < 1e-4f)
             {
-                continue;
+                return;
             }
 
             Vector3 direction = Vector3.Normalize(toLead);
@@ -445,6 +516,11 @@ public sealed class DogfightWorld
                 bestDistance = nearest;
                 bestPoint = point;
             }
+        }
+
+        if (Station is not null)
+        {
+            bestPoint = centre + (Vector3.Normalize(bestPoint - centre) * Arena.Radius * 0.6f); // well clear of its guns
         }
 
         (float heading, _) = Fighter.AnglesOf(centre - bestPoint);
@@ -566,6 +642,11 @@ public sealed class DogfightWorld
     /// <summary>Tests a shot's path this step against everyone on the other side. Returns true if it was used up.</summary>
     private bool Strike(in DogfightShot shot, Vector3 start, Vector3 end)
     {
+        if (Station is { } station && StrikeStation(station, shot, start, end))
+        {
+            return true;
+        }
+
         foreach (Fighter fighter in _fighters)
         {
             if (fighter.Side == shot.Side || !fighter.IsFlying)
@@ -679,9 +760,15 @@ public sealed class DogfightWorld
         Vector3 heading = shot.Velocity / speed;
         Vector3? goal = null;
         float bestAngle = Tuning.ChargeHomingCone;
-        foreach (Fighter ace in _aces.Where(a => a.IsFlying))
+        IEnumerable<Vector3> targets = _fighters.Where(f => f.Side == FighterSide.Rivals && f.IsFlying).Select(f => f.Position);
+        if (Station is { } station)
         {
-            Vector3 toAce = ace.Position - shot.Position;
+            targets = targets.Concat(station.Vents.Where(t => t.IsUp).Select(t => t.Position));
+        }
+
+        foreach (Vector3 target in targets)
+        {
+            Vector3 toAce = target - shot.Position;
             if (toAce.LengthSquared() < 1e-4f)
             {
                 continue;
@@ -736,6 +823,307 @@ public sealed class DogfightWorld
         }
     }
 
+    // ---- The Fangship -------------------------------------------------------------------------------------
+
+    /// <summary>Debug and tests: knocks out the next vent as if the player shot it.</summary>
+    public void KnockOutVent()
+    {
+        if (Station?.Vents.FirstOrDefault(t => t.IsUp) is { } vent)
+        {
+            Station.Destroy(vent);
+            OnVentDown(vent, Player);
+        }
+    }
+
+    private void UpdateStation(float deltaSeconds)
+    {
+        if (Station is not { } station)
+        {
+            return;
+        }
+
+        station.Update(deltaSeconds);
+        if (station.IsDestroyed)
+        {
+            return;
+        }
+
+        LaunchWaitingAces();
+        LaunchDrones(station, deltaSeconds);
+        UpdateTractor(station, deltaSeconds);
+        KeepClearOfStation(station);
+    }
+
+    /// <summary>Every so often a wave of drones pours out of the bay nearest the lead.</summary>
+    private void LaunchDrones(FangStation station, float deltaSeconds)
+    {
+        if (_victory || HoldFire)
+        {
+            return;
+        }
+
+        station.DroneTimer -= deltaSeconds;
+        if (station.DroneTimer > 0f)
+        {
+            return;
+        }
+
+        station.DroneTimer = FangStation.DroneInterval;
+        int count = Math.Min(Math.Min(DronesPerWave, MaxDrones - DronesFlying), MaxRivalsFlying - RivalsFlying - AcesWaiting);
+        if (count <= 0)
+        {
+            return;
+        }
+
+        Vector3 bay = station.Bay(Player.Position);
+        (float heading, _) = Fighter.AnglesOf(Player.Position - bay);
+        for (int i = 0; i < count; i++)
+        {
+            var drone = new Fighter(FighterSide.Rivals, DronePilot, _aiHandling, Tuning.DroneHealth) { IsDrone = true };
+            drone.Place(bay + new Vector3((i - 1) * 7f, (i % 2) * 4f, 0f), heading + ((i - 1) * 0.3f), 0f, Tuning.AiCruiseSpeed);
+            _fighters.Add(drone);
+            var brain = new FighterBrain(drone, Tuning, _random);
+            brain.Scramble(1.2f, (i - 1) * 0.6f, 0.2f);
+            _brains.Add(brain);
+        }
+
+        Sounds.Play(Sfx.HatchOpen, 0.8f);
+        _events.Add(new DogfightEvent(DogfightEventKind.DronesLaunched, Player));
+    }
+
+    /// <summary>
+    /// The tractor beam: the hub glows, the beam locks on, and after a grace moment reels the lead into the hub unless
+    /// they boost free.
+    /// </summary>
+    private void UpdateTractor(FangStation station, float deltaSeconds)
+    {
+        bool playerFree = Status.IsFlying && Player.IsFlying && !IsTurningAround;
+        float range = Vector3.Distance(Player.Position, station.Centre);
+        switch (station.Tractor)
+        {
+            case TractorState.Idle:
+                station.TractorTimer -= deltaSeconds;
+                if (station.TractorTimer <= 0f && playerFree && !HoldFire && range < FangStation.TractorRange && Status.BoostMode != BoostMode.Boost)
+                {
+                    station.Tractor = TractorState.Charging;
+                    station.TractorTimer = 0f;
+                    Sounds.Play(Sfx.BossWarning, 0.8f);
+                }
+                else if (station.TractorTimer <= 0f)
+                {
+                    station.TractorTimer = 2f; // out of reach: try again shortly
+                }
+
+                break;
+
+            case TractorState.Charging:
+                station.TractorTimer += deltaSeconds;
+                if (!playerFree || range > FangStation.TractorRange * 1.1f)
+                {
+                    ReleaseTractor(station, 6f);
+                }
+                else if (station.TractorTimer >= FangStation.TractorChargeSeconds)
+                {
+                    station.Tractor = TractorState.Locked;
+                    station.TractorTimer = 0f;
+                    Sounds.Play(Sfx.BeamFire);
+                    _events.Add(new DogfightEvent(DogfightEventKind.TractorLocked, Player));
+                }
+
+                break;
+
+            case TractorState.Locked:
+                station.TractorTimer += deltaSeconds;
+                if (!playerFree)
+                {
+                    ReleaseTractor(station, FangStation.TractorInterval);
+                    break;
+                }
+
+                if (Status.BoostMode == BoostMode.Boost)
+                {
+                    ReleaseTractor(station, FangStation.TractorInterval);
+                    Explosions.Spark(Player.Position, Player.Velocity * 0.5f, 1f);
+                    _events.Add(new DogfightEvent(DogfightEventKind.TractorBroken, Player));
+                    break;
+                }
+
+                if (station.TractorTimer < FangStation.TractorGraceSeconds)
+                {
+                    break; // latched but not pulling yet: the moment to boost
+                }
+
+                Vector3 inward = station.Centre - Player.Position;
+                if (inward.LengthSquared() > 1e-3f)
+                {
+                    Player.Position += Vector3.Normalize(inward) * FangStation.TractorPullSpeed * deltaSeconds;
+                }
+
+                if (station.SurfaceDistance(Player.Position, out Vector3 outward) < Tuning.PlayerRadius + 2f)
+                {
+                    Player.Position = station.Centre + (outward * (FangStation.HubRadius + 40f));
+                    (float heading, float pitch) = Fighter.AnglesOf(outward);
+                    Player.Place(Player.Position, heading, Math.Clamp(pitch, -0.5f, 0.5f), Status.Speed);
+                    Status.ApplyHit(Vector2.Zero, 0f, FangStation.TractorDamage);
+                    Explosions.Explode(Player.Position - (outward * 20f), Vector3.Zero, 2f);
+                    Sounds.Play(Sfx.Crash);
+                    _lastPlayerAttacker = _stationGun;
+                    ReleaseTractor(station, FangStation.TractorInterval);
+                    _events.Add(new DogfightEvent(DogfightEventKind.TractorSlammed, Player, _stationGun));
+                }
+
+                break;
+        }
+    }
+
+    private static void ReleaseTractor(FangStation station, float nextIn)
+    {
+        station.Tractor = TractorState.Idle;
+        station.TractorTimer = nextIn;
+    }
+
+    /// <summary>Nobody flies through the station: the lead bounces off (and takes a knock), the AI slides round.</summary>
+    private void KeepClearOfStation(FangStation station)
+    {
+        foreach (Fighter fighter in _fighters)
+        {
+            if (!fighter.IsFlying)
+            {
+                continue;
+            }
+
+            float clearance = fighter.IsPlayer ? Tuning.PlayerRadius : 4f;
+            float distance = station.SurfaceDistance(fighter.Position, out Vector3 outward);
+            if (distance >= clearance)
+            {
+                continue;
+            }
+
+            fighter.Position += outward * (clearance - distance + 0.5f);
+            if (!fighter.IsPlayer)
+            {
+                continue;
+            }
+
+            // The lead glances off: turned to fly away from the hull (mirrored off it), and kicked up or down out of the
+            // ring's plane, so it can't grind along the hull or ping-pong between the hub and the ring.
+            Vector3 forward = fighter.Forward;
+            float into = Vector3.Dot(forward, outward);
+            if (into < 0.2f)
+            {
+                float side = fighter.Position.Y >= station.Centre.Y ? 1f : -1f;
+                Vector3 bounced = Vector3.Normalize(forward - (outward * (into - 0.35f) * 2f) + (Vector3.UnitY * side * 0.9f));
+                (float heading, float pitch) = Fighter.AnglesOf(bounced);
+                fighter.Place(fighter.Position, heading, Math.Clamp(pitch, -Tuning.MaxPitch, Tuning.MaxPitch), fighter.Speed);
+            }
+
+            if (Status.ApplyHit(Vector2.Zero, 0f, Tuning.GroundDamage))
+            {
+                Sounds.Play(Sfx.Bump);
+                Explosions.Spark(fighter.Position, outward * 10f, 1.2f);
+                _events.Add(new DogfightEvent(DogfightEventKind.Hit, Player));
+            }
+        }
+    }
+
+    /// <summary>A shot meeting the station: a vent takes the damage; the hull just eats it.</summary>
+    private bool StrikeStation(FangStation station, in DogfightShot shot, Vector3 start, Vector3 end)
+    {
+        if (shot.Side == FighterSide.Squad && station.VentOnPath(start, end, shot.Radius) is { } vent)
+        {
+            bool down = station.Damage(vent, shot.Damage);
+            Explosions.Spark(end, Vector3.Zero, 0.8f);
+            PlayAt(Sfx.EnemyHit, vent.Position);
+            if (down)
+            {
+                OnVentDown(vent, shot.Owner);
+            }
+
+            return true;
+        }
+
+        if (station.IsInside(end, shot.Radius))
+        {
+            Explosions.Spark(end, Vector3.Zero, 0.5f);
+            return true;
+        }
+
+        return false;
+    }
+
+    private void OnVentDown(StationVent vent, Fighter shooter)
+    {
+        Explosions.Explode(vent.Position, vent.Facing * 6f, 2.2f);
+        PlayAt(Sfx.ExplosionLarge, vent.Position);
+        if (shooter.IsPlayer)
+        {
+            PlayerKills++;
+        }
+
+        _events.Add(new DogfightEvent(DogfightEventKind.VentDown, shooter));
+
+        if (Station!.IsDestroyed)
+        {
+            BlowUpStation(Station);
+            return;
+        }
+
+        // The aces scramble from the bays as the vents fall (once there's room in the air).
+        LaunchWaitingAces();
+    }
+
+    /// <summary>Most rival ships in the air at once in a station fight (aces and drones together).</summary>
+    public const int MaxRivalsFlying = 4;
+
+    /// <summary>Rival ships in the air now (aces and drones).</summary>
+    public int RivalsFlying => _fighters.Count(f => f.Side == FighterSide.Rivals && f.IsFlying);
+
+    /// <summary>Aces whose vent count has come up but who are waiting in the bay for a free slot.</summary>
+    public int AcesWaiting => Station is null ? 0
+        : Math.Min(_benchedAces.Count, FangStation.AceJoinAt.Skip(_acesJoined).Count(at => Station.VentsDown >= at));
+
+    /// <summary>Launches every ace whose turn has come, while there's room in the air for them (at most <see cref="MaxRivalsFlying"/>).</summary>
+    private void LaunchWaitingAces()
+    {
+        if (Station is null)
+        {
+            return;
+        }
+
+        while (_benchedAces.Count > 0 && _acesJoined < FangStation.AceJoinAt.Length && Station.VentsDown >= FangStation.AceJoinAt[_acesJoined] &&
+               RivalsFlying < MaxRivalsFlying)
+        {
+
+            Fighter ace = _benchedAces[0];
+            _benchedAces.RemoveAt(0);
+            Vector3 bay = Station.Bay(Player.Position) + new Vector3(0f, 10f * _acesJoined, 0f);
+            (float heading, _) = Fighter.AnglesOf(bay - Station.Centre);
+            ace.Place(bay, heading, 0f, Tuning.AiCruiseSpeed);
+            _aces.Add(ace);
+            _fighters.Add(ace);
+            var brain = new FighterBrain(ace, Tuning, _random);
+            brain.Scramble(Tuning.AceScrambleSeconds, (_acesJoined % 2 == 0) ? 0.6f : -0.6f, 0.4f);
+            _brains.Add(brain);
+            _acesJoined++;
+            _events.Add(new DogfightEvent(DogfightEventKind.AceJoined, ace));
+        }
+    }
+
+    /// <summary>The last vent goes: the station goes up in a chain of blasts and its tractor dies.</summary>
+    private void BlowUpStation(FangStation station)
+    {
+        ReleaseTractor(station, float.MaxValue);
+        for (int i = 0; i < 8; i++)
+        {
+            float angle = i * MathF.Tau / 8f;
+            Vector3 point = station.Centre + (new Vector3(MathF.Sin(angle), (i % 3) - 1f, MathF.Cos(angle)) * (i % 2 == 0 ? FangStation.RingRadius : FangStation.HubRadius));
+            Explosions.Explode(point, Vector3.Zero, 4f);
+        }
+
+        Sounds.Play(Sfx.BossExplosion);
+        _events.Add(new DogfightEvent(DogfightEventKind.StationDown, Player));
+    }
+
     // ---- Placement and sound ------------------------------------------------------------------------------
 
     /// <summary>The two squads start facing each other across the middle, the squad to the south.</summary>
@@ -745,6 +1133,11 @@ public sealed class DogfightWorld
         float gap = Arena.Radius * 0.4f;
         Vector3[] squadSlots = [new(-24f, 0f, 14f), new(24f, 0f, 14f), new(0f, 6f, 30f)];
         Vector3[] aceSlots = [new(0f, 0f, 0f), new(-26f, 4f, -16f), new(26f, -4f, -16f), new(0f, 8f, -32f)];
+
+        if (Station is not null)
+        {
+            gap = Arena.Radius * 0.55f; // the station fills the middle: start well out, nose toward it
+        }
 
         Player.Place(centre + new Vector3(0f, 0f, gap), 0f, 0f, Tuning.PlayerCruiseSpeed);
         for (int i = 0; i < _wingmates.Count; i++)

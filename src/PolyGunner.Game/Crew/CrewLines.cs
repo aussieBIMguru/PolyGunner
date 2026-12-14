@@ -83,31 +83,31 @@ public static class CrewLines
     private static readonly Dictionary<(PilotId, CrewCue), string[]> _lines = new()
     {
         // ================================================================================================
-        // Wolf: reckless, ruthless, superb pilot
+        // Grizz: reckless, ruthless, superb pilot
         // ================================================================================================
-        [(PilotId.Wolf, CrewCue.Intro)] = ["Wolf here. All wings, check in.", "This is Wolf. Sound off, people.", "Wolf to all wings. Check in."],
-        [(PilotId.Wolf, CrewCue.FormUp)] =
+        [(PilotId.Grizz, CrewCue.Intro)] = ["Grizz here. All wings, check in.", "This is Grizz. Sound off, people.", "Grizz to all wings. Check in."],
+        [(PilotId.Grizz, CrewCue.FormUp)] =
         [
             "All wings, form up. Keep it tight and stay sharp.",
             "Here they come. Nobody gets left behind.",
             "Good. Weapons hot. Let's go to work.",
             "Copy all. Stay on my wing and watch your six.",
         ],
-        [(PilotId.Wolf, CrewCue.Respawned)] = ["Takes more than that. Back in formation.", "Still flying. Let's finish this.", "Shook it off. Eyes front."],
-        [(PilotId.Wolf, CrewCue.CheckIn)] = ["Wolf. Ready to hunt.", "Wolf here. Point me at something.", "Wolf checking in. Try to keep up, {lead}."],
-        [(PilotId.Wolf, CrewCue.BogeyOnSix)] = ["{lead}, bandit on your six! Brake and let him pass!", "Behind you! Kill the throttle, he'll overshoot."],
-        [(PilotId.Wolf, CrewCue.TailReminder)] = ["He's still on you! Brake, {lead}!", "Throttle back now or he'll take you apart!"],
-        [(PilotId.Wolf, CrewCue.Overshot)] = ["He blew past you. Finish him.", "Now he's in front. Don't waste it."],
-        [(PilotId.Wolf, CrewCue.ChaseStart)] = ["Runner. He's mine.", "One's breaking past. I've got him."],
-        [(PilotId.Wolf, CrewCue.ChaseGotIt)] = ["Got him. Next.", "Splash one. Too slow."],
-        [(PilotId.Wolf, CrewCue.KillStolen)] = ["That was my kill, {lead}.", "Fine. Take it. I'll find another."],
-        [(PilotId.Wolf, CrewCue.RescuePlea)] = ["{lead}, he's on my tail. Get him off.", "Can't shake this one. A hand, {lead}."],
-        [(PilotId.Wolf, CrewCue.RescueHit)] = ["Taking hits! Move it!", "He's chewing me up, {lead}!"],
-        [(PilotId.Wolf, CrewCue.Rescued)] = ["Thanks. I owe you one.", "Good shooting. I won't forget it."],
-        [(PilotId.Wolf, CrewCue.RescueEscaped)] = ["Lost him myself. Where were you?", "Shook him. No help needed, apparently."],
-        [(PilotId.Wolf, CrewCue.PullingOut)] = ["I'm hit bad. Pulling out. Finish it, {lead}.", "Can't stay up. I'm out. Make them pay."],
-        [(PilotId.Wolf, CrewCue.Assist)] = ["Duck, {lead}.", "Got him. You're welcome."],
-        [(PilotId.Wolf, CrewCue.PlayerCrashed)] = ["{lead}! Pull up!", "{lead}'s going down!"],
+        [(PilotId.Grizz, CrewCue.Respawned)] = ["Takes more than that. Back in formation.", "Still flying. Let's finish this.", "Shook it off. Eyes front."],
+        [(PilotId.Grizz, CrewCue.CheckIn)] = ["Grizz. Ready to maul something.", "Grizz here. Point me at something.", "Grizz checking in. Try to keep up, {lead}."],
+        [(PilotId.Grizz, CrewCue.BogeyOnSix)] = ["{lead}, bandit on your six! Brake and let him pass!", "Behind you! Kill the throttle, he'll overshoot."],
+        [(PilotId.Grizz, CrewCue.TailReminder)] = ["He's still on you! Brake, {lead}!", "Throttle back now or he'll take you apart!"],
+        [(PilotId.Grizz, CrewCue.Overshot)] = ["He blew past you. Finish him.", "Now he's in front. Don't waste it."],
+        [(PilotId.Grizz, CrewCue.ChaseStart)] = ["Runner. He's mine.", "One's breaking past. I've got him."],
+        [(PilotId.Grizz, CrewCue.ChaseGotIt)] = ["Got him. Next.", "Splash one. Too slow."],
+        [(PilotId.Grizz, CrewCue.KillStolen)] = ["That was my kill, {lead}.", "Fine. Take it. I'll find another."],
+        [(PilotId.Grizz, CrewCue.RescuePlea)] = ["{lead}, he's on my tail. Get him off.", "Can't shake this one. A hand, {lead}."],
+        [(PilotId.Grizz, CrewCue.RescueHit)] = ["Taking hits! Move it!", "He's chewing me up, {lead}!"],
+        [(PilotId.Grizz, CrewCue.Rescued)] = ["Thanks. I owe you one.", "Good shooting. I won't forget it."],
+        [(PilotId.Grizz, CrewCue.RescueEscaped)] = ["Lost him myself. Where were you?", "Shook him. No help needed, apparently."],
+        [(PilotId.Grizz, CrewCue.PullingOut)] = ["I'm hit bad. Pulling out. Finish it, {lead}.", "Can't stay up. I'm out. Make them pay."],
+        [(PilotId.Grizz, CrewCue.Assist)] = ["Duck, {lead}.", "Got him. You're welcome."],
+        [(PilotId.Grizz, CrewCue.PlayerCrashed)] = ["{lead}! Pull up!", "{lead}'s going down!"],
 
         // ================================================================================================
         // Lizzie: cautious, motherly
@@ -198,7 +198,7 @@ public static class CrewLines
         [(PilotId.Maive, CrewCue.TailReminder)] = ["Brake already! He's chewing your tail!", "Hit the brakes, {lead}! Are you deaf?"],
         [(PilotId.Maive, CrewCue.Overshot)] = ["Ha! Sucker flew right past you! Smoke him!", "He overshot! Light him up!"],
         [(PilotId.Maive, CrewCue.ChaseStart)] = ["Out of my way, {lead}. This one's mine!", "Ha! He's running. He won't get far."],
-        [(PilotId.Maive, CrewCue.ChaseGotIt)] = ["Too easy! Ooh-ooh!", "Scratch one. Did you see that, {lead}?"],
+        [(PilotId.Maive, CrewCue.ChaseGotIt)] = ["Too easy! Hrrmph!", "Scratch one. Did you see that, {lead}?"],
         [(PilotId.Maive, CrewCue.KillStolen)] = ["Hey! That was MY kill!", "Keep your paws off my targets, {lead}!"],
         [(PilotId.Maive, CrewCue.RescuePlea)] = ["Get this creep off me! Now, {lead}!", "{lead}! Stop sightseeing and shoot him!"],
         [(PilotId.Maive, CrewCue.RescueHit)] = ["Argh! He clipped me!", "That's coming out of your pay, {lead}!"],
@@ -300,10 +300,10 @@ public static class CrewLines
         // ================================================================================================
         // End of a level: the lead calls the wings in, each reports, and the lead takes them home
         // ================================================================================================
-        [(PilotId.Wolf, CrewCue.Victory)] = ["That's it. All wings, form on me and report.", "Target's down. Form up and sound off."],
-        [(PilotId.Wolf, CrewCue.HeadHome)] = ["Good hunting. Hit the burners, we're going home.", "Done here. Full boost, follow me."],
-        [(PilotId.Wolf, CrewCue.StatusGood)] = ["Wolf. Not a scratch. Too easy.", "Wolf here. Fine. Hungry for more."],
-        [(PilotId.Wolf, CrewCue.StatusDamaged)] = ["Wolf. Took some hits. Still flying.", "Wolf. Bit chewed up. Doesn't matter."],
+        [(PilotId.Grizz, CrewCue.Victory)] = ["That's it. All wings, form on me and report.", "Target's down. Form up and sound off."],
+        [(PilotId.Grizz, CrewCue.HeadHome)] = ["Good hunting. Hit the burners, we're going home.", "Done here. Full boost, follow me."],
+        [(PilotId.Grizz, CrewCue.StatusGood)] = ["Grizz. Not a scratch. Too easy.", "Grizz here. Fine. Hungry for more."],
+        [(PilotId.Grizz, CrewCue.StatusDamaged)] = ["Grizz. Took some hits. Still flying.", "Grizz. Bit chewed up. Doesn't matter."],
 
         [(PilotId.Lizzie, CrewCue.Victory)] = ["We did it! Everyone form up and tell me you're all right.", "It's over! Form up, dears, and report in."],
         [(PilotId.Lizzie, CrewCue.HeadHome)] = ["Lovely work, everyone. Let's go home and put the kettle on.", "Boost together now. Home we go!"],
@@ -364,7 +364,7 @@ public static class CrewLines
     public static string Fill(string line, string leadName) => line.Replace(LeadToken, leadName, StringComparison.Ordinal);
 
     /// <summary>Picks a variant at random with the lead's name filled in, or null if the pilot has nothing for this cue.</summary>
-    public static string? Pick(PilotId member, CrewCue cue, Random random, string leadName = "Wolf")
+    public static string? Pick(PilotId member, CrewCue cue, Random random, string leadName = "Grizz")
     {
         IReadOnlyList<string> lines = Variants(member, cue);
         return lines.Count == 0 ? null : Fill(lines[random.Next(lines.Count)], leadName);

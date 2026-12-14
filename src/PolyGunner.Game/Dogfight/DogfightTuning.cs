@@ -94,6 +94,9 @@ public sealed record DogfightTuning
     /// <summary>Health of a rival ace, in laser hits.</summary>
     public int AceHealth { get; init; } = 8;
 
+    /// <summary>Hits a station drone takes.</summary>
+    public int DroneHealth { get; init; } = 2;
+
     /// <summary>Dogfight hull points per point of run health (a wingmate at full run health has 4 × this).</summary>
     public int WingmateHullPerHealth { get; init; } = 3;
 

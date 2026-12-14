@@ -50,7 +50,8 @@
     "cullDistance": 140,
     "music": "action",
     "darkness": 0,
-    "weather": null
+    "weather": null,
+    "fogZones": []
   },
   "rail": {
     "controlPoints": [
@@ -239,6 +240,8 @@
   },
   "boss": "robo-warrior",
   "bossMusic": null,
+  "bossPilot": null,
+  "dogfightGoal": "Aces",
   "randomAssists": true,
   "placements": {
     "props": [],
@@ -648,27 +651,27 @@
       {
         "at": 80,
         "kind": "Intro",
-        "who": "Wolf"
+        "who": "Lead"
       },
       {
         "at": 851,
         "kind": "Chase",
-        "who": "Maive"
+        "who": "Wingmate 3"
       },
       {
         "at": 2397,
         "kind": "Rescue",
-        "who": "Lizzie"
+        "who": "Wingmate 1"
       },
       {
         "at": 3944,
         "kind": "Chase",
-        "who": "Pedro"
+        "who": "Wingmate 2"
       },
       {
         "at": 5491,
         "kind": "Rescue",
-        "who": "Maive"
+        "who": "Wingmate 3"
       }
     ],
     "assists": [],
@@ -706,7 +709,7 @@
     "lines": [
       {
         "speaker": "Hale",
-        "text": "Kragg has fallen back to Tidecrest. Nothing but ocean down there, and his last card.",
+        "text": "Kragg\u0027s fleet is falling back over Tidecrest. He\u0027s left something big to cover them.",
         "hold": 2.5
       },
       {
@@ -716,7 +719,7 @@
       },
       {
         "speaker": "Lead",
-        "text": "Everything\u0027s got a weak spot. Find it. Wings, on me, one last time.",
+        "text": "Everything\u0027s got a weak spot. Find it, and we chase that fleet home.",
         "hold": 2
       }
     ],

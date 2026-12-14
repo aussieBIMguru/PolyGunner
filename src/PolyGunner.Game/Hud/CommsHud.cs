@@ -133,7 +133,7 @@ public static class CommsHud
         CommsLine? line = comms.Current;
         Vector4 frame = line is null ? _text : Colour(line.Speaker);
 
-        hud.Rect(x, y, WindowWidth, WindowHeight, EnemyAces.IsAce(line?.Speaker) ? _enemyWindowBack : _windowBack);
+        hud.Rect(x, y, WindowWidth, WindowHeight, BossPilots.IsHostile(line?.Speaker) ? _enemyWindowBack : _windowBack);
         hud.Frame(x, y, WindowWidth, WindowHeight, 1, frame);
 
         // ---- Portrait (with a burst of static as the channel opens) -----------------------------
@@ -153,7 +153,9 @@ public static class CommsHud
         {
             bool mouthOpen = comms.IsTalking && ((int)(time * 12f) & 1) == 0;
             bool blinking = (time % 3.1f) < 0.12f;
-            Portraits.Draw(hud, Portraits.For(line.Speaker), px, py, PortraitScale, mouthOpen, blinking);
+            // Commander-sized faces (32×32, Kragg's) fit the box at 1×.
+            Portrait portrait = Portraits.For(line.Speaker);
+            Portraits.Draw(hud, portrait, px, py, portrait.Height > Portrait.Size ? 1 : PortraitScale, mouthOpen, blinking);
         }
 
         // ---- Name and text ---------------------------------------------------------------------

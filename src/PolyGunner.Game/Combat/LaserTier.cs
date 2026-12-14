@@ -10,14 +10,14 @@ public enum LaserTier
     Twin,
 
     /// <summary>Two fat blue bolts that hit twice as hard.</summary>
-    Hyper,
+    Plasma,
 }
 
 /// <summary>Helpers for stepping through <see cref="LaserTier"/>.</summary>
 public static class LaserTierExtensions
 {
-    /// <summary>The next tier up, capped at <see cref="LaserTier.Hyper"/>.</summary>
-    public static LaserTier Upgraded(this LaserTier tier) => tier == LaserTier.Hyper ? LaserTier.Hyper : tier + 1;
+    /// <summary>The next tier up, capped at <see cref="LaserTier.Plasma"/>.</summary>
+    public static LaserTier Upgraded(this LaserTier tier) => tier == LaserTier.Plasma ? LaserTier.Plasma : tier + 1;
 
     /// <summary>The next tier down, floored at <see cref="LaserTier.Single"/>.</summary>
     public static LaserTier Downgraded(this LaserTier tier) => tier == LaserTier.Single ? LaserTier.Single : tier - 1;
@@ -26,7 +26,7 @@ public static class LaserTierExtensions
     public static string Label(this LaserTier tier) => tier switch
     {
         LaserTier.Twin => "TWIN",
-        LaserTier.Hyper => "HYPER",
+        LaserTier.Plasma => "PLASMA",
         _ => "SINGLE",
     };
 }

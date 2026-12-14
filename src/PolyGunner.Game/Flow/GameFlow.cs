@@ -439,6 +439,8 @@ public sealed class GameFlow : IScene
             MenuLine.Gap,
             new(_campaign.Info.Title.ToUpperInvariant(), MenuLine.Blue),
             MenuLine.Gap,
+            .. _campaign.Info.Epilogue.Select(line => line.Length == 0 ? MenuLine.Gap : new MenuLine(line.ToUpperInvariant(), MenuLine.White)),
+            .. _campaign.Info.Epilogue.Count > 0 ? [MenuLine.Gap] : Array.Empty<MenuLine>(),
             new($"TOTAL HITS {_run?.TotalHits ?? 0}", MenuLine.Gold, 2),
         ], _ => CreateTitle);
 

@@ -43,6 +43,18 @@ public enum PropKind
 
     /// <summary>A tunnel straddling the rail - fly through it.</summary>
     Hangar,
+
+    /// <summary>A jungle treetop: the canopy floor under the flight box.</summary>
+    Canopy,
+
+    /// <summary>A tall tree rising through the flight box - go round its trunk, over or under its crown.</summary>
+    TallTree,
+
+    /// <summary>An enclosed station tunnel section centred on the rail: walls, roof and floor.</summary>
+    Station,
+
+    /// <summary>A station section in meltdown (red lights): the escape run.</summary>
+    StationAlarm,
 }
 
 /// <summary>
@@ -79,13 +91,17 @@ public readonly record struct Prop(PropKind Kind, float RailDistance, Vector3 Po
         PropKind.Boulder => LandmarkMeshes.BoulderBoxes,
         PropKind.Hill => LandmarkMeshes.HillBoxes,
         PropKind.Hangar => LandmarkMeshes.HangarBoxes,
+        PropKind.Canopy => Round8PropMeshes.CanopyBoxes,
+        PropKind.TallTree => Round8PropMeshes.TallTreeBoxes,
+        PropKind.Station or PropKind.StationAlarm => Round8PropMeshes.StationBoxes,
         _ => TerrainMeshes.PillarBoxes,
     };
 
     /// <summary>How far along the rail the prop reaches either side of <see cref="RailDistance"/> (a rough bound).</summary>
     public float Reach => Kind switch
     {
-        PropKind.Hangar => (Scale.Z * 0.5f) + 2f,
+        PropKind.Hangar or PropKind.Station or PropKind.StationAlarm => (Scale.Z * 0.5f) + 2f,
+        PropKind.Canopy or PropKind.TallTree => (MathF.Max(Scale.X, Scale.Z) * 0.5f) + 2f,
         PropKind.Hill or PropKind.Boulder or PropKind.Skyscraper => (MathF.Max(Scale.X, Scale.Z) * 0.75f) + 2f,
         _ => 0f,
     };

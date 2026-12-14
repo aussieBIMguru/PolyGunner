@@ -1,0 +1,607 @@
+{
+  "id": "brine-nebula",
+  "name": "Brine Nebula",
+  "planetName": null,
+  "mode": "Rail",
+  "environment": {
+    "preset": "SpaceOcean",
+    "ground": {
+      "mode": "None",
+      "pattern": "Flat",
+      "scheme": "Alien",
+      "colours": [
+        "#5A2A78",
+        "#7A3C9A",
+        "#30C0A0"
+      ],
+      "patternScale": 20,
+      "seed": 1
+    },
+    "sky": {
+      "mode": "Gradient",
+      "top": "#021810",
+      "bottom": "#0A3A2A",
+      "horizonHaze": null,
+      "fadeColour": "#0E4A36",
+      "fadeStart": 0.35
+    },
+    "clouds": null,
+    "backdrop": [
+      {
+        "kind": "Nebula",
+        "colourA": "#10804A",
+        "colourB": "#20A0A0",
+        "seed": 21,
+        "azimuth": 0,
+        "elevation": 5,
+        "size": 70
+      },
+      {
+        "kind": "Nebula",
+        "colourA": "#307040",
+        "colourB": "#1A5070",
+        "seed": 22,
+        "azimuth": -60,
+        "elevation": -20,
+        "size": 40
+      }
+    ],
+    "stars": {
+      "density": 0.8,
+      "layers": 3,
+      "colour": "#A0FFD0",
+      "twinkle": 0.6,
+      "streak": 0.5
+    },
+    "cullDistance": 150,
+    "music": "nebula",
+    "darkness": 0,
+    "weather": null,
+    "fogZones": [
+      {
+        "at": 1150,
+        "length": 690,
+        "ramp": 90,
+        "colour": "#2C6A50",
+        "visibility": 100,
+        "darken": 0
+      },
+      {
+        "at": 3450,
+        "length": 920,
+        "ramp": 90,
+        "colour": "#245C46",
+        "visibility": 90,
+        "darken": 0
+      }
+    ]
+  },
+  "rail": {
+    "controlPoints": [
+      {
+        "x": 0,
+        "y": 8,
+        "z": 0
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -200
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -400
+      },
+      {
+        "x": 0,
+        "y": 10.330501,
+        "z": -600
+      },
+      {
+        "x": 30.160782,
+        "y": 10.492075,
+        "z": -800
+      },
+      {
+        "x": 53.06176,
+        "y": 10.157462,
+        "z": -1000
+      },
+      {
+        "x": 63.386284,
+        "y": 9.393285,
+        "z": -1200
+      },
+      {
+        "x": 62.62055,
+        "y": 8.3517,
+        "z": -1400
+      },
+      {
+        "x": 57.124947,
+        "y": 7.2400856,
+        "z": -1600
+      },
+      {
+        "x": 53.178562,
+        "y": 6.279779,
+        "z": -1800
+      },
+      {
+        "x": 52.434883,
+        "y": 5.661975,
+        "z": -2000
+      },
+      {
+        "x": 50.90851,
+        "y": 5.5096865,
+        "z": -2200
+      },
+      {
+        "x": 42.17011,
+        "y": 5.853233,
+        "z": -2400
+      },
+      {
+        "x": 22.524319,
+        "y": 6.624215,
+        "z": -2600
+      },
+      {
+        "x": -5.437278,
+        "y": 7.669121,
+        "z": -2800
+      },
+      {
+        "x": -33.436005,
+        "y": 8.77991,
+        "z": -3000
+      },
+      {
+        "x": -51.97817,
+        "y": 9.7354145,
+        "z": -3200
+      },
+      {
+        "x": -55.77986,
+        "y": 10.345385,
+        "z": -3400
+      },
+      {
+        "x": -46.570457,
+        "y": 10.488379,
+        "z": -3600
+      },
+      {
+        "x": -31.450531,
+        "y": 10.135921,
+        "z": -3800
+      },
+      {
+        "x": -17.973038,
+        "y": 9.358188,
+        "z": -4000
+      },
+      {
+        "x": -9.301383,
+        "y": 8.310031,
+        "z": -4200
+      },
+      {
+        "x": -2.7060156,
+        "y": 7.200149,
+        "z": -4400
+      },
+      {
+        "x": 7.648443,
+        "y": 6.2495217,
+        "z": -4600
+      },
+      {
+        "x": 25.621384,
+        "y": 5.647422,
+        "z": -4800
+      },
+      {
+        "x": 49.29509,
+        "y": 5.513735,
+        "z": -5000
+      },
+      {
+        "x": 71.167,
+        "y": 5.875079,
+        "z": -5200
+      },
+      {
+        "x": 82.32403,
+        "y": 6.659506,
+        "z": -5400
+      },
+      {
+        "x": 77.8604,
+        "y": 7.7108307,
+        "z": -5600
+      },
+      {
+        "x": 59.92449,
+        "y": 8.819735,
+        "z": -5800
+      }
+    ],
+    "baseSpeed": 40
+  },
+  "boss": "squid",
+  "bossMusic": null,
+  "bossPilot": null,
+  "dogfightGoal": "Aces",
+  "randomAssists": true,
+  "placements": {
+    "props": [],
+    "waves": [
+      {
+        "kind": "FishShip",
+        "at": 230,
+        "count": 4,
+        "offset": {
+          "x": -6,
+          "y": 2
+        },
+        "step": {
+          "x": 4,
+          "y": 0.5
+        },
+        "ahead": 140,
+        "aheadStep": 6,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 520,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 3
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 8,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "SpaceWhale",
+        "at": 800,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 5
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 220,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "FishShip",
+        "at": 1040,
+        "count": 5,
+        "offset": {
+          "x": 8,
+          "y": -2
+        },
+        "step": {
+          "x": -4,
+          "y": 1
+        },
+        "ahead": 140,
+        "aheadStep": 5,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "SpaceShark",
+        "at": 1440,
+        "count": 1,
+        "offset": {
+          "x": -8,
+          "y": 1
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 160,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Weaver",
+        "at": 1730,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 3
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 12,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "FishShip",
+        "at": 2070,
+        "count": 4,
+        "offset": {
+          "x": -8,
+          "y": 0
+        },
+        "step": {
+          "x": 5,
+          "y": 1
+        },
+        "ahead": 140,
+        "aheadStep": 6,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "SpaceShark",
+        "at": 2420,
+        "count": 1,
+        "offset": {
+          "x": 8,
+          "y": 2
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 160,
+        "aheadStep": 0,
+        "direction": -1,
+        "bonus": null
+      },
+      {
+        "kind": "Phoenix",
+        "at": 2700,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 3
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "SpaceWhale",
+        "at": 2990,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": -2
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 220,
+        "aheadStep": 0,
+        "direction": -1,
+        "bonus": null
+      },
+      {
+        "kind": "FishShip",
+        "at": 3220,
+        "count": 6,
+        "offset": {
+          "x": -9,
+          "y": 3
+        },
+        "step": {
+          "x": 3.5,
+          "y": -1
+        },
+        "ahead": 140,
+        "aheadStep": 4,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Gunship",
+        "at": 3560,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 3
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "SpaceShark",
+        "at": 3910,
+        "count": 2,
+        "offset": {
+          "x": -8,
+          "y": 1
+        },
+        "step": {
+          "x": 16,
+          "y": 2
+        },
+        "ahead": 160,
+        "aheadStep": 40,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "FishShip",
+        "at": 4260,
+        "count": 4,
+        "offset": {
+          "x": 6,
+          "y": 2
+        },
+        "step": {
+          "x": -4,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 6,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Splitter",
+        "at": 4540,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 2
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "FishShip",
+        "at": 4890,
+        "count": 5,
+        "offset": {
+          "x": -8,
+          "y": -1
+        },
+        "step": {
+          "x": 4,
+          "y": 1
+        },
+        "ahead": 140,
+        "aheadStep": 5,
+        "direction": 1,
+        "bonus": null
+      }
+    ],
+    "tails": [
+      {
+        "at": 1700,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      },
+      {
+        "at": 4300,
+        "count": 1,
+        "offset": {
+          "x": -2,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      }
+    ],
+    "crewEvents": [
+      {
+        "at": 80,
+        "kind": "Intro",
+        "who": "Lead"
+      },
+      {
+        "at": 904,
+        "kind": "Chase",
+        "who": "Wingmate 3"
+      },
+      {
+        "at": 2546,
+        "kind": "Rescue",
+        "who": "Wingmate 1"
+      },
+      {
+        "at": 4189,
+        "kind": "Chase",
+        "who": "Wingmate 2"
+      }
+    ],
+    "assists": [],
+    "checkpoints": {
+      "midway": 2880,
+      "preBoss": 4890,
+      "goal": 5750
+    },
+    "scatterZones": [
+      {
+        "wholeLevel": false,
+        "at": 3160,
+        "length": 1150,
+        "seed": 111,
+        "density": 0.5,
+        "kinds": [
+          "Asteroids"
+        ]
+      }
+    ]
+  },
+  "briefing": {
+    "lines": [
+      {
+        "speaker": "Hale",
+        "text": "The Brine Nebula. The gas is thick as seawater, and things swim in it.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Hale",
+        "text": "Fang Squadron\u0027s carrier is hiding somewhere past it. Find the way through.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Hale",
+        "text": "Leave the whales be; they\u0027re harmless. Sharks are not. Something bigger lives below.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Lead",
+        "text": "Sensors will drop out in the murk. Keep close and watch the scanner.",
+        "hold": 2
+      }
+    ],
+    "planetZoomSeconds": 3
+  }
+}

@@ -85,12 +85,42 @@ public static class GameExporter
 
             var manifest = new GameManifest { Title = title.Trim(), CampaignPath = CampaignFolder, EditorEnabled = false };
             File.WriteAllText(Path.Combine(target, ManifestFile), JsonSerializer.Serialize(manifest, CampaignJson.Default.GameManifest));
+            NameExeAfter(target, title);
             return new ExportResult(true, [], copied);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return new ExportResult(false, [$"Couldn't write the game: {ex.Message}"]);
         }
+    }
+
+    /// <summary>The engine's exe name in a build.</summary>
+    public const string EngineExe = "PolyGunner.exe";
+
+    /// <summary>
+    /// The exe an exported game runs from: the game's title ("Brine Run.exe"), or the engine's name if the title has
+    /// nothing usable in it.
+    /// </summary>
+    public static string ExeNameFor(string title)
+    {
+        string safe = new([.. title.Trim().Where(c => !Path.GetInvalidFileNameChars().Contains(c))]);
+        return safe.Trim().Trim('.').Length > 0 ? safe.Trim().Trim('.') + ".exe" : EngineExe;
+    }
+
+    /// <summary>
+    /// Renames the copied engine exe after the game. The .NET launcher finds <c>PolyGunner.dll</c> by the name built
+    /// into it, so the exe can be called anything.
+    /// </summary>
+    private static void NameExeAfter(string target, string title)
+    {
+        string engine = Path.Combine(target, EngineExe);
+        string named = Path.Combine(target, ExeNameFor(title));
+        if (!File.Exists(engine) || string.Equals(engine, named, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        File.Move(engine, named, overwrite: true);
     }
 
     /// <summary>

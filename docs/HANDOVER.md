@@ -1,8 +1,293 @@
 # PolyGunner: Handover
 
-*Updated 5 Dec 2026 (Round 7 below); first written after Round 4 ("the Game Maker", `docs/EDITOR_BRIEF.md`). Read it with `docs/BRIEF.md` (the game's
+*Updated 15 Dec 2026 (release 1.0.0 below); first written after Round 4 ("the Game Maker", `docs/EDITOR_BRIEF.md`). Read it with `docs/BRIEF.md` (the game's
 design), `docs/EDITOR_BRIEF.md` (the editor's) and `docs/DECISIONS.md` (every judgement call made while you were away).
 `docs/R4_PROGRESS.md` is the phase-by-phase log.*
+
+## Release 1.0.0: icon, installer, sharing, docs (15 Dec 2026)
+
+- **Version 1.0.0** (`Directory.Build.props`). Release builds are WinExe (no console); Debug keeps the console.
+- **Icon:** `tools/icon/make-icon.ps1` draws it (fighter over a checker floor under a reticle) into `src/PolyGunner/Assets/`:
+  - `PolyGunner.ico` is the exe, installer and file-association icon;
+  - `window-icon-*.rgba` are embedded and set on the window by `PolyGunnerApp.SetWindowIcon`.
+
+  `make-installer-art.ps1` draws the wizard bitmaps in `installer/`.
+- **Installed layout:** `CampaignLocator` has two roots.
+  - `ShippedCampaignsRoot`: the repo's `campaigns/` in a dev checkout, else `<exe>/campaigns`, which is read-only once installed.
+  - `CampaignsRoot`, which the editor opens and saves in: the repo in a dev checkout, else `Documents\PolyGunner\Campaigns`.
+  - `EditableDefaultFolder()` copies Default there on the editor's first run.
+- **Sharing:** `CampaignPackage` (`.pgcampaign` = zip of the campaign JSON).
+  - In the editor: **File > Share campaign...** and **Import campaign...**.
+  - `PolyGunner.exe file.pgcampaign` imports the file and opens it in the editor; `--play file.pgcampaign` plays it from the file.
+- **Export** names the exe after the game (`GameExporter.ExeNameFor`). Builds and exports carry LICENSE, THIRD-PARTY-NOTICES.md and `licenses/`.
+- **Release:** `publish.bat` / `build/publish.ps1` runs the tests, publishes self-contained to `artifacts/app`, and compiles `installer/PolyGunner.iss` into `artifacts/PolyGunner-Setup-1.0.0.exe` (with a SHA-256 file). The installer:
+  - installs per user, with no admin;
+  - adds Start menu **PolyGunner** (`--play`) and **PolyGunner Editor**;
+  - registers `.pgcampaign` with Open (editor) and Play verbs.
+- **Docs:**
+  - `README.md` is rewritten: editor-first, with influences and a non-affiliation statement.
+  - `docs/EDITOR_GUIDE.md` is new.
+  - `docs/images/` holds the screenshots for both.
+- **Screenshots without stealing focus:**
+  - `POLYGUNNER_EDITOR_SHOW` opens the editor on a view, e.g. `page=galaxy`, `level=ignus;tab=briefing`, `dialog=share` (or export, import, saveas, open).
+  - Captures use `PrintWindow` on the game's window, and keys are posted to it with `PostMessage`. Nothing touches the foreground window or the real keyboard.
+- **Tests:** 689.
+## The squad is whoever the player picks (14 Dec 2026)
+
+- **The level title strap** reads "<LEAD> SQUADRON - ALL WINGS" with the lead's name. It was hard-coded "GRIZZ SQUADRON".
+- **Crew events and assists** can be written for a **squad slot** instead of a pilot: `"Lead"`, or `"Wingmate 1"` to `"Wingmate 3"` (`SquadSetup.Slots`). `Squadron` hands each cue to whoever flies that slot (`SquadSetup.Resolve`).
+- **The shipped campaign** writes all its crew events for slots, so its chases and rescues suit any squad. The old "isn't one of the wingmates" warnings are gone.
+- **Named pilots still work**, with a stand-in as before.
+- **Editor:** the Who choice lists the three slots first, then the named pilots. The viewport draws the ship of whoever fills the slot, tagged with the slot number.
+- **Tests:** 677.
+## Release clean-up: names, characters, voice and story (14 Dec 2026)
+
+**Why:** a check for anything too close to Star Fox or Starwing (or anyone else's IP) before release.
+
+**What changed:**
+- **The Grizz squad** (formerly Wolf, a grey wolf with an eye patch, leading a chameleon, a boar and an ape) matched Star Fox 64's Star Wolf team. It's now:
+  - **Grizz**, an old brown bear (greying muzzle, scar, broken tooth). His lines are unchanged except "Ready to hunt", which is now "Ready to maul something".
+  - **Lizzie**, a grey goose in a blue headscarf.
+  - **Pedro**, a raccoon.
+  - **Maive**, a shaggy highland bull with a nose ring. She has a new low, huffing voice, and her ape calls are gone.
+  - Old campaigns that say `"Wolf"` still load as Grizz.
+  - Portraits: `docs/screenshots/r8/ip-portraits.png`.
+- **Kong / Kongbot** (Donkey Kong, King Kong) are now **Gorrak / SILVERBACK**. The boss id is `silverback`.
+- **Aquas Nebula** (a Star Fox 64 planet) is now the **Brine Nebula** (`brine-nebula`).
+- **Hyper lasers** (Star Fox 64's name) are now **Plasma lasers**, in code (`LaserTier.Plasma`) and on the HUD.
+- **Kragg** is a cyborg komodo dragon, not a crocodile, to keep clear of King K. Rool. The portrait is recoloured and talks with a forked tongue.
+- **"Smash" lines** for Krunch and Gorrak are now "crush" and "stomp", to keep clear of "Hulk smash".
+- **Trademarks:** "Super FX", "SNES" and "Starwing" are gone from the code, README and docs. The resolution preset is now "16-bit 256x224".
+- **Ship computer voice:** regenerated with **eSpeak NG** (GPL program; its output is ours to ship). Microsoft's David voice is gone from the pipeline, because voicegen mixed 20% of the source voice into every clip. `tools/voicegen` is updated. **They need a listen.**
+
+**Story sweep:**
+- **Test Range** sets the stakes (Kragg's Fangs raiding the frontier).
+- **Veil** names Kragg's supply route.
+- **Tidecrest** is no longer "his last card" or "one last time": it's the fleet's rearguard.
+- **Brine Nebula** says the Fangs' carrier lies beyond it.
+- **Fangship** talks about vents, not guns, and explains that the Fang aces survived the belt and are aboard.
+- Talon, Gnash, Krunch and Vex are **named in the briefings** where they pilot bosses: Terra Nova, Lunar, Ignus and Dark Space.
+- **Ashfall** is no longer "This is it": it's Kragg's last weapon, and the Hydra's fall leads on to his flagship.
+- A **campaign epilogue** (`campaign.json` `epilogue`, editable in the editor's Campaign settings) shows on the CAMPAIGN COMPLETE screen. It reads "Kragg has fallen. The Fangs are scattered, and the frontier is free. Well flown, squad."
+- Stale "finale" comments on Tidecrest and the Robo Warrior are fixed.
+- **Tests:** 675 (new: the epilogue fits the screen, only the finale talks like the last mission, old "Wolf" saves still load).
+
+**Still open:**
+- Listen to the new voice clips.
+## After Round 8: second round of feedback (14 Dec 2026)
+
+**Crab claws couldn't be hit.**
+- **Cause:** a claw's hit sphere sat on the shoulder it pivots on, while the pincer you aim at is drawn about 9 units up and out along the arm.
+- **Fix:** enemies now have a `HitCentre`, and `WeakPoint.HitOffset` puts it where the part is drawn, turning with the part. Shots, charge splash and the plain-laser test all use it.
+- The crab's claws meet shots at the pincer (sphere 3.8, was 2.8).
+
+**Squid** is a bit tougher: eye 80 (was 60), tentacles 10 (were 8).
+
+**Fang Claw's missile launchers** are easier to spot:
+- They were on the flank facing *away* from you broadside on, so only their tips showed. They're now on the near flank.
+- They're chunky pods with yellow hazard bands, a beacon and glowing orange tube mouths.
+- Hit sphere 3.4 (was 2.4).
+
+**Fangship fights:** at most 4 rival ships in the air at once, aces and drones together (`DogfightWorld.MaxRivalsFlying`). An ace whose turn comes waits in the bay for a free slot; drones never take a slot an ace is waiting for.
+
+**Combiner** parts doubled: limbs 28 (were 14), torso 48 (was 24). Joints are unchanged at 16.
+
+**Phantom:**
+- **The nova works like the Fang Claw's warp beam:** it fixes on where you are (ring marker), the core opens 1.3 s before, and a thin beam lances down through the ring. The core stays open 1.6 s after.
+- The flash is softer (0.3, was 0.55).
+- **The black holes and the nova never overlap.** The nova waits until every hole has gone past.
+- Holes close in faster (16 u/s, was 11) so that wait isn't long.
+
+**Galaxy map** re-laid as clean columns:
+- One column per campaign tier, 34 apart (× 1.15 spread).
+- Branches fanned out about 35–40 apart in depth.
+- The decorative armada and Thule are moved out of the way.
+
+**Tests:** 672 (new: the claw's pincer hit point, black holes pass before the nova, never more than 4 rivals).
+
+**Seen on screen:** the launchers, the nova following the holes, and the map's start view.
+
+**Not seen on screen:** the crab claws taking laser fire in game (only the tests check it), and the map mid-campaign.
+
+## After Round 8: your play-test feedback (14 Dec 2026, done while you were away)
+
+`dotnet build` 0 warnings, **669/669 tests**. Smoke-run and screenshotted (`docs/screenshots/r8/fb-*.png`). Committed locally on `develop`, not pushed.
+
+**Bosses only took charged shots (fixed for every boss).**
+- **Cause:** a bolt hit the first enemy sphere in the list it crossed. A boss's armoured body is listed before its weak points and its sphere surrounds them, so plain lasers glanced off the hull even when they passed through an open weak point. Charged shots only worked because their splash reached the weak point.
+- **Fix:** `CombatWorld.StruckBy` picks the nearest thing on the bolt's path that can be hurt; armour stops it only if nothing open is in the way. If a bolt is about to meet armour with an open part just beyond it inside that armour's sphere, it flies on to the part.
+- **New test:** `TheBoss_FallsToPlainLasers` fights all seven Round 8 bosses with nothing but aimed single lasers. Against the old code, 6 of the 7 can't be beaten.
+
+**Telegraphs are quiet now** (`TelegraphStyle`). Warnings are a thin dashed line, four corner marks or a thin ring, in darker red, mostly dim with a short blink. Each warning gets one of three styles:
+- **Marker** (the default): the warning vanishes when it strikes, because the thrown tree, nautiloid or rock *is* the strike.
+- **Beam**: used for real beams and blasts (the Combiner's eye beams, the warp beam, the nova).
+- **Hidden**: no warning at all where the thing coming at you is warning enough (ice slab, water column, vines).
+
+**No more half-screen red barriers.** A test checks that no boss uses a half-screen strike.
+- **Magma crab:** the throwing claw flings a burning rock at where you are (a 3.8 ring to dodge, not half the screen).
+  - The raised claw stays open about 4.1 s (was 2.4); a lone claw stays open 3.6 s after a throw.
+  - The head stays open 6.5 s (was 4.5).
+- **Lava waves:** keep their rolling wave, without the red overlay. Go over them.
+- **Terraformer:** the ice wall is now a slab at your height (climb or dive) and the water wall a column where you are (slip sideways).
+- **Combiner:** the stomp shockwaves are plasma rings instead.
+- **Fang Claw:** the warp beam is aimed at you with a ring marker, then a thin beam fires from the drive. The core stays open 1.2 s after.
+
+**Phantom:**
+- **Black holes** now drop from its hull and come at you: they close in at 11 u/s, drifting toward where you were (bending slowly after you). Keep moving.
+- **The nova actually fires.** The core opens 1.3 s before it goes off and stays open 1.6 s after. The blast bursts through the marked ring, the screen flashes, the dark lifts, and its light falls on everything (`BossEnemy.ScreenFlash`).
+
+**Silverback** has treetops under him: the canopy floor (no tall trees) carries on 9000 past the goal under any boss fight in a canopy level (`ZoneScatter.CanopyFloor`).
+
+**Jump mines** moved from Arborea to Lunar, half buried in moon dust (a grey mound with a blinking light). They kick up sparks when they jump. Arborea gets lurkers, darts and a helicopter in their place.
+
+**Reactors:**
+- They take 12 hits (were 40).
+- Each station has one shoot gate on the way in (was two), so the run at the reactor is clear.
+- A test checks the clear run allows 1.5× the hits needed at five taps a second.
+
+**Fangship:**
+- **No turrets.** The station's weak spots are ten reactor **vents** (armoured collars round glowing slats), 10 hits each, and they never fire.
+  - Renamed throughout (`StationVent`, `VentDown`, "VENT DOWN n/10").
+- The threats are the aces as they launch, drones (2 per wave, every 30 s, at most 4) and the tractor beam (every 34 s).
+
+**Combiner giant** rebuilt as a hero mecha:
+- A broad white V-chest with gold plates round a glowing core.
+- A helmet with a gold V-fin and visor.
+- Big red pauldrons with spikes, armoured forearms and heavy fists.
+- Swept wings with jets.
+- A waist skirt, gold knee guards and heavy blue boots.
+- The joints sit where they did.
+
+**Galaxy map:**
+- The default galaxy is spread out 1.4× (`DefaultCampaign.GalaxySpread`; bodies keep their size).
+- The camera eases in to frame just where you are and the routes on offer, or, while you fly, just that leg.
+- Routes and nodes that aren't options now are drawn very faint.
+
+**New debug key:** Insert, in a level, knocks 12 off everything that's open to fire (handy for reaching a boss's later stages).
+
+**Not seen on screen:**
+- The reactor run.
+- The Terraformer's new slab and column.
+- The Fang Claw's new beam.
+- The galaxy map mid-campaign (only at the start).
+
+**To check by feel:**
+- Whether the quiet markers are now too quiet (the crab's ring is very faint).
+- The black holes' speed.
+- The nova flash's strength.
+- The Combiner giant is small at its fighting distance.
+
+## Round 8: eight new levels, seven bosses with pilots, fog, the Fangship, the Fang Blockade finale (14 Dec 2026, done while Gavin was away)
+
+`dotnet build` 0 warnings, **656/656 tests**. Smoke runs done (you OK'd launching and screenshots this round); see "Seen on
+screen". Every number is a first guess. Committed locally on `develop` in phases (`c119df5` … the docs commit), not pushed.
+
+**Your answers to the brief's questions** (all the recommended option):
+1. The new levels expand the galaxy graph (nothing replaced): 17 nodes.
+2. Kragg flies the Fang Claw in the Fang Blockade, which is now the finale.
+3. Boss pilots are optional and data-driven: Gorrak, the Fangs and Kragg have one now; any boss can be given one in JSON or the editor.
+4. Fog is per rail stretch (fog zones) and blends in and out.
+5. The Fangship is a dogfight round a station.
+6. The Fang Blockade flies into stations, shoots the reactor and escapes.
+7. Lunar's Combiner fights as five parts, then merges into a giant.
+
+**Galaxy** (`DefaultCampaign.cs`, `DefaultCampaignRound8.cs`):
+- Test Range → Cinder / Veil / **Arborea** → Ironhold → Fang → Tidecrest / **Brine Nebula** → **Fangship**.
+- Fangship → Neon Rain / Frostfang / **Terra Nova** → **Lunar** / **Ignus** → Ashfall.
+- Ashfall → **Dark Space** → **Fang Blockade** (the last stop; Ashfall's lead line now points at Kragg's flagship).
+
+**Systems** (`Data/FogZone.cs`, `Enemies/Round8Hazards.cs`, `Crew/BossPilots.cs`, `Flow/BossPilotDirector.cs`):
+- **Fog zones** (`environment.fogZones`): `at`, `length`, `ramp`, `colour`, `visibility`, `darken`. Inside one, everything fades into the colour by `visibility` units, in the level's hard bands. Bosses can bring their own fog (`BossEnemy.FogOverride`): the squid's murk and ink, the Phantom's dark.
+- **Telegraphs:** a blinking outline slides in from ahead, then fills and strikes. They're shared by thrown trees, nautiloids, tentacles, lava waves and beams. Shots pass through.
+- **Black holes:** they pull the ship in, and touching the horizon hurts and throws you out. They can't be destroyed.
+- **Boss pilots** (`bossPilot`: `pilot`, `lines` per cue): they announce, taunt, react to landing hits, growl as health falls, call phase changes and give dying words.
+  - Default pilots: Silverback → Gorrak, Terraformer → Talon, Combiner → Gnash, Lava Crab → Krunch, Phantom → Vex, Fang Claw → Kragg.
+  - The squid has no pilot.
+  - A level can choose another pilot, Nobody, or override any line.
+
+**New enemies and hazards** (`Enemies/Round8Enemies.cs`):
+
+| Kind | Level |
+|---|---|
+| Canopy lurker, jump mine | Arborea |
+| Fish ship, space whale (harmless, eats shots), space shark | Brine Nebula |
+| Comets | Lunar |
+| Fire rings, lava waves, firebirds, lava leapers | Ignus |
+| Black holes, derelicts | Dark Space |
+| Station reactors and drones | Fang Blockade |
+
+**Bosses** (one class each in `Enemies/`):
+
+| Boss | Level | How it plays |
+|---|---|---|
+| **Silverback** | Arborea | Leaps about the treetops, fires its fists, hurls trees along telegraphed lines, then opens its two shoulder launchers (the weak points). Losing one restarts its round; the second time, finish it. |
+| **Abyssal Squid** | Brine Nebula | Nautiloids strike the four screen quarters in turn, then its eye opens. Tentacle lashes along marked lines (shoot a tentacle to sever it), ink that thickens the murk, and fish ship schools. |
+| **Terraformer** | Terra Nova | A ring round a core that reshapes the world four times (ice, magma, ocean, grassland), each with its own attacks. The core opens after each round. |
+| **Combiner** | Lunar | Legs, then arms, then torso fight in waves. Beaten parts drift back dark; when all five are down they lock into a giant whose shoulder and hip joints open in pairs. |
+| **Magma Crab** | Ignus | Half sunk in lava. One claw lashes its half of the screen while the other is raised and open. Then the head comes up after each spout. Lava waves throughout. |
+| **Phantom** | Dark Space | Invisible except where shots light it up. Opens black holes and charges a nova laser; its core glows while charging, and the core moves each quarter. |
+| **Fang Claw** | Fang Blockade | Kragg's flagship turns each face in turn. Nose: three turrets open while firing. Broadside: two launchers and drones. Stern: a half-screen warp beam with the drive core open. |
+
+**The Fangship** (`Dogfight/FangStation.cs`; level `dogfightGoal: Station`): a dogfight round a spinning station (hub plus ring).
+- **Health:** its 10 guns are its health bar; each one fired upon goes down after 12 hits.
+- **Aces:** they start aboard and launch from the bay as guns fall (after 2, 4, 6 and 8).
+- **Drones:** waves of 3 every 25 s, at most 6 flying.
+- **Tractor beam:** every 30 s it charges for 1.6 s, then locks on and reels you in.
+  - **BOOST AWAY!** shows a 1.2 s grace bar. Boost inside it and you break free.
+  - If you don't, you're slammed into the hull for 30 damage.
+- **Win:** destroy the last gun.
+- **Hull:** bumping it hurts like the ground and bounces you off, up or down out of the ring's plane.
+
+**The Fang Blockade:**
+- A straight rail with three enclosed stations (`Station` prop) at 14%, 43% and 70%.
+- In each station, a reactor's spinning cage throws plasma rings. Kill the core and the station starts to blow, so get out down the escape run.
+- If you reach the reactor while it's still standing, you ram it: it blows and takes a big bite out of your shield.
+- No tail chasers inside stations. Armada and derelict zones between them.
+
+**Editor:**
+- In Dogfight mode the Inspector has a **Dogfight goal** setting.
+- The boss section has a **Pilot** combo (the boss's own / Nobody / any pilot) and per-cue line overrides.
+- A **Fog zones** header lets you add, edit and remove zones.
+- Tall trees and stations have meshes in the viewport.
+
+**Validator:**
+- Errors: unknown pilot, pilot line over 90 characters, bad fog numbers.
+- Warnings: unknown cue, dogfight goal on a non-dogfight level, a station past the goal, a station on a rail bending more than 15°, tail chasers inside a station.
+
+**Smoke-run fixes:**
+- The squid and the Phantom were hidden inside their own fog (they sit 70–80 ahead, but their fog shut out everything past 50–78). Their fog now reaches 100–130, and the level fog zones were thinned to 80–100 to match.
+- Terra Nova's snow fog is a greyer white so the HUD stays readable.
+- The **SHIELD LOW** warning now drops below a boss bar instead of printing over the boss's name (this affected every boss).
+- Flying into the Fangship's hull now glances you off. It used to ping-pong you between the hub and the ring until you died.
+- The tractor beam is half as wide.
+- The tractor lock no longer triggers a misleading "bandit on your six" call.
+
+**Seen on screen** (`docs/screenshots/r8/`):
+- Arborea's canopy and tall trees; Silverback landing and throwing a tree, with Gorrak on the radio.
+- The squid with its eye open and the nautiloid quarter telegraphs.
+- The Fangship with the beam locked, BOOST AWAY! and drones launching.
+- The Terraformer in its ice world with Talon.
+- Lunar's surface; the Combiner's legs, with Gnash.
+- Ignus's lava; the Magma Crab with a claw open, with Krunch.
+- Dark Space; the Phantom lit up, with Vex.
+- The Blockade: a station tunnel, the reactor core, the reactor blowing.
+- The Fang Claw, with Kragg.
+
+**Not seen:**
+- A boss beaten by hand (the tests do that for all seven).
+- The Combiner merging.
+- The Terraformer's later worlds.
+- An escape run all the way out.
+- The Fangship's aces launching.
+- The new boss themes being heard.
+
+**Assumptions to check:**
+- All the numbers.
+- Fog thickness: it's easy to make fog that hides what you need to see.
+- Whether the Phantom is too hard to find.
+- How much the reactor ram hurts.
+- The tractor beam's 1.2 s grace window.
+- The Fang Claw looks small at its fighting distance.
 
 ## After Round 7: rebalancing, the hangar scramble, three tense tracks, the bioweapon finale (5 Dec 2026)
 
@@ -71,7 +356,7 @@ gems over the boost gauge. A bomb flashes the screen white, wipes out every enem
 40 behind to 220 ahead (5 to bosses and tough parts, only where they can be hurt; scenery obstacles untouched) and sets off a
 ring of blasts. **Bomb tanks** (`BombTank`) flash red and white on the ground, take 5 hits, never shoot, and always drop a bomb.
 
-**Ship computer voice** (`Audio/Voice/*.wav`, embedded; `Audio/VoiceClips.cs`): TWIN LASERS ACTIVATED / HYPER LASERS
+**Ship computer voice** (`Audio/Voice/*.wav`, embedded; `Audio/VoiceClips.cs`): TWIN LASERS ACTIVATED / PLASMA LASERS
 ACTIVATED on a laser upgrade, CRITICAL DAMAGE LEVELS on dropping to the last shield bar (at most every 10 s; the siren
 ducks under it), CHECKPOINT ACTIVATED at the midway ring, BOSS APPROACHING as the fight starts. Made with Windows' built-in
 TTS voice put through a vocoder, ring modulator and bit crusher (`tools/voicegen`, see its README to remake or add lines).
@@ -162,7 +447,7 @@ Warrior. It's a blue Continents planet ("Tidecrest") on the map, uses the action
 
 **Aiming past the box edge** (asked at the end of the round): held against an edge of the flight box and still pushing outward, the nose keeps turning that way over about a third of a second (`PlayerShip.EdgeAim`; `FlightTuning.EdgeAimPitch` 0.4 and `EdgeAimYaw` 0.45 on top of the normal limits). Pitch goes up to 0.75 rad instead of 0.35, and yaw up to 0.6 instead of 0.15. The shots and reticles follow, so you can hit the Robo Warrior's head or guns off to the side of the Battlecruiser. Let go or move off the edge and it eases back. Before, the movement that sets the nose's angle was zeroed at the edge, so the aim flattened out exactly when you needed it.
 
-**Laser balance** (asked at the end of the round): the single laser is unchanged (1 a shot). The twin laser is now 0.75 a bolt, so **1.5× a single shot** (it was 2×). The hyper laser is 1 a bolt, so **2×** (it was 4×). Part points carry over between hits on the same target (`Enemy.TakeDamage(float)`, and the same on dogfight fighters). The numbers are `WeaponTuning.LaserDamage`, `TwinDamage` and `HyperDamage`.
+**Laser balance** (asked at the end of the round): the single laser is unchanged (1 a shot). The twin laser is now 0.75 a bolt, so **1.5× a single shot** (it was 2×). The plasma laser is 1 a bolt, so **2×** (it was 4×). Part points carry over between hits on the same target (`Enemy.TakeDamage(float)`, and the same on dogfight fighters). The numbers are `WeaponTuning.LaserDamage`, `TwinDamage` and `HyperDamage`.
 
 **Fang Squadron scrambles** (asked at the end of the round): the aces used to fly in formation head-on into the squad and get shredded in the crossfire. They now break formation the moment the fight starts, one climbing, one diving and two peeling off hard left and right, all on boost, for about 2.6 s (`DogfightTuning.AceScrambleSeconds`). Then they turn back to fight.
 
@@ -422,7 +707,7 @@ src/PolyGunner/            App: window, 60 Hz fixed-step loop, throttled scene r
 src/PolyGunner.Engine/
   Audio/       SfxPreset + SynthVoice (oscillator, ADSR, sweep, vibrato, low-pass), Synth.Render (pure → 16-bit PCM, 22 kHz),
                AudioPlayer (OpenAL Soft: 24 one-shot voices with oldest-steal, looping voices; silent fallback, never throws)
-  Core/        FixedTimestep, SceneRefreshClock (the choppy Super FX redraw), IScene (Load/Update/Render/RenderHud)
+  Core/        FixedTimestep, SceneRefreshClock (the choppy retro redraw), IScene (Load/Update/Render/RenderHud)
   Input/       GameAction enum, InputBindings (keys, pad buttons, triggers), InputState
                (Step() runs before each sim step; WasPressed/IsHeld for gameplay; ConsumePress for debug keys)
   Physics/     Box3, CollisionHit, Collision.SphereVsAabb / SphereVsYawedBox / SegmentVsSphere (swept, for fast shots)
@@ -449,7 +734,7 @@ src/PolyGunner.Game/
                FlightTuning (all the feel numbers), FlightControls (plain input struct, easy to test),
                ChaseCamera (lag, lean, boost FOV, shake; holds height and watches the wreck during a crash)
   World/       PropField (props sorted by rail distance: Range() for drawing and pop-in, TryCollide()), Prop, PropKind, Hash
-  Meshes/      ShipMeshes.PlayerFighter(Livery) (Wolf + a livery per wingmate), TerrainMeshes (box lists shared by mesh
+  Meshes/      ShipMeshes.PlayerFighter(Livery) (Grizz + a livery per wingmate), TerrainMeshes (box lists shared by mesh
                and collision), EnemyMeshes (5 enemies + Bandit), EffectMeshes (octahedron for bolts/fireballs/upgrade, shard, ring)
   Hud/         FlightHud (shield, boost, progress bar with ring markers, hit flash, deflect brackets),
                CombatHud (near/far reticles, charge gauge, HITS counter, laser tier) + ReticleScreen.TryProject,
@@ -471,12 +756,12 @@ tests/PolyGunner.Tests/    Timing, meshes, letterbox, collision, flight + crash,
 
 ## M2: what was built
 
-- **Lasers:** tap to fire, with a tap during the cooldown buffered. Single fires from the nose. Twin and Hyper fire from the wingtips and follow the bank, and Hyper is fatter, blue and does 2 damage. Tier is `PlayerShip.LaserTier`; a crash drops one tier. Aim follows the ship's yaw and pitch at 60% (`WeaponTuning.AimFromAttitude`). Swept collision means fast bolts can't skip past targets. Player shots stop on the ground and on props.
+- **Lasers:** tap to fire, with a tap during the cooldown buffered. Single fires from the nose. Twin and Plasma fire from the wingtips and follow the bank, and Plasma is fatter, blue and does 2 damage. Tier is `PlayerShip.LaserTier`; a crash drops one tier. Aim follows the ship's yaw and pitch at 60% (`WeaponTuning.AimFromAttitude`). Swept collision means fast bolts can't skip past targets. Player shots stop on the ground and on props.
 - **Charge shot (placeholder):** hold for 0.3 s to start charging, full after 0.9 s more; a glowing ball grows at the nose and the reticles blink. Releasing when full fires a big bolt (8 damage plus splash). Lock-on and homing are still M3.
 - **Barrel roll deflect:** while rolling, enemy bolts within an extra 2.2 units are knocked back out as cyan player shots that hurt enemies ("ting" sound).
 - **Enemies:** Dart (1 HP, formation sweep, pulls up if close), Weaver (2 HP, steered sine weave, one aimed shot, then peels off), Turret (3 HP, on the ground, tracks the player, fires every 2.2 s at 25–130 range), Spinner (1 HP, homes head-on and spins, bursts into 8 shots near the player *or when shot*, so kill it far away), Gunship (10 HP, holds station 65 ahead, sways, fans 3-shot bursts, leaves after 14 s). Each has a white hit-flash twin mesh.
 - **Ramming** an enemy costs 10 shield and deals it 2 damage, which counts as a kill on a Dart.
-- **Drops:** Dart has a 10% chance of a small ring, Weaver 35% of a small ring, Gunship always drops a laser upgrade (a large ring instead if already at Hyper). **Formation bonus:** shoot down a whole wave and its `Bonus` drops from the last member. Small ring +25 shield, large ring full.
+- **Drops:** Dart has a 10% chance of a small ring, Weaver 35% of a small ring, Gunship always drops a laser upgrade (a large ring instead if already at Plasma). **Formation bonus:** shoot down a whole wave and its `Bonus` drops from the last member. Small ring +25 shield, large ring full.
 - **Explosions:** tumbling shards (hot glow and dark debris) that keep the enemy's momentum and fall, plus a swelling fireball; small sparks on hits. Big explosions shake the camera.
 - **HUD:** near brackets and far box reticles, a charge gauge, `HITS 000` top right, and `LASER <TIER>` above the shield.
 - **Sounds:** lasers (one per tier), charge-up, charge-ready, charge shot, enemy shot, enemy hit, small and large explosions, player hit, prop or ground bump, crash, deflect, barrel roll, **boost, brake, boost recharged**, shield pickup, laser upgrade, and an engine drone whose pitch follows speed.
@@ -484,16 +769,16 @@ tests/PolyGunner.Tests/    Timing, meshes, letterbox, collision, flight + crash,
 
 ## Crew slice: what was built
 
-- **The squad:** Wolf (the player), Lizzie, Pedro, Maive. See the brief, section 7, for looks and personalities. Each wingmate flies the squad's fighter in their own colours (green/blue, pink/brown, tan/orange).
+- **The squad:** Grizz (the player), Lizzie, Pedro, Maive. See the brief, section 7, for looks and personalities. Each wingmate flies the squad's fighter in their own colours (green/blue, pink/brown, tan/orange).
 - **Chase** (scripted): a red-winged Bandit breaks past over your shoulder with a wingmate behind it. It jinks about 32 units ahead. The wingmate's shots go deliberately wide until 5.5 s (your window), then land, with a forced kill at 7.5 s as a backstop. Shoot it first and you get the hit, and the wingmate reacts to the steal; otherwise they brag and it counts as *their* kill (`Wingmate.Kills`).
 - **Rescue** (scripted): the wingmate crosses the screen and back, about 32 units ahead and creeping forward, with 1–2 Bandits trailing it and firing. Every 3–4 s they aren't cleared, the wingmate takes a hit (hidden health 4). At 0 they say a "pulling out" line, fall away trailing fire, and are **gone for the run** (Backspace or a lap brings them back). Clearing the pursuers gets a thank-you, with a 50% chance of a small shield ring ahead of you. After 13 s the bandits break off and the wingmate complains.
 - **Assist** (unscripted): every 30–45 s (first after 25 s), if nothing else is running, a wingmate swoops in from behind and shoots a Dart, Weaver or Turret 35–110 ahead. Spinners are left alone because they burst.
 - **Kill credit:** wingmate shots are `ProjectileOwner.Ally`. `Enemy.LastHitByPlayer` decides who gets the kill. Wingmate kills don't add to HITS, don't drop pickups and break the formation bonus.
-- **Schedule:** `TestCourseCrewEvents` puts Wolf's intro at 40 units, then 8 events spread evenly (alternating chase and rescue, rotating wingmates). An event that's due waits for the current one, and is skipped if it's more than 1200 units late. If the named wingmate is out, another steps in.
+- **Schedule:** `TestCourseCrewEvents` puts Grizz's intro at 40 units, then 8 events spread evenly (alternating chase and rescue, rotating wingmates). An event that's due waits for the current one, and is skipped if it's more than 1200 units late. If the named wingmate is out, another steps in.
 - **Comms:** one line at a time. It slides in with a radio chirp and a moment of static, types out with a garble syllable every 2–3 letters (pitched per letter, rising before "?"), holds for 1.6 s, then plays the next queued line or slides out. Priority order is Banter < Reaction < Urgent < Critical, and Critical cuts in. Queued lines expire (3 s for banter, 5 s for reactions, 8 s for urgent). All lines live in `CrewLines`; keep them under about 90 characters (3 rows of 49). The window sits bottom-centre between the LASER label and the gauges.
 - **Portraits:** 16×16 pixel art defined as strings in `Portraits` (like the font), drawn at 2× with mouth-open and blink rows. The brief said "low-poly portrait"; pixel art was quicker and reads well, and swapping it later is self-contained.
 - **HUD:** wingmate initials and health pips top-left (crossed out when lost, blinking red when in trouble), and name tags with corner ticks over wingmates on screen.
-- **Crash sequence:** at 0 shield the ship pops up, tumbles nose-down with a fire trail, bounces twice on the ground (`RailSpace.GroundY`) and explodes. Two seconds later it respawns in place with full shield and 2.5 s of invulnerability. A wingmate cries out (Critical); Wolf answers on respawn. While not flying, the ship can't shoot, be hit, ram or collect pickups, and the camera holds its height, drops back and watches the wreck. Lives and checkpoints are still M3.
+- **Crash sequence:** at 0 shield the ship pops up, tumbles nose-down with a fire trail, bounces twice on the ground (`RailSpace.GroundY`) and explodes. Two seconds later it respawns in place with full shield and 2.5 s of invulnerability. A wingmate cries out (Critical); Grizz answers on respawn. While not flying, the ship can't shoot, be hit, ram or collect pickups, and the camera holds its height, drops back and watches the wreck. Lives and checkpoints are still M3.
 - **Sounds:** ally laser, ally hit, comms open and close, and a garble voice for each of the four.
 - **Debug keys:** F10 triggers chase → rescue → assist in turn (replacing whatever is running), F11 crashes the ship, F12 toggles music.
 
@@ -501,7 +786,7 @@ tests/PolyGunner.Tests/    Timing, meshes, letterbox, collision, flight + crash,
 
 Builds with 0 warnings; **157/157 tests pass**. Not smoke-run on screen yet.
 
-- **Roll call:** the Intro cue (now at 80 units, after the opening wipe) has Wolf ask the wings to check in. Each wingmate still flying answers in a random order with an in-character `CheckIn` line, then Wolf signs off (`FormUp`). `Squadron` feeds these to the radio one at a time as the line on air finishes typing (`CommsChannel.IsHolding`), so they never go stale in the queue.
+- **Roll call:** the Intro cue (now at 80 units, after the opening wipe) has Grizz ask the wings to check in. Each wingmate still flying answers in a random order with an in-character `CheckIn` line, then Grizz signs off (`FormUp`). `Squadron` feeds these to the radio one at a time as the line on air finishes typing (`CommsChannel.IsHolding`), so they never go stale in the queue.
 - **Smarter enemies:** `EnemyContext` now knows the player's box velocity, aim line and whether they're firing. `FireAtPlayer(lead:)` aims part-way ahead of the player's drift. `Enemy.UpdateEvasion` makes an enemy in the line of fire jink away, with a cooldown, so a held trigger isn't a free kill. Darts track the player's height, and every second Dart in a wave fires one leading shot as it crosses your lane. Weavers slide their weave toward you, dodge, and fire two shots. Turrets fire pairs, the second one leading. Spinners home harder. Gunships strafe across your lane, dodge, lead their bursts, and fire faster below half health.
 - **Chaser** (`Enemies/Chaser.cs`, yellow-trimmed Bandit airframe, 3 HP): it spawns behind you, settles about 14 units back (out of sight behind the camera) and fires slow bolts forward after a 0.6 s warning (blip sound plus a yellow chevron). It matches speed sluggishly (4 u/s²), so **braking** makes it overshoot into view. It then weaves in front and drifts back to get behind you again. **Boosting** twice loses it. It gives up after 22 s. HUD: "BOGEY ON YOUR SIX - BRAKE!" plus chevrons along the bottom edge placed by its side. Crew: a wingmate shouts `BogeyOnSix` ("brake, let him fly past"), nags with `TailReminder` after 6 s, and cheers `Overshot`. Waves at 1700, 4300, 7500 (pair) and 10500 (pair).
 - **Shield bars and sirens:** the shield gauge is drawn as 5 bars (`FlightTuning.ShieldBars`). `ShieldAlarm`: on 2 bars, a two-tone warning every 1.2 s and a blinking "SHIELD LOW"; on the last bar, a rising whoop every 0.55 s, "SHIELD CRITICAL", a flashing gauge and pulsing red screen edges.
@@ -528,7 +813,7 @@ M3 (from the brief): the distance-keyed level script, rings, crash and respawn w
 
 ## Open decisions (from the brief)
 
-- Wolf's proper name (he's "WOLF" on the comms for now), the ship name and the boss name (working name "Bulwark"). Wingmates are settled: Lizzie, Pedro, Maive.
+- Grizz's proper name (he's "GRIZZ" on the comms for now), the ship name and the boss name (working name "Bulwark"). Wingmates are settled: Lizzie, Pedro, Maive.
 - Scoring: a hit counter only, or points and medals?
 - Difficulty modes.
 - 4:3 only, or a widescreen low-res option?

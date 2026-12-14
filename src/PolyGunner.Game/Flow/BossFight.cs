@@ -101,6 +101,13 @@ public sealed class BossFight
         AstroSpider.Id => new AstroSpider(playerPosition),
         UltraTank.Id => new UltraTank(playerPosition),
         Hydra.Id => new Hydra(playerPosition),
+        Silverback.Id => new Silverback(playerPosition),
+        Squid.Id => new Squid(playerPosition),
+        LavaCrab.Id => new LavaCrab(playerPosition),
+        Phantom.Id => new Phantom(playerPosition),
+        Terraformer.Id => new Terraformer(playerPosition),
+        Combiner.Id => new Combiner(playerPosition, stage),
+        FangClaw.Id => new FangClaw(playerPosition),
         _ => new PirateStation(playerPosition),
     };
 

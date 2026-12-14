@@ -56,7 +56,8 @@
     "cullDistance": 140,
     "music": "nebula",
     "darkness": 0,
-    "weather": null
+    "weather": null,
+    "fogZones": []
   },
   "rail": {
     "controlPoints": [
@@ -215,6 +216,8 @@
   },
   "boss": "battlecruiser",
   "bossMusic": null,
+  "bossPilot": null,
+  "dogfightGoal": "Aces",
   "randomAssists": true,
   "placements": {
     "props": [
@@ -567,22 +570,22 @@
       {
         "at": 80,
         "kind": "Intro",
-        "who": "Wolf"
+        "who": "Lead"
       },
       {
         "at": 905,
         "kind": "Chase",
-        "who": "Maive"
+        "who": "Wingmate 3"
       },
       {
         "at": 2551,
         "kind": "Rescue",
-        "who": "Lizzie"
+        "who": "Wingmate 1"
       },
       {
         "at": 4197,
         "kind": "Chase",
-        "who": "Pedro"
+        "who": "Wingmate 2"
       }
     ],
     "assists": [],
@@ -608,7 +611,7 @@
     "lines": [
       {
         "speaker": "Hale",
-        "text": "The Veil hides a supply route. No ground out there, so nothing to hide behind.",
+        "text": "The Veil hides Kragg\u0027s supply route. No ground out there, so nothing to hide behind.",
         "hold": 2.5
       },
       {

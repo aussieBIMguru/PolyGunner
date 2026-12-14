@@ -32,7 +32,7 @@ public readonly record struct ReticleScreen(Vector2 Near, Vector2 Far, bool Visi
 }
 
 /// <summary>
-/// Combat HUD: two reticles (Starwing-style near and far), charge gauge, hit counter and laser tier.
+/// Combat HUD: two reticles (near and far), charge gauge, hit counter and laser tier.
 /// Drawn on top of <see cref="FlightHud"/>.
 /// </summary>
 public static class CombatHud
@@ -48,7 +48,7 @@ public static class CombatHud
     private static readonly Vector4 _number = new(1f, 1f, 1f, 1f);
     private static readonly Vector4 _single = new(0.45f, 1f, 0.45f, 1f);
     private static readonly Vector4 _twin = new(0.45f, 1f, 0.85f, 1f);
-    private static readonly Vector4 _hyper = new(0.45f, 0.65f, 1f, 1f);
+    private static readonly Vector4 _plasma = new(0.45f, 0.65f, 1f, 1f);
     private static readonly Vector4 _tail = new(1f, 0.25f, 0.2f, 1f);
     private static readonly Vector4 _tailClosing = new(1f, 0.25f, 0.2f, 0.5f);
     private static readonly Vector4 _tailFire = new(1f, 0.9f, 0.2f, 1f);
@@ -85,7 +85,7 @@ public static class CombatHud
         Vector4 tierColour = ship.LaserTier switch
         {
             LaserTier.Twin => _twin,
-            LaserTier.Hyper => _hyper,
+            LaserTier.Plasma => _plasma,
             _ => _single,
         };
 

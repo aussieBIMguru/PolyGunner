@@ -89,6 +89,42 @@ public static class GalaxyLayout
         return (centre, MathF.Max(20f, (max - min).Length() * 0.5f));
     }
 
+    /// <summary>
+    /// The middle of a few nodes (and their bodies) and a radius that takes them in: what the map's camera frames so the
+    /// player sees where they are and where they can go, close up. Never tighter than <paramref name="minimumRadius"/>.
+    /// </summary>
+    public static (Vector3 Centre, float Radius) FocusBounds(GalaxyFile galaxy, IEnumerable<string> nodeIds, float minimumRadius = 40f)
+    {
+        Vector3 min = new(float.MaxValue), max = new(float.MinValue);
+        bool any = false;
+        foreach (string id in nodeIds)
+        {
+            if (Node(galaxy, id) is not { } node)
+            {
+                continue;
+            }
+
+            any = true;
+            Vector3 icon = IconPosition(galaxy, node);
+            min = Vector3.Min(min, icon - new Vector3(4f));
+            max = Vector3.Max(max, icon + new Vector3(4f));
+            if (Body(galaxy, node) is { } body)
+            {
+                float size = MathF.Min(GalaxyMeshes.Extent(body), 30f);
+                Vector3 at = body.Position.ToVector3();
+                min = Vector3.Min(min, at - new Vector3(size));
+                max = Vector3.Max(max, at + new Vector3(size));
+            }
+        }
+
+        if (!any)
+        {
+            return Bounds(galaxy);
+        }
+
+        return ((min + max) * 0.5f, MathF.Max(minimumRadius, (max - min).Length() * 0.5f));
+    }
+
     /// <summary>The state to draw <paramref name="link"/> in for <paramref name="run"/>.</summary>
     /// <param name="link">The route.</param>
     /// <param name="run">The run, or null (the editor) for everything plain.</param>

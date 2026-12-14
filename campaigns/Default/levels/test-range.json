@@ -30,7 +30,8 @@
     "cullDistance": 140,
     "music": "action",
     "darkness": 0,
-    "weather": null
+    "weather": null,
+    "fogZones": []
   },
   "rail": {
     "controlPoints": [
@@ -349,6 +350,8 @@
   },
   "boss": "training-bot",
   "bossMusic": null,
+  "bossPilot": null,
+  "dogfightGoal": "Aces",
   "randomAssists": true,
   "placements": {
     "props": [],
@@ -889,37 +892,37 @@
       {
         "at": 80,
         "kind": "Intro",
-        "who": "Wolf"
+        "who": "Lead"
       },
       {
         "at": 792.6884,
         "kind": "Chase",
-        "who": "Maive"
+        "who": "Wingmate 3"
       },
       {
         "at": 2233.94,
         "kind": "Rescue",
-        "who": "Lizzie"
+        "who": "Wingmate 1"
       },
       {
         "at": 3675.1917,
         "kind": "Chase",
-        "who": "Pedro"
+        "who": "Wingmate 2"
       },
       {
         "at": 5116.443,
         "kind": "Rescue",
-        "who": "Maive"
+        "who": "Wingmate 3"
       },
       {
         "at": 6557.6953,
         "kind": "Chase",
-        "who": "Lizzie"
+        "who": "Wingmate 1"
       },
       {
         "at": 7998.947,
         "kind": "Rescue",
-        "who": "Pedro"
+        "who": "Wingmate 2"
       }
     ],
     "assists": [],
@@ -967,7 +970,12 @@
     "lines": [
       {
         "speaker": "Hale",
-        "text": "Morning, squad. The range on Verdance is set up for live fire. Targets are real.",
+        "text": "Morning, squad. Kragg\u0027s Fangs are raiding the frontier, and you\u0027re who we send.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Hale",
+        "text": "First, the range on Verdance. It\u0027s set up for live fire. Targets are real.",
         "hold": 2.5
       },
       {

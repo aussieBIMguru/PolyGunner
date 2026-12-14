@@ -2,7 +2,7 @@ namespace PolyGunner.Engine.Rendering;
 
 /// <summary>
 /// A low-res render target size plus the aspect ratio it is displayed at.
-/// Display aspect can differ from Width/Height (the SNES drew 256x224 with non-square pixels onto a 4:3 TV).
+/// Display aspect can differ from Width/Height (16-bit consoles drew 256x224 with non-square pixels onto a 4:3 TV).
 /// </summary>
 /// <param name="Name">Label for debug output.</param>
 /// <param name="Width">Target width in pixels, or 0 for native window size.</param>
@@ -26,7 +26,7 @@ public sealed class RetroSettings
     /// <summary>Available resolution presets.</summary>
     public static IReadOnlyList<RetroResolution> ResolutionPresets { get; } =
     [
-        new("SNES 256x224", 256, 224, 4f / 3f),
+        new("16-bit 256x224", 256, 224, 4f / 3f),
         new("320x240", 320, 240, 4f / 3f),
         RetroResolution.Native,
     ];
@@ -53,7 +53,7 @@ public sealed class RetroSettings
     /// <summary>Snap vertices to the low-res pixel grid for that wobbly-polygon look.</summary>
     public bool VertexSnap { get; set; } = true;
 
-    /// <summary>Quantise final output to 15-bit colour (5 bits per channel), as on the SNES.</summary>
+    /// <summary>Quantise final output to 15-bit colour (5 bits per channel), as on 16-bit consoles.</summary>
     public bool Quantise15Bit { get; set; } = true;
 
     /// <summary>Draw polygons as wireframe (debug).</summary>

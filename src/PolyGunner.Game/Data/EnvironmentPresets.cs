@@ -16,6 +16,15 @@ public enum EnvironmentPreset
     StormCity,
     SnowMoon,
     AshWastes,
+
+    // ---- Round 8 ----
+    Jungle,
+    SpaceOcean,
+    Lunar,
+    SnowDay,
+    DarkSpace,
+    MoltenWorld,
+    StationSpace,
 }
 
 /// <summary>The built-in environment presets and ground colour schemes.</summary>
@@ -46,6 +55,13 @@ public static class EnvironmentPresets
         EnvironmentPreset.StormCity => "Storm City (night, rain)",
         EnvironmentPreset.SnowMoon => "Snow Moon (night, snow)",
         EnvironmentPreset.AshWastes => "Ash Wastes (dark, ash)",
+        EnvironmentPreset.Jungle => "Jungle Canopy",
+        EnvironmentPreset.SpaceOcean => "Space Ocean (green nebula)",
+        EnvironmentPreset.Lunar => "Lunar (night, earthrise)",
+        EnvironmentPreset.SnowDay => "Snow Day (snowfall)",
+        EnvironmentPreset.DarkSpace => "Dark Space (black)",
+        EnvironmentPreset.MoltenWorld => "Molten World (red haze)",
+        EnvironmentPreset.StationSpace => "Station Space (armada)",
         _ => preset.ToString(),
     };
 
@@ -178,6 +194,88 @@ public static class EnvironmentPresets
             Backdrop = [new SunBackdrop { Azimuth = 30f, Elevation = 12f, Size = 7f, Colour = "#FFB070", GlowColour = "#C03010", GlowSize = 2.6f }],
             Darkness = 0.5f,
             Weather = new WeatherData { Kind = WeatherKind.Ash, Intensity = 0.7f, Wind = 1.5f },
+        },
+
+        // ---- Round 8 ----
+        EnvironmentPreset.Jungle => new EnvironmentData
+        {
+            // The "ground" is the top of the canopy: a dense green floor of crowns just under the flight box.
+            Preset = preset,
+            Ground = Ground(GroundPattern.Patchwork, "Grass", 14f) with { Colours = ["#1E5A2A", "#2A7034", "#174A22", "#3A8A3A"], Scheme = null },
+            Sky = new SkyData { Mode = SkyMode.Gradient, Top = "#4A8CC8", Bottom = "#C8E0C0", HorizonHaze = "#A8D0A0", FadeColour = "#7AA880", FadeStart = 0.5f },
+            Clouds = new CloudsData { Height = 55f, Density = 0.3f, Layer = CloudLayer.Above },
+            Backdrop = [new SunBackdrop { Azimuth = 20f, Elevation = 35f, Size = 6f }],
+        },
+
+        EnvironmentPreset.SpaceOcean => new EnvironmentData
+        {
+            Preset = preset,
+            Ground = Ground(GroundPattern.Flat, "Alien", 20f) with { Mode = GroundMode.None },
+            Sky = new SkyData { Mode = SkyMode.Gradient, Top = "#021810", Bottom = "#0A3A2A", FadeColour = "#0E4A36", FadeStart = 0.35f },
+            Stars = new StarsData { Density = 0.8f, Colour = "#A0FFD0", Twinkle = 0.6f, Streak = 0.5f },
+            Backdrop =
+            [
+                new NebulaBackdrop { Azimuth = 0f, Elevation = 5f, Size = 70f, ColourA = "#10804A", ColourB = "#20A0A0", Seed = 21 },
+                new NebulaBackdrop { Azimuth = -60f, Elevation = -20f, Size = 40f, ColourA = "#307040", ColourB = "#1A5070", Seed = 22 },
+            ],
+            CullDistance = 150f,
+        },
+
+        EnvironmentPreset.Lunar => new EnvironmentData
+        {
+            Preset = preset,
+            Ground = Ground(GroundPattern.Plates, "Metal", 26f) with { Colours = ["#8A8A88", "#6E6E6C", "#9C9C98"], Scheme = null },
+            Sky = new SkyData { Mode = SkyMode.Solid, Top = "#000000", Bottom = "#000000", HorizonHaze = "#202430" },
+            Stars = new StarsData { Density = 1.2f, Twinkle = 0.2f, Streak = 0f },
+            Backdrop =
+            [
+                new PlanetBackdrop { Azimuth = -20f, Elevation = 18f, Size = 26f, Planet = new PlanetParams { Radius = 6f, Primary = "#1A5AB0", Secondary = "#3F8F4A", Tertiary = "#F0F6FF", Pattern = PlanetPattern.Continents, PatternSeed = 3, Atmosphere = "#80C0FF" } },
+                new SunBackdrop { Azimuth = 70f, Elevation = 30f, Size = 4f },
+            ],
+            Darkness = 0.35f,
+        },
+
+        EnvironmentPreset.SnowDay => new EnvironmentData
+        {
+            Preset = preset,
+            Ground = Ground(GroundPattern.Patchwork, "Snow", 22f),
+            Sky = new SkyData { Mode = SkyMode.Gradient, Top = "#8098C0", Bottom = "#E8EEF4", HorizonHaze = "#F0F4F8", FadeColour = "#DCE4EE", FadeStart = 0.5f },
+            Clouds = new CloudsData { Height = 50f, Density = 0.55f, Colour = "#F0F2F6", ShadowColour = "#B8C2D2", Layer = CloudLayer.Above },
+            Weather = new WeatherData { Kind = WeatherKind.Snow, Intensity = 0.45f, Wind = 2f },
+        },
+
+        EnvironmentPreset.DarkSpace => new EnvironmentData
+        {
+            Preset = preset,
+            Ground = Ground(GroundPattern.Flat, "Metal", 20f) with { Mode = GroundMode.None },
+            Sky = new SkyData { Mode = SkyMode.Off, Top = "#000000", Bottom = "#000000", FadeColour = "#000000", FadeStart = 0.4f },
+            Stars = new StarsData { Density = 0.4f, Colour = "#C0B8D8", Twinkle = 0.5f },
+            Backdrop = [new NebulaBackdrop { Azimuth = 30f, Elevation = 10f, Size = 50f, ColourA = "#201030", ColourB = "#100818", Seed = 31 }],
+            Darkness = 0.85f,
+            CullDistance = 140f,
+        },
+
+        EnvironmentPreset.MoltenWorld => new EnvironmentData
+        {
+            Preset = preset,
+            Ground = Ground(GroundPattern.Cracks, "Lava", 20f) with { Colours = ["#FF6A10", "#E04A08", "#3A1A10", "#FFB030"], Scheme = null },
+            Sky = new SkyData { Mode = SkyMode.Gradient, Top = "#300806", Bottom = "#C04010", HorizonHaze = "#FF7020", FadeColour = "#802010", FadeStart = 0.45f },
+            Backdrop = [new SunBackdrop { Azimuth = -15f, Elevation = 20f, Size = 12f, Colour = "#FFD080", GlowColour = "#FF3010", GlowSize = 2.4f }],
+            Darkness = 0.2f,
+            Weather = new WeatherData { Kind = WeatherKind.Ash, Intensity = 0.35f, Wind = 1f },
+        },
+
+        EnvironmentPreset.StationSpace => new EnvironmentData
+        {
+            Preset = preset,
+            Ground = Ground(GroundPattern.Flat, "Metal", 20f) with { Mode = GroundMode.None },
+            Sky = new SkyData { Mode = SkyMode.Off, Top = "#000000", Bottom = "#000000" },
+            Stars = new StarsData { Density = 1.1f, Colour = "#FFE0D0" },
+            Backdrop =
+            [
+                new PlanetBackdrop { Azimuth = 25f, Elevation = -15f, Size = 34f, Planet = new PlanetParams { Radius = 9f, Primary = "#5A2A20", Secondary = "#8A3A20", Tertiary = "#C07040", Pattern = PlanetPattern.Gas } },
+                new SunBackdrop { Azimuth = -50f, Elevation = 20f, Size = 5f, Colour = "#FFE8D0", GlowColour = "#FF8040" },
+            ],
         },
 
         _ => new EnvironmentData { Preset = preset },

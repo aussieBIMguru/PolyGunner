@@ -143,7 +143,7 @@ public static class AceLines
         ],
 
         // ---- Krunch: the brute -----------------------------------------------------------------------
-        [(EnemyAces.Krunch, AceCue.Intro)] = ["KRUNCH SMASH LITTLE SHIPS!", "Krunch here. Krunch is hungry for scrap."],
+        [(EnemyAces.Krunch, AceCue.Intro)] = ["KRUNCH CRUSH LITTLE SHIPS!", "Krunch here. Krunch is hungry for scrap."],
         [(EnemyAces.Krunch, AceCue.Taunt)] =
         [
             "Hold still so Krunch can squash you!",
@@ -168,7 +168,7 @@ public static class AceLines
         _lines.TryGetValue((ace, cue), out string[]? lines) ? lines : [];
 
     /// <summary>Picks a variant at random with the lead's name filled in, or null if the ace has nothing for this cue.</summary>
-    public static string? Pick(PilotId ace, AceCue cue, Random random, string leadName = "Wolf")
+    public static string? Pick(PilotId ace, AceCue cue, Random random, string leadName = "Grizz")
     {
         IReadOnlyList<string> lines = Variants(ace, cue);
         return lines.Count == 0 ? null : CrewLines.Fill(lines[random.Next(lines.Count)], leadName);

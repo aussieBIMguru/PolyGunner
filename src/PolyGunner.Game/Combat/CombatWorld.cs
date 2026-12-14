@@ -137,6 +137,15 @@ public sealed class CombatWorld
         }
 
         _context.PlayerFiring = _sinceLastShot < FiringMemory;
+        _context.ClearPull();
+        _context.ShotPositions.Clear();
+        foreach (ref readonly Projectile shot in Projectiles.Active)
+        {
+            if (shot.Owner != ProjectileOwner.Enemy)
+            {
+                _context.ShotPositions.Add(shot.Position);
+            }
+        }
 
         ChaserEvents chaserEvents = ChaserEvents.None;
         foreach (Enemy enemy in _enemies)
@@ -153,6 +162,12 @@ public sealed class CombatWorld
         }
 
         AddSpawned();
+
+        // Black holes and tractor fields drag the ship through the box.
+        if (flying && _context.Pull.LengthSquared() > 1e-6f)
+        {
+            ship.Nudge(_context.Pull * deltaSeconds);
+        }
 
         if (flying && chaserEvents.HasFlag(ChaserEvents.OnTail))
         {
@@ -436,19 +451,19 @@ public sealed class CombatWorld
     private void FireLasers(PlayerShip ship, Vector3 player)
     {
         LaserTier tier = ship.LaserTier;
-        bool hyper = tier == LaserTier.Hyper;
+        bool plasma = tier == LaserTier.Plasma;
         Vector3 velocity = (AimDirection(ship) * Tuning.LaserSpeed) + new Vector3(0f, 0f, ship.Speed);
         Vector3 muzzle = player + new Vector3(0f, 0f, Tuning.MuzzleForward);
 
         var bolt = new Projectile
         {
-            Kind = hyper ? ProjectileKind.HyperLaser : ProjectileKind.Laser,
+            Kind = plasma ? ProjectileKind.PlasmaLaser : ProjectileKind.Laser,
             Owner = ProjectileOwner.Player,
             Velocity = velocity,
-            Radius = hyper ? Tuning.HyperRadius : Tuning.LaserRadius,
+            Radius = plasma ? Tuning.PlasmaLaserRadius : Tuning.LaserRadius,
             Damage = tier switch
             {
-                LaserTier.Hyper => Tuning.HyperDamage,
+                LaserTier.Plasma => Tuning.PlasmaLaserDamage,
                 LaserTier.Twin => Tuning.TwinDamage,
                 _ => Tuning.LaserDamage,
             },
@@ -470,7 +485,7 @@ public sealed class CombatWorld
         Vector3 wing = new Vector3(MathF.Cos(roll), MathF.Sin(roll), 0f) * Tuning.WingGunSpacing;
         Projectiles.Spawn(bolt with { Position = muzzle - wing });
         Projectiles.Spawn(bolt with { Position = muzzle + wing });
-        Sounds.Play(hyper ? Sfx.LaserHyper : Sfx.LaserTwin);
+        Sounds.Play(plasma ? Sfx.LaserPlasma : Sfx.LaserTwin);
     }
 
     // ---- Collisions ---------------------------------------------------------------------------
@@ -488,16 +503,7 @@ public sealed class CombatWorld
 
             bool byPlayer = shot.Owner == ProjectileOwner.Player;
 
-            Enemy? struck = null;
-            foreach (Enemy enemy in _enemies)
-            {
-                if (enemy.IsHittable && enemy.Radius > 0f && enemy.StopsShots &&
-                    Collision.SegmentVsSphere(shot.Previous, shot.Position, enemy.Position, shot.Radius + enemy.Radius))
-                {
-                    struck = enemy;
-                    break;
-                }
-            }
+            Enemy? struck = StruckBy(shot.Previous, shot.Position, shot.Radius);
 
             bool consumed = false;
             if (struck is not null)
@@ -546,6 +552,62 @@ public sealed class CombatWorld
         }
     }
 
+    /// <summary>
+    /// What a shot moving from <paramref name="from"/> to <paramref name="to"/> hits this step. Of everything it passes
+    /// through, the nearest thing that can be hurt wins; armour only stops it when nothing open is in its path. A boss's
+    /// weak point sits inside or on its armoured body's sphere, so taking the first sphere in the list would let the hull
+    /// swallow every bolt aimed at an open weak point.
+    /// </summary>
+    internal Enemy? StruckBy(Vector3 from, Vector3 to, float shotRadius)
+    {
+        Enemy? open = null, armour = null;
+        float openAlong = float.MaxValue, armourAlong = float.MaxValue;
+        Vector3 path = to - from;
+        float lengthSquared = MathF.Max(path.LengthSquared(), 1e-6f);
+        foreach (Enemy enemy in _enemies)
+        {
+            if (!enemy.IsHittable || enemy.Radius <= 0f || !enemy.StopsShots ||
+                !Collision.SegmentVsSphere(from, to, enemy.HitCentre, shotRadius + enemy.Radius))
+            {
+                continue;
+            }
+
+            float along = Vector3.Dot(enemy.HitCentre - from, path) / lengthSquared;
+            if (!enemy.IsShielded)
+            {
+                if (along < openAlong)
+                {
+                    open = enemy;
+                    openAlong = along;
+                }
+            }
+            else if (along < armourAlong)
+            {
+                armour = enemy;
+                armourAlong = along;
+            }
+        }
+
+        if (open is not null || armour is null)
+        {
+            return open;
+        }
+
+        // Only armour so far: if something open lies further along inside the armour's reach (the weak point deeper in
+        // a boss's sphere), let the bolt fly on to it next step instead of glancing off the outside of the sphere.
+        Vector3 reach = to + (Vector3.Normalize(path) * armour.Radius * 2f);
+        foreach (Enemy enemy in _enemies)
+        {
+            if (enemy.IsHittable && enemy.Radius > 0f && enemy.StopsShots && !enemy.IsShielded &&
+                Collision.SegmentVsSphere(to, reach, enemy.HitCentre, shotRadius + enemy.Radius))
+            {
+                return null;
+            }
+        }
+
+        return armour;
+    }
+
     /// <summary>A charge shot bursts on impact, also hurting anything close by.</summary>
     private void ChargeSplash(Vector3 position, Enemy? direct)
     {
@@ -553,7 +615,7 @@ public sealed class CombatWorld
         foreach (Enemy enemy in _enemies)
         {
             if (enemy != direct && enemy.IsActive && enemy.StopsShots &&
-                Vector3.Distance(enemy.Position, position) < ChargeSplashRadius + enemy.Radius)
+                Vector3.Distance(enemy.HitCentre, position) < ChargeSplashRadius + enemy.Radius)
             {
                 enemy.TakeDamage(splash);
             }
@@ -745,7 +807,7 @@ public sealed class CombatWorld
                 PickupKind? drop = byPlayer ? ChooseDrop(enemy, fullShootDown) : null;
                 if (drop is { } kind)
                 {
-                    if (kind == PickupKind.LaserUpgrade && ship.LaserTier == LaserTier.Hyper)
+                    if (kind == PickupKind.LaserUpgrade && ship.LaserTier == LaserTier.Plasma)
                     {
                         kind = PickupKind.LargeShield;
                     }
@@ -830,7 +892,7 @@ public sealed class CombatWorld
                 if (ship.LaserTier != before)
                 {
                     // The ship's computer announces the new guns.
-                    Sounds.Play(ship.LaserTier == LaserTier.Hyper ? Sfx.VoiceHyperLasers : Sfx.VoiceTwinLasers);
+                    Sounds.Play(ship.LaserTier == LaserTier.Plasma ? Sfx.VoicePlasmaLasers : Sfx.VoiceTwinLasers);
                 }
 
                 break;

@@ -2,6 +2,7 @@ using System.Numerics;
 using ImGuiNET;
 using PolyGunner.Game.Audio;
 using PolyGunner.Game.Combat;
+using PolyGunner.Game.Crew;
 using PolyGunner.Game.Data;
 using PolyGunner.Game.Editing;
 using PolyGunner.Game.Enemies;
@@ -14,6 +15,9 @@ namespace PolyGunner.Editor;
 /// </summary>
 internal static class InspectorPanel
 {
+    /// <summary>A tab to bring to the front once ("Level", "Environment" or "Briefing"), for documentation screenshots.</summary>
+    public static string? ShowTab { get; set; }
+
     public static void Draw(EditorDocument doc, LevelViewport viewport, Action previewBriefing, MusicPicker music)
     {
         if (doc.Level is not { } level)
@@ -37,26 +41,40 @@ internal static class InspectorPanel
 
         if (ImGui.BeginTabBar("##levelTabs"))
         {
-            if (ImGui.BeginTabItem("Level"))
+            if (Tab("Level"))
             {
                 DrawLevel(doc, level, viewport, music);
                 ImGui.EndTabItem();
             }
 
-            if (ImGui.BeginTabItem("Environment"))
+            if (Tab("Environment"))
             {
                 DrawEnvironment(doc, level, music);
                 ImGui.EndTabItem();
             }
 
-            if (ImGui.BeginTabItem("Briefing"))
+            if (Tab("Briefing"))
             {
                 BriefingPanel.Draw(doc, level, previewBriefing);
                 ImGui.EndTabItem();
             }
 
             ImGui.EndTabBar();
+            ShowTab = null;
         }
+    }
+
+    // A tab item; brought to the front on the one frame ShowTab names it. (ImGui.NET only takes flags with an open
+    // flag, which adds a close button, so that overload is used for that one frame only.)
+    private static bool Tab(string label)
+    {
+        if (!string.Equals(ShowTab, label, StringComparison.OrdinalIgnoreCase))
+        {
+            return ImGui.BeginTabItem(label);
+        }
+
+        bool open = true;
+        return ImGui.BeginTabItem(label, ref open, ImGuiTabItemFlags.SetSelected);
     }
 
     // ---- One item -------------------------------------------------------------------------------------
@@ -67,7 +85,9 @@ internal static class InspectorPanel
         ImGui.Separator();
         Widgets.Float(doc, "At##item", Placements.GetAt(level, item), v => Placements.SetAt(level, item, v), 1f, 0f, 100000f, "%.0f");
         PlacementsData p = level.Placements;
-        IReadOnlyList<string> squad = doc.Campaign.Info.Settings.Wingmates;
+        // Crew events are best written for a slot ("Wingmate 2"), so they suit whatever squad the player puts together;
+        // a named pilot still works, with a stand-in if they're not flying.
+        string[] squad = [.. SquadSetup.Slots.Skip(1).Select(s => s.Value), .. Roster.All.Select(p => p.Value)];
 
         switch (item.Kind)
         {
@@ -243,6 +263,12 @@ internal static class InspectorPanel
         Widgets.Text(doc, "Planet name##level", level.PlanetName ?? string.Empty, v => level.PlanetName = v.Length == 0 ? null : v);
         Widgets.Help("Shown on the briefing. Empty: the galaxy body's name.");
         Widgets.Enum(doc, "Mode##level", level.Mode, v => level.Mode = v);
+        if (level.Mode == LevelMode.Dogfight)
+        {
+            Widgets.Enum(doc, "Dogfight goal##level", level.DogfightGoal, v => level.DogfightGoal = v);
+            Widgets.Help("Aces: shoot down every ace. Station: knock out the Fangship's ten guns; the aces launch as they fall.");
+        }
+
         Widgets.Float(doc, "Base speed##level", level.Rail.BaseSpeed, v => level.Rail.BaseSpeed = v, 0.5f, 10f, 150f);
         Widgets.Check(doc, "Random assists##level", level.RandomAssists, v => level.RandomAssists = v);
 
@@ -282,6 +308,7 @@ internal static class InspectorPanel
             }
 
             Widgets.Help("The boss brings its own theme when the fight starts. Tick to pick a different track for this level.");
+            DrawBossPilot(doc, level);
         }
 
         ImGui.SeparatorText("Scatter zones (procedural)");
@@ -320,6 +347,74 @@ internal static class InspectorPanel
             Vec3 point = level.Rail.ControlPoints[index];
             Widgets.Vector3Field(doc, $"Point {index}##railPoint", point.ToVector3(), v => level.Rail.ControlPoints[index] = Vec3.From(v), 1f);
         }
+    }
+
+    /// <summary>
+    /// Who flies the boss (the boss's own pilot, nobody, or any boss pilot or Fang ace) and, per cue, the level's own
+    /// lines in place of the built-in ones (one per row; empty keeps the built-in lines).
+    /// </summary>
+    private static void DrawBossPilot(EditorDocument doc, LevelFile level)
+    {
+        PilotId? fallback = BossPilots.DefaultFor(level.Boss);
+        string defaultLabel = fallback is { } f ? $"Boss's own ({Roster.Profile(f).Name})" : "Boss's own (none)";
+        List<string> ids = [string.Empty, BossPilots.None, .. BossPilots.Choosable.Select(p => p.Value)];
+        string[] names = [defaultLabel, "Nobody (silent)", .. BossPilots.Choosable.Select(p => Roster.Profile(p).Name)];
+        string current = level.BossPilot?.Pilot ?? string.Empty;
+        int index = Math.Max(0, ids.IndexOf(current));
+        if (ImGui.Combo("Pilot##bossPilot", ref index, names, names.Length))
+        {
+            string chosen = ids[index];
+            doc.Edit("level.bossPilot", false, _ =>
+            {
+                level.BossPilot ??= new BossPilotData();
+                level.BossPilot.Pilot = chosen.Length == 0 ? null : chosen;
+                if (level.BossPilot.Pilot is null && level.BossPilot.Lines.Count == 0)
+                {
+                    level.BossPilot = null;
+                }
+            });
+        }
+
+        Widgets.Help("Who talks on the radio during the fight: taunts, reactions to hits, the dying line. Any boss can have one.");
+
+        PilotId? pilot = BossPilots.Resolve(level.Boss, level.BossPilot);
+        if (pilot is not { } speaker || !ImGui.TreeNode("Pilot lines##bossPilot"))
+        {
+            return;
+        }
+
+        foreach (BossPilotCue cue in Enum.GetValues<BossPilotCue>())
+        {
+            string key = cue.ToString();
+            List<string>? own = level.BossPilot?.Lines.GetValueOrDefault(key);
+            string text = own is null ? string.Empty : string.Join('\n', own);
+            ImGui.TextDisabled($"{cue}: {(own is null ? "built-in" : $"{own.Count} own")}");
+            if (ImGui.InputTextMultiline($"##bossLines{key}", ref text, 2048, new System.Numerics.Vector2(-1f, 54f)))
+            {
+                string value = text;
+                doc.Edit($"bossPilot.lines.{key}", ImGui.IsItemActive(), _ =>
+                {
+                    level.BossPilot ??= new BossPilotData();
+                    List<string> lines = [.. value.Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Trim().Length > 0)];
+                    if (lines.Count == 0)
+                    {
+                        level.BossPilot.Lines.Remove(key);
+                    }
+                    else
+                    {
+                        level.BossPilot.Lines[key] = lines;
+                    }
+                });
+            }
+
+            if (own is null && ImGui.IsItemHovered())
+            {
+                ImGui.SetTooltip(string.Join('\n', BossPilots.Lines(speaker, cue)));
+            }
+        }
+
+        ImGui.TextDisabled("One line per row, at most 90 characters. {lead} is the player's name.");
+        ImGui.TreePop();
     }
 
     private static int _newRailPoints = 30;
@@ -459,6 +554,36 @@ internal static class InspectorPanel
                 {
                     Widgets.Check(doc, "Lightning##weather", weather.Lightning, v => weather.Lightning = v);
                 }
+            }
+        }
+
+        if (ImGui.CollapsingHeader("Fog zones"))
+        {
+            ImGui.TextWrapped("Stretches of fog along the rail: a snowstorm, red haze, green murk, black fog. Each thickens over its ramp and thins again.");
+            for (int i = 0; i < env.FogZones.Count; i++)
+            {
+                FogZone zone = env.FogZones[i];
+                int index = i;
+                ImGui.PushID($"fog{i}");
+                ImGui.SeparatorText($"Zone {i + 1}");
+                Widgets.Float(doc, "At##fog", zone.At, v => zone.At = MathF.Max(0f, v), 5f, 0f, 100000f, "%.0f");
+                Widgets.Float(doc, "Length##fog", zone.Length, v => zone.Length = MathF.Max(10f, v), 5f, 10f, 100000f, "%.0f");
+                Widgets.Float(doc, "Ramp##fog", zone.Ramp, v => zone.Ramp = MathF.Max(1f, v), 1f, 1f, 1000f, "%.0f");
+                Widgets.Colour(doc, "Colour##fog", zone.Colour, v => zone.Colour = v);
+                Widgets.Float(doc, "Visibility##fog", zone.Visibility, v => zone.Visibility = MathF.Max(FogZone.MinVisibility, v), 1f, FogZone.MinVisibility, 400f, "%.0f");
+                Widgets.Float(doc, "Darken##fog", zone.Darken, v => zone.Darken = Math.Clamp(v, 0f, 1f), 0.01f, 0f, 1f, "%.2f");
+                if (ImGui.SmallButton("Remove##fog"))
+                {
+                    doc.Edit("fog.remove", false, _ => env.FogZones.RemoveAt(index));
+                }
+
+                ImGui.PopID();
+            }
+
+            if (ImGui.Button("Add fog zone##fog"))
+            {
+                float at = MathF.Round(LevelEditing.RailLength(level) * 0.4f / 10f) * 10f;
+                doc.Edit("fog.add", false, _ => env.FogZones.Add(new FogZone { At = at }));
             }
         }
 

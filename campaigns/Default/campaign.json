@@ -14,5 +14,12 @@
     "startingBombs": 3,
     "launchSequence": true
   },
-  "startNodeId": "node-test-range"
+  "startNodeId": "node-test-range",
+  "epilogue": [
+    "KRAGG HAS FALLEN.",
+    "THE FANGS ARE SCATTERED,",
+    "AND THE FRONTIER IS FREE.",
+    "",
+    "WELL FLOWN, SQUAD."
+  ]
 }

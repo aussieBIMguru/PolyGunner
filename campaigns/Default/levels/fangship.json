@@ -1,0 +1,131 @@
+{
+  "id": "fangship",
+  "name": "Fangship",
+  "planetName": null,
+  "mode": "Dogfight",
+  "environment": {
+    "preset": "StationSpace",
+    "ground": {
+      "mode": "None",
+      "pattern": "Flat",
+      "scheme": "Metal",
+      "colours": [
+        "#5A6270",
+        "#6E7684",
+        "#485060"
+      ],
+      "patternScale": 20,
+      "seed": 1
+    },
+    "sky": {
+      "mode": "Off",
+      "top": "#000000",
+      "bottom": "#000000",
+      "horizonHaze": null,
+      "fadeColour": null,
+      "fadeStart": 0.6
+    },
+    "clouds": null,
+    "backdrop": [
+      {
+        "kind": "Planet",
+        "planet": {
+          "radius": 9,
+          "spinSpeed": 10,
+          "axialTilt": 15,
+          "primary": "#5A2A20",
+          "secondary": "#8A3A20",
+          "tertiary": "#C07040",
+          "pattern": "Gas",
+          "patternSeed": 1,
+          "detail": 2,
+          "atmosphere": null,
+          "rings": null,
+          "moons": []
+        },
+        "azimuth": 25,
+        "elevation": -15,
+        "size": 34
+      },
+      {
+        "kind": "Sun",
+        "colour": "#FFE8D0",
+        "glowColour": "#FF8040",
+        "glowSize": 2,
+        "azimuth": -50,
+        "elevation": 20,
+        "size": 5
+      }
+    ],
+    "stars": {
+      "density": 1.1,
+      "layers": 3,
+      "colour": "#FFE0D0",
+      "twinkle": 0.3,
+      "streak": 1
+    },
+    "cullDistance": 140,
+    "music": "siege",
+    "darkness": 0,
+    "weather": null,
+    "fogZones": []
+  },
+  "rail": {
+    "controlPoints": [
+      {
+        "x": 0,
+        "y": 8,
+        "z": 0
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -400
+      }
+    ],
+    "baseSpeed": 40
+  },
+  "boss": "none",
+  "bossMusic": null,
+  "bossPilot": null,
+  "dogfightGoal": "Station",
+  "randomAssists": true,
+  "placements": {
+    "props": [],
+    "waves": [],
+    "tails": [],
+    "crewEvents": [],
+    "assists": [],
+    "checkpoints": {
+      "midway": null,
+      "preBoss": null,
+      "goal": 390
+    },
+    "scatterZones": []
+  },
+  "briefing": {
+    "lines": [
+      {
+        "speaker": "Hale",
+        "text": "We\u0027ve found Fang Squadron\u0027s carrier. Ten exhaust vents ring it: they\u0027re its weak spots.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Hale",
+        "text": "The aces we downed at the belt survived. They\u0027re aboard, and launch as it weakens.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Kragg",
+        "text": "Fly close, pups. My Fangship loves a visitor. It never lets them leave.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Lead",
+        "text": "Watch for that tractor beam. If it grabs you, burn the boosters. Don\u0027t get reeled in.",
+        "hold": 2
+      }
+    ],
+    "planetZoomSeconds": 3
+  }
+}

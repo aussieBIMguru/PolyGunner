@@ -186,7 +186,7 @@ Pull this slice forward from M3.
 
 | Pilot | Species and look (16×16 portrait plus livery) | Personality |
 |---|---|---|
-| **Wolf** | (existing) | (existing) |
+| **Grizz** | (existing) | (existing) |
 | **Lizzie** | (existing) | (existing) |
 | **Pedro** | (existing) | (existing) |
 | **Maive** | (existing) | (existing) |
@@ -250,7 +250,7 @@ Give each new pilot a distinct garble voice preset in `GameSounds` (spread acros
 | Commander | Look | Role |
 |---|---|---|
 | **Admiral Hale** | Old walrus with big white tusks and whiskers, a navy greatcoat with gold epaulettes and a peaked cap | The squad's commander. Gruff and warm; briefs the mission. |
-| **Warlord Kragg** | Crocodile in black and crimson plate armour, with a tall spiked collar and one cybernetic eye | The villain. Breaks in with taunts and threats. |
+| **Warlord Kragg** | Komodo dragon in black and crimson plate armour, with a tall spiked collar and one cybernetic eye | The villain. Breaks in with taunts and threats. |
 
 **Briefing designer** (an Inspector tab per level): a list of lines with speaker, text (live character count, red past 90) and hold time; reorder, add and delete lines; set the zoom duration; and a **Preview** button that plays the briefing in the viewport.
 

@@ -4,7 +4,7 @@
 
 ## 1. Vision
 
-PolyGunner is a behind-the-ship, on-rails space shooter in the spirit of *Starwing* (SNES, 1993). It goes after the same flat-shaded, low-poly, slightly janky pseudo-3D look, with fast dodge-and-shoot play, five-minute levels, a talkative anthropomorphic crew and big phased bosses.
+PolyGunner is a behind-the-ship, on-rails space shooter in the spirit of the early-90s console polygon rail shooters. It goes after the same flat-shaded, low-poly, slightly janky pseudo-3D look, with fast dodge-and-shoot play, five-minute levels, a talkative anthropomorphic crew and big phased bosses.
 
 ### Pillars
 
@@ -47,13 +47,13 @@ PolyGunner/
 
 Each feature is a runtime toggle in the debug menu, so the jank can be tuned by feel.
 
-- **Low-res framebuffer.** Render to a 320×240 (4:3) offscreen target, then nearest-neighbour upscale to the window with letterboxing. Presets: 256×224 (SNES), 320×240, native.
+- **Low-res framebuffer.** Render to a 320×240 (4:3) offscreen target, then nearest-neighbour upscale to the window with letterboxing. Presets: 256×224 (16-bit console), 320×240, native.
 - **Flat shading.** Per-face normals using non-indexed vertices or GLSL `flat`. One directional light plus ambient, with lighting quantised to a few levels.
 - **Limited palette.** Optional colour quantisation or dithering pass, around 15-bit colour.
 - **Vertex snapping.** Round clip-space positions to the low-res pixel grid for that wobble.
-- **Choppy model refresh.** The simulation and input run at a fixed 60 Hz. The 3D scene can redraw at 15, 20, 30 or 60 Hz while the HUD stays at 60. This is the key Super FX feel.
+- **Choppy model refresh.** The simulation and input run at a fixed 60 Hz. The 3D scene can redraw at 15, 20, 30 or 60 Hz while the HUD stays at 60. This is the key retro polygon feel.
 - **Short draw distance and pop-in.** Objects appear abruptly at a cull distance, with optional distance-banded colour fade (no smooth fog).
-- **Polygon budget meter (debug).** Shows the triangle count per frame against a target "Super FX budget".
+- **Polygon budget meter (debug).** Shows the triangle count per frame against a target "retro polygon budget".
 - **Effects.** Explosions as expanding flat-shaded shards, laser bolts as stretched quads, a screen flash on hit, a white-out for smart bombs.
 
 ## 4. Core Gameplay
@@ -66,10 +66,10 @@ Each feature is a runtime toggle in the debug menu, so the jank can be tuned by 
 - Terrain and structure collision does shield damage and knocks you back.
 
 ### 4.2 Weapons
-- **Laser tiers:** single, twin, hyper. Upgraded by pickups. Crashing drops one tier.
+- **Laser tiers:** single, twin, plasma. Upgraded by pickups. Crashing drops one tier.
 - **Charge shot:** hold fire to charge, lock on to the target under the reticle, release for a homing blast.
 - **Smart bombs:** start with 3, pickups add more. Fired as a projectile that detonates at range or on contact: it clears the screen of small enemies and does heavy damage to large units and bosses.
-- **Reticle:** two projected reticles at near and far depth, as in Starwing, so aiming reads clearly.
+- **Reticle:** two projected reticles at near and far depth, so aiming reads clearly.
 
 ### 4.3 Health, lives, checkpoints
 - **Shield gauge** drains on hit. Enemy drops give **partial (small ring)** or **full (large ring)** refills.
@@ -112,10 +112,10 @@ A large capital ship that rises over the horizon at the end of the planet-surfac
 
 | Role | Species | Name | Look | Personality | Voice |
 |---|---|---|---|---|---|
-| Player / lead | Grey wolf | **Wolf** (callsign; a proper name is still open) | White snout, eye patch | Gruff, grizzled veteran in his later years. Ruthless leader, takes reckless risks, extremely talented pilot. | Gruff |
-| Wingmate | Lizard / chameleon | **Lizzie** | Green and blue, eyes on either side of her head | Cautious, the mother of the bunch. Mild when you steal a kill, very grateful for a save. | Thin, snide |
-| Wingmate | Boar | **Pedro** | Brown and pink, small tusks, large | The brains: analytical. Snide if you take his kill, thankful for a save. | Deep |
-| Wingmate | Ape | **Maive** | Brown, darker face | Arrogant, blunt, doesn't take orders. Annoyed when you steal kills; on a save, "I had that myself". | Hootish |
+| Player / lead | Brown bear | **Grizz** (callsign) | Old and greying at the muzzle, a scar over one eye, a broken tooth | Gruff, grizzled veteran in his later years. Ruthless leader, takes reckless risks, extremely talented pilot. | Gruff |
+| Wingmate | Goose | **Lizzie** | Grey, orange bill, blue headscarf | Cautious, the mother of the bunch. Mild when you steal a kill, very grateful for a save. | Thin, snide |
+| Wingmate | Raccoon | **Pedro** | Grey with a black mask, ringed ears and a white muzzle | The brains: analytical. Snide if you take his kill, thankful for a save. | Deep |
+| Wingmate | Highland bull | **Maive** | Shaggy ginger fringe, wide horns, gold nose ring | Arrogant, blunt, doesn't take orders. Annoyed when you steal kills; on a save, "I had that myself". | Low, huffing |
 
 About every eighth of a level, a wingmate either **chases** a target running from them (it comes over your shoulder, and you get a chance to hit it before they do) or **crosses the screen** being chased and shot at (shoot the pursuers and they're saved; every 3–4 seconds you don't, they take a hit). They also fly in and help you now and then. When you crash, one of them reacts ("NOOO!") as the ship bounces along the ground and blows up.
 
@@ -199,7 +199,7 @@ All-range or free-roam modes, branching paths, multiplayer, recorded voice, exte
 
 ## 14. Open Questions
 
-- Wolf's proper name, the boss name, and the ship name. (Wingmates are decided: Lizzie, Pedro, Maive.)
+- Grizz's proper name, the boss name, and the ship name. (Wingmates are decided: Lizzie, Pedro, Maive.)
 - Game name and logo treatment beyond "PolyGunner".
 - Scoring system: hit counter only, or points and medals per level?
 - Difficulty modes?

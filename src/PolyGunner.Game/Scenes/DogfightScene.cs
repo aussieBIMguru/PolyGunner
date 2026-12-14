@@ -25,7 +25,7 @@ namespace PolyGunner.Game.Scenes;
 /// unused.
 /// </summary>
 /// <remarks>
-/// Debug keys handled here: End clear the level now, F7 god mode, F8 cycle laser tier, F11 crash, F12 music,
+/// Debug keys handled here: End clear the level now, Insert knock out a Fangship vent, F7 god mode, F8 cycle laser tier, F11 crash, F12 music,
 /// Backspace restart the fight.
 /// </remarks>
 public sealed class DogfightScene : ILevelSession
@@ -68,6 +68,7 @@ public sealed class DogfightScene : ILevelSession
     private readonly List<Mesh> _meshes = [];
     private readonly Dictionary<PilotId, (Mesh Normal, Mesh Flash)> _shipMeshes = [];
     private readonly List<DogfightMarker> _markers = [];
+    private readonly List<Vector2> _ventMarks = [];
     private readonly Vector3[] _stars;
     private readonly Vector3[] _dust;
 
@@ -75,7 +76,7 @@ public sealed class DogfightScene : ILevelSession
     private DogfightComms _comms;
     private SoundBoard? _sounds;
     private Mesh? _laserMesh;
-    private Mesh? _hyperMesh;
+    private Mesh? _plasmaMesh;
     private Mesh? _allyLaserMesh;
     private Mesh? _rivalLaserMesh;
     private Mesh? _chargeMesh;
@@ -84,6 +85,11 @@ public sealed class DogfightScene : ILevelSession
     private Mesh? _fireballMesh;
     private Mesh? _starMesh;
     private Mesh? _dustMesh;
+    private Mesh? _stationMesh;
+    private readonly Mesh?[] _ventMeshes = new Mesh?[3];
+    private Mesh? _beamMesh;
+    private Mesh? _beamBrightMesh;
+    private Mesh? _hubGlowMesh;
 
     private (Vector2 Near, Vector2 Far)? _reticle;
     private float _time;
@@ -194,9 +200,24 @@ public sealed class DogfightScene : ILevelSession
             AddShip(ace, DogfightMeshes.AceFighter(ace));
         }
 
+        // ---- The Fangship, its guns, drones and tractor beam -----------------------------------------
+        if (_world.Station is not null)
+        {
+            AddShip(DogfightWorld.DronePilot, EnemyMeshes.FangDrone());
+            _stationMesh = Upload(EnemyMeshes.FangshipStation());
+            for (int i = 0; i < _ventMeshes.Length; i++)
+            {
+                _ventMeshes[i] = Upload(EnemyMeshes.FangshipVent(i));
+            }
+
+            _beamMesh = Upload(EnemyMeshes.TractorBeam(false));
+            _beamBrightMesh = Upload(EnemyMeshes.TractorBeam(true));
+            _hubGlowMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(0.4f, 1f, 0.6f), Palette.Glow(0.8f, 1f, 0.85f)));
+        }
+
         // ---- Shots, debris, stars (full-bright) --------------------------------------------------------
         _laserMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(0.4f, 1f, 0.4f), Palette.Glow(0.8f, 1f, 0.8f)));
-        _hyperMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(0.35f, 0.6f, 1f), Palette.Glow(0.8f, 0.9f, 1f)));
+        _plasmaMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(0.35f, 0.6f, 1f), Palette.Glow(0.8f, 0.9f, 1f)));
         _allyLaserMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(1f, 0.65f, 0.2f), Palette.Glow(1f, 0.9f, 0.6f)));
         _rivalLaserMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(1f, 0.2f, 0.4f), Palette.Glow(1f, 0.75f, 0.85f)));
         _chargeMesh = Upload(EffectMeshes.Octahedron(Palette.Glow(1f, 0.95f, 0.4f), Palette.Glow(1f, 0.6f, 0.15f)));
@@ -296,6 +317,7 @@ public sealed class DogfightScene : ILevelSession
         _environment.DrawForeground(flat, camera.Position, 0f);
         DrawDust(flat, camera.Position);
 
+        DrawStation(flat);
         DrawFighters(flat);
         DrawShots(flat);
         DrawExplosions(flat);
@@ -313,16 +335,33 @@ public sealed class DogfightScene : ILevelSession
         bool nearOk = ReticleScreen.TryProject(player.Position + (player.Forward * NearReticle), viewProjection, out Vector2 near);
         bool farOk = ReticleScreen.TryProject(player.Position + (player.Forward * FarReticle), viewProjection, out Vector2 far);
         _reticle = nearOk && farOk ? (near, far) : null;
+
+        _ventMarks.Clear();
+        if (_world.Station is { } station)
+        {
+            foreach (StationVent vent in station.Vents.Where(t => t.IsUp))
+            {
+                if (ReticleScreen.TryProject(vent.Position, viewProjection, out Vector2 point) &&
+                    Vector3.Distance(vent.Position, camera.Position) < 420f)
+                {
+                    _ventMarks.Add(point);
+                }
+            }
+        }
     }
 
     /// <inheritdoc />
     public void RenderHud(HudRenderer hud)
     {
         int aces = Math.Max(1, _world.Aces.Count);
-        float progress = (_world.Aces.Count - _world.AcesLeft) / (float)aces;
-        FlightHud.Draw(hud, _world.Status, progress, _hitFlash, _time, _alarm.Level, default, _run.Lives);
+        float progress = _world.Station is { } station
+            ? 1f - station.HealthFraction
+            : (_world.Aces.Count - _world.AcesLeft) / (float)aces;
+        FlightHud.Draw(hud, _world.Status, progress, _hitFlash, _time, _alarm.Level, default, _run.Lives,
+            shieldWarningY: _world.Station is not null ? 40f : 18f); // below the Fangship's gun bar
         DrawBanner(hud);
         DogfightHud.Draw(hud, _world, _markers, _reticle, _time);
+        DrawStationHud(hud);
         CommsHud.DrawWindow(hud, _comms.Channel, _time);
 
         _wipe.Draw(hud);
@@ -361,6 +400,7 @@ public sealed class DogfightScene : ILevelSession
         WingmateHealth = _run.WingmateHealth.ToDictionary(p => new PilotId(p.Key), p => p.Value),
         HasGround = _hasGround,
         LaserTier = _run.LaserTier,
+        Station = _level.DogfightGoal == DogfightGoal.Station,
     });
 
     /// <summary>
@@ -408,13 +448,18 @@ public sealed class DogfightScene : ILevelSession
         if (input.ConsumePress(Key.F8))
         {
             PlayerShip status = _world.Status;
-            status.LaserTier = status.LaserTier == LaserTier.Hyper ? LaserTier.Single : status.LaserTier.Upgraded();
+            status.LaserTier = status.LaserTier == LaserTier.Plasma ? LaserTier.Single : status.LaserTier.Upgraded();
             Console.WriteLine($"Laser tier: {status.LaserTier}");
         }
 
         if (input.ConsumePress(Key.F11))
         {
             _crashRequested = true;
+        }
+
+        if (input.ConsumePress(Key.Insert))
+        {
+            _world.KnockOutVent(); // the Fangship: next gun down
         }
 
         if (input.ConsumePress(Key.F12) && _sounds is not null)
@@ -442,8 +487,31 @@ public sealed class DogfightScene : ILevelSession
                     break;
 
                 case DogfightEventKind.Downed when e.Subject.IsPlayer:
+                case DogfightEventKind.TractorSlammed:
                     _hitFlash = 1f;
                     _camera.Shake(1f);
+                    break;
+
+                case DogfightEventKind.TractorLocked:
+                    _camera.Shake(0.35f);
+                    break;
+
+                case DogfightEventKind.VentDown:
+                    _camera.Shake(0.3f);
+                    ShowBanner($"VENT DOWN  {_world.Station?.VentsDown}/{FangStation.VentCount}");
+                    break;
+
+                case DogfightEventKind.AceJoined:
+                    ShowBanner($"{Roster.Profile(e.Subject.Pilot).Name.ToUpperInvariant()} LAUNCHED");
+                    break;
+
+                case DogfightEventKind.DronesLaunched:
+                    ShowBanner("DRONES LAUNCHED");
+                    break;
+
+                case DogfightEventKind.StationDown:
+                    _hitFlash = 0.8f;
+                    _camera.Shake(1.2f);
                     break;
 
                 case DogfightEventKind.Downed:
@@ -510,11 +578,11 @@ public sealed class DogfightScene : ILevelSession
             return;
         }
 
-        if (_world.AllAcesDown || _debugClear)
+        if (_world.IsWon || _debugClear)
         {
             _debugClear = false;
             _world.Sounds.Play(Sfx.RingPass, 1f, 0.75f);
-            ShowBanner($"{EnemyAces.SquadronName} DOWN");
+            ShowBanner(_world.Station is not null ? "FANGSHIP DOWN" : $"{EnemyAces.SquadronName} DOWN");
             _comms.Victory();
             Result = BuildResult();
             Outcome = LevelOutcome.Cleared;
@@ -625,6 +693,121 @@ public sealed class DogfightScene : ILevelSession
         }
     }
 
+    /// <summary>The Fangship, its vents (wrecks once knocked out), the hub's charge glow and the tractor beam.</summary>
+    private void DrawStation(FlatRenderer flat)
+    {
+        if (_world.Station is not { } station || _stationMesh is null)
+        {
+            return;
+        }
+
+        flat.Draw(_stationMesh, station.Model);
+        foreach (StationVent vent in station.Vents)
+        {
+            int look = !vent.IsUp ? 2 : vent.HitFlash > 0f && ((int)(_time * 30f) & 1) == 0 ? 1 : 0;
+            Vector3 forward = MathF.Abs(vent.Facing.Y) < 0.9f ? Vector3.UnitY : Vector3.UnitZ;
+            flat.Draw(_ventMeshes[look]!, RailSpace.Orient(vent.Position, forward, vent.Facing));
+        }
+
+        if (station.IsDestroyed)
+        {
+            return;
+        }
+
+        Vector3 toPlayer = _world.Player.Position - station.Centre;
+        float length = toPlayer.Length();
+        switch (station.Tractor)
+        {
+            case TractorState.Charging:
+            {
+                float charge = station.TractorTimer / FangStation.TractorChargeSeconds;
+                if (((int)(_time * 10f) & 1) == 0)
+                {
+                    float size = FangStation.HubRadius + 1.5f + (charge * 4f);
+                    flat.Draw(_hubGlowMesh!, Matrix4x4.CreateScale(size) * Spin(_time) * Matrix4x4.CreateTranslation(station.Centre));
+                }
+
+                if (length > 1f && charge > 0.5f)
+                {
+                    flat.Draw(_beamMesh!, Matrix4x4.CreateScale(0.5f, 0.5f, length) * RailSpace.Orient(station.Centre, toPlayer, Vector3.UnitY));
+                }
+
+                break;
+            }
+
+            case TractorState.Locked when length > 1f:
+            {
+                bool grace = station.TractorTimer < FangStation.TractorGraceSeconds;
+                float width = 1.3f + (0.35f * MathF.Sin(_time * 25f));
+                Mesh beam = grace && ((int)(_time * 12f) & 1) == 0 ? _beamBrightMesh! : _beamMesh!;
+                flat.Draw(beam, Matrix4x4.CreateScale(width, width, length) * RailSpace.Orient(station.Centre, toPlayer, Vector3.UnitY));
+                break;
+            }
+        }
+    }
+
+    /// <summary>The station's vent bar, brackets on its vents, and the tractor beam warnings.</summary>
+    private void DrawStationHud(HudRenderer hud)
+    {
+        if (_world.Station is not { } station || !_world.Player.IsFlying)
+        {
+            return;
+        }
+
+        var hostile = new Vector4(1f, 0.3f, 0.3f, 1f);
+        var shadow = new Vector4(0f, 0f, 0f, 0.7f);
+        foreach (Vector2 point in _ventMarks)
+        {
+            hud.Frame(point.X - 4, point.Y - 4, 8, 8, 1, hostile);
+        }
+
+        // The gun bar: one cell per gun, along the top.
+        const float cell = 9f;
+        float total = (FangStation.VentCount * cell) - 1f;
+        float x = (HudRenderer.CanvasWidth - total) / 2f;
+        const float y = 22f;
+        PixelFont.Draw(hud, (HudRenderer.CanvasWidth - PixelFont.Measure("FANGSHIP")) / 2f, y - 9f, "FANGSHIP", hostile, 1, shadow);
+        for (int i = 0; i < station.Vents.Count; i++)
+        {
+            StationVent vent = station.Vents[i];
+            Vector4 colour = vent.IsUp ? (vent.HitFlash > 0f ? new Vector4(1f, 1f, 1f, 1f) : hostile) : new Vector4(0.25f, 0.2f, 0.2f, 0.8f);
+            hud.Rect(x + (i * cell), y, cell - 2f, 4f, colour);
+        }
+
+        if (_world.BenchedAces.Count > 0 && station.VentsDown < FangStation.VentCount)
+        {
+            string aboard = $"ACES ABOARD: {_world.BenchedAces.Count}";
+            PixelFont.Draw(hud, (HudRenderer.CanvasWidth - PixelFont.Measure(aboard)) / 2f, y + 7f, aboard, new Vector4(1f, 0.6f, 0.4f, 0.9f), 1, shadow);
+        }
+
+        switch (station.Tractor)
+        {
+            case TractorState.Charging when ((int)(_time * 6f) & 1) == 0:
+            {
+                const string text = "TRACTOR BEAM CHARGING";
+                PixelFont.Draw(hud, (HudRenderer.CanvasWidth - PixelFont.Measure(text)) / 2f, 150f, text, new Vector4(0.5f, 1f, 0.6f, 1f), 1, shadow);
+                break;
+            }
+
+            case TractorState.Locked:
+            {
+                const string text = "BOOST AWAY!";
+                if (((int)(_time * 8f) & 1) == 0)
+                {
+                    PixelFont.Draw(hud, (HudRenderer.CanvasWidth - PixelFont.Measure(text, 2)) / 2f, 146f, text, new Vector4(1f, 1f, 0.4f, 1f), 2, shadow);
+                }
+
+                float grace = 1f - Math.Clamp(station.TractorTimer / FangStation.TractorGraceSeconds, 0f, 1f);
+                if (grace > 0f)
+                {
+                    hud.Rect((HudRenderer.CanvasWidth / 2f) - 30f, 164f, 60f * grace, 2f, new Vector4(0.5f, 1f, 0.6f, 1f));
+                }
+
+                break;
+            }
+        }
+    }
+
     private void DrawShots(FlatRenderer flat)
     {
         foreach (DogfightShot shot in _world.Shots)
@@ -638,7 +821,7 @@ public sealed class DogfightScene : ILevelSession
 
             (Mesh mesh, Vector3 scale) = shot.Kind switch
             {
-                DogfightShotKind.HyperLaser => (_hyperMesh!, new Vector3(0.25f, 0.25f, 3.2f)),
+                DogfightShotKind.PlasmaLaser => (_plasmaMesh!, new Vector3(0.25f, 0.25f, 3.2f)),
                 DogfightShotKind.AllyLaser => (_allyLaserMesh!, new Vector3(0.16f, 0.16f, 2.8f)),
                 DogfightShotKind.RivalLaser => (_rivalLaserMesh!, new Vector3(0.22f, 0.22f, 3f)),
                 _ => (_laserMesh!, new Vector3(0.14f, 0.14f, 2.6f)),

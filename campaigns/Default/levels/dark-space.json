@@ -1,0 +1,602 @@
+{
+  "id": "dark-space",
+  "name": "Dark Space",
+  "planetName": null,
+  "mode": "Rail",
+  "environment": {
+    "preset": "DarkSpace",
+    "ground": {
+      "mode": "None",
+      "pattern": "Flat",
+      "scheme": "Metal",
+      "colours": [
+        "#5A6270",
+        "#6E7684",
+        "#485060"
+      ],
+      "patternScale": 20,
+      "seed": 1
+    },
+    "sky": {
+      "mode": "Off",
+      "top": "#000000",
+      "bottom": "#000000",
+      "horizonHaze": null,
+      "fadeColour": "#000000",
+      "fadeStart": 0.4
+    },
+    "clouds": null,
+    "backdrop": [
+      {
+        "kind": "Nebula",
+        "colourA": "#201030",
+        "colourB": "#100818",
+        "seed": 31,
+        "azimuth": 30,
+        "elevation": 10,
+        "size": 50
+      }
+    ],
+    "stars": {
+      "density": 0.4,
+      "layers": 3,
+      "colour": "#C0B8D8",
+      "twinkle": 0.5,
+      "streak": 1
+    },
+    "cullDistance": 140,
+    "music": "nebula",
+    "darkness": 0.85,
+    "weather": null,
+    "fogZones": [
+      {
+        "at": 1970,
+        "length": 860,
+        "ramp": 90,
+        "colour": "#06070C",
+        "visibility": 85,
+        "darken": 0.5
+      },
+      {
+        "at": 4300,
+        "length": 740,
+        "ramp": 90,
+        "colour": "#040508",
+        "visibility": 80,
+        "darken": 0.6
+      }
+    ]
+  },
+  "rail": {
+    "controlPoints": [
+      {
+        "x": 0,
+        "y": 8,
+        "z": 0
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -200
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "z": -400
+      },
+      {
+        "x": 0,
+        "y": 10.473234,
+        "z": -600
+      },
+      {
+        "x": 23.932764,
+        "y": 10.068321,
+        "z": -800
+      },
+      {
+        "x": 36.05214,
+        "y": 9.251591,
+        "z": -1000
+      },
+      {
+        "x": 35.45453,
+        "y": 8.185661,
+        "z": -1200
+      },
+      {
+        "x": 26.713709,
+        "y": 7.0827703,
+        "z": -1400
+      },
+      {
+        "x": 16.320879,
+        "y": 6.1625004,
+        "z": -1600
+      },
+      {
+        "x": 8.211313,
+        "y": 5.60809,
+        "z": -1800
+      },
+      {
+        "x": 1.4262772,
+        "y": 5.529921,
+        "z": -2000
+      },
+      {
+        "x": -8.536423,
+        "y": 5.9435606,
+        "z": -2200
+      },
+      {
+        "x": -25.676964,
+        "y": 6.7666464,
+        "z": -2400
+      },
+      {
+        "x": -49.610527,
+        "y": 7.835304,
+        "z": -2600
+      },
+      {
+        "x": -74.61264,
+        "y": 8.9367485,
+        "z": -2800
+      },
+      {
+        "x": -92.37315,
+        "y": 9.851686,
+        "z": -3000
+      },
+      {
+        "x": -96.70986,
+        "y": 10.39794,
+        "z": -3200
+      },
+      {
+        "x": -87.135864,
+        "y": 10.466749,
+        "z": -3400
+      },
+      {
+        "x": -68.925415,
+        "y": 10.044418,
+        "z": -3600
+      },
+      {
+        "x": -49.660355,
+        "y": 9.215029,
+        "z": -3800
+      },
+      {
+        "x": -34.5926,
+        "y": 8.143719,
+        "z": -4000
+      },
+      {
+        "x": -23.919573,
+        "y": 7.0437937,
+        "z": -4200
+      },
+      {
+        "x": -13.734514,
+        "y": 6.1342554,
+        "z": -4400
+      },
+      {
+        "x": 0.11200142,
+        "y": 5.596202,
+        "z": -4600
+      },
+      {
+        "x": 17.995283,
+        "y": 5.5367537,
+        "z": -4800
+      },
+      {
+        "x": 35.204178,
+        "y": 5.9677534,
+        "z": -5000
+      },
+      {
+        "x": 44.341255,
+        "y": 6.8033867,
+        "z": -5200
+      },
+      {
+        "x": 39.88867,
+        "y": 7.8772736,
+        "z": -5400
+      },
+      {
+        "x": 21.885134,
+        "y": 8.975587,
+        "z": -5600
+      },
+      {
+        "x": -3.7775517,
+        "y": 9.879664,
+        "z": -5800
+      },
+      {
+        "x": -28.67567,
+        "y": 10.409489,
+        "z": -6000
+      },
+      {
+        "x": -46.608345,
+        "y": 10.459568,
+        "z": -6200
+      }
+    ],
+    "baseSpeed": 40
+  },
+  "boss": "phantom",
+  "bossMusic": null,
+  "bossPilot": {
+    "pilot": "Vex",
+    "lines": {}
+  },
+  "dogfightGoal": "Aces",
+  "randomAssists": true,
+  "placements": {
+    "props": [],
+    "waves": [
+      {
+        "kind": "StealthShip",
+        "at": 310,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 2
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 550,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 2
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 8,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "BlackHole",
+        "at": 920,
+        "count": 1,
+        "offset": {
+          "x": 6,
+          "y": 1
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 180,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Weaver",
+        "at": 1170,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 3
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 12,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "StealthShip",
+        "at": 1720,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 2
+        },
+        "step": {
+          "x": 12,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 10,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "BlackHole",
+        "at": 2460,
+        "count": 1,
+        "offset": {
+          "x": -6,
+          "y": 2
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 180,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Splitter",
+        "at": 2710,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 2
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Gunship",
+        "at": 3080,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 3
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "BlackHole",
+        "at": 3320,
+        "count": 1,
+        "offset": {
+          "x": 5,
+          "y": -1
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 180,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Phoenix",
+        "at": 3810,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 3
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "StealthShip",
+        "at": 4180,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 1
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "PlasmaBaller",
+        "at": 4490,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 3
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "BlackHole",
+        "at": 4800,
+        "count": 1,
+        "offset": {
+          "x": -5,
+          "y": 0
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 180,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Kamikaze",
+        "at": 5170,
+        "count": 3,
+        "offset": {
+          "x": -7,
+          "y": 0
+        },
+        "step": {
+          "x": 7,
+          "y": 2
+        },
+        "ahead": 130,
+        "aheadStep": 15,
+        "direction": 1,
+        "bonus": null
+      }
+    ],
+    "tails": [
+      {
+        "at": 1700,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      },
+      {
+        "at": 4300,
+        "count": 1,
+        "offset": {
+          "x": -2,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      }
+    ],
+    "crewEvents": [
+      {
+        "at": 80,
+        "kind": "Intro",
+        "who": "Lead"
+      },
+      {
+        "at": 752,
+        "kind": "Chase",
+        "who": "Wingmate 3"
+      },
+      {
+        "at": 2118,
+        "kind": "Rescue",
+        "who": "Wingmate 1"
+      },
+      {
+        "at": 3485,
+        "kind": "Chase",
+        "who": "Wingmate 2"
+      },
+      {
+        "at": 4852,
+        "kind": "Rescue",
+        "who": "Wingmate 3"
+      }
+    ],
+    "assists": [],
+    "checkpoints": {
+      "midway": 3080,
+      "preBoss": 5230,
+      "goal": 6150
+    },
+    "scatterZones": [
+      {
+        "wholeLevel": true,
+        "at": 0,
+        "length": 600,
+        "seed": 151,
+        "density": 0.7,
+        "kinds": [
+          "Asteroids"
+        ]
+      },
+      {
+        "wholeLevel": false,
+        "at": 1230,
+        "length": 980,
+        "seed": 152,
+        "density": 0.8,
+        "kinds": [
+          "Derelicts"
+        ]
+      },
+      {
+        "wholeLevel": false,
+        "at": 3570,
+        "length": 980,
+        "seed": 153,
+        "density": 1,
+        "kinds": [
+          "Derelicts"
+        ]
+      }
+    ]
+  },
+  "briefing": {
+    "lines": [
+      {
+        "speaker": "Hale",
+        "text": "Kragg\u0027s flagship hides past the edge of the charts, where the stars give out.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Hale",
+        "text": "Black holes, old wrecks, and something that doesn\u0027t show on scanners. Shoot to see it.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Hale",
+        "text": "Vex is out there too, flying Kragg\u0027s rearguard. The last of the Fangs.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Lead",
+        "text": "Lights on, wings. If the dark starts glowing, get to the edges.",
+        "hold": 2
+      }
+    ],
+    "planetZoomSeconds": 3
+  }
+}

@@ -274,6 +274,7 @@ internal sealed class LevelViewport : IDisposable
         FlatRenderer flat = context.Flat;
         flat.Begin(View.View, View.Projection, Vector3.Zero, size, _lighting, 0, false);
         ShipClass shipClass = doc.Campaign.Info.Settings.ShipClass;
+        SquadSetup squad = SquadSetup.From(doc.Campaign.Info.Settings);
         Mesh leadShip = _meshes.Ship(shipClass, new PilotId(doc.Campaign.Info.Settings.LeadPilot));
 
         if (_groundStrip is not null)
@@ -318,7 +319,7 @@ internal sealed class LevelViewport : IDisposable
 
         foreach (CrewEventPlacement crew in p.CrewEvents.Where(c => c.At >= from && c.At <= to))
         {
-            Mesh mesh = _meshes.Ship(shipClass, new PilotId(crew.Who ?? string.Empty));
+            Mesh mesh = _meshes.Ship(shipClass, squad.Resolve(new PilotId(crew.Who ?? string.Empty)));
             flat.Draw(mesh, Matrix4x4.CreateScale(2.2f) * StraightView.FacingAlongRail * Matrix4x4.CreateTranslation(crew.At, CrewY, 0f));
         }
 
@@ -355,6 +356,14 @@ internal sealed class LevelViewport : IDisposable
         }
 
         Vector3 position = PropBase(prop, hasGround);
+        if (prop.Kind == PropPlacementKind.Station)
+        {
+            // One long tunnel from the entrance (its sections follow the rail in the game), centred on the opening.
+            size.Z = MathF.Max(LevelBuilder.StationSection * 3f, size.Z);
+            position.X += size.Z * 0.5f;
+            position.Y = prop.Y + Placements.MidBoxY; // box-centred, like the game's sections
+        }
+
         return Matrix4x4.CreateScale(size) * Matrix4x4.CreateRotationY(prop.Yaw * MathF.PI / 180f) * StraightView.FacingAlongRail * Matrix4x4.CreateTranslation(position);
     }
 
@@ -486,7 +495,7 @@ internal sealed class LevelViewport : IDisposable
             }
 
             draw.AddRectFilled(new Vector2(at.X - 8f, at.Y - 34f), new Vector2(at.X + 8f, at.Y - 22f), colour);
-            draw.AddText(new Vector2(at.X - 3f, at.Y - 34f), Col(0f, 0f, 0f), crew.Who.Length > 0 ? crew.Who[..1].ToUpperInvariant() : "?");
+            draw.AddText(new Vector2(at.X - 3f, at.Y - 34f), Col(0f, 0f, 0f), WhoTag(crew.Who));
         }
 
         foreach (AssistPlacement assist in p.Assists)
@@ -494,7 +503,7 @@ internal sealed class LevelViewport : IDisposable
             Vector2 at = Screen(origin, new Vector3(assist.At, AssistY, 0f));
             draw.AddLine(at, at + new Vector2(0f, 26f), Col(0.8f, 0.8f, 0.8f), 2f);
             draw.AddTriangleFilled(at, at + new Vector2(22f, 6f), at + new Vector2(0f, 12f), Col(0.3f, 0.9f, 0.3f));
-            draw.AddText(at + new Vector2(2f, -14f), Col(0.5f, 1f, 0.5f), assist.Who is { Length: > 0 } who ? who[..1].ToUpperInvariant() : "ANY");
+            draw.AddText(at + new Vector2(2f, -14f), Col(0.5f, 1f, 0.5f), assist.Who is { Length: > 0 } who ? WhoTag(who) : "ANY");
         }
 
         foreach (TailPlacement tail in p.Tails)
@@ -1106,4 +1115,12 @@ internal sealed class LevelViewport : IDisposable
     }
 
     private static uint Col(float r, float g, float b, float a = 1f) => ImGui.GetColorU32(new Vector4(r, g, b, a));
+
+    /// <summary>A crew event's one-character tag: the slot number ("Wingmate 2" is 2), or a named pilot's initial.</summary>
+    private static string WhoTag(string? who) => who switch
+    {
+        null or "" => "?",
+        _ when who.StartsWith("Wingmate ", StringComparison.Ordinal) => who[^1..],
+        _ => who[..1].ToUpperInvariant(),
+    };
 }

@@ -8,8 +8,8 @@ public enum DogfightShotKind
     /// <summary>The player's laser.</summary>
     Laser,
 
-    /// <summary>The player's Hyper laser: fatter, blue, double damage.</summary>
-    HyperLaser,
+    /// <summary>The player's Plasma laser: fatter, blue, double damage.</summary>
+    PlasmaLaser,
 
     /// <summary>The player's charge shot: a big ball that homes on an ace.</summary>
     ChargeShot,
@@ -63,6 +63,27 @@ public enum DogfightEventKind
 
     /// <summary>The player is back in the fight after a crash.</summary>
     Respawned,
+
+    /// <summary>One of the station's guns was knocked out (Subject: the player, Other: who did it).</summary>
+    VentDown,
+
+    /// <summary>An ace has joined the fight from the station (Subject: the ace).</summary>
+    AceJoined,
+
+    /// <summary>The station launched a wave of drones.</summary>
+    DronesLaunched,
+
+    /// <summary>The station's tractor beam has locked onto the player: boost away!</summary>
+    TractorLocked,
+
+    /// <summary>The player boosted out of the tractor beam.</summary>
+    TractorBroken,
+
+    /// <summary>The tractor beam slammed the player into the station.</summary>
+    TractorSlammed,
+
+    /// <summary>The station's last gun is down: the fight is won.</summary>
+    StationDown,
 }
 
 /// <summary>One dogfight event.</summary>

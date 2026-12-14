@@ -1,0 +1,714 @@
+{
+  "id": "ignus",
+  "name": "Ignus",
+  "planetName": null,
+  "mode": "Rail",
+  "environment": {
+    "preset": "MoltenWorld",
+    "ground": {
+      "mode": "Planet",
+      "pattern": "Cracks",
+      "scheme": null,
+      "colours": [
+        "#FF6A10",
+        "#E04A08",
+        "#3A1A10",
+        "#FFB030"
+      ],
+      "patternScale": 20,
+      "seed": 1
+    },
+    "sky": {
+      "mode": "Gradient",
+      "top": "#300806",
+      "bottom": "#C04010",
+      "horizonHaze": "#FF7020",
+      "fadeColour": "#802010",
+      "fadeStart": 0.45
+    },
+    "clouds": null,
+    "backdrop": [
+      {
+        "kind": "Sun",
+        "colour": "#FFD080",
+        "glowColour": "#FF3010",
+        "glowSize": 2.4,
+        "azimuth": -15,
+        "elevation": 20,
+        "size": 12
+      }
+    ],
+    "stars": null,
+    "cullDistance": 140,
+    "music": "inferno",
+    "darkness": 0.2,
+    "weather": {
+      "kind": "Ash",
+      "intensity": 0.35,
+      "wind": 1,
+      "lightning": false
+    },
+    "fogZones": [
+      {
+        "at": 1600,
+        "length": 740,
+        "ramp": 90,
+        "colour": "#7A2A14",
+        "visibility": 90,
+        "darken": 0
+      },
+      {
+        "at": 4060,
+        "length": 860,
+        "ramp": 90,
+        "colour": "#842C12",
+        "visibility": 85,
+        "darken": 0
+      }
+    ]
+  },
+  "rail": {
+    "controlPoints": [
+      {
+        "x": 0,
+        "y": 9,
+        "z": 0
+      },
+      {
+        "x": 0,
+        "y": 9,
+        "z": -200
+      },
+      {
+        "x": 0,
+        "y": 9,
+        "z": -400
+      },
+      {
+        "x": 0,
+        "y": 9.043149,
+        "z": -600
+      },
+      {
+        "x": 16.207748,
+        "y": 10.126102,
+        "z": -800
+      },
+      {
+        "x": 43.004494,
+        "y": 10.984846,
+        "z": -1000
+      },
+      {
+        "x": 68.07831,
+        "y": 11.448394,
+        "z": -1200
+      },
+      {
+        "x": 82.097145,
+        "y": 11.424454,
+        "z": -1400
+      },
+      {
+        "x": 84.2219,
+        "y": 10.9177885,
+        "z": -1600
+      },
+      {
+        "x": 81.738815,
+        "y": 10.029284,
+        "z": -1800
+      },
+      {
+        "x": 84.162384,
+        "y": 8.935839,
+        "z": -2000
+      },
+      {
+        "x": 95.92059,
+        "y": 7.855173,
+        "z": -2200
+      },
+      {
+        "x": 112.68806,
+        "y": 7.002445,
+        "z": -2400
+      },
+      {
+        "x": 123.93137,
+        "y": 6.5474434,
+        "z": -2600
+      },
+      {
+        "x": 119.97832,
+        "y": 6.58076,
+        "z": -2800
+      },
+      {
+        "x": 98.81393,
+        "y": 7.0957623,
+        "z": -3000
+      },
+      {
+        "x": 67.958565,
+        "y": 7.989906,
+        "z": -3200
+      },
+      {
+        "x": 40.094917,
+        "y": 9.085169,
+        "z": -3400
+      },
+      {
+        "x": 25.33966,
+        "y": 10.163475,
+        "z": -3600
+      },
+      {
+        "x": 25.31628,
+        "y": 11.010124,
+        "z": -3800
+      },
+      {
+        "x": 32.95901,
+        "y": 11.456546,
+        "z": -4000
+      },
+      {
+        "x": 38.08197,
+        "y": 11.413856,
+        "z": -4200
+      },
+      {
+        "x": 34.84409,
+        "y": 10.8905525,
+        "z": -4400
+      },
+      {
+        "x": 25.975769,
+        "y": 9.9908285,
+        "z": -4600
+      },
+      {
+        "x": 20.865135,
+        "y": 8.893833,
+        "z": -4800
+      },
+      {
+        "x": 28.811234,
+        "y": 7.81796,
+        "z": -5000
+      },
+      {
+        "x": 52.072174,
+        "y": 6.977453,
+        "z": -5200
+      },
+      {
+        "x": 83.502594,
+        "y": 6.53964,
+        "z": -5400
+      },
+      {
+        "x": 110.4768,
+        "y": 6.5917006,
+        "z": -5600
+      },
+      {
+        "x": 122.530556,
+        "y": 7.1232624,
+        "z": -5800
+      },
+      {
+        "x": 117.62723,
+        "y": 8.028507,
+        "z": -6000
+      },
+      {
+        "x": 102.87723,
+        "y": 9.127166,
+        "z": -6200
+      }
+    ],
+    "baseSpeed": 40
+  },
+  "boss": "lava-crab",
+  "bossMusic": null,
+  "bossPilot": {
+    "pilot": "Krunch",
+    "lines": {}
+  },
+  "dogfightGoal": "Aces",
+  "randomAssists": true,
+  "placements": {
+    "props": [
+      {
+        "kind": "LavaPlume",
+        "at": 2030,
+        "x": -3,
+        "y": 0,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 1
+      },
+      {
+        "kind": "ShootGate",
+        "at": 2710,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      },
+      {
+        "kind": "LavaPlume",
+        "at": 3200,
+        "x": 4,
+        "y": 0,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 2
+      },
+      {
+        "kind": "Hill",
+        "at": 3440,
+        "x": 30,
+        "y": 0,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      },
+      {
+        "kind": "CycleGate",
+        "at": 5040,
+        "x": 0,
+        "y": 0.75,
+        "yaw": 0,
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "variant": 0
+      }
+    ],
+    "waves": [
+      {
+        "kind": "Firebird",
+        "at": 310,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 3
+        },
+        "step": {
+          "x": 12,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "FireRing",
+        "at": 550,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 1
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 160,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "LavaLeaper",
+        "at": 860,
+        "count": 2,
+        "offset": {
+          "x": -5,
+          "y": 0
+        },
+        "step": {
+          "x": 10,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Dart",
+        "at": 1110,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 2
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 130,
+        "aheadStep": 8,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "FireRing",
+        "at": 1410,
+        "count": 2,
+        "offset": {
+          "x": -4,
+          "y": 1
+        },
+        "step": {
+          "x": 8,
+          "y": 1
+        },
+        "ahead": 160,
+        "aheadStep": 50,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "LavaWave",
+        "at": 1720,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 160,
+        "aheadStep": 0,
+        "direction": -1,
+        "bonus": null
+      },
+      {
+        "kind": "Firebird",
+        "at": 1910,
+        "count": 3,
+        "offset": {
+          "x": -7,
+          "y": 2
+        },
+        "step": {
+          "x": 7,
+          "y": 1
+        },
+        "ahead": 150,
+        "aheadStep": 15,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Dino",
+        "at": 2280,
+        "count": 1,
+        "offset": {
+          "x": 4,
+          "y": 0
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "LavaLeaper",
+        "at": 2520,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 18,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "FireRing",
+        "at": 2890,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 160,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "LavaWave",
+        "at": 3080,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 160,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Helicopter",
+        "at": 3510,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Firebird",
+        "at": 3940,
+        "count": 2,
+        "offset": {
+          "x": -6,
+          "y": 3
+        },
+        "step": {
+          "x": 12,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "LavaWave",
+        "at": 4300,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 160,
+        "aheadStep": 0,
+        "direction": -1,
+        "bonus": null
+      },
+      {
+        "kind": "LavaLeaper",
+        "at": 4550,
+        "count": 2,
+        "offset": {
+          "x": -5,
+          "y": 0
+        },
+        "step": {
+          "x": 10,
+          "y": 0
+        },
+        "ahead": 150,
+        "aheadStep": 20,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "FireRing",
+        "at": 4800,
+        "count": 3,
+        "offset": {
+          "x": -6,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 1
+        },
+        "ahead": 160,
+        "aheadStep": 45,
+        "direction": 1,
+        "bonus": null
+      },
+      {
+        "kind": "Gunship",
+        "at": 5290,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 3
+        },
+        "step": {
+          "x": 8,
+          "y": 0
+        },
+        "ahead": 140,
+        "aheadStep": 0,
+        "direction": 1,
+        "bonus": null
+      }
+    ],
+    "tails": [
+      {
+        "at": 1700,
+        "count": 1,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      },
+      {
+        "at": 4300,
+        "count": 1,
+        "offset": {
+          "x": -2,
+          "y": 0
+        },
+        "step": {
+          "x": 6,
+          "y": 0
+        }
+      }
+    ],
+    "crewEvents": [
+      {
+        "at": 80,
+        "kind": "Intro",
+        "who": "Lead"
+      },
+      {
+        "at": 752,
+        "kind": "Chase",
+        "who": "Wingmate 3"
+      },
+      {
+        "at": 2118,
+        "kind": "Rescue",
+        "who": "Wingmate 1"
+      },
+      {
+        "at": 3485,
+        "kind": "Chase",
+        "who": "Wingmate 2"
+      },
+      {
+        "at": 4852,
+        "kind": "Rescue",
+        "who": "Wingmate 3"
+      }
+    ],
+    "assists": [],
+    "checkpoints": {
+      "midway": 3080,
+      "preBoss": 5230,
+      "goal": 6150
+    },
+    "scatterZones": [
+      {
+        "wholeLevel": true,
+        "at": 0,
+        "length": 600,
+        "seed": 141,
+        "density": 0.6,
+        "kinds": [
+          "Boulders"
+        ]
+      },
+      {
+        "wholeLevel": false,
+        "at": 740,
+        "length": 860,
+        "seed": 142,
+        "density": 1,
+        "kinds": [
+          "LavaPlumes"
+        ]
+      },
+      {
+        "wholeLevel": false,
+        "at": 3690,
+        "length": 860,
+        "seed": 143,
+        "density": 1.3,
+        "kinds": [
+          "LavaPlumes"
+        ]
+      }
+    ]
+  },
+  "briefing": {
+    "lines": [
+      {
+        "speaker": "Hale",
+        "text": "Ignus is a world of molten rock. Kragg mines it for his warships\u0027 armour.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Hale",
+        "text": "Fly through the fire rings, not into them. And when the lava rolls, change sides.",
+        "hold": 2.5
+      },
+      {
+        "speaker": "Lead",
+        "text": "Krunch is down there guarding the lava lake. Big, armoured, and built like a crab.",
+        "hold": 2
+      }
+    ],
+    "planetZoomSeconds": 3
+  }
+}

@@ -206,6 +206,85 @@ public static class ZoneScatter
         return props;
     }
 
+    /// <summary>
+    /// Just the canopy floor: rows of tree crowns either side of and under the path, <paramref name="rowSpacing"/> apart,
+    /// <paramref name="reach"/> crowns out each side. A boss arena gets this (no tall trees), so a boss fought over the
+    /// treetops has treetops under it.
+    /// </summary>
+    public static List<Prop> CanopyFloor(RailPath rail, float from, float to, int seed, float rowSpacing, int reach)
+    {
+        var props = new List<Prop>();
+        int row = (int)(from / rowSpacing);
+        for (float d = MathF.Max(from, 20f); d < MathF.Min(to, rail.Length - 20f); d += rowSpacing, row++)
+        {
+            RailFrame frame = rail.Evaluate(d);
+            float yaw = PropField.YawFacing(frame);
+            Vector3 foot = new(frame.Position.X, 0f, frame.Position.Z);
+            float floorTop = MathF.Max(2f, frame.Position.Y - 6.2f);
+            for (int i = -reach; i <= reach; i++)
+            {
+                float lateral = (i * 9f) + ((Hash.Unit(row, seed, 900 + i + 4) - 0.5f) * 5f) + ((row & 1) * 4.5f);
+                float width = 9f + (Hash.Unit(row, seed, 910 + i + 4) * 4f) + ((rowSpacing - 9f) * 0.6f);
+                float height = floorTop * (0.78f + (Hash.Unit(row, seed, 920 + i + 4) * 0.3f));
+                float at = d + ((Hash.Unit(row, seed, 930 + i + 4) - 0.5f) * 4f);
+                props.Add(new Prop(PropKind.Canopy, at, foot + (frame.Right * lateral), yaw + (Hash.Unit(row, seed, 940 + i + 4) * MathF.Tau),
+                    new Vector3(width, height, width)) { Phase = Hash.Unit(row, seed, 950 + i + 4) });
+            }
+        }
+
+        return props;
+    }
+
+    /// <summary>
+    /// A jungle canopy: a floor of treetops just under the flight box (their crowns poke up into its bottom edge, so
+    /// skimming low means weaving), with tall trees rising through it - some with their crowns above the box (round
+    /// the trunk), some with their crowns in it (under or round them) - and more off to the sides.
+    /// </summary>
+    public static List<Prop> Canopy(RailPath rail, float from, float to, int seed, float density, bool hasGround)
+    {
+        var props = new List<Prop>();
+        if (!hasGround)
+        {
+            return props;
+        }
+
+        // The floor: rows of crowns either side and under the path.
+        props.AddRange(CanopyFloor(rail, from, to, seed, 9f, 4));
+
+        // Tall trees: one in the path every so often, and more off to the sides.
+        float spacing = 55f / Math.Clamp(density, 0.1f, 10f);
+        int tree = 0;
+        for (float d = MathF.Max(from, 140f); d < MathF.Min(to, rail.Length - 60f); d += spacing, tree++)
+        {
+            RailFrame frame = rail.Evaluate(d);
+            float yaw = PropField.YawFacing(frame) + (Hash.Unit(tree, seed, 960) * MathF.Tau);
+            Vector3 foot = new(frame.Position.X, 0f, frame.Position.Z);
+            float side = Hash.Unit(tree, seed, 961) < 0.5f ? -1f : 1f;
+            float lateral = side * (1.5f + (Hash.Unit(tree, seed, 962) * 6.5f));
+            bool lowCrown = Hash.Unit(tree, seed, 963) < 0.35f;
+            float height = lowCrown ? frame.Position.Y + 10f : frame.Position.Y + 18f + (Hash.Unit(tree, seed, 964) * 8f);
+            float crown = lowCrown ? 11f : 9f + (Hash.Unit(tree, seed, 965) * 4f);
+            props.Add(new Prop(PropKind.TallTree, d, foot + (frame.Right * lateral), yaw, new Vector3(crown, height, crown))
+            {
+                Phase = Hash.Unit(tree, seed, 966),
+            });
+
+            for (int i = 0; i < 2; i++)
+            {
+                float s = i == 0 ? -1f : 1f;
+                float out1 = s * (16f + (Hash.Unit(tree, seed, 970 + i) * 30f));
+                float h = frame.Position.Y + 12f + (Hash.Unit(tree, seed, 972 + i) * 20f);
+                float w = 10f + (Hash.Unit(tree, seed, 974 + i) * 6f);
+                props.Add(new Prop(PropKind.TallTree, d + (spacing * 0.5f), foot + (frame.Right * out1), yaw + i, new Vector3(w, h, w))
+                {
+                    Phase = Hash.Unit(tree, seed, 976 + i),
+                });
+            }
+        }
+
+        return props;
+    }
+
     private static Prop Rock(float at, Vector3 position, float size, int cluster, int seed, int i) =>
         new(PropKind.Asteroid, at, position, 0f, new Vector3(size))
         {

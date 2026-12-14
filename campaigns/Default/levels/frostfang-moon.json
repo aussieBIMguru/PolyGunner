@@ -63,7 +63,8 @@
       "intensity": 0.6,
       "wind": 2.5,
       "lightning": false
-    }
+    },
+    "fogZones": []
   },
   "rail": {
     "controlPoints": [
@@ -232,6 +233,8 @@
   },
   "boss": "astro-spider",
   "bossMusic": null,
+  "bossPilot": null,
+  "dogfightGoal": "Aces",
   "randomAssists": true,
   "placements": {
     "props": [
@@ -665,27 +668,27 @@
       {
         "at": 80,
         "kind": "Intro",
-        "who": "Wolf"
+        "who": "Lead"
       },
       {
         "at": 753,
         "kind": "Chase",
-        "who": "Maive"
+        "who": "Wingmate 3"
       },
       {
         "at": 2122,
         "kind": "Rescue",
-        "who": "Lizzie"
+        "who": "Wingmate 1"
       },
       {
         "at": 3491,
         "kind": "Chase",
-        "who": "Pedro"
+        "who": "Wingmate 2"
       },
       {
         "at": 4860,
         "kind": "Rescue",
-        "who": "Maive"
+        "who": "Wingmate 3"
       }
     ],
     "assists": [],

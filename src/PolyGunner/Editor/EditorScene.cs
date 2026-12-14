@@ -70,6 +70,11 @@ internal sealed partial class EditorScene : IGuiScene
     private string _newLevelName = "New Level";
     private bool _openNewLevel;
     private bool _openExport;
+    private bool _openShare;
+    private bool _openImport;
+    private bool _showRequestApplied;
+    private string _sharePath = string.Empty;
+    private string _importPath = string.Empty;
     private string _exportTitle = string.Empty;
     private string _exportFolder = string.Empty;
     private ExportResult? _exportResult;
@@ -191,6 +196,7 @@ internal sealed partial class EditorScene : IGuiScene
         }
 
         _messageTime -= deltaSeconds;
+        ApplyShowRequest();
         float menuHeight = DrawMenu();
         Vector2 display = ImGui.GetIO().DisplaySize;
         float bodyTop = menuHeight;
@@ -293,6 +299,29 @@ internal sealed partial class EditorScene : IGuiScene
             if (ImGui.MenuItem("Save as..."))
             {
                 _openSaveAs = true;
+            }
+
+            ImGui.Separator();
+            if (ImGui.MenuItem("Share campaign..."))
+            {
+                _sharePath = Path.Combine(CampaignPackage.SharedFolder(), CampaignPackage.FileNameFor(_doc.Campaign.Info.Title));
+                _openShare = true;
+            }
+
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.SetTooltip($"Save this campaign as one {CampaignPackage.Extension} file to send to someone.");
+            }
+
+            if (ImGui.MenuItem("Import campaign..."))
+            {
+                _importPath = string.Empty;
+                _openImport = true;
+            }
+
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.SetTooltip($"Add a shared {CampaignPackage.Extension} file to your campaigns and open it.");
             }
 
             ImGui.Separator();
@@ -841,7 +870,20 @@ internal sealed partial class EditorScene : IGuiScene
             _openExport = false;
         }
 
+        if (_openShare)
+        {
+            ImGui.OpenPopup("Share campaign");
+            _openShare = false;
+        }
+
+        if (_openImport)
+        {
+            ImGui.OpenPopup("Import campaign");
+            _openImport = false;
+        }
+
         DrawExportModal();
+        DrawShareModals();
 
         bool open = true;
         if (ImGui.BeginPopupModal("Unsaved changes", ref open, ImGuiWindowFlags.AlwaysAutoResize))
@@ -1026,5 +1068,157 @@ internal sealed partial class EditorScene : IGuiScene
         _sounds?.Silence();
 
         // The view, cursor and selection live here, untouched by the play-test, so they come back as they were.
+    }
+    /// <summary>Share (pack this campaign into one file) and Import (unpack a shared file and open it).</summary>
+    private void DrawShareModals()
+    {
+        bool open = true;
+        ImGui.SetNextWindowSize(new Vector2(620f, 0f));
+        if (ImGui.BeginPopupModal("Share campaign", ref open, ImGuiWindowFlags.AlwaysAutoResize))
+        {
+            ImGui.TextWrapped("Saves the whole campaign (galaxy map, every level and its briefing) as one file. Anyone with PolyGunner can open it to play or edit.");
+            ImGui.SetNextItemWidth(-40f);
+            ImGui.InputText("File##share", ref _sharePath, 400);
+            if (ImGui.Button("Save file") && _sharePath.Trim().Length > 0)
+            {
+                string file = _sharePath.Trim();
+                if (!CampaignPackage.IsPackage(file))
+                {
+                    file += CampaignPackage.Extension;
+                }
+
+                IReadOnlyList<LoadError> errors = CampaignPackage.Pack(_doc.Copy(), file);
+                Notify(errors.Count == 0 ? $"Shared as {file}" : $"Share failed: {errors[0].Message}");
+                if (errors.Count == 0)
+                {
+                    OpenFolder(Path.GetDirectoryName(file)!);
+                }
+
+                ImGui.CloseCurrentPopup();
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button("Cancel##share"))
+            {
+                ImGui.CloseCurrentPopup();
+            }
+
+            ImGui.EndPopup();
+        }
+
+        open = true;
+        ImGui.SetNextWindowSize(new Vector2(620f, 0f));
+        if (ImGui.BeginPopupModal("Import campaign", ref open, ImGuiWindowFlags.AlwaysAutoResize))
+        {
+            string downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+            string[] found = [.. new[] { CampaignPackage.SharedFolder(), downloads }
+                .Where(Directory.Exists)
+                .SelectMany(d => Directory.GetFiles(d, "*" + CampaignPackage.Extension))
+                .OrderByDescending(File.GetLastWriteTimeUtc)
+                .Take(12)];
+            ImGui.TextWrapped($"Pick a shared campaign, or paste the path of a {CampaignPackage.Extension} file. It's copied into {CampaignLocator.CampaignsRoot()}.");
+            foreach (string file in found)
+            {
+                if (ImGui.Selectable(Path.GetFileName(file), _importPath == file))
+                {
+                    _importPath = file;
+                }
+            }
+
+            if (found.Length == 0)
+            {
+                ImGui.TextDisabled("(none in Documents\\PolyGunner\\Shared or Downloads)");
+            }
+
+            ImGui.SetNextItemWidth(-40f);
+            ImGui.InputText("File##import", ref _importPath, 400);
+            if (ImGui.Button("Import") && File.Exists(_importPath.Trim().Trim('"')))
+            {
+                Result<string, LoadError> imported = CampaignPackage.Import(_importPath.Trim().Trim('"'), CampaignLocator.CampaignsRoot());
+                if (imported.IsOk)
+                {
+                    Request(Pending.Open, imported.Value!);
+                }
+                else
+                {
+                    Notify($"Import failed: {imported.Errors.FirstOrDefault()?.Message}");
+                }
+
+                ImGui.CloseCurrentPopup();
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button("Cancel##import"))
+            {
+                ImGui.CloseCurrentPopup();
+            }
+
+            ImGui.EndPopup();
+        }
+    }
+    /// <summary>
+    /// For documentation screenshots: <c>POLYGUNNER_EDITOR_SHOW</c> opens the editor on a given view, for example
+    /// <c>page=galaxy</c>, <c>level=nova-blockade;tab=briefing</c> or <c>dialog=export</c> (also share, import, saveas,
+    /// open). Read once, on the first frame. Unknown parts are ignored.
+    /// </summary>
+    private void ApplyShowRequest()
+    {
+        if (_showRequestApplied)
+        {
+            return;
+        }
+
+        _showRequestApplied = true;
+        string? request = Environment.GetEnvironmentVariable("POLYGUNNER_EDITOR_SHOW");
+        if (string.IsNullOrWhiteSpace(request))
+        {
+            return;
+        }
+
+        foreach (string part in request.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            string[] pair = part.Split('=', 2, StringSplitOptions.TrimEntries);
+            string value = pair.Length > 1 ? pair[1] : string.Empty;
+            switch (pair[0].ToLowerInvariant())
+            {
+                case "page":
+                    _page = value.ToLowerInvariant() switch
+                    {
+                        "galaxy" => EditorPage.Galaxy,
+                        "squad" => EditorPage.Squad,
+                        _ => EditorPage.Level,
+                    };
+                    break;
+                case "level" when _doc.Campaign.Levels.ContainsKey(value):
+                    _page = EditorPage.Level;
+                    _doc.OpenLevel(value);
+                    break;
+                case "tab":
+                    InspectorPanel.ShowTab = value;
+                    break;
+                case "dialog":
+                    switch (value.ToLowerInvariant())
+                    {
+                        case "export":
+                            OpenExport();
+                            break;
+                        case "share":
+                            _sharePath = Path.Combine(CampaignPackage.SharedFolder(), CampaignPackage.FileNameFor(_doc.Campaign.Info.Title));
+                            _openShare = true;
+                            break;
+                        case "import":
+                            _openImport = true;
+                            break;
+                        case "saveas":
+                            _openSaveAs = true;
+                            break;
+                        case "open":
+                            _openOpen = true;
+                            break;
+                    }
+
+                    break;
+            }
+        }
     }
 }

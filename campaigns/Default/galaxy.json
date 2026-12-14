@@ -20,9 +20,9 @@
       "id": "verdance",
       "name": "Verdance",
       "position": {
-        "x": -30,
+        "x": 0,
         "y": 0,
-        "z": 10
+        "z": 0
       }
     },
     {
@@ -51,9 +51,9 @@
       "id": "cinder",
       "name": "Cinder Reach",
       "position": {
-        "x": 0,
-        "y": 4,
-        "z": -18
+        "x": 39.1,
+        "y": 4.6,
+        "z": -39.1
       }
     },
     {
@@ -71,9 +71,9 @@
       "id": "veil",
       "name": "Veil Nebula",
       "position": {
-        "x": 2,
-        "y": -3,
-        "z": 22
+        "x": 39.1,
+        "y": -3.4499998,
+        "z": 41.399998
       }
     },
     {
@@ -91,7 +91,7 @@
       "id": "ironhold",
       "name": "Ironhold Belt",
       "position": {
-        "x": 34,
+        "x": 80.5,
         "y": 0,
         "z": 0
       }
@@ -106,9 +106,9 @@
       "id": "kragg-fleet",
       "name": "Kragg\u0027s Armada",
       "position": {
-        "x": 40,
-        "y": 6,
-        "z": -10
+        "x": 71.299995,
+        "y": 16.1,
+        "z": -64.4
       }
     },
     {
@@ -136,9 +136,9 @@
       "id": "ringed-giant",
       "name": "Thule",
       "position": {
-        "x": 40,
-        "y": -14,
-        "z": -64
+        "x": 184,
+        "y": -18.4,
+        "z": -98.9
       }
     },
     {
@@ -151,9 +151,9 @@
       "id": "fang-nest",
       "name": "Fang Nest",
       "position": {
-        "x": 52,
-        "y": 2,
-        "z": 8
+        "x": 119.6,
+        "y": 2.3,
+        "z": 0
       }
     },
     {
@@ -182,9 +182,9 @@
       "id": "tidecrest",
       "name": "Tidecrest",
       "position": {
-        "x": 70,
-        "y": -4,
-        "z": 26
+        "x": 158.7,
+        "y": -4.6,
+        "z": 34.5
       }
     },
     {
@@ -206,9 +206,9 @@
       "id": "neon-spire",
       "name": "Neon Spire",
       "position": {
-        "x": 96,
-        "y": 6,
-        "z": 6
+        "x": 236.9,
+        "y": 6.8999996,
+        "z": 0
       }
     },
     {
@@ -230,9 +230,9 @@
       "id": "frostfang",
       "name": "Frostfang",
       "position": {
-        "x": 98,
-        "y": -8,
-        "z": 44
+        "x": 236.9,
+        "y": -9.2,
+        "z": 46
       }
     },
     {
@@ -261,9 +261,175 @@
       "id": "ashfall",
       "name": "Ashfall",
       "position": {
-        "x": 124,
+        "x": 315.1,
         "y": 0,
-        "z": 24
+        "z": 0
+      }
+    },
+    {
+      "kind": "Planet",
+      "planet": {
+        "radius": 5.5,
+        "spinSpeed": 9,
+        "axialTilt": 15,
+        "primary": "#1E5A24",
+        "secondary": "#3E8A2E",
+        "tertiary": "#8AC050",
+        "pattern": "Continents",
+        "patternSeed": 23,
+        "detail": 2,
+        "atmosphere": "#90E080",
+        "rings": null,
+        "moons": []
+      },
+      "id": "arborea",
+      "name": "Arborea",
+      "position": {
+        "x": 39.1,
+        "y": 6.8999996,
+        "z": 0
+      }
+    },
+    {
+      "kind": "Nebula",
+      "size": {
+        "x": 16,
+        "y": 6,
+        "z": 11
+      },
+      "colourA": "#20A070",
+      "colourB": "#106050",
+      "puffCount": 24,
+      "density": 0.6,
+      "seed": 8,
+      "id": "brine",
+      "name": "Brine Nebula",
+      "position": {
+        "x": 158.7,
+        "y": 9.2,
+        "z": -34.5
+      }
+    },
+    {
+      "kind": "Armada",
+      "shipCount": 1,
+      "formation": "Cluster",
+      "spread": 2,
+      "hullColour": "#704048",
+      "drift": 0.5,
+      "id": "fangship",
+      "name": "Fangship",
+      "position": {
+        "x": 197.8,
+        "y": 0,
+        "z": 0
+      }
+    },
+    {
+      "kind": "Planet",
+      "planet": {
+        "radius": 5,
+        "spinSpeed": 8,
+        "axialTilt": 18,
+        "primary": "#E8EEF4",
+        "secondary": "#4A8A50",
+        "tertiary": "#3A6AB0",
+        "pattern": "Continents",
+        "patternSeed": 29,
+        "detail": 2,
+        "atmosphere": "#C0E0FF",
+        "rings": null,
+        "moons": []
+      },
+      "id": "terra-nova",
+      "name": "Terra Nova",
+      "position": {
+        "x": 236.9,
+        "y": 4.6,
+        "z": -46
+      }
+    },
+    {
+      "kind": "Planet",
+      "planet": {
+        "radius": 3.5,
+        "spinSpeed": 4,
+        "axialTilt": 15,
+        "primary": "#A8A8A4",
+        "secondary": "#7A7A76",
+        "tertiary": "#C8C8C4",
+        "pattern": "Craters",
+        "patternSeed": 31,
+        "detail": 2,
+        "atmosphere": null,
+        "rings": null,
+        "moons": []
+      },
+      "id": "lunar",
+      "name": "Lunar",
+      "position": {
+        "x": 276,
+        "y": 9.2,
+        "z": -27.599998
+      }
+    },
+    {
+      "kind": "Planet",
+      "planet": {
+        "radius": 5,
+        "spinSpeed": 15,
+        "axialTilt": 15,
+        "primary": "#4A1A10",
+        "secondary": "#FF4A10",
+        "tertiary": "#FFC040",
+        "pattern": "Lava",
+        "patternSeed": 37,
+        "detail": 2,
+        "atmosphere": "#FF3010",
+        "rings": null,
+        "moons": []
+      },
+      "id": "ignus",
+      "name": "Ignus",
+      "position": {
+        "x": 276,
+        "y": -9.2,
+        "z": 27.599998
+      }
+    },
+    {
+      "kind": "Nebula",
+      "size": {
+        "x": 15,
+        "y": 6,
+        "z": 10
+      },
+      "colourA": "#14101E",
+      "colourB": "#2A1A3A",
+      "puffCount": 20,
+      "density": 0.7,
+      "seed": 13,
+      "id": "dark-space",
+      "name": "Dark Space",
+      "position": {
+        "x": 354.19998,
+        "y": 4.6,
+        "z": 0
+      }
+    },
+    {
+      "kind": "Armada",
+      "shipCount": 7,
+      "formation": "Wedge",
+      "spread": 4,
+      "hullColour": "#704048",
+      "drift": 0.5,
+      "id": "fang-blockade",
+      "name": "Fang Blockade",
+      "position": {
+        "x": 393.3,
+        "y": 0,
+        "z": 0
       }
     }
   ],
@@ -366,6 +532,94 @@
         "y": 3,
         "z": 0
       }
+    },
+    {
+      "id": "node-arborea",
+      "bodyId": "arborea",
+      "position": null,
+      "levelId": "arborea",
+      "iconOffset": {
+        "x": 0,
+        "y": 3,
+        "z": 0
+      }
+    },
+    {
+      "id": "node-brine",
+      "bodyId": "brine",
+      "position": null,
+      "levelId": "brine-nebula",
+      "iconOffset": {
+        "x": 0,
+        "y": 3,
+        "z": 0
+      }
+    },
+    {
+      "id": "node-fangship",
+      "bodyId": "fangship",
+      "position": null,
+      "levelId": "fangship",
+      "iconOffset": {
+        "x": 0,
+        "y": 3,
+        "z": 0
+      }
+    },
+    {
+      "id": "node-terra-nova",
+      "bodyId": "terra-nova",
+      "position": null,
+      "levelId": "terra-nova",
+      "iconOffset": {
+        "x": 0,
+        "y": 3,
+        "z": 0
+      }
+    },
+    {
+      "id": "node-lunar",
+      "bodyId": "lunar",
+      "position": null,
+      "levelId": "lunar",
+      "iconOffset": {
+        "x": 0,
+        "y": 3,
+        "z": 0
+      }
+    },
+    {
+      "id": "node-ignus",
+      "bodyId": "ignus",
+      "position": null,
+      "levelId": "ignus",
+      "iconOffset": {
+        "x": 0,
+        "y": 3,
+        "z": 0
+      }
+    },
+    {
+      "id": "node-dark-space",
+      "bodyId": "dark-space",
+      "position": null,
+      "levelId": "dark-space",
+      "iconOffset": {
+        "x": 0,
+        "y": 3,
+        "z": 0
+      }
+    },
+    {
+      "id": "node-fang-blockade",
+      "bodyId": "fang-blockade",
+      "position": null,
+      "levelId": "fang-blockade",
+      "iconOffset": {
+        "x": 0,
+        "y": 3,
+        "z": 0
+      }
     }
   ],
   "links": [
@@ -390,24 +644,80 @@
       "toNodeId": "node-fang"
     },
     {
+      "fromNodeId": "node-test-range",
+      "toNodeId": "node-arborea"
+    },
+    {
+      "fromNodeId": "node-arborea",
+      "toNodeId": "node-ironhold"
+    },
+    {
       "fromNodeId": "node-fang",
       "toNodeId": "node-tidecrest"
     },
     {
+      "fromNodeId": "node-fang",
+      "toNodeId": "node-brine"
+    },
+    {
       "fromNodeId": "node-tidecrest",
+      "toNodeId": "node-fangship"
+    },
+    {
+      "fromNodeId": "node-brine",
+      "toNodeId": "node-fangship"
+    },
+    {
+      "fromNodeId": "node-fangship",
       "toNodeId": "node-neon"
     },
     {
-      "fromNodeId": "node-tidecrest",
+      "fromNodeId": "node-fangship",
       "toNodeId": "node-frostfang"
     },
     {
+      "fromNodeId": "node-fangship",
+      "toNodeId": "node-terra-nova"
+    },
+    {
       "fromNodeId": "node-neon",
-      "toNodeId": "node-ashfall"
+      "toNodeId": "node-lunar"
+    },
+    {
+      "fromNodeId": "node-neon",
+      "toNodeId": "node-ignus"
     },
     {
       "fromNodeId": "node-frostfang",
+      "toNodeId": "node-lunar"
+    },
+    {
+      "fromNodeId": "node-frostfang",
+      "toNodeId": "node-ignus"
+    },
+    {
+      "fromNodeId": "node-terra-nova",
+      "toNodeId": "node-lunar"
+    },
+    {
+      "fromNodeId": "node-terra-nova",
+      "toNodeId": "node-ignus"
+    },
+    {
+      "fromNodeId": "node-lunar",
       "toNodeId": "node-ashfall"
+    },
+    {
+      "fromNodeId": "node-ignus",
+      "toNodeId": "node-ashfall"
+    },
+    {
+      "fromNodeId": "node-ashfall",
+      "toNodeId": "node-dark-space"
+    },
+    {
+      "fromNodeId": "node-dark-space",
+      "toNodeId": "node-fang-blockade"
     }
   ]
 }

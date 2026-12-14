@@ -325,7 +325,7 @@ public class NewBossTests
     }
 }
 
-/// <summary>Laser strength by tier: single 1 a shot, twin 1.5 (0.75 a bolt), hyper 2 (1 a bolt).</summary>
+/// <summary>Laser strength by tier: single 1 a shot, twin 1.5 (0.75 a bolt), plasma 2 (1 a bolt).</summary>
 public class LaserTierDamageTests
 {
     [Fact]
@@ -334,7 +334,7 @@ public class LaserTierDamageTests
         var tuning = new WeaponTuning();
         Assert.Equal(1f, tuning.LaserDamage);
         Assert.Equal(1.5f, tuning.TwinDamage * 2f);
-        Assert.Equal(2f, tuning.HyperDamage * 2f);
+        Assert.Equal(2f, tuning.PlasmaLaserDamage * 2f);
     }
 
     [Fact]

@@ -227,7 +227,7 @@ public class SquadronTests
     [Fact]
     public void ACustomSquad_RollCallIsLedByTheLead_AndAddressesThem()
     {
-        var squad = new SquadSetup(PilotId.Sable, [PilotId.Rook, PilotId.Wolf, PilotId.Rivet]);
+        var squad = new SquadSetup(PilotId.Sable, [PilotId.Rook, PilotId.Grizz, PilotId.Rivet]);
         var arena = new CrewArena([new CrewEventCue(10f, CrewEventKind.Intro)], squad);
 
         arena.Run(30f);
@@ -235,26 +235,26 @@ public class SquadronTests
         List<CommsLine> lines = arena.Squad.Comms.History.ToList();
         Assert.Equal(PilotId.Sable, lines[0].Speaker);
         Assert.Equal(CrewCue.Intro, lines[0].Cue);
-        Assert.Equal(["Rivet", "Rook", "Wolf"], lines.Where(l => l.Cue == CrewCue.CheckIn).Select(l => l.Speaker.Value).Order());
+        Assert.Equal(["Grizz", "Rivet", "Rook"], lines.Where(l => l.Cue == CrewCue.CheckIn).Select(l => l.Speaker.Value).Order());
         Assert.Equal(CrewCue.FormUp, lines.Last(l => l.Speaker == PilotId.Sable).Cue);
         Assert.All(lines, l => Assert.DoesNotContain("{lead}", l.Text));
     }
 
     [Fact]
-    public void IntroCue_IsWolfOnTheRadio()
+    public void IntroCue_IsGrizzOnTheRadio()
     {
-        var arena = new CrewArena([new CrewEventCue(10f, CrewEventKind.Intro, PilotId.Wolf)]);
+        var arena = new CrewArena([new CrewEventCue(10f, CrewEventKind.Intro, PilotId.Grizz)]);
 
         arena.Run(0.5f);
 
-        Assert.True(arena.Said(PilotId.Wolf, CrewCue.Intro));
-        Assert.Equal(PilotId.Wolf, arena.Squad.Comms.Current?.Speaker);
+        Assert.True(arena.Said(PilotId.Grizz, CrewCue.Intro));
+        Assert.Equal(PilotId.Grizz, arena.Squad.Comms.Current?.Speaker);
     }
 
     [Fact]
-    public void RollCall_EveryWingmateChecksIn_ThenWolfFormsUp()
+    public void RollCall_EveryWingmateChecksIn_ThenGrizzFormsUp()
     {
-        var arena = new CrewArena([new CrewEventCue(10f, CrewEventKind.Intro, PilotId.Wolf)]);
+        var arena = new CrewArena([new CrewEventCue(10f, CrewEventKind.Intro, PilotId.Grizz)]);
 
         arena.Run(30f);
 
@@ -263,7 +263,7 @@ public class SquadronTests
         Assert.Equal(
             arena.Squad.Squad.Wingmates.Select(m => m.Value).Order(),
             lines.Where(l => l.Cue == CrewCue.CheckIn).Select(l => l.Speaker.Value).Order());
-        Assert.Equal(CrewCue.FormUp, lines.Last(l => l.Speaker == PilotId.Wolf).Cue);
+        Assert.Equal(CrewCue.FormUp, lines.Last(l => l.Speaker == PilotId.Grizz).Cue);
         Assert.True(lines.FindIndex(l => l.Cue == CrewCue.FormUp) > lines.FindLastIndex(l => l.Cue == CrewCue.CheckIn));
         Assert.False(arena.Squad.IsRollCallActive);
     }
@@ -271,7 +271,7 @@ public class SquadronTests
     [Fact]
     public void RollCall_SkipsWingmatesWhoAreOut()
     {
-        var arena = new CrewArena([new CrewEventCue(10f, CrewEventKind.Intro, PilotId.Wolf)]);
+        var arena = new CrewArena([new CrewEventCue(10f, CrewEventKind.Intro, PilotId.Grizz)]);
         Wingmate pedro = arena.Squad.Get(PilotId.Pedro);
         while (!pedro.IsOut)
         {
@@ -282,7 +282,7 @@ public class SquadronTests
 
         Assert.False(arena.Said(PilotId.Pedro, CrewCue.CheckIn));
         Assert.True(arena.Said(PilotId.Lizzie, CrewCue.CheckIn));
-        Assert.True(arena.Said(PilotId.Wolf, CrewCue.FormUp));
+        Assert.True(arena.Said(PilotId.Grizz, CrewCue.FormUp));
     }
 
     [Fact]
@@ -292,7 +292,7 @@ public class SquadronTests
         arena.World.Add(new Chaser(new Vector3(0f, 0f, -40f)));
 
         arena.Run(6f);
-        Assert.Contains(arena.Squad.Comms.History, l => l.Cue == CrewCue.BogeyOnSix && l.Speaker != PilotId.Wolf);
+        Assert.Contains(arena.Squad.Comms.History, l => l.Cue == CrewCue.BogeyOnSix && l.Speaker != PilotId.Grizz);
 
         var brake = new FlightControls(Vector2.Zero, false, true, false, false, false, false);
         for (int i = 0; i < 96; i++)
@@ -318,7 +318,7 @@ public class SquadronTests
     }
 
     [Fact]
-    public void PlayerCrash_AWingmateCriesOut_AndWolfAnswersOnRespawn()
+    public void PlayerCrash_AWingmateCriesOut_AndGrizzAnswersOnRespawn()
     {
         var arena = new CrewArena();
         arena.Run(0.1f);
@@ -328,12 +328,12 @@ public class SquadronTests
         CommsLine? cry = arena.Squad.Comms.Current;
         Assert.NotNull(cry);
         Assert.Equal(CrewCue.PlayerCrashed, cry.Cue);
-        Assert.NotEqual(PilotId.Wolf, cry.Speaker);
+        Assert.NotEqual(PilotId.Grizz, cry.Speaker);
         Assert.Equal(CommsPriority.Critical, cry.Priority);
 
         arena.Run(8f); // no ground on the test rail: the wreck explodes on its timer, then respawns
         Assert.True(arena.Ship.IsFlying);
-        Assert.True(arena.Said(PilotId.Wolf, CrewCue.Respawned));
+        Assert.True(arena.Said(PilotId.Grizz, CrewCue.Respawned));
     }
 
     [Fact]
@@ -456,11 +456,11 @@ public class CommsChannelTests
     {
         var comms = new CommsChannel();
         var sounds = new SoundQueue();
-        comms.Say(Line(PilotId.Wolf, "First."));
+        comms.Say(Line(PilotId.Grizz, "First."));
         comms.Say(Line(PilotId.Maive, "Banter.", CommsPriority.Banter));
         comms.Say(Line(PilotId.Lizzie, "Help!", CommsPriority.Urgent));
 
-        Assert.Equal(PilotId.Wolf, comms.Current?.Speaker);
+        Assert.Equal(PilotId.Grizz, comms.Current?.Speaker);
         Run(comms, sounds, 2.2f);
         Assert.Equal(PilotId.Lizzie, comms.Current?.Speaker);
     }
@@ -469,8 +469,8 @@ public class CommsChannelTests
     public void CriticalLine_CutsIn()
     {
         var comms = new CommsChannel();
-        comms.Say(Line(PilotId.Wolf, "All wings, form up. Keep it tight and stay sharp."));
-        comms.Say(Line(PilotId.Maive, "WOLF! Nooo!", CommsPriority.Critical));
+        comms.Say(Line(PilotId.Grizz, "All wings, form up. Keep it tight and stay sharp."));
+        comms.Say(Line(PilotId.Maive, "GRIZZ! Nooo!", CommsPriority.Critical));
 
         Assert.Equal(PilotId.Maive, comms.Current?.Speaker);
     }
@@ -480,7 +480,7 @@ public class CommsChannelTests
     {
         var comms = new CommsChannel();
         var sounds = new SoundQueue();
-        comms.Say(Line(PilotId.Wolf, "A long line that keeps the channel busy for quite a while, honestly, far too long."));
+        comms.Say(Line(PilotId.Grizz, "A long line that keeps the channel busy for quite a while, honestly, far too long."));
         comms.Say(Line(PilotId.Maive, "Old news.", CommsPriority.Banter));
 
         Run(comms, sounds, 3.5f);
@@ -539,7 +539,7 @@ public class CrewContentTests
         string? line = CrewLines.Pick(PilotId.Maive, CrewCue.KillStolen, new Random(2), "Sable");
         Assert.NotNull(line);
         Assert.DoesNotContain("{lead}", line);
-        Assert.DoesNotContain("Wolf", string.Join(' ', CrewLines.Variants(PilotId.Lizzie, CrewCue.RescuePlea)));
+        Assert.DoesNotContain("Grizz", string.Join(' ', CrewLines.Variants(PilotId.Lizzie, CrewCue.RescuePlea)));
     }
 
     [Fact]

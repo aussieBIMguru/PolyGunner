@@ -4,6 +4,16 @@ using PolyGunner.Game.Enemies;
 namespace PolyGunner.Game.Data;
 
 /// <summary>How a level is played.</summary>
+/// <summary>What a dogfight level is won by.</summary>
+public enum DogfightGoal
+{
+    /// <summary>Shoot down every ace.</summary>
+    Aces,
+
+    /// <summary>Knock out every gun on the Fangship station at the middle of the arena; the aces join as guns fall.</summary>
+    Station,
+}
+
 public enum LevelMode
 {
     /// <summary>On rails: the level scrolls along a rail and the player moves in a screen box.</summary>
@@ -66,6 +76,16 @@ public enum PropPlacementKind
 
     /// <summary>A ground vent that blasts a column of lava up on a cycle (scale = column radius, height).</summary>
     LavaPlume,
+
+    /// <summary>A tall jungle tree standing up through the flight box (scale = crown width, height, crown depth).</summary>
+    TallTree,
+
+    /// <summary>
+    /// An enclosed station: a tunnel (walls, roof and floor) with shoot-gates inside, a reactor to destroy at
+    /// 70% of its length, and an alarm-lit escape run after it (scale = half-width, half-height, length). Ram the
+    /// reactor instead of shooting it and it costs heavy damage.
+    /// </summary>
+    Station,
 }
 
 /// <summary>Facts about prop placement kinds.</summary>
@@ -124,6 +144,12 @@ public enum ScatterKind
 
     /// <summary>Lava vents across the path that blast columns of lava up in turn.</summary>
     LavaPlumes,
+
+    /// <summary>A jungle canopy: a floor of treetops under the flight box, and tall trees rising through it.</summary>
+    Canopy,
+
+    /// <summary>Drifting derelict hulks in and around the path, to fly round.</summary>
+    Derelicts,
 }
 
 /// <summary>Kinds of scripted crew moment that can be placed.</summary>
@@ -171,6 +197,15 @@ public sealed record LevelFile
     /// <c>MusicTracks.BossThemeFor</c>). Set it to override the theme for this level.
     /// </summary>
     public string? BossMusic { get; set; }
+
+    /// <summary>
+    /// Who flies the boss and what they say (see <see cref="Crew.BossPilots"/>), or null for the boss's own pilot, if
+    /// it has one.
+    /// </summary>
+    public Crew.BossPilotData? BossPilot { get; set; }
+
+    /// <summary>In a dogfight level, what has to fall to win: the aces, or the Fangship station's guns.</summary>
+    public DogfightGoal DogfightGoal { get; set; } = DogfightGoal.Aces;
 
     /// <summary>When true, wingmates also drop in to help at random moments.</summary>
     public bool RandomAssists { get; set; } = true;
@@ -356,6 +391,13 @@ public static class BossCatalog
         (AstroSpider.Id, "Astro Spider"),
         (UltraTank.Id, "Ultra Tank"),
         (Hydra.Id, "Hydra"),
+        (Silverback.Id, "Silverback"),
+        (Squid.Id, "Abyssal Squid"),
+        (LavaCrab.Id, "Magma Crab"),
+        (Phantom.Id, "The Phantom"),
+        (Terraformer.Id, "Terraformer"),
+        (Combiner.Id, "Combiner"),
+        (FangClaw.Id, "Fang Claw"),
     ];
 
     /// <summary>The enemy kind whose mesh stands for a boss in the editor.</summary>
@@ -368,6 +410,13 @@ public static class BossCatalog
         AstroSpider.Id => EnemyKind.AstroSpider,
         UltraTank.Id => EnemyKind.UltraTank,
         Hydra.Id => EnemyKind.Hydra,
+        Silverback.Id => EnemyKind.Silverback,
+        Squid.Id => EnemyKind.Squid,
+        LavaCrab.Id => EnemyKind.LavaCrab,
+        Phantom.Id => EnemyKind.Phantom,
+        Terraformer.Id => EnemyKind.Terraformer,
+        Combiner.Id => EnemyKind.Combiner,
+        FangClaw.Id => EnemyKind.FangClaw,
         _ => EnemyKind.BossCore,
     };
 
