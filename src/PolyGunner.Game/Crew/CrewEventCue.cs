@@ -3,7 +3,7 @@ namespace PolyGunner.Game.Crew;
 /// <summary>Scripted crew moments.</summary>
 public enum CrewEventKind
 {
-    /// <summary>Grizz's opening call and the wingmates' check-ins. No ships, just comms.</summary>
+    /// <summary>The lead's opening call and the wingmates' check-ins. No ships, just comms.</summary>
     Intro,
 
     /// <summary>A bandit breaks past over the player's shoulder with a wingmate chasing it. Shoot it first, or let them have it.</summary>
@@ -19,11 +19,15 @@ public enum CrewEventKind
 /// <summary>A crew event placed along the level.</summary>
 /// <param name="At">Rail distance where it starts.</param>
 /// <param name="Kind">What happens.</param>
-/// <param name="Who">Which wingmate it's written for (another steps in if they're out or not in the squad).</param>
+/// <param name="Who">Which wingmate it's written for: a squad slot ("Wingmate 1", see <see cref="SquadSetup.Slots"/>) or a
+/// named pilot (another steps in if they're out or not in the squad).</param>
 /// <param name="Anyone">For a scripted assist: any wingmate still flying will do.</param>
 public readonly record struct CrewEventCue(float At, CrewEventKind Kind, PilotId Who = default, bool Anyone = false);
 
-/// <summary>Crew events for the test course: Grizz's intro, then a chase or rescue about every eighth of the level.</summary>
+/// <summary>
+/// Crew events for the test course: the lead's intro, then a chase or rescue about every eighth of the level, written
+/// for squad slots so they suit whoever is flying.
+/// </summary>
 public static class TestCourseCrewEvents
 {
     /// <summary>Builds the cue list for a rail of the given length.</summary>
@@ -31,18 +35,18 @@ public static class TestCourseCrewEvents
     {
         (CrewEventKind Kind, PilotId Who)[] plan =
         [
-            (CrewEventKind.Chase, PilotId.Maive),
-            (CrewEventKind.Rescue, PilotId.Lizzie),
-            (CrewEventKind.Chase, PilotId.Pedro),
-            (CrewEventKind.Rescue, PilotId.Maive),
-            (CrewEventKind.Chase, PilotId.Lizzie),
-            (CrewEventKind.Rescue, PilotId.Pedro),
-            (CrewEventKind.Chase, PilotId.Maive),
-            (CrewEventKind.Rescue, PilotId.Lizzie),
+            (CrewEventKind.Chase, SquadSetup.WingmateSlot(2)),
+            (CrewEventKind.Rescue, SquadSetup.WingmateSlot(0)),
+            (CrewEventKind.Chase, SquadSetup.WingmateSlot(1)),
+            (CrewEventKind.Rescue, SquadSetup.WingmateSlot(2)),
+            (CrewEventKind.Chase, SquadSetup.WingmateSlot(0)),
+            (CrewEventKind.Rescue, SquadSetup.WingmateSlot(1)),
+            (CrewEventKind.Chase, SquadSetup.WingmateSlot(2)),
+            (CrewEventKind.Rescue, SquadSetup.WingmateSlot(0)),
         ];
 
         // The roll call starts once the opening wipe has cleared (about two seconds in).
-        var cues = new List<CrewEventCue> { new(80f, CrewEventKind.Intro, PilotId.Grizz) };
+        var cues = new List<CrewEventCue> { new(80f, CrewEventKind.Intro, SquadSetup.LeadSlot) };
         for (int i = 0; i < plan.Length; i++)
         {
             float at = railLength * (i + 0.55f) / (plan.Length + 0.5f);

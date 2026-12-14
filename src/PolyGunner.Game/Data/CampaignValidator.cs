@@ -160,7 +160,7 @@ public static class CampaignValidator
             CheckAt(crew.At, $"placements.crewEvents[{i}]");
             // The lead always gives the intro, whoever is named. Other events written for a pilot who isn't flying
             // still play, with another wingmate standing in: worth a warning, not a block.
-            if (crew.Kind != CrewEventPlacementKind.Intro && !wingmates.Contains(crew.Who))
+            if (crew.Kind != CrewEventPlacementKind.Intro && !wingmates.Contains(crew.Who) && !IsWingmateSlot(crew.Who))
             {
                 Add(IssueSeverity.Warning, $"placements.crewEvents[{i}]", $"'{crew.Who}' isn't one of the wingmates; another will stand in.");
             }
@@ -169,7 +169,7 @@ public static class CampaignValidator
         for (int i = 0; i < p.Assists.Count; i++)
         {
             CheckAt(p.Assists[i].At, $"placements.assists[{i}]");
-            if (p.Assists[i].Who is { } who && !wingmates.Contains(who))
+            if (p.Assists[i].Who is { } who && !wingmates.Contains(who) && !IsWingmateSlot(who))
             {
                 Add(IssueSeverity.Warning, $"placements.assists[{i}]", $"'{who}' isn't one of the wingmates; any wingmate will do.");
             }
@@ -259,6 +259,10 @@ public static class CampaignValidator
     }
 
     /// <summary>The boss's pilot: a known pilot, known cues, and lines short enough for the comms window.</summary>
+    /// <summary>True if <paramref name="who"/> names a wingmate's slot ("Wingmate 2"), which always has someone in it.</summary>
+    private static bool IsWingmateSlot(string? who) =>
+        who is { Length: > 0 } && SquadSetup.IsSlot(new PilotId(who)) && new PilotId(who) != SquadSetup.LeadSlot;
+
     private static void ValidateBossPilot(LevelFile level, Action<IssueSeverity, string, string> add)
     {
         if (level.BossPilot is not { } data)

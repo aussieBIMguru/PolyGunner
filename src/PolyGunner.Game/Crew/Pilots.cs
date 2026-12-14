@@ -143,6 +143,33 @@ public sealed record SquadSetup(PilotId Lead, IReadOnlyList<PilotId> Wingmates, 
     public static SquadSetup Default { get; } = new(PilotId.Grizz, [PilotId.Lizzie, PilotId.Pedro, PilotId.Maive]);
 
     /// <summary>
+    /// The squad slots a level can write a crew event for, so it suits whoever the player put together: "Lead", then
+    /// "Wingmate 1" to "Wingmate 3". Saved in level files as these strings.
+    /// </summary>
+    public static IReadOnlyList<PilotId> Slots { get; } = [new("Lead"), new("Wingmate 1"), new("Wingmate 2"), new("Wingmate 3")];
+
+    /// <summary>The lead's slot.</summary>
+    public static PilotId LeadSlot => Slots[0];
+
+    /// <summary>Wingmate <paramref name="index"/>'s slot (0 to 2).</summary>
+    public static PilotId WingmateSlot(int index) => Slots[index + 1];
+
+    /// <summary>True if <paramref name="who"/> names a squad slot rather than a pilot.</summary>
+    public static bool IsSlot(PilotId who) => Slots.Contains(who);
+
+    /// <summary>The pilot flying <paramref name="who"/>'s slot in this squad, or <paramref name="who"/> itself if it names a pilot.</summary>
+    public PilotId Resolve(PilotId who)
+    {
+        int slot = Slots.ToList().IndexOf(who);
+        return slot switch
+        {
+            0 => Lead,
+            > 0 when slot - 1 < Wingmates.Count => Wingmates[slot - 1],
+            _ => who,
+        };
+    }
+
+    /// <summary>
     /// The squad a campaign's settings ask for. Unknown or repeated pilots are replaced from the roster so a bad
     /// file still gives a playable squad (the validator reports the problem).
     /// </summary>

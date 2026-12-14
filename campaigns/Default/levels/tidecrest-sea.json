@@ -651,27 +651,27 @@
       {
         "at": 80,
         "kind": "Intro",
-        "who": "Grizz"
+        "who": "Lead"
       },
       {
         "at": 851,
         "kind": "Chase",
-        "who": "Maive"
+        "who": "Wingmate 3"
       },
       {
         "at": 2397,
         "kind": "Rescue",
-        "who": "Lizzie"
+        "who": "Wingmate 1"
       },
       {
         "at": 3944,
         "kind": "Chase",
-        "who": "Pedro"
+        "who": "Wingmate 2"
       },
       {
         "at": 5491,
         "kind": "Rescue",
-        "who": "Maive"
+        "who": "Wingmate 3"
       }
     ],
     "assists": [],

@@ -47,7 +47,8 @@ public sealed class Squadron
     public Squadron(IEnumerable<CrewEventCue> cues, int seed = 7, SquadSetup? squad = null)
     {
         Squad = squad ?? SquadSetup.Default;
-        _cues = cues.OrderBy(c => c.At).ToList();
+        // Cues written for a squad slot ("Wingmate 2") go to whoever is flying it.
+        _cues = cues.Select(c => c with { Who = Squad.Resolve(c.Who) }).OrderBy(c => c.At).ToList();
         _wingmates = Squad.Wingmates.Select(m => new Wingmate(m)).ToList();
         _random = new Random(seed);
     }

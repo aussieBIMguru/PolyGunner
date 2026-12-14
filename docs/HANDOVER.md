@@ -4,6 +4,14 @@
 design), `docs/EDITOR_BRIEF.md` (the editor's) and `docs/DECISIONS.md` (every judgement call made while you were away).
 `docs/R4_PROGRESS.md` is the phase-by-phase log.*
 
+## The squad is whoever the player picks (14 Dec 2026)
+
+- **The level title strap** reads "<LEAD> SQUADRON - ALL WINGS" with the lead's name. It was hard-coded "GRIZZ SQUADRON".
+- **Crew events and assists** can be written for a **squad slot** instead of a pilot: `"Lead"`, or `"Wingmate 1"` to `"Wingmate 3"` (`SquadSetup.Slots`). `Squadron` hands each cue to whoever flies that slot (`SquadSetup.Resolve`).
+- **The shipped campaign** writes all its crew events for slots, so its chases and rescues suit any squad. The old "isn't one of the wingmates" warnings are gone.
+- **Named pilots still work**, with a stand-in as before.
+- **Editor:** the Who choice lists the three slots first, then the named pilots. The viewport draws the ship of whoever fills the slot, tagged with the slot number.
+- **Tests:** 677.
 ## Release clean-up: names, characters, voice and story (14 Dec 2026)
 
 **Why:** a check for anything too close to Star Fox or Starwing (or anyone else's IP) before release.
@@ -38,7 +46,6 @@ design), `docs/EDITOR_BRIEF.md` (the editor's) and `docs/DECISIONS.md` (every ju
 
 **Still open:**
 - Listen to the new voice clips.
-- Several older levels' crew events name the Grizz squad while the campaign flies Sable's. Stand-ins take those events (an existing warning, unchanged).
 ## After Round 8: second round of feedback (14 Dec 2026)
 
 **Crab claws couldn't be hit.**

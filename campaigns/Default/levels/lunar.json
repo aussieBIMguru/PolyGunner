@@ -634,22 +634,22 @@
       {
         "at": 80,
         "kind": "Intro",
-        "who": "Grizz"
+        "who": "Lead"
       },
       {
         "at": 904,
         "kind": "Chase",
-        "who": "Maive"
+        "who": "Wingmate 3"
       },
       {
         "at": 2546,
         "kind": "Rescue",
-        "who": "Lizzie"
+        "who": "Wingmate 1"
       },
       {
         "at": 4189,
         "kind": "Chase",
-        "who": "Pedro"
+        "who": "Wingmate 2"
       }
     ],
     "assists": [],

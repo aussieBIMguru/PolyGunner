@@ -706,7 +706,7 @@ public sealed class LevelScene : ILevelSession
         var shadow = new Vector4(0f, 0f, 0f, 0.6f * fade);
 
         string name = _level.Level.Name.ToUpperInvariant();
-        const string strap = "GRIZZ SQUADRON - ALL WINGS";
+        string strap = $"{Roster.Profile(_squadSetup.Lead).Name.ToUpperInvariant()} SQUADRON - ALL WINGS";
         float y = (HudRenderer.CanvasHeight / 2f) - 14f;
         PixelFont.Draw(hud, (HudRenderer.CanvasWidth - PixelFont.Measure(name, 3)) / 2f, y, name, title, 3, shadow);
         PixelFont.Draw(hud, (HudRenderer.CanvasWidth - PixelFont.Measure(strap)) / 2f, y + 22f, strap, subtitle, 1, shadow);

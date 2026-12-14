@@ -68,7 +68,9 @@ internal static class InspectorPanel
         ImGui.Separator();
         Widgets.Float(doc, "At##item", Placements.GetAt(level, item), v => Placements.SetAt(level, item, v), 1f, 0f, 100000f, "%.0f");
         PlacementsData p = level.Placements;
-        IReadOnlyList<string> squad = doc.Campaign.Info.Settings.Wingmates;
+        // Crew events are best written for a slot ("Wingmate 2"), so they suit whatever squad the player puts together;
+        // a named pilot still works, with a stand-in if they're not flying.
+        string[] squad = [.. SquadSetup.Slots.Skip(1).Select(s => s.Value), .. Roster.All.Select(p => p.Value)];
 
         switch (item.Kind)
         {
